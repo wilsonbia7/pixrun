@@ -34,6 +34,8 @@ function serve(root) {
     await page.waitForTimeout(3500);
     const s2 = await page.evaluate(() => window.PIXRUN.state());
     console.log('cycle', cycle, 'after 1st stumble:', s1, 'after 2nd:', s2);
+    // v5: a death first opens the revive offer (test mode); give up to reach the results screen
+    if (s2 === 'revive') { if (cycle === 0) await page.screenshot({ path: path.join(OUT, 'revive_real.png') }); await page.evaluate(() => window.PIXRUN.giveup()); await page.waitForTimeout(600); console.log('  after give up:', await page.evaluate(() => window.PIXRUN.state())); }
     if (cycle === 0) await page.screenshot({ path: path.join(OUT, 'over_real.png') });
     // back to menu / restart: tap center
     await page.mouse.click(195, 600);

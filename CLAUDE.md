@@ -17,30 +17,34 @@ Bu repoda çalışan Claude önce `docs/DEVIR_NOTU.md`'yi okusun: projenin amac�
 2. **"Kilitli ama değişken" adalet modeli:** çarpışma, tuzak yerleştirildiği anda sabitlenir; görünen animasyon yalnızca "varışa kalan mesafe" `a = merkez − dist` ile sürülür. Böylece oyuncu oraya vardığında tuzak her hızda aynı, önceden işaret edilmiş durumdadır. Rastgelelik yerleştirmede olur, varışta asla.
 3. **Adalet botu her zaman 0 çarpma** vermeli (6 tohum × 12,5 km). Yeni bir çarpışma tipi ya da hareketli tuzak eklersen `scripts/botcore.js`'teki iki çarpışma anahtarını (`step()` ve `stepNode()`) ve şerit değiştirme kuralını da güncelle.
 4. **Görünüş = hitbox.** Görsel, çarpışma kutusundan taşmasın, eksik de kalmasın; `calibrateObs` low/small/high türlerini raycast ile ölçer, elle ayarlı tuzaklar `nofit: true` taşır.
-5. **Okunabilirlik:** kamera uzağı gösterir; 10–30 m'deki nesneler küçük görünür. Tuzaklar koyu sahnede seçilecek kadar kontrastlı, iri silüetli olmalı; ışıklı işaretler (halka, tamga, göz) sıcak tonlarda, bilimkurgu yeşili yok.
-6. **Modeller kodla yapılır** (GLB yükleyici yok); her modelin başında `ASSET SLOT` yorumu var ki ileride gerçek modelle değiştirilebilsin.
-7. **Mitoloji, siyaset değil:** Türk/Orta Asya mitolojisi (Tepegöz, Zümrüdüanka, balbal, tuğ, tamga) kullanılır; boz kurt yalnızca mitolojik figür olarak, asla siyasi amblem olarak kullanılmaz. Siyasi çağrışımı olan semboller (ör. belirli boy tamgaları) kullanılmaz.
-8. Hedef cihaz: üst seviye Android, dikey ekran. Performans bozulmamalı; kalite kademeleri otomatik iner/çıkar.
+5. **Okunabilirlik:** kamera uzağı gösterir; 10–30 m'deki nesneler küçük görünür. Tuzaklar koyu sahnede seçilecek kadar kontrastlı, iri silüetli olmalı; bilimkurgu yeşili yok.
+6. **Tehlike ve yardım asla karışmaz:** yere inecek bir tehlikenin işareti kırmızı nişangahtır (`dangerMark` + `dangerArrows`), düşen şeyin büyüyen gölgesiyle; yardımcı nesneler (zıplatan mantar, pedler, güçlendirmeler) camgöbeği/beyaz yukarı oklar ya da ışık sütunu taşır (`helperChev`), yerde halka asla yok.
+7. **Modeller kodla yapılır** (GLB yükleyici yok); her modelin başında `ASSET SLOT` yorumu var ki ileride gerçek modelle değiştirilebilsin.
+8. **Mitoloji, siyaset değil:** Türk/Orta Asya mitolojisi (Tepegöz, Zümrüdüanka, balbal, tuğ, tamga) kullanılır; boz kurt yalnızca mitolojik figür olarak, asla siyasi amblem olarak kullanılmaz. Siyasi çağrışımı olan semboller (ör. belirli boy tamgaları) kullanılmaz.
+9. Hedef cihaz: üst seviye Android, dikey ekran. Performans bozulmamalı; kalite kademeleri otomatik iner/çıkar.
 
 ## Mimari özeti
 
-- Tek dosya: `work/index.html` (Three.js r159 CDN'den). Kaynak, `work/index.pre_p6.html` tabanına `scripts/mk_p*.py` yamalarının sırayla uygulanmasıyla üretilir; yeni iş yeni bir `scripts/mk_p18.py` yaması olarak eklenir (`build_v2.sh` `mk_p1[0-9].py`'leri kendisi bulur; 20 ve sonrası için betikteki deseni güncelle).
-- Yamalar `rep(eski, yeni)` ile tam metin değiştirir ve metnin tam bir kez geçtiğini doğrular; büyük kod parçaları `scripts/*.js` dosyalarından enjekte edilir (ör. V4-3: `v43a.js`…`v43e.js`, `/* v3 · obstacle fit:` satırının önüne).
+- Tek dosya: `work/index.html` (Three.js r159 CDN'den). Kaynak, `work/index.pre_p6.html` tabanına `scripts/mk_p*.py` yamalarının sırayla uygulanmasıyla üretilir; yeni iş yeni bir `scripts/mk_p20.py` yaması olarak eklenir (`build_v2.sh` `mk_p1[0-9].py` ve `mk_p2[0-9].py`'leri sırayla kendisi bulur).
+- Yamalar `rep(eski, yeni)` ile tam metin değiştirir ve metnin tam bir kez geçtiğini doğrular; büyük kod parçaları `scripts/*.js` dosyalarından enjekte edilir (ör. V4-3: `v43a.js`…`v43e.js`, V5-1: `v51.js`, hepsi `/* v3 · obstacle fit:` satırının önüne). Kahraman modeli `mk_p18.py` içindeki `buildWarrior()`; eklem adları (RIG.head, RIG.plume, RIG.bow, RIG.lantern = sadak, ROBE etek) animasyonlarca kullanılır, değiştirme.
 - Koordinatlar: şerit `LANE 2.6`, `laneX(l)` (l ∈ −1,0,1), yol yarı genişliği `ROAD_HALF 4.4`, satır `ROW 3` (`RR = ROW·rowScale()`), `zOf(wz) = −(wz − dist)`; model yerel +z kameraya bakar. Kamera (camX, 3.55, 4.15) → (camX·0.5, 1.05, −7.5).
-- Oyuncu: ayakta tepe `STAND_TOP 1.45`, kayarken `ROLL_TOP 1.0`, zıplama `JUMP_V 10.2`, `GRAV 28` (tepe ≈ 1.86 m). İkinci tökezleme = yakalanma.
+- Oyuncu: ayakta tepe `STAND_TOP 1.45` (miğfer ucu görsel olarak ~1,58), kayarken `ROLL_TOP 1.0`, zıplama `JUMP_V 10.2`, `GRAV 28` (tepe ≈ 1.86 m). İkinci tökezleme = yakalanma.
+- Ölüm akışı: `die()` → `dying` → (canlanma hakkı varsa) `revive` teklifi (`drawRevive`, `doRevive`, `REV`) → `count` → `run`; yoksa `finishRun()` → `over`. Kut sayısı `SAVE.kut`, test modu `SAVE.testRev`.
 - Engeller `OBK` tablosunda: tip `low` (atla), `high` (kay), `small` (tökezletir), `pit` (atla), `pad`, `block`, `moving`, `step`, `ramp`, `wall` (şeridinde her yükseklikte öldürür), `deco` (çarpışmaz). `syncEntities` her karede yalnızca `obj.position.z`'yi ayarlar; animasyon çocuk nesneleri oynatmalı.
 - Desenler: `PATS` (genel) ve `FOREST_PATS` (orman; harfler `A` balta kapısı, `F/f` ağaç gövde/taç, `O` tomruk, `V` ok yağmuru, `D` domuz, `L/H/S/J/c` klasik). `placePattern` + `trapRows` yerleştirir; `spawnAll` Tepegöz için `tgPlan` ile yol ayırır.
 - Tuzak animasyonları `TRAP_AN[kind](o, a, dt)`, modeller `TRAP_OBJ[kind]`, ipuçları `TRAP_HINT`; Tepegöz `TG`, `tgPlan`, `tgUpdate`.
-- Debug derlemede `window.__px()` iç durumu açar (OBS, PL, update, render, addObs, trap{…} vb.).
+- Debug derlemede `window.__px()` iç durumu açar (OBS, PL, update, render, addObs, trap{…}, life{die, stumble, addPU, doRevive, REV} vb.).
 
 ## Komutlar
 
 ```bash
-bash scripts/build_v2.sh v4c          # derle (work/index.html + build/v4c debug)
-node scripts/errs.js build/v4c        # sayfa hataları
-node scripts/bot.js build/v4c 1 6 12500   # adalet botu (hits 0 olmalı)
-node scripts/smoke.js build/v4c shots/s   # duman testi
-node scripts/trapshots.js build/v4c shots/t  # tuzak/Tepegöz ekran görüntüleri
+bash scripts/build_v2.sh v5a          # derle (work/index.html + build/v5a debug)
+node scripts/errs.js build/v5a        # sayfa hataları
+node scripts/bot.js build/v5a 1 6 12500   # adalet botu (hits 0 olmalı)
+node scripts/smoke.js build/v5a shots/s   # duman testi
+node scripts/revive.js build/v5a shots/r  # canlanma / Kut akışı (hepsi PASS olmalı)
+node scripts/herocard.js build/v5a shots/h  # kahraman yakın çekimleri
+node scripts/trapshots.js build/v5a shots/t  # tuzak/Tepegöz/ped ekran görüntüleri
 ```
 
 Testler Playwright + Chromium (SwiftShader) kullanır; başsız ortamdaki FPS gerçek değildir, gerçek FPS telefondan gelir.

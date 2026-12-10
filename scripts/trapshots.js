@@ -27,7 +27,9 @@ const { open } = require('./lib');
     log: ["T.trapLog(0, z, 0, 1)", [24, 12, 5]],
     stake: ["X.addObs('stakepit', 0, z, 0)", [50, 14]],
     guard: ["X.addObs('guard', 0, z, 0)", [40, 12]],
-    bear: ["X.addObs('beartrap', 0, z, 0)", [8]]
+    bear: ["X.addObs('beartrap', 0, z, 0)", [8]],
+    pad: ["X.addObs('bounceshroom', 0, z, 0)", [36, 14]],
+    pads: ["X.addObs('springshroom', 1, z, 0); X.addObs('boostpad', -1, z, 0); X.addObs('bounceshroom', 0, z, 0)", [22]]
   };
   for (const [name, [code, as]] of Object.entries(SETS)) {
     if (only && !only.split(',').includes(name)) continue;
