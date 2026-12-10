@@ -1,0 +1,21 @@
+const { open } = require('./lib');
+const path = require('path');
+(async () => {
+  const { page, close } = await open(process.argv[2], { dpr: 2 });
+  await page.evaluate(() => { window.PIXRUN.god(true); window.PIXRUN.start(); window.requestAnimationFrame = () => 0; });
+  const step = (n) => page.evaluate((n) => { const X = window.__px(); for (let i = 0; i < n; i++) { X.update(1 / 60); X.render(1 / 60); } }, n);
+  await page.evaluate(() => { const X = window.__px(); window.PIXRUN.jump(6620); X.resetSpawner(7000); X.SP.cursor = 7000; });
+  await step(200);
+  await page.evaluate(() => { const X = window.__px(); X.neb.nebPad({ kind: 'gravvent', lane: 0 }); });
+  await step(24);
+  const r = await page.evaluate(() => { const X = window.__px(), V = new X.THREE.Vector3(); X.RIG.root.getWorldPosition(V); V.y += 0.6; V.project(X.camera); window.__freeze = true; return { sx: (V.x + 1) / 2 * X.W, sy: (1 - V.y) / 2 * X.H }; });
+  const clip = { x: r.sx - 80, y: r.sy - 90, width: 160, height: 160 };
+  const shot = async (n) => { await page.evaluate(() => window.__px().render(0)); await page.screenshot({ path: path.join(process.argv[3], 'fd_' + n + '.png'), clip }); };
+  await shot('a_norm');
+  await page.evaluate(() => { const X = window.__px(); for (const r of X.NEB.rings) r.obj.visible = false; }); await shot('b_noring');
+  await page.evaluate(() => { const X = window.__px(); for (const r of X.NEB.rings) r.obj.visible = !r.taken; X.RIG.jelly.forEach((m) => { m.receiveShadow = false; }); X.RIG.meshes.forEach((m) => { m.castShadow = false; }); }); await shot('c_noshadow');
+  const info = await page.evaluate(() => { const X = window.__px(); const sh = X.RIG.head.children[0]; return { rs: sh.receiveShadow, cs: sh.castShadow, op: sh.material.opacity, side: sh.material.side, blend: sh.material.blending }; });
+  console.log(JSON.stringify(info));
+  await page.evaluate(() => { const X = window.__px(); const sh = X.RIG.head.children[0]; sh.material.opacity = 1; sh.material.transparent = false; sh.material.needsUpdate = true; }); await shot('d_opaque');
+  await close();
+})().catch((e) => { console.error('FAIL', e); process.exit(1); });

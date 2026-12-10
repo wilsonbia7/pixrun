@@ -1,0 +1,5 @@
+build/
+shots/
+logs*/
+node_modules/
+*.log

@@ -1,0 +1,38 @@
+// Shared helpers for Pixrun headless tests.
+const { chromium } = require('playwright');
+const path = require('path'), http = require('http'), fs = require('fs');
+function serve(root) {
+  return new Promise((res) => {
+    const srv = http.createServer((req, rsp) => {
+      let p = decodeURIComponent(req.url.split('?')[0]); if (p === '/') p = '/index.html';
+      const f = path.join(root, p);
+      if (!f.startsWith(root) || !fs.existsSync(f)) { rsp.writeHead(404); rsp.end(); return; }
+      rsp.writeHead(200, { 'Content-Type': f.endsWith('.js') ? 'text/javascript' : f.endsWith('.html') ? 'text/html; charset=utf-8' : 'application/octet-stream' });
+      fs.createReadStream(f).pipe(rsp);
+    });
+    srv.listen(0, '127.0.0.1', () => res(srv));
+  });
+}
+async function open(root, opts = {}) {
+  const srv = await serve(path.resolve(root));
+  const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--use-angle=swiftshader', '--enable-webgl', '--enable-precise-memory-info', '--js-flags=--expose-gc'] });
+  const ctx = await browser.newContext({ viewport: { width: opts.w || 390, height: opts.h || 844 }, deviceScaleFactor: opts.dpr || 1, hasTouch: true, isMobile: true });
+  if (opts.init) await ctx.addInitScript(opts.init);
+  const page = await ctx.newPage();
+  const logs = [];
+  page.on('console', (m) => logs.push('[' + m.type() + '] ' + m.text()));
+  page.on('pageerror', (e) => logs.push('[pageerror] ' + (e.stack || e.message)));
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/' + (opts.query || ''));
+  await page.waitForFunction(() => window.PIXRUN && window.PIXRUN.state() === 'menu', null, { timeout: 180000 });
+  return { page, logs, close: async () => { await browser.close(); srv.close(); } };
+}
+// run the game logic fast: n fixed steps of dt, render every `renderEvery` steps
+async function sim(page, n, dt = 1 / 60, renderEvery = 0) {
+  return page.evaluate(([n, dt, re]) => {
+    const X = window.__px();
+    for (let i = 0; i < n; i++) { X.update(dt); if (re && i % re === 0) X.render(dt); }
+    return { dist: X.dist, state: X.STATE };
+  }, [n, dt, renderEvery]);
+}
+function errors(logs) { return logs.filter((l) => l.startsWith('[pageerror]') || l.startsWith('[error]')); }
+module.exports = { open, sim, errors, serve };
