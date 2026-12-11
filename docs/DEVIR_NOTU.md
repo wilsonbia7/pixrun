@@ -32,7 +32,52 @@ Teknik olarak oyun tek bir HTML dosyası (Three.js r159), bütün modeller kodla
 6. **Ani geçiş yok:** dünya değişimleri yumuşak, olaylar önceden haber verilmiş.
 7. **Performans:** üst seviye Android'de akıcı; kalite kademeleri iki yönlü otomatik; arka planda oyun durur; sahne değişimlerinde shader derlemesi takılması olmaz (ön ısıtma var).
 
-## Bugünkü durum (V5-1)
+## Bugünkü durum (V6, yarıda kaldı: V6-E sürüyor)
+
+**Kökteki `index.html` = V6-D'nin doğrulanmış sürümü** (oynanabilir, bot 0 çarpma). **`work/index.html` = V6-E dahil en son kod** (yarım; aşağıya bak). `bash scripts/build_v2.sh <ad>` depodaki dosyalardan `work/index.html`'i birebir yeniden üretir (kontrol edildi). Ayrıntılı çalışma notları: `docs/V6_NOTES.md`.
+
+**Proje sahibinin V6 isteği (aynen):**
+
+> Oyun 120 fps olsun ama 60 yetersiz geldi gözüme. Karakter tasarımını detaylandır çok detaysız görünüyor. Pyundaki objeler(örneğin kristal vadisindeki bariyerler) bazı noktalarda bazı biyomlarda çok parlıyor veya görünmüyor. Genel olarak renk dengesini kontrol et ve gerekli dezenlemeleri yap. Pyunun temasına uymayacak animasyonlar tasarımlar yapma. Koşarken yerde beliren zıplama güçlendirmesinin üzerinde çıkan mavi oklar oyunun temasına uymuyor onları kaldır veya değiltir. Oyundaki koşu yollarının bi düzeni yok rasgele geçiyor gibi ayrıca biyonların birbirlerinden belirli farklılıkları olması gerekiyor fakat bariyerler bile aynı. Gerekli düzenlemeleri ve eklemeleri araştırıp yap. Oyundaki canavalar neredeyse hiç görünmüyor sadece tepegöz başta geliyor. Tepegözün tasarımı gğzel fakat detayları eksik. Detaylandırıp animasyonlarını iyileştir. Sağ sola geçerken havada takla atarken yerde takla atarken zıplama güçlendirmesi aldığımda uçma özelliğimaldığımda özel ve birbirinden farklı animasyonlar olsun. Her özellik için en az 4 farklı animasyon olsun. Göze tekrar ediyormuş gibi gelmesin. Güçlendirmelerin sıralaması çok kötü. Oyunda bazı güçlendirmelere artık denk gelmiyorum. Güçlendirmelerin animasyonları yetersiz. Animasyonları geliştir gerekiyorsa değiştir. Biyomlara özel tuzaklar koşu yolları yaratıklar olsun. Puanların sırasına üst üste binmemesine dikkat et. Karakter seçebilmek için ana menüye seçenek ekle. Objeler detaysız görünüyor gölgelendirmeler çıkıntılar girintiler her şeyi detaylıca işle. Koşu animasyonu çok sabit görünüyor koşu animasyonunu iyileştir. Jectpack i kaldır ve yerine bizi kaldırıp uçuran iki beyaz güvercin gelsin sağ ve sol omuzumuzdan tutup havaya kaldırsın uçuyormuş gibi. Oyundaki bu ve benzeri mantık ve tema hatalarını tespit edip oyuna uyumluları ile değiştir. Yolları düzene sok ve detaylandır. Tuzakları çeşitlendir. Tüm bunları eksiksiz ve atlamadan yap. Tek seferde yap.
+
+İş yedi alt aşamaya bölündü:
+
+| Aşama | Konu | Durum |
+|---|---|---|
+| V6-A | 120 fps (kare atlama kaldırıldı, oto kalite hedefi ekran hızına göre), yazıların üst üste binmemesi | bitti (`mk_p20.py`, `v6a.js`) |
+| V6-B | güçlendirme sıra torbası (hepsi düzenli gelir), temaya uygun modeller, toplama/aktif animasyonları, jetpack yerine iki beyaz güvercin (omuzlardan tutup kaldırır), mavi oklar kaldırıldı (yardım dili artık doğal ışık ve yükselen zerreler) | bitti (`mk_p21.py`, `v6b.js`) |
+| V6-C | daha detaylı kahraman, aynı iskelette 4 karakter + ana menüde karakter seçimi, canlı koşu döngüsü, her hareket için en az 4 animasyon çeşidi | bitti (`mk_p22.py`, `v6c.js`) |
+| V6-D | dünyalar: Zehirli Bataklık (Kristal Kanyon'un yerine), Saat Kulesi Harabeleri (Ay Kolonisi'nin yerine), Kristal Çekirdek (Nebula + kanyonun kristalleri); her birinin kendi engelleri, blokları, hareketli blokları, rampaları, çukurları, yolu, zemini, dekoru, gökyüzü/ışığı/sisi, paleti; renk dengesi; gece parlak ışık havuzlarında siyah delik hatası (grade eğrisi) düzeltildi | bitti (`mk_p23.py`, `v6d_a..d.js`) |
+| V6-E | parkur düzeni ve yoğunluk (bölümler, ritim) + biyoma özel tuzaklar | **yarıda** (`mk_p24.py`, `v6e_a.js`, `v6e_b.js`) |
+| V6-F | yaratıklar: Tepegöz detay + animasyon + daha sık; Evren ve Albastı (bataklık), Karakuş (saat kulesi), Yelbegen (kristal çekirdek) | başlanmadı |
+| V6-G | tema/mantık denetimi, tam regresyon, doküman, yayın, telefondan geri bildirim | başlanmadı |
+
+**V6-A…D testleri:** sayfa hatası yok; adalet botu tohum 1 ve 2'de 12,5 km 0 çarpma; ekran görüntüleriyle gündüz/gece kontrol edildi (`docs/ekran/v6d_dunyalar.png`). Telefonda henüz denenmedi (artifact en son V5-1 ile yayınlandı).
+
+### V6-E'de nerede kaldık
+
+Yazılan (`work/index.html`'de var, derleniyor, açılışta sayfa hatası yok):
+
+- **Bölüm planlayıcı** (`v6e_a.js`): her dünya sabit bir bölüm dizisi: ısınma → ritim yolu → çatı/köprü hattı → tuzak geçidi → nefes → … → son düzlük → kapı. Plan dünyanın sırasına göre seçilir (`SEC_PLANS`, `secAt(z)`), her bölümün başında dünyanın kendi tabelasında bölüm adı var (ör. "ZEHİRLİ GEÇİT", "KULE HATTI", "NEFES" yerine "SAZLIK"); tuzak geçidinde kırmızı, nefeste sıcak fener.
+- **Ritim üreticisi** `genRhythm`: her B satırda bir engel satırı (B = 5/4/3 kademeye göre), serbest şerit vuruş başına en fazla bir şerit kayar, paralar serbest şeridi gösterir, bölüm başına tek motif (slalom / kapılar / engel atlama / karışık) ve küçük bir engel paleti.
+- **Orman zeminleri bölümlere bağlandı:** eskiden her 100 m'de rastgele taş/köprü/dere/harabe değişiyordu ("rastgele geçiyor" şikâyetinin bir parçası). Artık çatı hattı köprüde, tuzak geçidi harabede, nefes derede; zemin başı/sonu parçaları yalnızca zemin gerçekten değişince.
+- **Yeni tuzaklar** (`v6e_b.js`, hepsi "kilitli ama değişken"): bataklık çamur gayzeri (şerit kapatır), sallanan cadı kazanı (altından kay), kıyıdan yuvarlanan sümüklü kütük, çürük tahta çökmesi; saat kulesi buhar çekici (pompalar, ~35 m'de iner ve kalır), pirinç sarkaç, yere yatık yelkovan (tık tık dönüp yolu keser, atla) ve yüksek akrep (altından kay), yandan yuvarlanan çift dişli, çatlak taş zemin çökmesi; kristal çekirdekte kırılan kristal zemin. Desen harfleri: G, Y, O, W/w, X (`BIOME_TRAPS`).
+
+Doğrulanmayan / sorunlu olan:
+
+1. **Adalet botu:** V6-E ile tohum 1 ve 2, 12,5 km: **0 çarpma** (tohum 1'deki tek kayıt dokunulmazlık sırasında, sayılmıyor). Tohum 3–6 çalıştırılmadı: `node scripts/bot.js build/<ad> 3 6 12500`. Yoğunluk ayarından sonra hepsi yeniden çalıştırılmalı.
+2. **Yoğunluk kötüleşti.** `node scripts/density.js build/<ad> 1 12000`: V6-D'de boş oran %28–57 iken V6-E'de %43–96. Ritim parçaları vuruş başına tek engelle seyrek kalıyor, tuzak desenlerinde çok boş satır var, nefes bölümleri boş. Yapılacak: ritimde iki şerit kapatan vuruşları ve tren (B/M) satırlarını artır, `BIOME_TRAPS` desenlerindeki boş satırları azalt, `SEC_GAP` katsayılarını düşür, çatı hattında avluları art arda zincirle. Hedef: boş oran ≤ %30–35, bot yine 0.
+3. **Yeni tuzakların ekran görüntüleri alındı ama incelenmedi** (`node scripts/v6eshots.js build/<ad> shots/v6e_traps`). Model oranlarını, gece görünürlüğünü, kazan/sarkaç altından kayma okunurluğunu kontrol et.
+4. Bölüm tabelalarının görünürlüğü, orman zemin geçişleri ve yeni ipucu yazılarının (TRAP_HINT) üst üste binmemesi kontrol edilmedi.
+5. Tepegöz kovalamacası (ormanda ~1. ve ~2. km) bölümlerin önüne geçiyor; kovalamaca bölgesi hâlâ çok seyrek (%90+ boş). V6-F'de Tepegöz saldırıları artırılırken düzelecek.
+
+### Sonra
+
+- **V6-F yaratıklar:** Tepegöz'e detay (yüz, deri, zırh/kürk, el ve ayak) ve yeni animasyonlar; her dünyada yaratık: bataklıkta Evren (yol kabarır → zıpla, gövde kemeri → kay, baş saldırısı → şerit değiştir) ve Albastı (sis, kollar), saat kulesinde Karakuş (pençe dalışı, kanat rüzgârı), kristal çekirdekte Yelbegen (başlar ritimle şeritlere ateş/buz). Hepsi standart hitbox türleriyle, varışa kilitli, botla doğrulanmış; yaratıklar bölüm planına (ör. tuzak geçidinin yerine bir "yaratık" bölümü) yerleştirilebilir.
+- **V6-G denetim:** kristal çekirdekte kalan Nebula artıkları (halkalı gezegen, bilimkurgu sandıkları), jetpack/mıknatıs anan ipuçları, `addPU`'daki Nebula kalkan önceliği, "BÖLGE 1 HARABE ORMANI" başlık mantığı; tam regresyon (errs, bot 6 tohum × 12,5 km, smoke, death, revive, uistress, density, pushots, charshots, moveshots), doküman, artifact yayını ve telefondan FPS/kalite geri bildirimi.
+- Artifact: slug `e822a34b-388e-45d0-a4d5-f3c0e2bfbfa7`, herkese açık (yayınlarken `shared_live: "public"`, `artifact_title: "Pixrun"`); son yayın V5-1. V6 henüz yayınlanmadı.
+
+## Önceki durum (V5-1)
 
 V4-3'te Harabe Ormanı'nın tuzakları ve Tepegöz kovalamacası tamamlandı. V5-1'de maskeli Kıpçak savaşçısı, test modu sınırsız canlanma, Kut tılsımı ve tehlike/yardım görsel ayrımı eklendi; telefonda denenmek üzere yayınlandı. Proje sahibinin telefondan gelen son eleştirileri: koşarken çok boş alan var (Subway Surfers'taki tren ve engel sıklığı isteniyor), güçlendirme ile tuzak ayırt edilemiyordu (V5-1'de çözüldü), Tepegöz gibi farklı özellikli birkaç yaratık daha isteniyor.
 
@@ -61,7 +106,7 @@ V4-3'te Harabe Ormanı'nın tuzakları ve Tepegöz kovalamacası tamamlandı. V5
 - Yuvarlanmanın en tepe iki karesinde sadak ya da miğfer 1–5 cm yüksek engelin alt çizgisine (1,1 m) değiyor; görsel, çarpışma doğru.
 - Nebula'nın kendi pedleri (springpad, gravvent…) henüz yeni yardım diline geçirilmedi; o dünya yeniden yapılırken geçirilecek.
 
-## Yol haritası (sırayla)
+## Yol haritası (V5-1'de yazıldı; V6 sırası yukarıda, 1, 2 ve 6. maddeler V6'ya taşındı)
 
 1. **V5-2 yoğunluk:** Subway Surfers seviyesinde tren ve engel sıklığı. Boş alanı ölç, desen aralıklarını, tren/avlu sıklığını ve para dizilerini ayarla; bot yine 0 çarpma.
 2. **V5-3 yaratıklar (onaylandı, dördü de):** her biri Tepegöz gibi varışa kilitli, botla doğrulanmış, birbirinden farklı mekanikli:
@@ -80,4 +125,4 @@ V4-3'te Harabe Ormanı'nın tuzakları ve Tepegöz kovalamacası tamamlandı. V5
 
 Her aşama şöyle ilerledi: plan ve sorular → onay → uygulama (yeni bir `scripts/mk_pNN.py` yaması) → hata taraması, duman testi, adalet botu, ekran görüntüleriyle görsel kontrol → telefonda denenecek yere yayın → telefondan geri bildirim → ince ayar. Büyük tasarım kararları hep sorularak alındı. Oyun claude.ai'da özel bir artifact olarak yayınlanıyordu; yeni ortamda kendi artifact'ını açabilir ya da bu reponun GitHub Pages'ini açıp kökteki `index.html`'i telefondan oynayabilirsin.
 
-Yeni bir Claude Code oturumu açarken bu repoyu seçmen yeterli; `CLAUDE.md` otomatik okunur. Başlangıç için Claude'a şunu söylemek iyi olur: "docs/DEVIR_NOTU.md'yi oku, V5-2 (engel ve tren yoğunluğu) ile devam edeceğiz."
+Yeni bir Claude Code oturumu açarken bu repoyu seçmen yeterli; `CLAUDE.md` otomatik okunur. Başlangıç için Claude'a şunu söylemek iyi olur: "docs/DEVIR_NOTU.md'yi oku, V6-E'yi (bot, yoğunluk ayarı, tuzak görüntüleri) bitirip V6-F ve V6-G ile devam edeceğiz."
