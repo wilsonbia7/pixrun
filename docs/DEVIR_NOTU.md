@@ -6,7 +6,31 @@ Bu not, projeyi kendi Claude Code ortamından devralacak kişi için yazıldı. 
 
 Proje sahibi geliştirmeye başka bir bilgisayar ve Claude Code hesabından devam ediyor. Önceki oturumun Claude hafızası oraya taşınmaz; bilinmesi gereken her şey bu notta, `CLAUDE.md`'de ve `docs/V6_NOTES.md`'de.
 
-**Nerede kaldık (V7 sonu, 2026-12-11):** V7 (A–D) bitti; ayrıntılar aşağıda "V7" bölümünde. Proje sahibi planlama listesinden 5 (Zümrüdüanka + at sırtı), 6 (360° burgu yol + anlık dünya değişimi) ve 7'nin bir parçasını (altınla güçlendirme yükseltme) istedi, ayrıca 11 yeni karakter. Hepsi `main`'de; kökteki `index.html` = `work/index.html` = V7-D; `app/www` aynı sürümün arkadaş kopyası. Telefondan geri bildirim bekleniyor (özellikle burgunun hissi ve olay sıklığı).
+**Nerede kaldık (V8-A sonu, 2026-12-11):** V8'in ilk aşaması (V8-A: Kut ışığı, tema düzeltmeleri, gökyüzü canlıları) bitti; ayrıntılar aşağıda "V8-A" bölümünde. Kökteki `index.html` = `work/index.html` = V8-A; `app/www` aynı sürümün arkadaş kopyası. Sırada **V8-B (Yol Defteri)** var. V7'nin kaydı "V7" bölümünde.
+
+**V8 planı (2026-12-11, proje sahibiyle birlikte kararlaştırıldı):**
+
+V7'yi denedikten sonra proje sahibi şunları söyledi:
+- Yeni yaratıklar (Anka, Kırat) yardımcı gibi; düşman olarak yalnızca Tepegöz'le karşılaşmış.
+- Biyomlar birbirine benziyor, oyun bir süre sonra tekrara düşüyor.
+- Ana menüde kitap işaretli bir hikâye istiyor: dünyayı keşfeden biri yeni bir kıtaya varıyor, orada hayatta kalıp kurtulmaya çalışıyor. Her karakterin de kendi kültürüne uygun, çok kısa bir hikâyesi olacak.
+- Canlanmadaki yanıp sönme kötü görünüyor.
+- Temaya uymayan tasarımlar (çok pürüzsüz, çok parlak, renk dışı olanlar; gökyüzündeki hayvanlar) düzeltilmeli.
+- Yanardağ patlaması, lav ya da asit zemin, asit yağmuru gibi canlı olaylar istiyor.
+
+Tespitler:
+- Evren, Albastı, Karakuş ve Yelbegen düşman, ama hepsi 3,8 km'den sonra çıkıyor. Saldırıları da yola düşen engeller; yaratığın kendisi yanında uçuyor ya da yüzüyor. Bu yüzden düşman gibi okunmuyorlar.
+- Kahraman koruma süresince saniyede 14 kez görünüp kayboluyor (`Rg.root.visible`).
+- İlk göz denetimi: kristaldeki neon şerit çizgileri, düz ve pürüzsüz bulutlar (bataklıkta pembe), pürüzsüz ay ve gezegenler, kürelerden yapılmış ve her yerde aynı kuşlar, koyu dünyalarda fazla parlak turuncu engel kenarı.
+
+Kararlar (soru-cevap): dört yeni biyomun hepsi (**Kül Dağı**, **Erlik'in Yeraltı**, **Ak Buzul**, **Taklamakan Çölü**); düşmanlara karşı **kaç + son vuruş** (kovalamacanın sonunda karakter kendi silahıyla zayıf noktaya vurur); kıtanın hikâyesi **biyoma vardıkça** açılır (karakter hikâyeleri baştan açık); sıra **önce düzeltmeler**.
+
+Aşamalar:
+- **V8-A:** Kut ışığı canlanma (ışık sütunu, altın parıltı, küçülen halka) + güçlendirme bitişinde yavaş solma + ölçümlü tema denetimi ve düzeltmeler + her dünyaya kendi gökyüzü canlıları.
+- **V8-B:** Yol Defteri: Sisler Kıtası hikâyesi, biyom başına bir bölüm, 15 karakter hikâyesi.
+- **V8-C:** düşmanlar: ilk patron ilk kilometrede, saldırıyı yaratığın kendisi yapar, son vuruş, biyoma özel kovalayan, küçük ve sık düşmanlar.
+- **V8-D…G:** yeni biyomlar teker teker. Her birinin kendi zemin kuralı, büyük olayı ve düşmanı var: Temir Han'ın ateş devleri, Kormos ruhları, buz kurtları, kum cinleri. Toplam 8 dünya, 24 km'lik döngü; ilk turdan sonra sıra karışır.
+- **V8-H:** koşudan koşuya değişen olaylar (Kızıl Ay gecesi vb.), tam test, yayın.
 
 **Önce bunları kontrol et:**
 
@@ -63,6 +87,44 @@ Teknik olarak oyun tek bir HTML dosyası (Three.js r159), bütün modeller kodla
 5. **Okunabilirlik:** kamera uzağı gösterdiği için tuzaklar iri silüetli ve koyu sahnede seçilecek kadar kontrastlı olmalı. Tehlike işaretleri kırmızı nişangah (amber tamgalar, parlayan gözler de sıcak tonda), yardımcılar doğal ışık ve yükselen zerreler (V6-B'den beri ok yok); ikisi asla birbirine benzememeli. Bilimkurgu yeşili ışıklar kaldırıldı.
 6. **Ani geçiş yok:** dünya değişimleri yumuşak, olaylar önceden haber verilmiş.
 7. **Performans:** üst seviye Android'de akıcı; kalite kademeleri iki yönlü otomatik; arka planda oyun durur; sahne değişimlerinde shader derlemesi takılması olmaz (ön ısıtma var).
+
+## V8-A (bitti, 2026-12-11)
+
+Yeni dosyalar: `scripts/v8a.js` (Kut ışığı), `scripts/v8a2.js` (tema düzeltmeleri, gökyüzü canlıları), yama `scripts/mk_p32.py`; çekim betikleri `kutshot.js`, `skyshot.js`, `lookcmp.js`.
+
+**Kut ışığı (yanıp sönme yerine).** Kahraman korunurken artık görünüp kaybolmuyor (`Rg.root.visible` hep açık). Bunun yerine:
+- Altın kenar ışığı: kahraman malzemesi `MAT.hero` (`kutPatch`, `uKut`); `MAT.vcRig` kullanan kahraman parçaları ve atkı/etek buna geçer (`kutAdopt`). Bloom maskesi de aynı ışıktan.
+- Ayakta 30 parçalı altın halka: koruma azaldıkça parça parça söner, bitince 16 kıvılcımla dağılır. Korunurken yükselen altın zerreler.
+- Canlanmada gökten 0,18 sn'de inen ışık sütunu, sonra 0,85 sn'de incelip söner (`kutPillar`, `doRevive` sarmalı).
+- Atılma (`DASH.t`) kendi koruması; ona halka çizilmez.
+- Canlanma geri sayımında ekran ~1,5 sn bembeyaz kalıyordu (eski hata: `flash` yalnızca `updateEvents`'te azalıyordu, `count` durumunda o çalışmıyor); `kutStep` artık orada da azaltıyor.
+- Biten mıknatıs ve kalkan son 2 saniyede yanıp sönmek yerine küçülerek solar (`puEndK`).
+
+**Tema düzeltmeleri (ölçüm + göz: `lumscan` 30 kare, `lookcmp` önce/sonra).**
+- Bulutlar: pürüzsüz küre kümeleri yerine düz ve koyu tabanlı, köşeli (ico) yığınlar (`cloudGeo`). Dünya başına ton (`CLOUD_TINT`: bataklıkta yeşilimsi gri sis, saat kulesinde kül, kristalde leylak) ve biçim (bataklıkta daha basık). Yan durmaları için y dönüşleri ±0,35 rad'a sınırlandı: uçtan görünen yığın sütun gibi duruyordu.
+- Büyük ay: 256 px pürüzsüz küre yerine 28 px, dört düz tonlu, piksel kraterli ay (`bigMoonCanvas`).
+- Kristal yol: şerit çizgilerindeki neon tüpler yerine koyu bir oluğa oturmuş üçer kesik kristal; kenar ışıkları daha sönük (`nebulaRoadCanvas` içinde).
+- Engellerin turuncu kenarı gece 0,62'ye iner (`uObK`; okunabilirlik gündüz aynı).
+- Gece ışığı: kafa spotu sıcak meşale rengi (0xffe4bc) ve %30 daha zayıf. Kahramanın ışık havuzunun kendi malzemesi var; fenerlerin 0,55'i (`LANPOOL`, opaklık çizim anında ayarlanır çünkü `MAT.pool` karenin sonunda değişiyor). Ormanda yolu bembeyaz yakıyordu.
+- Kristal dünyanın gezegeni zaten pikselliydi, dokunulmadı.
+
+**Gökyüzü canlıları.** Tüm kuşlar köşeli (oktahedron gövde, kutu tüyler). Kanat iki parçalı: kol ve el. Sağ kanat `scale.z = -1` ile aynalanır; y'de 180° döndürmek geriye süpürülmüş tüyleri öne çevirirdi. El yukarı vuruşta katlanır, aşağı vuruşta açılır (`evFold`). Sürüler çırpma ile süzülme arasında yumuşak geçer (`evFlap`). Tünekteki kargalar kanatlarını yanlarına indirir.
+
+| Dünya | Gündüz | Gece |
+|---|---|---|
+| Orman | kuzgun sürüsü, berkut (altın kartal), V düzeninde ak kuğular | yarasalar |
+| Bataklık | gri balıkçıllar, ak kuğular | yarasalar, yol kenarında ateşböcekleri |
+| Saat kulesi | kuzgunlar, kuleler arasında dönen ebabiller, berkut | yarasalar |
+| Kristal | ışıklı kristal pervaneler (göz lekeleri ve kanat kenarı parlar) | aynı |
+
+- Kanat çırpma hızları: kargalar 10,5 rad/sn, yarasalar 21 (34'tü), berkut süzülürken kanatlar hafif yukarıda.
+- Yeni modeller `EV_NAMES` ile önceden derlenir (ilk çıkışta takılma yok).
+
+**Testler (build/v8a):**
+- errs: temiz.
+- Adalet botu 1–6 × 12500: hepsinde hits 0; gerçek olmayan isabet 2, 2, 0, 1, 1, 0; noPlan 0. (Bot sonda özet JSON'u `shots/` klasörüne yazamayınca "FAIL ENOENT" basıyor; klasör yoksa önce `mkdir shots`. Oyunla ilgisi yok.)
+- Canlanma: 15/15 PASS. Ölüm: döngüler doğru. Duman: dört dünyaya da ulaşıldı (çift tökezleme sonrası "run" kalkan yüzünden, beklenen). `app/www` errs: temiz.
+- `kutshot`: sütun, kenar ışığı, halkanın sönmesi; errors []. `skyshot`: 7 stüdyo + 12 dünya karesi, errors [].
 
 ## V7 (bitti: A–D, 2026-12-11)
 
