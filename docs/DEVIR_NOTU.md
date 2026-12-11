@@ -254,7 +254,7 @@ Proje sahibinin isteği: "Tüm kontrolleri yapmanı rica ediyorum. Oyunu iOS ve 
 - Geri bildirime göre ince ayar (ör. `genTrains` payı, yaratık sıklığı, renk dengesi).
 - Sıradaki işler: en üstteki "Planlama listesi" (proje sahibi seçecek). Oradaki 5. ve 6. madde (Zümrüdüanka + at sırtı, burgu yol + âlem) V7'de yapıldı.
 - Arkadaş sürümü hazır (V6-H): her yeni sürümde `python3 scripts/mk_app.py` + push yeter, APK ve site kendiliğinden güncellenir. Mağazalara (Play Store / App Store) çıkmak istenirse: gizli yeni imza anahtarı, AAB, gizlilik politikası; iOS için Apple geliştirici hesabı.
-- Artifact: slug `e822a34b-388e-45d0-a4d5-f3c0e2bfbfa7`, herkese açık (yayınlarken `shared_live: "public"`, `artifact_title: "Pixrun"`); son yayın V7-D (sürüm 1797000946-ad35, 2026-12-11). Önceki hesaba ait; yeni hesaptan yayınlanamaz (bkz. "Yeni ortamda ilk iş").
+- Artifact: slug `e822a34b-388e-45d0-a4d5-f3c0e2bfbfa7`, herkese açık (yayınlarken `shared_live: "public"`, `artifact_title: "Pixrun"`); son yayın V8-A (sürüm 1797013229-572e, 2026-12-11). Önceki hesaba ait; yeni hesaptan yayınlanamaz (bkz. "Yeni ortamda ilk iş").
 
 ## Önceki durum (V5-1)
 
