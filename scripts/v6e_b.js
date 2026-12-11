@@ -18,7 +18,7 @@ Object.assign(OBK, {
   ck_pend: { t: 'high', h0: 1.15, h1: 2.6, d: 0.9, hw: 1.15, nofit: true },
   ck_rollgear: { t: 'low', h1: 1.0, d: 1.0, hw: 1.15, nofit: true },
   ck_sweepvis: { t: 'deco', h1: 0, d: 0.8, hw: 0, nofit: true }, ck_sweephv: { t: 'deco', h1: 0, d: 0.8, hw: 0, nofit: true },
-  ck_sweep: { t: 'low', h1: 0.6, d: 0.7, hw: 1.15, nofit: true }, ck_sweeph: { t: 'high', h0: 1.15, h1: 2.0, d: 0.7, hw: 1.15, nofit: true }
+  ck_sweep: { t: 'low', h1: 0.85, d: 0.7, hw: 1.15, nofit: true }, ck_sweeph: { t: 'high', h0: 1.15, h1: 2.1, d: 0.7, hw: 1.15, nofit: true }
 });
 TRAP_NONE.add('ck_sweep'); TRAP_NONE.add('ck_sweeph');
 Object.assign(TRAP_HINT, {
@@ -51,9 +51,13 @@ TRAP_OBJ.sw_geyser = () => {
   const col = new THREE.Group();
   col.add(makeModel(cached('sw_geyserC', () => {
     const m = new MB();
-    for (let i = 0; i < 8; i++) { const y = 0.3 + i * 0.55, r = 0.5 - i * 0.025 + Math.sin(i * 1.7) * 0.05; m.cyl(12, i & 1 ? SW.slime : shade(SW.slime, 0.78), Math.sin(i * 2.3) * 0.06, y, Math.cos(i * 1.9) * 0.06, r, 0.62, 0, i * 0.4, 0); }
-    for (let k = 0; k < 9; k++) { const a = k * 2.4; m.sph(k % 3 ? SW.slime : SW.mud, Math.cos(a) * 0.45, 4.35 + hash(k + 40) * 0.4, Math.sin(a) * 0.45, 0.24, 0.2, 0.24); }
-    m.sph(shade(SW.slime, 1.1), 0, 4.55, 0, 0.42, 0.34, 0.42);
+    const R = (y) => 0.5 - y * 0.035 + Math.sin(y * 2.1) * 0.035, W = (y) => Math.sin(y * 1.3) * 0.07;
+    for (let i = 0; i < 12; i++) { const y = 0.22 + i * 0.36; m.cyl(12, [SW.slime, shade(SW.slime, 0.94), shade(SW.slime, 1.05)][i % 3], W(y), y, W(y + 1) * 0.8, R(y), 0.44, W(y + 2) * 0.6, i * 0.5, -W(y) * 0.8); }
+    for (let k = 0; k < 18; k++) { const a = k * 2.05, y = 0.3 + k * 0.23, r = R(y) * 0.92; m.sph(k % 4 ? shade(SW.slime, 0.97 + hash(k + 60) * 0.1) : shade(SW.slime, 0.84), W(y) + Math.cos(a) * r, y, Math.sin(a) * r, 0.15 + hash(k + 61) * 0.09, 0.22 + hash(k + 62) * 0.14, 0.15 + hash(k + 63) * 0.08); }
+    for (let k = 0; k < 6; k++) { const a = k * 1.1 + 0.4, r = R(1) + 0.01; m.box(k & 1 ? SW.mud : SW.mud2, Math.cos(a) * r, 0.9 + hash(k + 70) * 1.8, Math.sin(a) * r, 0.07, 0.5 + hash(k + 71) * 0.7, 0.05, 0, -a, 0); }   // mud streaks carried up
+    for (let k = 0; k < 11; k++) { const a = k * 2.4; m.sph(k % 3 ? SW.slime : SW.mud, Math.cos(a) * 0.48, 4.3 + hash(k + 40) * 0.42, Math.sin(a) * 0.48, 0.24, 0.2, 0.24); }
+    for (let k = 0; k < 8; k++) { const a = k / 8 * PI * 2 + 0.3; m.sph(shade(SW.slime, 0.9), Math.cos(a) * 0.78, 4.0 - hash(k + 50) * 0.5, Math.sin(a) * 0.78, 0.1, 0.16, 0.1); }   // the crown spilling over
+    m.sph(shade(SW.slime, 1.1), 0, 4.55, 0, 0.44, 0.36, 0.44);
     for (let k = 0; k < 10; k++) { const a = k / 10 * PI * 2; m.glow(G.box, shade(SW.toxic, 0.55), Math.cos(a) * 0.47, 0.6 + (k % 5) * 0.7, Math.sin(a) * 0.47, 0.06, 0.5, 0.06, 0, -a, 0); }
     return m.done();
   }), true, MAT.vcOb));
@@ -129,10 +133,15 @@ TRAP_OBJ.ck_piston = () => {
   const ham = new THREE.Group();
   ham.add(makeModel(cached('ck_hammer', () => {
     const m = new MB();
-    m.box(CK.iron, 0, 0.55, 0, 2.2, 0.9, 1.1).box(CK.iron2, 0, 0.16, 0, 2.26, 0.14, 1.16).box(CK.brass, 0, 0.78, 0, 2.24, 0.12, 1.14);
-    for (let k = 0; k < 6; k++) for (const z of [-0.56, 0.56]) m.sph(CK.brass2, -0.9 + k * 0.36, 0.55, z, 0.04, 0.04, 0.02);
-    m.cyl(8, CK.iron2, 0, 2.6, 0, 0.12, 3.2).cyl(8, CK.brass2, 0, 1.08, 0, 0.22, 0.12);
-    m.box(0xffd27a, 0, 0.55, 0.555, 1.0, 0.05, 0.01).box(0x1a181e, 0, 0.55, 0.56, 0.9, 0.02, 0.01);   // a warning stripe
+    m.box(CK.iron, 0, 1.25, 0, 2.2, 2.2, 1.1).box(CK.iron2, 0, 0.12, 0, 2.26, 0.14, 1.16);
+    m.box(CK.brass, 0, 2.3, 0, 2.26, 0.14, 1.16).box(CK.brass2, 0, 0.5, 0, 2.24, 0.08, 1.14).box(CK.brass2, 0, 1.95, 0, 2.24, 0.06, 1.14);
+    for (const s of [-1, 1]) m.box(CK.iron2, s * 1.04, 1.25, 0, 0.1, 2.0, 1.14);   // corner straps
+    for (let k = 0; k < 6; k++) for (const z of [-0.56, 0.56]) { m.sph(CK.brass2, -0.9 + k * 0.36, 2.3, z, 0.045, 0.045, 0.025).sph(CK.brass2, -0.9 + k * 0.36, 0.5, z, 0.04, 0.04, 0.02); }
+    m.cyl(16, CK.brass2, 0, 1.25, 0.56, 0.5, 0.05, PI / 2, 0, 0).cyl(16, CK.brass, 0, 1.25, 0.585, 0.4, 0.04, PI / 2, 0, 0).cyl(12, CK.iron2, 0, 1.25, 0.6, 0.14, 0.04, PI / 2, 0, 0);   // a gear boss
+    for (let k = 0; k < 10; k++) { const a = k / 10 * PI * 2; m.box(CK.brass2, Math.cos(a) * 0.55, 1.25 + Math.sin(a) * 0.55, 0.56, 0.12, 0.12, 0.05, 0, 0, a); }
+    for (let k = 0; k < 4; k++) m.box(CK.brass2, 0, 1.25, 0.6, 0.62, 0.05, 0.02, 0, 0, k * PI / 4);
+    for (let k = 0; k < 5; k++) m.box(0x24222a, -0.85 + hash(k + 910) * 1.7, 0.25 + hash(k + 911) * 1.9, 0.552, 0.1 + hash(k) * 0.12, 0.06, 0.01);   // dents and soot
+    m.cyl(8, CK.iron2, 0, 3.95, 0, 0.13, 3.2).cyl(8, CK.brass2, 0, 2.45, 0, 0.24, 0.14).cyl(8, CK.brass2, 0, 3.4, 0, 0.17, 0.06);
     return m.done();
   }), true, MAT.vcOb));
   g.add(ham); g.userData.ham = ham; return g;
@@ -153,14 +162,16 @@ TRAP_OBJ.ck_pend = () => {
   return g;
 };
 function buildClockBob() {
-  const m = new MB(), Y = -1.65;
-  m.box(CK.brass2, 0, -0.62, 0, 0.07, 1.24, 0.05).box(CK.brass, 0, -0.62, 0.03, 0.03, 1.16, 0.01);
-  m.cyl(24, CK.bronze, 0, Y, 0, 0.5, 0.1, PI / 2, 0, 0).cyl(24, CK.brass, 0, Y, 0, 0.46, 0.16, PI / 2, 0, 0);
-  m.cyl(24, CK.face, 0, Y, 0.085, 0.36, 0.02, PI / 2, 0, 0);
-  for (let k = 0; k < 12; k++) { const a = k / 12 * PI * 2; m.box(0x2a2420, Math.sin(a) * 0.3, Y + Math.cos(a) * 0.3, 0.1, k % 3 ? 0.025 : 0.045, k % 3 ? 0.05 : 0.09, 0.01, 0, 0, -a); }
-  m.box(0x2a2420, 0.05, Y + 0.07, 0.105, 0.03, 0.17, 0.01, 0, 0, -0.6).box(0x2a2420, -0.08, Y - 0.04, 0.105, 0.026, 0.22, 0.01, 0, 0, 2.1);
-  m.cyl(12, CK.brass2, 0, Y, 0.11, 0.045, 0.02, PI / 2, 0, 0);
-  m.cyl(24, CK.brass2, 0, Y, -0.085, 0.34, 0.02, PI / 2, 0, 0);
+  const m = new MB(), Y = -1.55, top = -0.05, bot = Y + 0.45, len = top - bot, mid = (top + bot) / 2;   // bob bottom at SWING_Y + Y - 0.62 = 1.18 m
+  for (const s of [-1, 1]) m.box(CK.brass2, s * 0.15, mid, 0, 0.06, len, 0.06).box(CK.iron2, s * 0.06, mid, 0, 0.04, len, 0.04);   // gridiron: brass and steel bars
+  for (const y of [top - 0.08, mid, bot + 0.06]) m.box(CK.brass, 0, y, 0, 0.42, 0.07, 0.1).sph(CK.brass2, -0.15, y, 0.05, 0.03, 0.03, 0.02).sph(CK.brass2, 0.15, y, 0.05, 0.03, 0.03, 0.02);
+  m.cyl(24, CK.bronze, 0, Y, 0, 0.62, 0.14, PI / 2, 0, 0);   // rim
+  m.sph(CK.brass, 0, Y, 0, 0.58, 0.58, 0.2, true);   // the lens
+  m.cyl(24, CK.brass2, 0, Y, 0.075, 0.6, 0.02, PI / 2, 0, 0).cyl(24, CK.brass2, 0, Y, -0.075, 0.6, 0.02, PI / 2, 0, 0);
+  for (let k = 0; k < 16; k++) { const a = k / 16 * PI * 2, r = k & 1 ? 0.32 : 0.4; m.box(shade(CK.brass, 1.12), Math.sin(a) * r * 0.55, Y + Math.cos(a) * r * 0.55, 0.17, 0.035, r, 0.01, 0, 0, -a); }   // sunburst
+  m.cyl(12, CK.bronze, 0, Y, 0.19, 0.11, 0.03, PI / 2, 0, 0);
+  m.glow(G.sph, shade(CK.amber, 0.75), 0, Y, 0.205, 0.07, 0.07, 0.03);
+  for (const s of [-1, 1]) m.box(CK.verd, s * 0.42, Y - 0.3, 0.06, 0.12, 0.05, 0.02, 0, 0, s * 0.7);   // verdigris at the rim
   return m.done();
 }
 
@@ -185,13 +196,18 @@ TRAP_OBJ.ck_rollgear = () => {
 // ---- clock · the hands of a fallen clock face sweep across the road in ticks: jump the minute hand (low), slide under the hour hand ----
 const SWEEP_X = ROAD_HALF + 0.75, SWEEP_L = 9.8;
 function buildSweepHand(high) {   // along +x from the pivot
-  const m = new MB(), y = high ? 1.55 : 0.27, c = high ? CK.brass : CK.iron, c2 = high ? CK.brass2 : CK.iron2;
-  m.box(c, SWEEP_L * 0.45, y, 0, SWEEP_L * 0.8, 0.2, 0.34).box(c2, SWEEP_L * 0.45, y + 0.11, 0, SWEEP_L * 0.78, 0.03, 0.2);
-  m.box(c, SWEEP_L - 0.75, y, 0, 0.9, 0.2, 0.9, 0, PI / 4, 0).box(c2, SWEEP_L - 0.75, y + 0.11, 0, 0.55, 0.03, 0.55, 0, PI / 4, 0);   // the spade tip
-  m.geo(G.ring, c2, SWEEP_L * 0.62, y, 0, 0.28, 0.28, 0.6, PI / 2, 0, 0).geo(G.ring, c2, SWEEP_L * 0.3, y, 0, 0.2, 0.2, 0.6, PI / 2, 0, 0);
-  m.cyl(16, c, 0, y, 0, 0.42, 0.26).cyl(12, CK.brass, 0, y + 0.15, 0, 0.18, 0.08);
-  m.box(c, -0.75, y, 0, 1.2, 0.18, 0.26).cyl(12, c2, -1.35, y, 0, 0.3, 0.22);   // counterweight tail
-  if (high) for (let k = 0; k < 5; k++) m.sph(CK.verd, 1.2 + k * 1.6, y - 0.1, 0.12, 0.12, 0.05, 0.08);   // verdigris drips
+  // low (minute hand): 0.11-0.81 m, under its 0.85 m hitbox; high (hour hand): 1.3-2.1 m, inside 1.15-2.1
+  const m = new MB(), y = high ? 1.7 : 0.46, hh = high ? 0.8 : 0.7, c = high ? CK.bronze : CK.iron, c2 = high ? CK.brass : CK.brass2, cx = SWEEP_L * 0.45, lx = SWEEP_L * 0.8;
+  m.box(c, cx, y, 0, lx, hh - 0.08, 0.2);
+  m.box(c2, cx, y + hh / 2 - 0.03, 0, lx + 0.02, 0.07, 0.28).box(c2, cx, y - hh / 2 + 0.03, 0, lx + 0.02, 0.07, 0.28);   // brass edges
+  for (const z of [-0.105, 0.105]) for (let k = 0; k < 7; k++) m.geo(G.ring, c2, 0.9 + k * 1.15, y, z, hh * 0.3, hh * 0.3, 0.5);   // pierced rings along both faces
+  m.glow(G.box, shade(CK.amber, high ? 0.62 : 0.55), cx, y + hh / 2 - 0.09, 0.104, lx - 0.1, 0.035, 0.01);
+  m.glow(G.box, shade(CK.amber, high ? 0.62 : 0.55), cx, y + hh / 2 - 0.09, -0.104, lx - 0.1, 0.035, 0.01);
+  const sp = high ? 0.66 : 0.56, tx = SWEEP_L - 0.7;   // the spade, standing up
+  m.box(c2, tx, y, 0, sp, sp, 0.24, 0, 0, PI / 4).box(c, tx, y, 0, sp * 0.62, sp * 0.62, 0.27, 0, 0, PI / 4).geo(G.ring, c2, tx - sp * 0.85, y, 0, hh * 0.38, hh * 0.38, 0.8);
+  m.cyl(16, c2, 0, y, 0, 0.44, hh + 0.04).cyl(12, CK.iron2, 0, y + hh / 2 + 0.06, 0, 0.2, 0.1).cyl(8, c2, 0, y + hh / 2 + 0.13, 0, 0.08, 0.06);   // hub
+  m.box(c, -0.75, y, 0, 1.2, hh - 0.1, 0.24).box(c2, -0.75, y + hh / 2 - 0.06, 0, 1.22, 0.05, 0.28).cyl(12, c2, -1.4, y, 0, 0.3, hh - 0.04);   // counterweight tail
+  if (high) for (let k = 0; k < 5; k++) m.sph(CK.verd, 1.2 + k * 1.6, y - hh / 2 - 0.02, 0.12, 0.12, 0.06, 0.08);   // verdigris drips
   return m.done();
 }
 function makeSweep(high) {
@@ -255,7 +271,7 @@ function swingBob(o, key, build) {
 }
 function sweepAn(o, a, dt) {
   const U = o.obj.userData, t = o.tr, n = 6;
-  if (!t.init) { t.init = true; t.k = -1; t.t = 0; t.A0 = Math.max(66, (speed || 14) * 2.8); t.A1 = Math.max(18, (speed || 14) * 0.8); }
+  if (!t.init) { t.init = true; t.k = -1; t.t = 0; t.A0 = Math.max(70, (speed || 14) * 3.0); t.A1 = Math.max(26, (speed || 14) * 1.1); }
   const p = clamp((t.A0 - a) / (t.A0 - t.A1), 0, 1), k = Math.min(n, Math.floor(p * n + 1e-6));
   if (k !== t.k) { if (t.k >= 0 && a < 95 && a > 0) sfx(k >= n ? 'gong' : 'tick'); if (k >= n && t.k >= 0 && a > 0) { addShake(1.2); sparks(0, 0.3, (o.z1 + o.z2) / 2, 14, [CK.brass, 0xffe0a0, 0xffffff], 3, 0.4, 0.06, 1); } t.k = k; t.t = 0; }
   t.t += dt;
@@ -290,10 +306,10 @@ Object.assign(TRAP_AN, {
     const U = o.obj.userData, t = o.tr, x = laneX(o.lane), zc = (o.z1 + o.z2) / 2;
     if (!t.init) { t.init = true; t.last = 1; t.A = Math.max(34, (speed || 14) * 1.45); }
     let h;
-    if (a <= t.A) h = a < -4 ? clamp((-4 - a) / 8, 0, 1) * 2.4 : 0;
+    if (a <= t.A) h = a < -4 ? clamp((-4 - a) / 8, 0, 1) * 1.7 : 0;
     else {
       const q = 1 - (((a - t.A) / 9) % 1);   // one stroke per 9 m of approach: a slow lift, a fast slam, a short rest
-      h = q < 0.62 ? 2.4 * smooth(q / 0.62) : q < 0.8 ? 2.4 * (1 - ((q - 0.62) / 0.18) ** 2) : 0;
+      h = q < 0.62 ? 1.7 * smooth(q / 0.62) : q < 0.8 ? 1.7 * (1 - ((q - 0.62) / 0.18) ** 2) : 0;
     }
     if (h <= 0.001 && t.last > 0.001 && a > -2) {
       if (a < 95) sfx('piston');

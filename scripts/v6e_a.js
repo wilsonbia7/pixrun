@@ -11,9 +11,9 @@
    The plan is a pure function of the distance (world index → plan), so the forest's ground zones follow it too: the roof line runs
    over the plank bridge, the trap pass through the ruins, the breather through the ford. */
 const SEC_PLANS = [
-  [['warm', 150], ['rhythm', 330], ['yard', 300], ['trap', 300], ['rest', 110], ['rhythm', 300], ['trap', 320], ['yard', 320], ['rest', 110], ['rhythm', 250], ['trap', 250]],
-  [['warm', 150], ['trap', 260], ['rhythm', 300], ['yard', 340], ['rest', 110], ['trap', 320], ['rhythm', 300], ['rest', 110], ['yard', 300], ['trap', 300], ['rhythm', 200]],
-  [['warm', 150], ['rhythm', 280], ['trap', 300], ['rest', 110], ['yard', 360], ['rhythm', 300], ['trap', 320], ['rest', 110], ['yard', 300], ['trap', 260], ['rhythm', 250]]
+  [['warm', 150], ['rhythm', 300], ['yard', 380], ['trap', 280], ['rest', 110], ['rhythm', 300], ['trap', 280], ['yard', 380], ['rest', 110], ['rhythm', 250], ['trap', 250]],
+  [['warm', 150], ['trap', 240], ['rhythm', 300], ['yard', 400], ['rest', 110], ['trap', 280], ['rhythm', 280], ['rest', 110], ['yard', 380], ['trap', 280], ['rhythm', 200]],
+  [['warm', 150], ['rhythm', 280], ['trap', 280], ['rest', 110], ['yard', 400], ['rhythm', 280], ['trap', 300], ['rest', 110], ['yard', 380], ['trap', 240], ['rhythm', 240]]
 ];
 const SEC_NAME = {
   rhythm: ['AV YOLU', 'KÜTÜK YOLU', 'DİŞLİ YOLU', 'IŞIK YOLU'],
@@ -105,12 +105,25 @@ const BIOME_TRAPS = {
   ]
 };
 const TRAP_BY_TIER = {};
-for (const th in BIOME_TRAPS) { TRAP_BY_TIER[th] = [[], [], [], []]; for (const p of BIOME_TRAPS[th]) TRAP_BY_TIER[th][p[0]].push(p.slice(1)); }
+for (const th in BIOME_TRAPS) { TRAP_BY_TIER[th] = [[], [], [], []]; for (const p of BIOME_TRAPS[th]) { const r = p.slice(1); while (r.length > 3 && r[r.length - 1] === '...' && r[r.length - 2] === '...') r.pop(); TRAP_BY_TIER[th][p[0]].push(r); } }
 function pickTrap(th, tier) {
   if (th === 0) return pickForest(tier);
   const L = TRAP_BY_TIER[th]; let t = tier; if (tier > 0 && chance(0.35)) t = rndi(0, tier - 1);
-  for (; t >= 0; t--) if (L[t].length) return pick(L[t]);
+  for (; t >= 0; t--) if (L[t].length) { const p = pick(L[t]); return tier >= 1 && chance(0.75) ? trainFrame(p) || p : p; }
   return null;
+}
+// a set piece framed by a train: an edge lane the pattern never uses carries a train beside it (never with whole-row traps, rollers or
+// a swinging trap in the middle lane, and every row keeps a lane that is not a wall); at most 7 rows, so the train stays within the prewarmed lengths
+const WALLISH = 'GBX';
+function trainFrame(p) {
+  if (p.length < 4 || p.some((r) => /[WwO]/.test(r) || r[1] === 'Y')) return null;   // rollers come in from the side, a gallows next to it would touch the train
+  const free = [0, 2].filter((l) => p.every((r) => r[l] === '.' || r[l] === 'c'));
+  if (!free.length) return null;
+  const l = pick(free), a = 1, b = Math.min(p.length - 1, a + 7);
+  if (b - a < 2) return null;
+  const out = p.map((r, i) => (i >= a && i < b ? r.slice(0, l) + 'B' + r.slice(l + 1) : r));
+  for (const r of out) if ([0, 1, 2].every((k) => WALLISH.includes(r[k]))) return null;
+  return out;
 }
 // breathers: coin lines and snakes, crate alleys (roll into them for gold), bounce chains
 const REST_PATS = [
@@ -122,10 +135,39 @@ const REST_PATS = [
 ];
 function restPattern(tier) { return tier >= 1 && chance(0.3) && CHAIN_PATS.length ? pick(CHAIN_PATS) : pick(REST_PATS); }
 
+/* train runs (the 'trains' motif): two lanes carry trains, the third is the runner's; one obstacle to jump or slide per stretch in the
+   free lane, then the train beside it ends a beat early and the runner steps over (always to an adjacent lane, never across a train).
+   Stretches are two beats long so a train stays within the prewarmed block lengths; a train that carries on into the next stretch
+   leaves a two-row gap, a new one starts a row late, so the step over always has a beat and a row */
+function rhyStart() { return SP.rhyAt != null && Math.abs(SP.rhyAt - SP.cursor) < 0.5 ? SP.rhyF : rndi(-1, 1); }
+function genTrains(tier, th, nBeats) {
+  const B = tier >= 2 ? 3 : 4, n = Math.max(2, nBeats) * B, g = Array.from({ length: n }, () => ['.', '.', '.']);
+  const freeObs = () => { const u = Math.random(); return tier >= 1 && th >= 1 && u < 0.18 ? 'Y' : u < 0.6 ? 'L' : 'H'; };
+  let f = rhyStart(), r = 0, prevTrain = [false, false, false];
+  while (r < n) {
+    const len = 2 * B;
+    if (r + len > n) { for (let k = r; k < n; k++) g[k][f + 1] = 'c'; break; }
+    let nf = f + (chance(0.5) ? -1 : 1); if (nf < -1 || nf > 1) nf = 2 * f - nf;
+    const now = [false, false, false];
+    for (const l of [-1, 0, 1]) {
+      if (l === f) continue;
+      const s0 = prevTrain[l + 1] ? 2 : 1, end = l === nf ? len - B : len;
+      if (end - s0 < 2) continue;   // never a one-row stub of a train (it reads as a gap you could take)
+      for (let k = s0; k < end; k++) g[r + k][l + 1] = 'B';
+      now[l + 1] = l !== nf;
+    }
+    for (let k = 0; k < len; k++) g[r + k][f + 1] = k === B - 1 ? freeObs() : 'c';
+    for (let k = len - B; k < len; k++) if (g[r + k][nf + 1] === '.') g[r + k][nf + 1] = k === len - 1 ? 'c' : '.';
+    prevTrain = now; f = nf; r += len;
+  }
+  const out = g.map((x) => x.join('')); out.B = B; out.endF = f; return out;
+}
+
 /* rhythm chunks: a beat row every B rows; the free lane drifts by one lane at most per beat; coins run along the free lane */
 function genRhythm(tier, th, motif, nBeats) {
+  if (tier >= 1 && (motif === 'trains' || (motif === 'mixed' && chance(0.5)))) return genTrains(tier, th, nBeats);
   const B = tier >= 2 ? 3 : tier === 1 ? 4 : 5, out = [];
-  let open = rndi(-1, 1), lastFull = -3;
+  let open = rhyStart(), lastFull = -3;
   const block = () => {
     const u = Math.random();
     if (tier >= 2 && th >= 1 && u < 0.14) return 'G';
@@ -150,12 +192,12 @@ function genRhythm(tier, th, motif, nBeats) {
     for (let k = 1; k < B; k++) { const g = ['.', '.', '.']; if (k >= 1) g[open + 1] = 'c'; out.push(g.join('')); }
     out.push(row.join(''));
   }
-  out.B = B;
+  out.B = B; out.endF = open;
   return out;
 }
 
 /* ---- the spawner, section by section ---- */
-const SEC_GAP = { warm: 1.05, rhythm: 0.5, yard: 0.45, trap: 0.8, rest: 0.85, final: 0.62 };
+const SEC_GAP = { warm: 0.95, rhythm: 0.5, yard: 0.45, trap: 0.66, rest: 0.85, final: 0.6 };
 function secKinds(th) {
   const two = (l) => { const a = pick(l); let b = pick(l); for (let i = 0; i < 4 && b === a; i++) b = pick(l); return [a, b]; };
   return { low: two(OB_KINDS.low[th]), high: two(OB_KINDS.high[th]), small: two(OB_KINDS.small[th]) };
@@ -169,7 +211,7 @@ function secEnter(z0, th, tier) {
   const s = secAt(z0), key = s.w * 64 + s.i;
   if (SP.secKey !== key || !SP.sec) {
     SP.secKey = key; s.th = th;
-    s.motif = tier === 0 ? 'slalom' : pick(tier >= 2 ? ['slalom', 'gates', 'hurdle', 'mixed', 'gates'] : ['slalom', 'gates', 'mixed']);
+    s.motif = tier === 0 ? 'slalom' : pick(tier >= 2 ? ['slalom', 'gates', 'hurdle', 'mixed', 'trains', 'trains', 'trains', 'trains'] : ['slalom', 'gates', 'mixed', 'trains', 'trains', 'trains']);
     s.kinds = secKinds(th);
     if (s.t === 'rest') SP.nextPU = Math.min(SP.nextPU, z0 + 8);
     if (s.t !== 'warm' && z0 < s.a + 60 && !TG.on && STATE === 'run') secSign(s, th, Math.max(z0 - 3, dist + 40));
@@ -182,9 +224,16 @@ function secPattern(sec, tier, th, room, RR) {
     case 'warm': return pickNon(Math.min(tier, 1));
     case 'rhythm': { const B = tier >= 2 ? 3 : tier === 1 ? 4 : 5, n = Math.floor(room / RR / B); return n >= 3 ? genRhythm(tier, th, sec.motif, Math.min(8, n)) : pickNon(tier); }
     case 'yard': return YARD_BY_TIER[tier].length && chance(0.65) ? pick(YARD_BY_TIER[tier]) : pickNon(tier);
-    case 'trap': return pickTrap(th, tier) || pickNon(tier);
+    case 'trap': {   // set piece, train link, set piece …: between two set pieces a single train stretch instead of bare road
+      if (SP.trapLink && tier >= 1 && room > RR * 8) { const c = genTrains(tier, th, 2); delete c.B; c.link = true; return c; }
+      return pickTrap(th, tier) || pickNon(tier);
+    }
     case 'rest': return restPattern(tier);
-    default: return chance(0.5) ? pickTrap(th, tier) || pickNon(tier) : pickNon(tier);
+    default: {   // the final stretch: train runs, set pieces and the classic patterns, mixed
+      const B = tier >= 2 ? 3 : 4, n = Math.floor(room / RR / B), u = Math.random();
+      if (tier >= 1 && n >= 4 && u < 0.4) return genTrains(tier, th, Math.min(6, n));
+      return u < 0.7 ? pickTrap(th, tier) || pickNon(tier) : pickNon(tier);
+    }
   }
 }
 function spawnAll() {
@@ -201,7 +250,9 @@ function spawnAll() {
       const y = genYard(tier, Math.min(rndi(32, 52), Math.floor((nb - 40 - z0) / RR)));
       if (y && !conflicts(y, z0, false)) { rows = y; SP.lastYard = z0 + y.length * RR; }
     }
-    if (!rows) for (let t = 0; t < 12; t++) { const c = secPattern(sec, tier, th, room, RR); if (!c) continue; const m = chance(0.5); if (!conflicts(c, z0, m)) { rows = c; mirror = m; break; } }
+    if (!rows) for (let t = 0; t < 12; t++) { const c = secPattern(sec, tier, th, room, RR); if (!c) continue; const m = c.B ? false : chance(0.5); if (!conflicts(c, z0, m)) { rows = c; mirror = m; break; } }
+    // a rhythm chunk only runs straight on into another rhythm chunk (its free lane carries over); anything else waits 0.75 s
+    if (rows && !rows.B && SP.rhyEnd != null && z0 - SP.rhyEnd < (speed || 14) * 0.75) { SP.cursor = SP.rhyEnd + (speed || 14) * 0.75; SP.rhyEnd = null; SP.rhyAt = null; continue; }
     const len = rows ? rows.length * RR : 24;
     const wz = nebWarpAt(z0, len);
     if (wz) { placeWarp(wz); if (wz - 12 - z0 > 6) coinLine(z0 + 2, Math.min(18, wz - 12 - z0)); SP.cursor = wz + 26; continue; }
@@ -210,6 +261,7 @@ function spawnAll() {
     SP.secPlace = sec;
     placePattern(rows, z0, mirror);
     SP.secPlace = null;
+    if (sec.t === 'trap') SP.trapLink = !rows.link && chance(0.75);
     if (sec.t !== 'rhythm') advAfterPattern(z0 + len);
     const v = speed || 14, gz0 = z0 + len;
     const gap = rows.B ? (gz0 + RR * rows.B < sec.b ? 0 : 2 * RR) : Math.max(8, v * SEC_GAP[sec.t] * (tier >= 2 ? 0.92 : 1)) + rnd(0, 3);
@@ -220,6 +272,8 @@ function spawnAll() {
       SP.nextPU = gz + speedFor(gz) * rnd(24, 32);
     } else if (chance(sec.t === 'rest' ? 0.8 : 0.38) && gap > 8) coinLine(gz + 2, gap - 4);
     SP.cursor = Math.max(gz + gap, SP.minNext || 0);
+    if (rows.endF != null) { SP.rhyF = rows.endF; SP.rhyAt = gz + gap; } else SP.rhyAt = null;
+    SP.rhyEnd = rows.B ? gz : null;
   }
 }
 // a pattern placed inside a section uses that section's small palette of kinds, so a stretch reads as one place (the forest's ground
@@ -237,4 +291,14 @@ function placePattern(rows, z0, mirror) {
     if (side[r] == null) side[r] = chance(0.5) ? -1 : 1;
     v6Trap(ch, lane, zc, th, side[r]);
   }
+}
+
+// the section's name, once, as the runner actually enters it (the roadside sign carries it too); not during the giant's chase
+function trapHints2() {
+  trapHints2__v6();
+  if (STATE !== 'run' || PL.dead) return;
+  const s = secAt(dist), key = s.w * 64 + s.i;
+  if (SP.secShown === key) return;
+  const first = SP.secShown == null; SP.secShown = key;
+  if (!first && !TG.on && s.t !== 'warm' && dist - s.a < 30) floatText(SEC_NAME[s.t][themeAt(dist)], W / 2, H * 0.22, 0.85, 1.7);
 }

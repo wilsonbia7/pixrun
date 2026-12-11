@@ -54,11 +54,22 @@ V5-1 snapshot: work/index.v5_1.html
 - V6-D DONE: bot seeds 1-2 to 12500 m: 0 hits (all 0); draws swamp 242 / clock 188 / forest 282; menu load +0.7 s in swiftshader, heap +25-45 MB
 - final sheet: pixrun/shots/v6d_final/v6d_dunyalar.png
 
-## V6-E in progress (build/v6e) — stopped here, pushed for handoff
-- modules: scripts/v6e_a.js (SEC_PLANS/secAt, zoneAt/zonePart tied to sections, genRhythm, BIOME_TRAPS, REST_PATS, spawnAll, placePattern wrapper),
-  scripts/v6e_b.js (SFX geyser/bubble/tick/piston/gong, OBK + TRAP_OBJ + TRAP_AN for sw_geyser, sw_cauldron, sw_drift, ck_piston, ck_pend,
-  ck_rollgear, ck_sweepvis/ck_sweephv (+ ck_sweep/ck_sweeph per-lane hitboxes), themed collapse COLT/collapseObjT, section signs makeSecSign)
-- scripts/mk_p24.py: retires spawnAll/placePattern/addCollapse/colUpdate/zoneAt/zonePart/makeProp to __v6, injects v6e_a+b, resets SP.sec*, prewarm
-- errs: clean. bot seeds 1-2 to 12500 m: 0 hits. density seed 1: WORSE (43-96% empty vs 28-57% in V6-D) → retune (see DEVIR_NOTU)
-- trap shots taken, not reviewed: scripts/v6eshots.js <build> <out> [prefix]
-- repo root index.html = V6-D release build; work/index.html = V6-E WIP
+## V6-E done (build/v6e)
+- modules: scripts/v6e_a.js (SEC_PLANS/secAt, zoneAt/zonePart tied to sections, genRhythm + genTrains, rhyStart free-lane carry, BIOME_TRAPS
+  (+ trainFrame), REST_PATS, spawnAll, placePattern wrapper, trapHints2 wrapper = section name toast), scripts/v6e_b.js (SFX, OBK, TRAP_OBJ,
+  TRAP_AN for sw_geyser, sw_cauldron, sw_drift, ck_piston, ck_pend, ck_rollgear, ck_sweepvis/ck_sweephv + ck_sweep/ck_sweeph hitboxes,
+  themed collapse COLT/collapseObjT, section signs makeSecSign)
+- scripts/mk_p24.py: retires spawnAll/placePattern/addCollapse/colUpdate/zoneAt/zonePart/makeProp/trapHints2 to __v6, injects v6e_a+b,
+  resets SP.sec*/rhyAt/rhyEnd/secShown/trapLink, prewarm
+- trap visuals (reviewed): piston hammer head 2.3 m (locked-down lane reads as a wall, lift 1.7), clock pendulum = gridiron rod + 0.62 m
+  lens bob (bottom 1.18 m), sweep hands tall blades with brass edges + amber glow line + standing spade (low 0.11-0.81 m, h1 0.85; high
+  1.3-2.1 m, h1 2.1), ticks finish at max(26, 1.1 v); geyser column organic (lumps, mud streaks, spilling crown)
+- density: 'trains' motif (two lanes carry trains, free lane has one jump/slide per 2-beat stretch, step over to an adjacent lane only, no
+  1-row stubs, trains <= 7 rows = prewarmed lengths), 'mixed' = 50 % trains per chunk; trap sections alternate set piece / train link;
+  trainFrame puts a train in an unused edge lane beside a set piece; yards ~25 % longer; trap tails trimmed; SEC_GAP lower
+- fairness rules: free lane carries over between rhythm chunks (rhyStart); a non-rhythm pattern after a rhythm chunk waits 0.75 s (seed 6 hit)
+- numbers (density2.js / trains in scratch): empty 62-63 % (V6-D 53 %), event gap median ~0.6 s (V6-D 1.1 s), single obstacles 35/km
+  (V6-D 26), train metres 363-381/km (V6-D 550); trap sections p80 gap 1.2-1.3 s
+- bot seeds 1-12 to 12500 m: 0 hits. errs clean. section name toast at H*0.22 checked against hints (no overlap)
+- shots: scripts/v6eshots.js (traps), scripts/v6esec.js (trains + signs); sheet docs/ekran/v6e_tuzaklar.png
+- repo root index.html = V6-E release build
