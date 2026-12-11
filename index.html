@@ -723,7 +723,7 @@ function boardCanvas(lines, style) {
   lines.forEach((l, i) => drawText(l, w / 2, 5 + i * lh, style === 'neon' ? (i ? 12 : 11) : S[3], 1, 'center', style === 'wood' || style === 'brass' ? 8 : -1, g));
   return c;
 }
-function gateCanvas(name) {
+function gateCanvas__v6g(name) {
   const w = 208, h = 40;   // the longest world name (KRİSTAL KANYON, 166 px at scale 2) fits between the hazard stripes
   const [c, g] = makeCanvas(w, h);
   g.fillStyle = '#1b1427'; g.fillRect(0, 0, w, h);
@@ -800,7 +800,7 @@ function rgbaCanvas(w, h, fn) {
   return c;
 }
 /* Saturn: back half of the rings behind the globe, front half across it, Cassini division, ring shadow on the globe, globe shadow on the rings */
-function planetCanvas() {
+function planetCanvas__v6() {
   const w = 512, h = 320, cx = 256, cy = 160, R0 = 66, tilt = -0.2, inc = 0.3;
   const ct = Math.cos(tilt), st = Math.sin(tilt);
   const rings = [[1.24, 1.52, [196, 168, 132], 0.45], [1.52, 1.95, [250, 228, 178], 0.97], [1.95, 2.03, null, 0], [2.03, 2.27, [232, 204, 156], 0.85]];
@@ -2829,7 +2829,7 @@ function resetSpawner(z0) {
   for (const p of PUS) poolPut(p.obj);
   for (const g of GATES) poolPut(g.obj);
   OBS.length = 0; COINS.length = 0; PUS.length = 0; GATES.length = 0;
-  SP.cursor = z0; SP.nextPU = z0 + 240; SP.nextKut = z0 + 600 + Math.random() * 400; SP.lastPU = -1e9; SP.busy = [0, 0, 0]; SP.gates = new Set(); SP.colZ = -1; SP.colOk = false; SP.lastYard = -1e9; SP.secKey = -1; SP.sec = null; SP.secPlace = null; SP.rhyAt = null; SP.secShown = null; SP.trapLink = false; SP.rhyEnd = null; nebResetSpawner(); tgReset(z0);
+  SP.cursor = z0; SP.nextPU = z0 + 240; SP.nextKut = z0 + 600 + Math.random() * 400; SP.lastPU = -1e9; SP.busy = [0, 0, 0]; SP.gates = new Set(); SP.colZ = -1; SP.colOk = false; SP.lastYard = -1e9; SP.secKey = -1; SP.sec = null; SP.secPlace = null; SP.rhyAt = null; SP.secShown = null; SP.trapLink = false; SP.rhyEnd = null; nebResetSpawner(); tgReset(z0); crReset();
 }
 function tierFor(d) { return d < 450 ? 0 : d < 1500 ? 1 : d < 3200 ? 2 : 3; }
 const YARD_BY_TIER = PATS_BY_TIER.map((l) => l.filter((r) => r.some((x) => /[bunqt]/.test(x))));
@@ -2885,7 +2885,7 @@ function blockObj(th, mover, rows, v) {
 function addPU(lane, z, y) {
   if (z - (SP.lastPU ?? -1e9) < speedFor(z) * 18) { for (let i = -1; i <= 1; i++) addCoin(lane, z + i * 1.4, (y || 0) + 0.7); return; }   // too soon after the last one: coins instead
   SP.lastPU = z;
-  let type = themeAt(z) === 3 && Math.random() < 0.18 ? 'shield' : randomPU();   // Shield Cube (49): more frequent in the Nebula
+  let type = randomPU();   // (v6g) the bag decides in every world
   if (z >= (SP.nextKut ?? 1e9)) { SP.nextKut = z + 900 + Math.random() * 500; type = 'kut'; }
   PUS.push({ lane, z, y: y || 0, type, taken: false, obj: poolGet('pu:' + type, () => (type === 'kut' ? kutModel() : puModel(type))) });
 }
@@ -3345,7 +3345,7 @@ function advUpdate(dt) {
         const ahead = o.z1 - dist; let blocked = false;
         for (const q of OBS) if (q !== o && q.lane === o.lane && !q.gone && q.z2 <= o.z1 + 0.01 && o.z1 - q.z2 < Math.max(9, speed * 0.85)) { blocked = true; break; }
         if (ahead > 3 && ahead < 70 && !blocked) { o.z1 -= 2.2 * dt; o.z2 -= 2.2 * dt; o.obj.rotation.x -= dt * 2.2 / 0.48; }
-      } else if (o.kind === 'lasergate') { const u = o.obj.userData; if (!u.gm) u.gm = o.obj.children.find((c) => c.material === MAT.glow); if (u.gm) { const ah = o.z1 - dist; u.gm.visible = ah < 30 || Math.sin(time * 22) > 0.2; } }
+      } else if (o.kind === 'lasergate__v6g') { const u = o.obj.userData; if (!u.gm) u.gm = o.obj.children.find((c) => c.material === MAT.glow); if (u.gm) { const ah = o.z1 - dist; u.gm.visible = ah < 30 || Math.sin(time * 22) > 0.2; } }
     }
   }
   updateMantas(dt);
@@ -3710,20 +3710,20 @@ const NEB_REG = {
   ruins: [
     { id: 'neb_column', no: 21, name: 'Kalıntı Sütunu', at: 'edge' }, { id: 'neb_warp_base', no: 22, name: 'Işınlanma Kapısı Tabanı', at: 'gate' },
     { id: 'neb_totem', no: 23, name: 'Kadim Totem', at: 'edge' }, { id: 'neb_float_relic', no: 24, name: 'Süzülen Kalıntı Kaya', at: 'bg_mid', anim: 'drift' },
-    { id: 'neb_arch', no: 25, name: 'Oymalı Kemer Parçası', at: 'over' }, { id: 'neb_pipe', no: 26, name: 'Terminal Boru Hattı', at: 'edge' },
-    { id: 'neb_glyph', no: 27, name: 'Glif Taşı', at: 'edge' }, { id: 'neb_sentry', no: 28, name: 'Süzülen Gözcü Küre', at: 'air' },
-    { id: 'neb_pedestal', no: 29, name: 'Kalıntı Kaidesi', at: 'edge' }, { id: 'neb_font', no: 30, name: 'Enerji Çeşmesi', at: 'edge', anim: 'font' }],
+    { id: 'neb_arch', no: 25, name: 'Oymalı Kemer Parçası', at: 'over' }, { id: 'neb_pipe', no: 26, name: 'Devrik Sütun', at: 'edge' },
+    { id: 'neb_glyph', no: 27, name: 'Glif Taşı', at: 'edge' }, { id: 'neb_sentry', no: 28, name: 'Süzülen Bekçi Kristali', at: 'air' },
+    { id: 'neb_pedestal', no: 29, name: 'Kalıntı Kaidesi', at: 'edge' }, { id: 'neb_font', no: 30, name: 'Işık Pınarı', at: 'edge', anim: 'font' }],
   road_props: [
     { id: 'neb_star_tile', no: 31, name: 'Yıldız Taşı Karosu', at: 'road' }, { id: 'neb_moss_border', no: 32, name: 'Yosunlu Kenar Bordürü', at: 'road' },
-    { id: 'neb_lane_light', no: 33, name: 'Şerit Ayırıcı Işık', at: 'road' }, { id: 'neb_beacon', no: 34, name: 'Yıldız Feneri Dubası', at: 'edge', anim: 'warn' },
+    { id: 'neb_lane_light', no: 33, name: 'Şerit Ayırıcı Işık', at: 'road' }, { id: 'neb_beacon', no: 34, name: 'Taş Kandil', at: 'edge', anim: 'warn' },
     { id: 'neb_dpost', no: 35, name: 'Mesafe Direği', at: 'edge' }, { id: 'neb_curb', no: 36, name: 'Modüler Kaldırım Taşı', at: 'tile' },
-    { id: 'neb_lamp', no: 37, name: 'Röle Lambası', at: 'edge' }, { id: 'sign:3', no: 38, name: 'Uyarı Levhası', at: 'edge' },
-    { id: 'gravvent', no: 39, name: 'Zemin Menfezi', at: 'lane' }, { id: 'neb_fence', no: 40, name: 'Sınır Çiti', at: 'tile' }],
+    { id: 'neb_lamp', no: 37, name: 'Kristal Fener', at: 'edge' }, { id: 'sign:3', no: 38, name: 'Uyarı Levhası', at: 'edge' },
+    { id: 'gravvent', no: 39, name: 'Yel Kuyusu', at: 'lane' }, { id: 'neb_fence', no: 40, name: 'Sınır Çiti', at: 'tile' }],
   interactives: [
-    { id: 'corecrate', no: 41, name: 'Enerji Çekirdeği Sandığı', at: 'lane' }, { id: 'gravramp', no: 42, name: 'Yerçekimi İtme Rampası', at: 'lane' },
-    { id: 'voidpit', no: 43, name: 'Dikenli Çukur Bariyeri', at: 'lane' }, { id: 'laserbar', no: 44, name: 'Lazer Bariyeri', at: 'lane' },
-    { id: 'rollog', no: 45, name: 'Yuvarlanan Kütük', at: 'lane' }, { id: 'magpad', no: 46, name: 'Manyetik İvme Platformu', at: 'lane' },
-    { id: 'springpad', no: 47, name: 'Yaylı Fırlatma Rampası', at: 'lane' }, { id: 'spiketrap', no: 48, name: 'Kristal Diken Tuzağı', at: 'lane' },
+    { id: 'corecrate', no: 41, name: 'Kristal Sandık', at: 'lane' }, { id: 'gravramp', no: 42, name: 'Kristal Damarlı Rampa', at: 'lane' },
+    { id: 'voidpit', no: 43, name: 'Dikenli Çukur Bariyeri', at: 'lane' }, { id: 'laserbar', no: 44, name: 'Kristal Saçak', at: 'lane' },
+    { id: 'rollog', no: 45, name: 'Yuvarlanan Kütük', at: 'lane' }, { id: 'magpad', no: 46, name: 'Kut Taşı', at: 'lane' },
+    { id: 'springpad', no: 47, name: 'Kristal Çiçeği', at: 'lane' }, { id: 'spiketrap', no: 48, name: 'Kristal Diken Tuzağı', at: 'lane' },
     { id: 'shield', no: 49, name: 'Kalkan Küpü', at: 'lane' }, { id: 'warpring', no: 50, name: 'Işınlanma Halkası', at: 'air' }]
 };
 // colour language: hazards orange-red, rewards gold, helpers cyan
@@ -3766,7 +3766,7 @@ function nebColumn(m, x, z, h, broken, seed) {   // ASSET_SLOT: neb_column (21)
   nebVines(m, x, z, 0.6, h * 0.9, 0.4, seed);
 }
 // ASSET_SLOT: one case per decorative object; origin on the ground, front (+Z) faces the runner
-function buildNebProp(name) {
+function buildNebProp__v6g(name) {
   const m = new MB();
   switch (name) {
     case 'neb_canopy1': case 'neb_canopy2': case 'neb_canopy3': {   // ASSET_SLOT: neb_canopy_shroom (1)
@@ -4221,7 +4221,7 @@ function addShards(n, x, y, wz) {
   sparks(x, y, wz, 18, [NB.magenta, NB.cyan, 0xffffff, NB.violet], 4.5, 0.6, 0.1, 2.5);
   floatText('+' + n + ' YILDIZ PARÇASI', W / 2, H * 0.33, 1.15, 1.1);
 }
-function coreShards(o, x, wz) { addShards(Math.random() < 0.25 ? 2 : 1, x, 0.8, wz); floatText('ÇEKİRDEK!', W / 2, H * 0.4, 1.1, 0.8); }
+function coreShards(o, x, wz) { addShards(Math.random() < 0.25 ? 2 : 1, x, 0.8, wz); floatText('KRİSTAL SANDIK!', W / 2, H * 0.4, 1.1, 0.8); }
 
 /* ---------- warp rings (50): collectibles on the high arcs ---------- */
 function makeRing() {
@@ -5492,7 +5492,7 @@ function drawOver() {
   panel(x, y, w, h);
   drawText('YOLCULUK BİTTİ', W / 2, y + 12, 9, 2, 'center', 8);
   drawText(deathReason === 'caught' ? 'GÖLGE SENİ YAKALADI' : deathReason === 'fall' ? 'ÇUKURA DÜŞTÜN!' : 'ÇARPIŞMA!', W / 2, y + 32, 12, 1, 'center', 8);
-  const rows = [['PUAN', fmtInt(score), 7], ['MESAFE', fmtKm(dist), 11], ['JETON', '+' + fmtInt(coinsRun), 9], ...(ex ? [['YILDIZ', '+' + fmtInt(NEB.shardsRun), 16]] : []), ['EN İYİ', fmtInt(SAVE.best), 15]];
+  const rows = [['PUAN', fmtInt(score), 7], ['MESAFE', fmtKm(dist), 11], ['ALTIN', '+' + fmtInt(coinsRun), 9], ...(ex ? [['YILDIZ', '+' + fmtInt(NEB.shardsRun), 16]] : []), ['EN İYİ', fmtInt(SAVE.best), 15]];
   rows.forEach(([k, v, t], i) => { const ry = y + 50 + i * 20; drawText(k, x + 14, ry, 15, 1); drawText(v, x + w - 14, ry - 3, t, 2, 'right', 8); R(ctx, x + 12, ry + 13, w - 24, 1, 18); });
   if (newRecord && Math.floor(time * 4) % 2 === 0) drawText('YENİ REKOR!', W / 2, y + 134 + ex, 9, 2, 'center', 8);
   button('TEKRAR', x + 14, y + 156 + ex, w - 28, 36, 'retry', true);
@@ -5707,7 +5707,7 @@ window.PIXRUN = {
   info: () => ({ dist, speed, score, theme: curTheme, night: NIGHT, nightF, obs: OBS.length, coins: COINS.length, props: PROPS.length, W, H, fps, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }),
   jump(d) {
     if (STATE !== 'run') return;
-    dist = d; resetSpawner(d + 30); resetProps(d - 12); spawnProps(175); lastKm = Math.floor(d / 1000); updateDayNight(); curTheme = themeAt(d); spawnAll();
+    dist = d; resetSpawner(d + 30); resetProps(d - 12); spawnProps(175); lastKm = Math.floor(d / 1000); updateDayNight(); curTheme = themeAt(d); WCARD.th = -1; spawnAll();
   },
   pu: (t) => activatePU(t), god: (on) => { GOD = !!on; },
   place(i, lane) { const p = PATS[i]; if (p) placePattern(p.slice(1), dist + (lane || 25), false); },
@@ -6369,7 +6369,8 @@ function trapHints2__v6() {
     const a = o.z1 - dist, any = o.kind === 'axegate' || o.kind === 'tg_wave';
     if (!(o.kind === 'axegate' ? a < o.tr.lockA - 2 && a > 8 : a < 34 && a > 12)) continue;
     if (!any && Math.abs(laneX(o.lane) - PL.x) > 1.4) continue;
-    o.hinted = true; const n = HINTS.seen[o.kind] || 0; if (n >= 2) continue; HINTS.seen[o.kind] = n + 1;
+    o.hinted = true; if (any) for (const q of OBS) if (q.kind === o.kind && Math.abs(q.z1 - o.z1) < 1) q.hinted = true;
+    const n = HINTS.seen[o.kind] || 0; if (n >= 2) continue; HINTS.seen[o.kind] = n + 1;
     floatText(h, W / 2, H * 0.3, 0.9, 1.2);
   }
 }
@@ -6387,7 +6388,7 @@ function trapUpdate(dt) {
 const TG_S = 1.3, TG = { obj: null, R: null, on: false, side: 1, zA: 0, zB: 0, zF: 0, next: 1e9, ph: 0, st: 0, rel: -16, lastStep: 0, atk: [] };
 const TGC = { skin: 0x9a8868, skinD: 0x7a6a4e, skinL: 0xb09c78, fur: 0x4a3626, furD: 0x34261a, hide: 0x7a5236, hair: 0x1e1612, eye: 0xe8e2d0 };
 function tgPart(key, fn) { return makeModel(cached('tg:' + key, () => { const m = new MB(); fn(m); return m.done(); }), true, MAT.vcOb); }
-function buildTepegoz() {
+function buildTepegoz__v6() {
   const root = new THREE.Group(), R = { root };
   const J = (parent, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
   R.hips = J(root, 0, 3.45, 0);
@@ -6441,10 +6442,10 @@ function tgEnsure() {
   if (TG.R) return;
   TG.R = buildTepegoz(); TG.obj = TG.R.root; TG.obj.scale.setScalar(TG_S); TG.obj.visible = false; scene.add(TG.obj);
 }
-function tgNext(z) { const P = NTH * WORLD_LEN; for (let b = Math.floor(z / P) * P; ; b += P) for (const off of [1000, 2000]) if (b + off > z) return b + off; }
+function tgNext__v6(z) { const P = NTH * WORLD_LEN; for (let b = Math.floor(z / P) * P; ; b += P) for (const off of [1000, 2000]) if (b + off > z) return b + off; }
 function tgReset(z0) { TG.on = false; TG.next = tgNext(z0 + 1); TG.atk = []; if (TG.obj) TG.obj.visible = false; }
 // the spawner hands the giant a stretch of road: an intro, four or five attacks and the fist slam; nothing else spawns there
-function tgPlan(z0, nb) {
+function tgPlan__v6(z0, nb) {
   if (TG.on || z0 < TG.next || themeAt(z0) !== 0) return false;
   const U = Math.max(15, (speed || 14) * 1.0), second = (z0 % (NTH * WORLD_LEN)) > 1700, th = 0;
   const sched = second ? [['rock', 10], ['wave', 13], ['rock', 16], ['wave', 19], ['rock', 22]] : [['rock', 10], ['wave', 13.5], ['rock', 17], ['rock', 20]];
@@ -6537,7 +6538,7 @@ function tgAim(sh, el, tx, ty, tz, k) {   // swing a straight arm from its shoul
   _tq2.setFromUnitVectors(_tdn, _tb); sh.quaternion.slerp(_tq2, k); el.rotation.set(0, 0, 0);
   sh.scale.y = lerp(1, clamp(d / (3.95 * TG_S), 0.8, 1.7), k);
 }
-function tgUpdate(dt) {
+function tgUpdate__v6(dt) {
   if (!TG.on || !TG.R) return;
   const R = TG.R, s = TG.side, d = dist - TG.zA, U = Math.max(15, speed);
   if (dist < TG.zA - 5) { TG.obj.visible = false; return; }
@@ -8624,7 +8625,7 @@ function secEnter(z0, th, tier) {
     s.motif = tier === 0 ? 'slalom' : pick(tier >= 2 ? ['slalom', 'gates', 'hurdle', 'mixed', 'trains', 'trains', 'trains', 'trains'] : ['slalom', 'gates', 'mixed', 'trains', 'trains', 'trains']);
     s.kinds = secKinds(th);
     if (s.t === 'rest') SP.nextPU = Math.min(SP.nextPU, z0 + 8);
-    if (s.t !== 'warm' && z0 < s.a + 60 && !TG.on && STATE === 'run') secSign(s, th, Math.max(z0 - 3, dist + 40));
+    if (s.t !== 'warm' && z0 < s.a + 60 && !TG.on && !CR.on && STATE === 'run') secSign(s, th, Math.max(z0 - 3, dist + 40));
     SP.sec = s;
   }
   return SP.sec;
@@ -8710,7 +8711,7 @@ function trapHints2() {
   const s = secAt(dist), key = s.w * 64 + s.i;
   if (SP.secShown === key) return;
   const first = SP.secShown == null; SP.secShown = key;
-  if (!first && !TG.on && s.t !== 'warm' && dist - s.a < 30) floatText(SEC_NAME[s.t][themeAt(dist)], W / 2, H * 0.22, 0.85, 1.7);
+  if (!first && !TG.on && !CR.on && s.t !== 'warm' && dist - s.a < 30) floatText(SEC_NAME[s.t][themeAt(dist)], W / 2, H * 0.22, 0.85, 1.7);
 }
 
 /* ===== v6-E · biome traps. Every one is fair by construction: its collision is a standard hitbox placed at spawn (wall, low or
@@ -9148,6 +9149,1044 @@ function makeSecSign(name) {
 function makeProp(name) { return name.startsWith('sec:') ? makeSecSign(name) : makeProp__v6(name); }
 for (let th = 0; th < 4; th++) for (const t of SEC_TYPES) PROP_NAMES.push('sec:' + th + ':' + t);
 
+/* ===== v6-F · Tepegöz, closer up. The shepherd-raised giant of Dede Korkut gets a face that moves (a lid that blinks, a jaw that drops
+   when he roars, an eye that flares before a throw), a sheepskin over one shoulder, a sling and a ram's horn at the belt, rope-wrapped
+   wrists, leather bracers, knee wraps and sandals; he breathes, he roars, and he has a new attack: he tears a dead tree out of the bank
+   and sweeps it across the road at ankle height (jump it). The stretch where he wakes and overtakes is no longer bare road: a slalom
+   runs there, and another after the fists.
+   ASSET SLOT (Tepegöz extras): TG.R.lid (blink), TG.R.jaw / TG.R.maw (roar), TRAP_OBJ.tg_sweepvis (the tree; pivot at the giant's hand) */
+const TGX = { wool: 0xd8ccb0, wool2: 0xbcae90, wool3: 0xe8dcc4, rope: 0xa08458, leather: 0x5a3a24, leather2: 0x7a5236, horn: 0xc8b48a, nail: 0xcfc2a0, stud: 0xa87a3a };
+function buildTepegoz() {
+  const R = buildTepegoz__v6(), J = (p, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
+  // the face: warts, scars, bone earrings, a heavy unibrow, nostrils
+  R.head.add(tgPart('head2', (m) => {
+    m.box(TGC.hair, 0, 1.6, 0.8, 1.02, 0.12, 0.16, -0.25, 0, 0).box(TGC.hair, -0.42, 1.55, 0.78, 0.3, 0.1, 0.14, -0.2, 0, 0.35).box(TGC.hair, 0.42, 1.55, 0.78, 0.3, 0.1, 0.14, -0.2, 0, -0.35);
+    for (const [x, y, z, r] of [[-0.62, 0.95, 0.66, 0.07], [0.55, 0.62, 0.7, 0.06], [0.3, 1.5, 0.66, 0.05], [-0.25, 0.3, 0.75, 0.05]]) m.sph(TGC.skinL, x, y, z, r, r, r * 0.8);
+    m.beam(0x5a4a36, [0.48, 1.35, 0.72], [0.7, 0.75, 0.62], 0.03).beam(0x5a4a36, [0.4, 1.32, 0.76], [0.6, 0.72, 0.68], 0.025);   // a claw scar across the cheek
+    for (const s of [-1, 1]) { m.geo(G.ring, BONE, s * 0.99, 0.58, 0.06, 0.1, 0.1, 0.4, 0, PI / 2, 0); m.cone(5, BONE, s * 0.99, 0.44, 0.08, 0.04, 0.16, PI, 0, 0); }
+    m.box(0x3a2418, -0.07, 0.6, 0.96, 0.05, 0.04, 0.03).box(0x3a2418, 0.07, 0.6, 0.96, 0.05, 0.04, 0.03);
+    for (let k = 0; k < 6; k++) m.cone(5, TGC.hair, -0.25 + k * 0.1, -0.2, 0.55, 0.05, 0.28, PI + 0.15, 0, (k - 2.5) * 0.12);   // beard strands
+  }));
+  R.lid = J(R.head, 0, 1.15, 0.8);
+  R.lid.add(tgPart('lid', (m) => { m.sph(TGC.skinD, 0, 0, 0, 0.45, 0.38, 0.34); for (let k = 0; k < 7; k++) m.cone(5, TGC.hair, -0.27 + k * 0.09, -0.3, 0.27, 0.02, 0.1, PI - 0.4, 0, 0); }));
+  R.lid.visible = false;
+  R.maw = tgPart('maw', (m) => { m.box(0x1a0806, 0, 0, 0, 0.72, 0.34, 0.05); m.box(0x6a1a14, 0, -0.1, -0.02, 0.5, 0.1, 0.04); });
+  R.maw.position.set(0, 0.24, 0.63); R.maw.visible = false; R.head.add(R.maw);
+  R.jaw = J(R.head, 0, 0.16, 0.3);
+  R.jaw.add(tgPart('jaw', (m) => {
+    m.box(TGC.skinD, 0, -0.1, 0.18, 0.96, 0.22, 0.5, 0, 0, 0, 0.05).box(0x2a0c08, 0, 0.02, 0.22, 0.78, 0.04, 0.42);
+    for (let k = 0; k < 6; k++) m.cone(5, BONE, -0.3 + k * 0.12, 0.08, 0.4, 0.035, 0.12);
+    for (const s of [-1, 1]) m.cone(6, 0xf0e8d0, s * 0.36, 0.14, 0.38, 0.055, 0.26, 0.15, 0, s * 0.1);   // lower tusks
+    for (let k = 0; k < 7; k++) m.cone(5, k & 1 ? TGC.hair : 0x2e241c, -0.33 + k * 0.11, -0.3, 0.36, 0.07, 0.36, PI + 0.2, 0, (k - 3) * 0.1);
+  }));
+  R.jaw.visible = false;
+  // a sheepskin over the left shoulder, claw scars, chest hair, belly folds
+  R.torso.add(tgPart('torso2', (m) => {
+    for (let i = 0; i < 13; i++) { const t = i / 12, x = lerp(-1.25, 0.95, t), y = lerp(2.45, 0.55, t), z = 0.25 + Math.sin(t * PI) * 0.82; m.sph([TGX.wool, TGX.wool2, TGX.wool3][i % 3], x, y, z, 0.42 - t * 0.08, 0.36, 0.3); }
+    for (let i = 0; i < 6; i++) { const a = i * 1.1; m.sph(TGX.wool2, -1.3 + Math.cos(a) * 0.3, 2.35 + Math.sin(a) * 0.2, -0.2 + Math.sin(a * 1.3) * 0.3, 0.32, 0.28, 0.3); }
+    m.sph(0x2a2018, -0.9, 2.62, 0.55, 0.12, 0.1, 0.1).cone(5, TGX.horn, -1.0, 2.68, 0.6, 0.05, 0.2, 0, 0, 1.2);   // the ram's head of the fleece
+    m.beam(TGX.rope, [-1.15, 2.3, 0.5], [0.9, 0.7, 0.98], 0.05);
+    for (let k = 0; k < 3; k++) m.beam(0x5a4a36, [0.55 + k * 0.14, 1.95, 0.9], [0.85 + k * 0.14, 1.25, 0.86], 0.03);   // claw marks
+    for (let k = 0; k < 8; k++) m.cone(5, TGC.hair, -0.2 + (k % 4) * 0.14, 1.75 - (k >> 2) * 0.22, 1.02, 0.04, 0.16, PI / 2 + 0.3, 0, (k % 4 - 1.5) * 0.3);
+    for (let k = 0; k < 3; k++) m.box(TGC.skinD, 0.15, 0.95 - k * 0.22, 0.96 - k * 0.03, 0.7 - k * 0.1, 0.04, 0.06);
+  }));
+  // the belt: a rope with a sling, a ram's horn and a pouch
+  R.hips.add(tgPart('belt2', (m) => {
+    m.geo(G.torus, TGX.rope, 0, 0.45, 0, 1.08, 0.75, 0.25, PI / 2, 0, 0);
+    m.geo(G.hemi, TGX.horn, 0.95, 0.15, 0.55, 0.22, 0.4, 0.16, 0.3, 0, 2.6).cone(6, TGX.horn, 1.05, -0.2, 0.62, 0.08, 0.34, 0.4, 0, 2.2);   // the horn
+    m.box(TGX.leather, -0.85, 0.1, 0.62, 0.36, 0.42, 0.18, 0, 0, 0.1).box(TGX.leather2, -0.85, 0.28, 0.72, 0.38, 0.08, 0.06).sph(TGX.stud, -0.85, 0.2, 0.74, 0.05, 0.05, 0.03);
+    m.beam(TGX.leather2, [-0.3, 0.42, 0.78], [-0.1, -0.5, 0.85], 0.04).beam(TGX.leather2, [0.25, 0.42, 0.78], [0.05, -0.5, 0.85], 0.04).sph(TGX.leather, -0.02, -0.56, 0.86, 0.14, 0.1, 0.06);   // the sling
+  }));
+  for (const s of ['L', 'R']) {
+    R['el' + s].add(tgPart('bracer', (m) => { m.cyl(12, TGX.leather, 0, -1.25, 0, 0.47, 0.42).cyl(12, TGX.leather2, 0, -1.05, 0, 0.48, 0.05).cyl(12, TGX.leather2, 0, -1.45, 0, 0.48, 0.05); for (let k = 0; k < 6; k++) { const a = k / 6 * PI * 2; m.sph(TGX.stud, Math.cos(a) * 0.47, -1.25, Math.sin(a) * 0.47, 0.05, 0.05, 0.05); } }));
+    R['hd' + s].add(tgPart('nails', (m) => { for (let k = 0; k < 4; k++) m.box(TGX.nail, -0.21 + k * 0.14, -0.5, 0.33, 0.08, 0.05, 0.03); m.cyl(8, TGX.rope, 0, 0.05, 0, 0.36, 0.14); }));
+    R['kn' + s].add(tgPart('kneewrap', (m) => { m.cyl(12, TGX.leather2, 0, -0.05, 0.02, 0.5, 0.26).cyl(12, TGX.rope, 0, 0.1, 0.02, 0.51, 0.05).cyl(12, TGX.rope, 0, -0.2, 0.02, 0.51, 0.05); }));
+    R['ft' + s].add(tgPart('sandal', (m) => { m.box(TGX.leather, 0, -0.29, 0.25, 0.76, 0.06, 1.32); for (const z of [-0.15, 0.25, 0.6]) m.box(TGX.leather2, 0, -0.08, z, 0.74, 0.07, 0.1); m.cyl(8, TGX.leather2, 0, 0.18, 0, 0.36, 0.1); for (let k = 0; k < 5; k++) m.box(TGX.nail, -0.24 + k * 0.12, -0.14, 0.99, 0.06, 0.04, 0.02); }));
+  }
+  R.lidT = 3; R.jawO = 0;
+  return R;
+}
+
+// ---- the tree sweep: an uprooted dead tree, the roots at the giant's hand, swung across the road and left lying there ----
+const TGT_L = 11.5, TGT_X = ROAD_HALF + 1.9;
+Object.assign(OBK, { tg_sweepvis: { t: 'deco', h1: 0, d: 1.0, hw: 0, nofit: true }, tg_sweep: { t: 'low', h1: 0.85, d: 0.9, hw: 1.15, nofit: true } });
+TRAP_NONE.add('tg_sweep');
+TRAP_HINT.tg_sweep = '↑ AĞAÇ GELİYOR · ZIPLA';
+function buildTgTree() {   // along +x from the root ball at the origin, lying at y 0.42
+  const m = new MB(), y = 0.42;
+  for (let i = 0; i < 5; i++) { const x = 1.0 + i * 2.1, r = 0.42 - i * 0.03; m.cylX(12, i & 1 ? 0x4e4034 : 0x5a4a3c, x, y, 0, r, 2.2); m.box(0x3a2e24, x, y + r - 0.04, 0.12, 1.8, 0.04, 0.06); }
+  for (let k = 0; k < 7; k++) { const x = 1.6 + k * 1.4, a = k * 2.3; m.cyl(6, 0x4e4034, x, y + 0.1 + Math.abs(Math.sin(a)) * 0.08, Math.cos(a) * 0.32, 0.07, 0.55, Math.cos(a) * 1.3, 0, 0.6); }   // snapped branches, kept low over the lanes
+  m.cylX(8, 0x6a5a48, TGT_L - 0.1, y, 0, 0.18, 0.4).box(0x8a7a60, TGT_L + 0.1, y, 0, 0.04, 0.3, 0.3);   // the broken top
+  m.sph(0x3e3024, 0, y + 0.3, 0, 0.9, 0.85, 0.8);   // root ball
+  for (let k = 0; k < 11; k++) { const a = k / 11 * PI * 2; m.cyl(5, k & 1 ? 0x4a3a2c : 0x3a2e22, -0.3 + Math.cos(a) * 0.2, y + 0.3 + Math.sin(a) * 0.75, Math.sin(a * 1.7) * 0.6, 0.07, 1.3, Math.sin(a) * 1.2, 0, PI / 2 + Math.cos(a) * 0.6); }
+  for (let k = 0; k < 6; k++) m.sph(k & 1 ? 0x5a4632 : 0x4a3a28, -0.4 + hash(k + 90) * 0.5, y - 0.2 + hash(k + 91) * 0.8, -0.5 + hash(k + 92), 0.3, 0.25, 0.3);   // earth clods
+  for (let k = 0; k < 5; k++) m.sph(C.moss, 2 + k * 1.9, y + 0.36, -0.15 + hash(k + 95) * 0.3, 0.3, 0.07, 0.2);
+  return m.done();
+}
+TRAP_OBJ.tg_sweepvis = () => {
+  const g = new THREE.Group(), piv = new THREE.Group(); piv.position.set(-TGT_X, 0, 0);
+  piv.add(makeModel(cached('tgtree', buildTgTree), true, MAT.vcOb)); g.add(piv);
+  const mark = glowObj('tgsweepmark', (m) => { for (let k = 0; k < 3; k++) m.gbox(0xff2418, -2.6 + k * 2.6, 0, 0, 1.6, 0.012, 0.08); }); mark.position.y = 0.13; g.add(mark);
+  g.userData.piv = piv; g.userData.mark = mark; return g;
+};
+TRAP_AN.tg_sweepvis = (o, a, dt) => {
+  const U = o.obj.userData, t = o.tr;
+  if (!t.init) { t.init = true; t.hit = false; }
+  const e = smooth(clamp((t.aS + 16 - a) / 16, 0, 1));   // from lying along the bank (pointing ahead) to across the road
+  U.piv.rotation.y = (PI / 2) * (1 - e) * (a > -3 ? 1 : 1 - clamp((-3 - a) / 6, 0, 1) * 0);
+  U.piv.visible = a < t.aS + 26;
+  U.mark.visible = a < 60 && a > 0; if (U.mark.visible) U.mark.scale.set(1, 1, 1 + 0.4 * Math.sin(time * 10));
+  if (!t.hit && e >= 1) { t.hit = true; sfx('thud'); addShake(3); buzz(25); for (let i = 0; i < 20; i++) addPart(rnd(-ROAD_HALF, ROAD_HALF), 0.2, (o.z1 + o.z2) / 2 + rnd(-0.6, 0.6), rnd(-1, 1), rnd(1.5, 4), rnd(-1, 1), rnd(0.5, 0.9), pick([0x7a6a50, 0x5a4a36, C.moss]), rnd(0.08, 0.16), -12); }
+  if (e > 0.05 && e < 1 && Math.random() < 0.6 * FR) addPart(laneX(0) + (Math.random() - 0.5) * 8, 0.1, (o.z1 + o.z2) / 2 + rnd(-1, 1), rnd(-1, 1), rnd(0.5, 1.5), 0, 0.5, 0x7a6a50, rnd(0.1, 0.2), -4);
+};
+
+// ---- the giant's road: the same attacks plus the tree, and a slalom where he wakes and after his fists ----
+function crFill(z1, z2, tier, th, lane, motif) {   // (v6g) motif: the intro and outro can carry trains (tier 1+)
+  const RR = ROW * rowScale(), B = tier >= 2 ? 3 : tier === 1 ? 4 : 5, n = Math.floor((z2 - z1) / RR / B);
+  if (n < 2) return;
+  const cur = SP.cursor; SP.cursor = z1;
+  if (lane != null) { SP.rhyF = lane; SP.rhyAt = z1; } else SP.rhyAt = null;
+  const rows = genRhythm(Math.min(tier, 2), th, motif || 'slalom', Math.min(10, n));
+  SP.secPlace = null; placePattern(rows, z1, false);
+  SP.rhyAt = null; SP.cursor = cur;
+}
+function tgNext(z) { const P = NTH * WORLD_LEN; for (let b = Math.floor(z / P) * P; ; b += P) for (const off of [800, 1800]) if (b + off > z) return b + off; }   // (v6f) the forest's two encounters, as the other worlds'
+function tgPlan(z0, nb) {
+  if (!TG.on && themeAt(z0) !== 0) return crPlan(z0, nb);   // the other worlds have their own creatures (v6f_b)
+  if (TG.on || z0 < TG.next || themeAt(z0) !== 0) return false;
+  const U = Math.max(15, (speed || 14) * 1.0), second = (z0 % (NTH * WORLD_LEN)) > 1700, th = 0, tier = tierFor(z0);
+  const sched = second ? [['rock', 8], ['sweep', 11], ['rock', 14], ['wave', 17], ['rock', 20], ['sweep', 23]] : [['rock', 8], ['wave', 11], ['rock', 14], ['sweep', 17]];
+  const fin = (second ? 26.5 : 20.5) * U, len = fin + 5 * U;
+  if (z0 + len > nb - 70) { TG.next = tgNext(nb + 10); return false; }
+  tgEnsure();
+  TG.on = true; TG.side = chance(0.5) ? -1 : 1; TG.zA = z0 + 4; TG.zF = TG.zA + fin; TG.zB = TG.zA + len; TG.st = 0; TG.rel = -16; TG.ph = 0; TG.atk = []; TG.end = false;
+  let lastLane = 0; const info = [];
+  for (const [k, u] of sched) {
+    const zt = TG.zA + u * U;
+    if (k === 'rock') {
+      const lane = [-1, 0, 1].filter((l) => l !== lastLane)[rndi(0, 1)]; lastLane = lane;
+      const o = trapAdd('tg_rock', lane, zt, th); o.tr = { aL: 15, aR: 15 + Math.max(17, U * 0.9), p0: null }; TG.atk.push(o);
+    } else if (k === 'wave') {
+      const v = trapAdd('tg_wavevis', 0, zt, th); v.tr = { aS: 22, q: 0.35 }; TG.atk.push(v);
+      for (const l of [-1, 0, 1]) trapAdd('tg_wave', l, zt, th, { vis: v });
+    } else {
+      const v = trapAdd('tg_sweepvis', 0, zt, th); v.tr = { aS: Math.max(18, U * 0.75) }; v.obj.scale.x = TG.side < 0 ? 1 : -1; TG.atk.push(v);
+      for (const l of [-1, 0, 1]) trapAdd('tg_sweep', l, zt, th, { vis: v });
+    }
+    const cl = k === 'rock' ? [-1, 0, 1].filter((l) => l !== lastLane)[rndi(0, 1)] : rndi(-1, 1);
+    for (let i = 0; i < 6; i++) addCoin(cl, zt - 2.2 * U + i * 1.5, 0.7);
+    info.push({ u, lane: k === 'rock' ? lastLane : null, cl });
+  }
+  crGapFill(TG.zA, U, info, th, tier);   // (v6g) the stretches between his attacks are not bare
+  const f1 = TG.side, f2 = 0;
+  const a = trapAdd('tg_fist', f1, TG.zF, th); a.tr = { aI: 18, hit: false };
+  const b = trapAdd('tg_fist', f2, TG.zF + 6, th); b.tr = { aI: 24, hit: false };
+  TG.fists = [a, b];
+  for (let i = 0; i < 8; i++) addCoin(-TG.side, TG.zF - 8 + i * 1.6, 0.7);
+  clearProps(TG.side, TG.zA - 30, TG.zB + 40, 15);
+  crFill(TG.zA + 1.2 * U, TG.zA + 5.4 * U, tier, th, null, 'mixed');   // while he wakes behind and overtakes
+  crFill(TG.zF + 12 + 0.8 * U, TG.zB - 0.4 * U, tier, th, -TG.side, 'trains');   // after the fists, from the lane they left free
+  SP.cursor = TG.zB + 10;
+  return true;
+}
+
+// ---- the giant's extra layers: breath, blink, roar, eye flare, and the tree sweep pose ----
+function tgUpdate(dt) {
+  tgUpdate__v6(dt);
+  if (!TG.on || !TG.R || !TG.obj.visible) { crUpdate(dt); return; }
+  const R = TG.R, s = TG.side;
+  let roar = 0, flare = 0;
+  if (TG.st === 1 && !TG.roared) { TG.roared = true; TG.roarT = 1.6; }
+  for (const o of TG.atk) {
+    const a = (o.z1 + o.z2) / 2 - dist;
+    if (o.kind === 'tg_rock' && a < o.tr.aR + 18 && a > o.tr.aR) flare = Math.max(flare, 1 - (a - o.tr.aR) / 18);
+    if (o.kind === 'tg_rock' && a < o.tr.aR + 14 && a > o.tr.aR + 6) roar = Math.max(roar, 0.7);
+    if (o.kind === 'tg_wavevis' && a < o.tr.aS + 6 && a > o.tr.aS - 4) roar = 1;
+    if (o.kind === 'tg_sweepvis') {
+      const t = o.tr, w = clamp((t.aS + 26 - a) / 26, 0, 1);
+      if (w > 0 && a > t.aS - 6) {   // he crouches at the kerb, both hands on the roots, and hauls the tree round
+        const e = smooth(clamp((t.aS + 16 - a) / 16, 0, 1)), k = smooth(Math.min(1, w * 2));
+        R.root.rotation.y = lerp(R.root.rotation.y, PI + s * PI / 2, k);
+        R.hips.position.y = lerp(R.hips.position.y, 2.6, k); R.torso.rotation.set(lerp(R.torso.rotation.x, 0.9 - e * 0.3, k), lerp(0, -s * 0.5, e) * k, 0);
+        R.head.rotation.set(-0.4 * k, 0, 0);
+        R.knL.rotation.x = lerp(R.knL.rotation.x, 1.0, k); R.knR.rotation.x = lerp(R.knR.rotation.x, 1.0, k); R.hpL.rotation.x = lerp(R.hpL.rotation.x, -0.9, k); R.hpR.rotation.x = lerp(R.hpR.rotation.x, -0.7, k);
+        for (const n of ['L', 'R']) { R['sh' + n].rotation.set(lerp(R['sh' + n].rotation.x, 1.2 + e * 0.5, k), 0, (n === 'L' ? -1 : 1) * 0.2); R['el' + n].rotation.set(-0.3 * k, 0, 0); }
+        if (e > 0.1 && e < 0.9) roar = Math.max(roar, 0.8);
+        if (!t.grunt && w > 0.3) { t.grunt = true; sfx('grunt'); sfx('rumble'); }
+      }
+    }
+  }
+  if (TG.end && !TG.roarEnd) { TG.roarEnd = true; TG.roarT = 1.4; }
+  if (!TG.end) TG.roarEnd = false;
+  TG.roarT = Math.max(0, (TG.roarT || 0) - dt);
+  if (TG.roarT > 0) roar = Math.max(roar, Math.min(1, TG.roarT * 2));
+  // jaw and maw
+  R.jawO = lerp(R.jawO, roar, Math.min(1, dt * 10));
+  R.jaw.visible = R.maw.visible = R.jawO > 0.04; R.jaw.rotation.x = 0.62 * R.jawO; R.maw.scale.set(1, 0.3 + R.jawO, 1);
+  if (R.jawO > 0.3) R.head.rotation.z = Math.sin(time * 28) * 0.05 * R.jawO;
+  // breath and blink
+  const br = Math.sin(time * 1.8); R.torso.scale.set(1 + 0.012 * br, 1 + 0.02 * br, 1 + 0.015 * br);
+  R.lidT -= dt; if (R.lidT < 0) R.lidT = 2.5 + Math.random() * 3;
+  const bl = R.lidT < 0.16 && R.jawO < 0.3 ? Math.sin((R.lidT / 0.16) * PI) : 0;
+  R.lid.visible = bl > 0.05; R.lid.scale.set(1, Math.max(0.05, bl), 1); R.lid.position.y = 1.15 + (1 - bl) * 0.2;
+  R.eye.visible = bl < 0.6 && Math.sin(time * 1.3) > -0.99; R.eye.scale.setScalar(1 + 0.45 * flare + 0.25 * R.jawO + 0.06 * Math.sin(time * 9));
+  crUpdate(dt);
+}
+
+/* ===== v6-F · a creature in every world. The giant's chase becomes a general encounter: a creature takes over a stretch of road
+   (two per world: swamp Evren then Albastı, clock tower Karakuş twice, crystal core Yelbegen twice; the forest keeps Tepegöz), keeps
+   pace beside it and performs a schedule of attacks. Every attack is an ordinary hitbox placed at spawn (a wall in one lane, a low row
+   to jump, a high row to slide under, a low block that falls into a lane) and its picture is a function of the distance still to run,
+   so what you see when you arrive is what the hitbox is. A slalom runs while the creature arrives and after its last attack.
+   ASSET SLOT (creatures): CRS.<kind>.build() → rig (root + parts in userData), the *_vis trap objects for the row attacks */
+const CR = { on: false, kind: null, D: null, R: null, zA: 0, zF: 0, zB: 0, side: 1, atk: [], st: 0, ph: 0, done: new Set(), M: {} };
+const CR_SLOTS = { 1: [[800, 'evren'], [1800, 'albasti']], 2: [[800, 'karakus'], [1800, 'karakus']], 3: [[800, 'yelbegen'], [1800, 'yelbegen']] };   // world offsets (m); an encounter must end before the world's gate
+const CRS = {};
+Object.assign(SFX, {
+  hiss() { noise(0.9, { type: 'highpass', freq: 2600, freq2: 4200, vol: 0.2 }); noise(0.5, { type: 'bandpass', freq: 5000, q: 2, vol: 0.08, when: AU.ac.currentTime + 0.3 }); },
+  shriek() { tone(880, 0.7, { type: 'sawtooth', vol: 0.05, slide: 1240, attack: 0.05 }); tone(1320, 0.6, { type: 'square', vol: 0.025, slide: 1700 }); noise(0.7, { type: 'bandpass', freq: 3000, freq2: 1800, q: 4, vol: 0.08 }); },
+  snap() { noise(0.12, { type: 'lowpass', freq: 1200, vol: 0.4 }); tone(180, 0.16, { type: 'triangle', vol: 0.18, slide: 60 }); }
+});
+function crMarkObj() { const g = new THREE.Group(), ring = glowObj('v5:dmark', (m) => dangerMark(m, 1.0)), sh = litObj('v5:dshadow', (m) => m.cyl(16, 0x140a08, 0, 0, 0, 1, 0.01), false); ring.position.y = 0.13; sh.position.y = 0.115; g.add(sh, ring); g.userData.ring = ring; g.userData.sh = sh; return g; }
+Object.assign(OBK, { cr_markvis: { t: 'deco', h1: 0, d: 1.0, hw: 0, nofit: true } });
+TRAP_OBJ.cr_markvis = crMarkObj;
+TRAP_AN.cr_markvis = (o, a) => {
+  const U = o.obj.userData, t = o.tr, on = a < 70 && a > (t.aI || 0) - 1;
+  U.ring.visible = U.sh.visible = on; if (!on) return;
+  const nr = clamp(1 - (a - (t.aI || 0)) / 50, 0, 1), p = 1.15 + 0.1 * Math.sin(time * (8 + nr * 16)); U.ring.scale.set(p, 1, p); const k = 0.3 + 0.9 * nr * nr; U.sh.scale.set(k, 1, k);
+};
+// a sweep picture: pivot at the creature's side of the road, along the road far away, across it from aS on
+function crSweepAn(o, a, onHit) {
+  const U = o.obj.userData, t = o.tr, e = smooth(clamp((t.aS + 16 - a) / 16, 0, 1));
+  U.piv.rotation.y = (PI / 2) * (1 - e); U.piv.visible = a < t.aS + 30;
+  if (!t.hit && e >= 1) { t.hit = true; if (onHit) onHit(o); }
+  return e;
+}
+function crSweepObj(key, build, x) { const g = new THREE.Group(), piv = new THREE.Group(); piv.position.set(-x, 0, 0); piv.add(makeModel(cached(key, build), true, MAT.vcOb)); g.add(piv); g.userData.piv = piv; return g; }
+// place a chain of segment meshes along a polyline (points [x,y,z] in scene space), spacing d; each looks at the one before it
+const _cv = new THREE.Vector3();
+function chainAlong(segs, pts, d) {
+  let i = 0, acc = 0, pi = 0;
+  const pos = (k) => pts[Math.min(k, pts.length - 1)];
+  let px = pts[0][0], py = pts[0][1], pz = pts[0][2], prev = null;
+  for (const s of segs) {
+    let need = i === 0 ? 0 : d;
+    while (need > 0 && pi < pts.length - 1) {
+      const b = pos(pi + 1), dx = b[0] - px, dy = b[1] - py, dz = b[2] - pz, L = Math.hypot(dx, dy, dz);
+      if (L >= need) { const f = need / L; px += dx * f; py += dy * f; pz += dz * f; need = 0; } else { px = b[0]; py = b[1]; pz = b[2]; need -= L; pi++; }
+    }
+    s.position.set(px, py, pz);
+    if (prev) { _cv.set(2 * px - prev.x, 2 * py - prev.y, 2 * pz - prev.z); s.lookAt(_cv); }
+    prev = { x: px, y: py, z: pz }; i++; acc += d;
+  }
+}
+function crBez(a, c, b, n, out) { for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; out.push([u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1], u * u * a[2] + 2 * u * t * c[2] + t * t * b[2]]); } return out; }
+
+/* ---- the encounter ---- */
+function crEnsure(kind) { if (!CR.M[kind]) { const R = CRS[kind].build(); R.root.visible = false; scene.add(R.root); CR.M[kind] = R; } return CR.M[kind]; }
+function crReset() { CR.on = false; CR.atk = []; CR.done.clear(); for (const k in CR.M) CR.M[k].root.visible = false; }
+function crPlan(z0, nb) {
+  if (CR.on || TG.on) return false;
+  const th = themeAt(z0), L = CR_SLOTS[th]; if (!L) return false;
+  const w = Math.floor(z0 / WORLD_LEN), off = z0 - w * WORLD_LEN;
+  for (let i = 0; i < L.length; i++) {
+    const id = w * 8 + i; if (CR.done.has(id) || off < L[i][0] || off > L[i][0] + 500) continue;
+    CR.done.add(id);
+    const kind = L[i][1], D = CRS[kind], U = Math.max(15, speed || 14), tier = tierFor(z0), second = i === 1;
+    const sched = D.sched(second), last = sched[sched.length - 1][1], fin = (last + 2.5) * U, len = fin + 4 * U;
+    if (z0 + len > nb - 70) { CR.done.delete(id); return false; }
+    const R = crEnsure(kind);
+    Object.assign(CR, { on: true, kind, D, R, zA: z0 + 4, zF: z0 + 4 + fin, zB: z0 + 4 + len, side: chance(0.5) ? -1 : 1, atk: [], st: 0, ph: 0, end: false, U, th });
+    let lastLane = 99; const info = [];
+    for (const [k, u] of sched) {
+      const zt = CR.zA + u * U;
+      const lane = k === 'wall' || k === 'drop' ? pick((k === 'drop' ? [-1, 0, 1] : [CR.side, 0]).filter((l) => l !== lastLane)) : 0;
+      if (k === 'wall' || k === 'drop') lastLane = lane;
+      D.place(k, lane, zt, th, U);
+      const cl = k === 'wall' || k === 'drop' ? pick([-1, 0, 1].filter((l) => l !== lane)) : rndi(-1, 1);
+      for (let j = 0; j < 6; j++) addCoin(cl, zt - 2.2 * U + j * 1.5, 0.7);
+      info.push({ u, lane: k === 'wall' || k === 'drop' ? lane : null, cl });
+    }
+    crGapFill(CR.zA, U, info, th, tier);
+    clearProps(CR.side, CR.zA - 30, CR.zB + 40, 15);
+    crFill(CR.zA + 1.2 * U, CR.zA + (sched[0][1] - 2.6) * U, tier, th, null, 'mixed');
+    crFill(CR.zA + (last + 1.8) * U, CR.zB - 0.4 * U, tier, th, null, 'trains');
+    SP.cursor = CR.zB + 10;
+    return true;
+  }
+  return false;
+}
+// (v6g) between two attacks the road is not left bare: two rows of static obstacles (one obstacle each, two from tier 1; a lane is always
+// free). Row 1 sits where the next attack's coin line begins and never takes that lane, so the coins show the way through; row 2 keeps
+// clear of the coin lane and of the lane the next attack will hit, and has a short coin line of its own in a free lane.
+function crGapFill(zA, U, info, th, tier) {
+  const lows = OB_KINDS.low[th].filter((k) => OBK[k].t === 'low' && k !== 'meteor' && k !== 'rollog'), highs = OB_KINDS.high[th].filter((k) => OBK[k].t === 'high');
+  const put = (lane, z) => addObs(chance(0.6) ? pick(lows) : pick(highs), lane, z, th);
+  for (let i = 0; i + 1 < info.length; i++) {
+    const nx = info[i + 1], z1 = zA + (info[i].u + 1.0) * U, z2 = zA + (info[i].u + 1.9) * U;
+    const r1 = [-1, 0, 1].filter((l) => l !== nx.cl);
+    if (tier >= 1) for (const l of r1) put(l, z1); else put(pick(r1), z1);
+    let r2 = [-1, 0, 1].filter((l) => l !== nx.cl && l !== nx.lane);
+    if (!r2.length) r2 = [-1, 0, 1].filter((l) => l !== nx.cl);
+    const F = pick(r2), G = tier >= 1 && r2.length > 1 ? pick(r2.filter((l) => l !== F)) : null;
+    put(F, z2); if (G !== null) put(G, z2 + 0.6);
+    const cl = pick([-1, 0, 1].filter((l) => l !== F && l !== G));
+    for (let j = 0; j < 4; j++) addCoin(cl, z2 - 2.5 + j * 1.5, 0.7);
+  }
+}
+// the creature keeps pace: behind at first, then overtaking, then ahead beside the road
+function crRel(d, U) { const relC = 22 + 2.5 * Math.sin(d * 0.05); return d < 1.5 * U ? -18 : lerp(-18, relC, smooth(clamp((d - 1.5 * U) / (4 * U), 0, 1))); }
+function crAct(kinds, pre, post) { let best = null, ba = 1e9; for (const o of CR.atk) { if (!kinds.includes(o.kind)) continue; const a = (o.z1 + o.z2) / 2 - dist, s = o.tr.aI ?? o.tr.aS ?? o.tr.aR ?? 0; if (a < s + pre && a > -post && a < ba) { best = o; ba = a; } } return best; }
+function crUpdate(dt) {
+  if (!CR.on || !CR.R) return;
+  const R = CR.R;
+  if (dist < CR.zA - 5) { R.root.visible = false; return; }
+  if (dist > CR.zB + 40) { CR.on = false; R.root.visible = false; return; }
+  if (CR.st === 0) { CR.st = 1; bigText(CR.D.intro, 1.8); CR.D.cry(); addShake(3); }
+  R.root.visible = true;
+  CR.D.update(R, dt, dist - CR.zA);
+  if (!CR.end && dist > CR.zF - 1.5 * CR.U) { CR.end = true; bigText(CR.D.outro, 1.8); CR.D.cry(); const pts = 2000 * mult(); score += pts; floatText('+' + pts, W / 2, H * 0.38, 1.1, 1.4); }
+}
+
+/* ==== Evren · the great serpent of the swamp. It swims beside the boardwalk, its coils breaking the surface; it heaves a coil up through
+   the boards (jump), throws a loop over the road (slide), and rears up to bite down into a lane (change lanes) ==== */
+const EVR = { sc: 0x4a7c40, sc2: 0x36643a, sc3: 0x6c9a4c, belly: 0xd0cc84, belly2: 0xa8ae66, fin: 0x9a3a72, fin2: 0x6e2452, spot: 0xc8ff4a, horn: 0xd8ccae, eye: 0xc8ff4a, gum: 0x6a1a24, tooth: 0xf0ead6 };
+const EVR_N = 22, EVR_D = 1.05, EVR_R = (i) => 0.78 * (1 - (i / EVR_N) * 0.7), EVR_HS = 1.45;
+function evSeg(r, k) {   // one body segment along +z, radius r
+  const m = new MB();
+  m.sph(k & 1 ? EVR.sc : EVR.sc2, 0, 0, 0, r, r * 0.88, EVR_D * 0.62);
+  m.sph(EVR.belly, 0, -r * 0.5, 0, r * 0.78, r * 0.42, EVR_D * 0.55);
+  for (let j = -1; j <= 1; j += 2) m.sph(EVR.sc3, j * r * 0.72, r * 0.18, 0, r * 0.32, r * 0.3, EVR_D * 0.42);   // flank scale rows
+  m.cone(5, k & 1 ? EVR.fin : EVR.fin2, 0, r * 1.05, -0.05, r * 0.16, r * 0.75, -0.5, 0, 0);   // dorsal spine
+  m.box(EVR.fin2, 0, r * 0.95, 0.12, 0.03, r * 0.5, EVR_D * 0.5, -0.3, 0, 0);   // web between spines
+  for (const j of [-1, 1]) m.gsph(EVR.spot, j * r * 0.5, r * 0.62, (k & 1 ? 0.12 : -0.12), r * 0.11);   // the glowing spots along the back
+  return m.done();
+}
+function evHead() {
+  const m = new MB();
+  m.sph(EVR.sc, 0, 0.05, 0.1, 0.62, 0.5, 0.78).sph(EVR.sc2, 0, 0.22, -0.1, 0.5, 0.36, 0.6);   // skull
+  m.box(EVR.sc, 0, 0.06, 0.82, 0.66, 0.3, 0.95, 0.06, 0, 0).box(EVR.sc3, 0, 0.22, 0.75, 0.5, 0.06, 0.8, 0.12, 0, 0);   // snout
+  m.box(EVR.gum, 0, -0.1, 0.85, 0.56, 0.06, 0.82);
+  for (let k = 0; k < 8; k++) { const z = 0.5 + k * 0.1; for (const s of [-1, 1]) m.cone(5, EVR.tooth, s * 0.24, -0.16, z, 0.03, 0.13, PI, 0, 0); }
+  for (const s of [-1, 1]) {
+    m.cone(6, EVR.horn, s * 0.3, 0.42, -0.25, 0.09, 0.85, -1.15, 0, -s * 0.35).cone(5, EVR.horn, s * 0.18, 0.38, 0.05, 0.05, 0.35, -0.9, 0, -s * 0.2);   // horns
+    m.box(EVR.sc2, s * 0.3, 0.32, 0.48, 0.2, 0.08, 0.32, 0.2, 0, -s * 0.3);   // brow ridge
+    m.cyl(5, EVR.belly2, s * 0.3, -0.22, 1.05, 0.025, 0.7, 0.4, 0, s * 0.2);   // barbels
+    for (let k = 0; k < 4; k++) m.box(k & 1 ? EVR.fin : EVR.fin2, s * (0.5 + k * 0.05), 0.15 - k * 0.12, -0.35 - k * 0.05, 0.03, 0.55 - k * 0.08, 0.3, 0, 0, s * (0.5 + k * 0.25));   // frill
+    m.sph(0x101410, s * 0.12, 0.2, 1.27, 0.04, 0.03, 0.03);   // nostril
+  }
+  m.gsph(EVR.eye, -0.33, 0.24, 0.5, 0.11).gsph(EVR.eye, 0.33, 0.24, 0.5, 0.11).gsph(EVR.spot, -0.18, 0.52, 0.2, 0.05).gsph(EVR.spot, 0.18, 0.52, 0.2, 0.05).gsph(EVR.spot, 0, 0.5, -0.05, 0.06);
+  return m.done();
+}
+function evJaw() { const m = new MB(); m.box(EVR.sc2, 0, -0.08, 0.42, 0.56, 0.16, 0.86).box(EVR.belly, 0, -0.17, 0.42, 0.46, 0.04, 0.8).box(EVR.gum, 0, 0.0, 0.42, 0.46, 0.04, 0.74); for (let k = 0; k < 7; k++) for (const s of [-1, 1]) m.cone(5, EVR.tooth, s * 0.2, 0.06, 0.12 + k * 0.1, 0.025, 0.11); return m.done(); }
+CRS.evren = {
+  intro: 'EVREN UYANDI!', outro: 'EVREN GERİDE KALDI!',
+  cry() { sfx('hiss'); sfx('rumble'); },
+  sched(second) { return second ? [['high', 8], ['wall', 11], ['low', 14], ['wall', 17], ['high', 20]] : [['low', 8], ['wall', 11], ['high', 14], ['wall', 17], ['low', 20]]; },
+  build() {
+    const root = new THREE.Group(), R = { root, segs: [] };
+    R.head = makeModel(cached('ev:head', evHead), true, MAT.vcOb); R.jaw = makeModel(cached('ev:jaw', evJaw), true, MAT.vcOb); R.jaw.position.set(0, -0.12, 0.1); R.head.add(R.jaw); R.head.scale.setScalar(EVR_HS); root.add(R.head);
+    for (let i = 0; i < EVR_N; i++) { const b = Math.min(3, Math.floor(i / 6)), r = EVR_R(b * 6 + 2), s = makeModel(cached('ev:seg' + b + (i & 1), () => evSeg(r, i)), true, MAT.vcOb); root.add(s); R.segs.push(s); }
+    R.tail = makeModel(cached('ev:tail', () => { const m = new MB(); m.cone(6, EVR.sc2, 0, 0, 0.6, 0.14, 1.4, PI / 2, 0, 0); m.box(EVR.fin, 0, 0, 1.0, 0.03, 0.7, 0.9); return m.done(); }), true, MAT.vcOb); root.add(R.tail);
+    return R;
+  },
+  place(k, lane, zt, th, U) {
+    if (k === 'wall') { const v = trapAdd('cr_markvis', lane, zt, th); v.tr = { aI: Math.max(20, U * 0.85) }; const o = trapAdd('ev_bite', lane, zt, th); o.tr = { aI: v.tr.aI, mark: v }; CR.atk.push(o); }
+    else { const vk = k === 'low' ? 'ev_humpvis' : 'ev_archvis', v = trapAdd(vk, 0, zt, th); v.tr = { aS: Math.max(18, U * 0.8) }; v.obj.scale.x = CR.side < 0 ? 1 : -1; CR.atk.push(v); for (const l of [-1, 0, 1]) trapAdd(k === 'low' ? 'ev_hump' : 'ev_arch', l, zt, th, { vis: v }); }
+  },
+  update(R, dt, d) {
+    const s = CR.side, sx = s * (ROAD_HALF + 2.5), U = CR.U, t = time;
+    let H = [sx, 2.1 + 0.3 * Math.sin(t * 2), dist + crRel(d, U)], open = 0.15 + 0.1 * Math.sin(t * 3), pts = [];
+    const bite = crAct(['ev_bite'], 24, 4 + 1.2 * U);
+    let anchorZ = null;
+    if (bite) {
+      const a = (bite.z1 + bite.z2) / 2 - dist, aI = bite.tr.aI, zt = (bite.z1 + bite.z2) / 2, tx = laneX(bite.lane);
+      const rear = [s * (ROAD_HALF + 1.8), 4.0 + 0.2 * Math.sin(t * 5), zt + 2.5], hit = [tx, 0.95, zt];
+      if (a > aI + 8) { const k = smooth(clamp((aI + 24 - a) / 14, 0, 1)); H = [lerp(H[0], rear[0], k), lerp(H[1], rear[1], k), lerp(H[2], rear[2], k)]; open = lerp(open, 1, k); if (!bite.tr.h && k > 0.3) { bite.tr.h = true; sfx('hiss'); } }
+      else if (a > aI) { const k = clamp((aI + 8 - a) / 8, 0, 1) ** 2; H = [lerp(rear[0], hit[0], k), lerp(rear[1], hit[1], k), lerp(rear[2], hit[2], k)]; open = 1; }
+      else if (a > -4) { H = [hit[0], hit[1] - 0.05 * Math.sin(t * 20), hit[2]]; open = 0; if (!bite.tr.snap) { bite.tr.snap = true; sfx('snap'); sfx('thud'); addShake(4); buzz(30); for (let i = 0; i < 18; i++) addPart(tx + rnd(-0.6, 0.6), 0.2, zt + rnd(-0.6, 0.6), rnd(-3, 3), rnd(2, 5), rnd(-3, 3), rnd(0.5, 0.9), pick([SW.plank, SW.plank2, SW.slime]), rnd(0.07, 0.14), -14); } }
+      else { const k = smooth(clamp((-4 - a) / (1.2 * U), 0, 1)); H = [lerp(hit[0], H[0], k), lerp(hit[1], H[1], k), lerp(hit[2], H[2], k)]; open = 0.3; }
+      anchorZ = zt - 3.5;
+      crBez(H, [lerp(H[0], sx, 0.35), Math.max(H[1], 0.6) + 3.0, H[2] - 1.5], [sx, -0.35, anchorZ], 14, pts);
+    } else pts.push(H, [sx, H[1] - 0.5, H[2] - 1.2], [sx, H[1] - 1.3, H[2] - 2.4], [sx, 0.2, H[2] - 3.8]);
+    const z0 = pts[pts.length - 1][2];
+    for (let i = 1; i < EVR_N + 4; i++) { const ph = t * 1.7 - i * 0.42; pts.push([sx + s * 0.6 * Math.sin(t * 2.4 - i * 0.55), -0.35 + 1.2 * Math.max(0, Math.sin(ph)), z0 - i * EVR_D]); }
+    const segs = [R.head, ...R.segs, R.tail];
+    chainAlong(segs, pts.map((p) => [p[0], p[1], zOf(p[2])]), EVR_D);
+    R.head.lookAt(_cv.set(2 * R.head.position.x - R.segs[0].position.x, 2 * R.head.position.y - R.segs[0].position.y, 2 * R.head.position.z - R.segs[0].position.z));
+    R.jaw.rotation.x = 0.7 * open;
+    if (Math.random() < 0.25 * FR) { const sg = R.segs[rndi(0, EVR_N - 1)]; if (Math.abs(sg.position.y) < 0.2) addPart(sg.position.x, 0.05, dist - sg.position.z, rnd(-0.5, 0.5), rnd(0.8, 1.6), rnd(-0.5, 0.5), 0.5, pick([SW.water2, SW.slime, 0x8ab0a0]), rnd(0.06, 0.11), -6); }
+  }
+};
+// the coils across the road: lying across the boardwalk (low), arching over it (high); both rise out of the water as you near
+function evCoil(high) {
+  const m = new MB(), pts = [];
+  for (let x = -8; x <= 8.01; x += 0.62) {
+    const ax = Math.abs(x);
+    const y = high ? (ax <= 4.8 ? 1.6 + 0.12 * (1 - (x / 4.8) ** 2) : 1.6 * Math.cos(Math.min(PI / 2 + 0.5, ((ax - 4.8) / 3.2) * PI / 2))) : (ax < 5.4 ? 0.44 + 0.04 * Math.cos(x) : 0.44 - (ax - 5.4) * 0.45);
+    pts.push([x, y]);
+  }
+  for (let i = 0; i < pts.length; i++) {
+    const [x, y] = pts[i], n = pts[Math.min(pts.length - 1, i + 1)], p = pts[Math.max(0, i - 1)], ang = Math.atan2(n[1] - p[1], n[0] - p[0]), r = high ? 0.42 : 0.43;
+    if (y < -0.6) continue;
+    m.sphR(i & 1 ? EVR.sc : EVR.sc2, x, y, 0, 0.5, r, r * 0.92, 0, 0, ang);
+    m.sphR(EVR.belly, x + Math.sin(ang) * r * 0.5, y - Math.cos(ang) * r * 0.5, 0, 0.42, r * 0.4, r * 0.75, 0, 0, ang);
+    if (i % 2 === 0) m.cone(5, i % 4 ? EVR.fin : EVR.fin2, x - Math.sin(ang) * r, y + Math.cos(ang) * r, 0, 0.06, 0.32, 0, 0, ang);
+  }
+  return m.done();
+}
+Object.assign(OBK, {
+  ev_bite: { t: 'wall', h1: 9, d: 2.0, hw: 1.05, nofit: true }, ev_hump: { t: 'low', h1: 0.9, d: 1.1, hw: 1.3, nofit: true }, ev_arch: { t: 'high', h0: 1.15, h1: 2.6, d: 1.0, hw: 1.3, nofit: true },
+  ev_humpvis: { t: 'deco', h1: 0, d: 1.0, hw: 0, nofit: true }, ev_archvis: { t: 'deco', h1: 0, d: 1.0, hw: 0, nofit: true }
+});
+['ev_bite', 'ev_hump', 'ev_arch'].forEach((k) => TRAP_NONE.add(k));
+Object.assign(TRAP_HINT, { ev_bite: '↔ ISIRIKTAN KAÇ', ev_hump: '↑ GÖVDE KABARIYOR · ZIPLA', ev_arch: '↓ GÖVDENİN ALTINDAN KAY' });
+for (const [k, hi] of [['ev_humpvis', false], ['ev_archvis', true]]) {
+  TRAP_OBJ[k] = () => { const g = new THREE.Group(), c = makeModel(cached('ev:coil' + (hi ? 'H' : 'L'), () => evCoil(hi)), true, MAT.vcOb); g.add(c); g.userData.c = c; return g; };
+  TRAP_AN[k] = (o, a) => {
+    const U = o.obj.userData, t = o.tr, e = smooth(clamp((t.aS + 14 - a) / 14, 0, 1)), out = a < -6 ? smooth(clamp((-6 - a) / 10, 0, 1)) : 0;
+    U.c.visible = a < t.aS + 30 && out < 1;
+    U.c.position.set(0.5 * Math.sin(time * 1.5 + o.z1), (hi ? -3.2 : -1.3) * (1 - e) - out * 2.5, 0);
+    if (e > 0.05 && e < 0.98 && Math.random() < 0.7 * FR) addPart(rnd(-ROAD_HALF - 2, ROAD_HALF + 2), 0.15, (o.z1 + o.z2) / 2 + rnd(-0.5, 0.5), rnd(-1, 1), rnd(1.5, 4), rnd(-0.5, 0.5), rnd(0.5, 0.8), pick([SW.water2, SW.slime, SW.plank2]), rnd(0.06, 0.13), -12);
+    if (!t.up && e > 0.5) { t.up = true; sfx('splash'); sfx('hiss'); addShake(2.5); }
+  };
+}
+
+/* ==== Albastı · the fog hag. Tall and gaunt in a tattered robe, hair to the water, a pale long face with red eyes; she floats ahead in
+   her own fog, lashes her hair across the road at the ankles (jump), sweeps both arms across at head height (slide) and drives a
+   clawed hand down into a lane (change lanes). Her arm over a nearer lane passes high, above a runner ==== */
+const AB_S = 1.5, AB = { wisp: 0x9adcc0, skin: 0xe4dcd0, skinD: 0xb8b0a0, robe: 0x8a9088, robe2: 0xa4a8a0, robe3: 0x5e645c, hair: 0xc8c6be, hair2: 0x9a9890, hair3: 0xe0ded6, claw: 0x1a1618, eye: 0xff3020, mouth: 0x1a0a0c };
+function abPart(key, fn) { return makeModel(cached('ab:' + key, () => { const m = new MB(); fn(m); return m.done(); }), true, MAT.vcOb); }
+CRS.albasti = {
+  intro: 'ALBASTI GELİYOR!', outro: 'ALBASTI SİSE KARIŞTI!',
+  cry() { sfx('shriek'); },
+  sched() { return [['low', 8], ['wall', 11], ['high', 14], ['wall', 17], ['low', 20], ['high', 23]]; },
+  build() {
+    const root = new THREE.Group(), R = { root }, J = (p, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
+    R.body = J(root, 0, 0, 0);
+    R.body.add(abPart('robe', (m) => {
+      m.cone(12, AB.robe, 0, 1.6, 0, 1.05, 3.2).cone(12, AB.robe2, 0, 2.3, 0.05, 0.75, 1.9);
+      for (let k = 0; k < 14; k++) { const a = k / 14 * PI * 2; m.box(k & 1 ? AB.robe3 : AB.robe, Math.cos(a) * 0.98, 0.15 - hash(k + 40) * 0.5, Math.sin(a) * 0.98, 0.32, 0.6 + hash(k + 41) * 0.7, 0.06, 0, -a + PI / 2, (hash(k) - 0.5) * 0.4); }   // the tattered hem
+      m.sph(AB.robe2, 0, 3.15, -0.05, 0.62, 0.42, 0.42);   // shoulders
+      m.beam(0x5a4a40, [-0.5, 3.1, 0.3], [0.45, 2.2, 0.55], 0.04).beam(0x5a4a40, [0.5, 3.1, 0.3], [-0.4, 2.0, 0.58], 0.035);   // cords
+      for (let k = 0; k < 5; k++) m.sph(0xd8d0b4, -0.3 + k * 0.15, 2.85 - Math.abs(k - 2) * 0.06, 0.42, 0.05, 0.06, 0.04);   // a necklace of knuckle bones
+    }));
+    R.head = J(R.body, 0, 3.45, 0.1);
+    R.head.add(abPart('head', (m) => {
+      m.sph(AB.skin, 0, 0.3, 0, 0.32, 0.42, 0.34).box(AB.skin, 0, -0.08, 0.12, 0.22, 0.3, 0.2, 0.25, 0, 0);   // long face, long chin
+      m.sph(0x1a1418, -0.12, 0.38, 0.27, 0.09, 0.08, 0.05).sph(0x1a1418, 0.12, 0.38, 0.27, 0.09, 0.08, 0.05);   // sockets
+      m.cone(5, AB.skinD, 0, 0.26, 0.36, 0.05, 0.3, PI / 2 + 0.3, 0, 0);   // hooked nose
+      m.box(AB.mouth, 0, 0.06, 0.28, 0.14, 0.05, 0.04);
+      m.sph(AB.skinD, -0.22, 0.2, 0.2, 0.06, 0.12, 0.06).sph(AB.skinD, 0.22, 0.2, 0.2, 0.06, 0.12, 0.06);   // hollow cheeks
+      for (let k = 0; k < 22; k++) { const a = -1.4 + (k / 21) * 2.8; m.box([AB.hair, AB.hair2, AB.hair3][k % 3], Math.sin(a) * 0.3, -0.6, -0.12 + Math.cos(a) * -0.18, 0.07, 2.2 + hash(k + 60) * 0.6, 0.05, (hash(k + 61) - 0.5) * 0.2, 0, Math.sin(a) * 0.15); }   // hair to the waist
+      m.sph(AB.hair2, 0, 0.55, -0.05, 0.36, 0.22, 0.38);
+    }));
+    R.eyes = glowObj('ab:eyes', (m) => m.gsph(AB.eye, -0.12, 0.38, 0.3, 0.07).gsph(AB.eye, 0.12, 0.38, 0.3, 0.07)); R.head.add(R.eyes);
+    R.glowHair = glowObj('ab:glowhair', (m) => { for (let k = 0; k < 7; k++) { const a = -1.2 + (k / 6) * 2.4; m.gbox(AB.wisp, Math.sin(a) * 0.32, -0.7, -0.14 + Math.cos(a) * -0.18, 0.03, 2.4, 0.03, (hash(k + 61) - 0.5) * 0.2, 0, Math.sin(a) * 0.15); } }); R.head.add(R.glowHair);
+    R.wisps = []; for (let k = 0; k < 4; k++) { const w = glowObj('ab:wisp', (m) => m.gsph(AB.wisp, 0, 0, 0, 0.12).gsph(0xe8fff4, 0, 0, 0, 0.06)); root.add(w); R.wisps.push(w); }
+    R.hair = J(R.body, 0, 3.0, -0.25);
+    R.hair.add(abPart('hairback', (m) => { for (let k = 0; k < 18; k++) { const x = -0.5 + (k / 17) * 1.0; m.box([AB.hair, AB.hair2, AB.hair3][k % 3], x, -1.7, -hash(k + 70) * 0.25, 0.08, 3.6 + hash(k + 71) * 0.8, 0.05, -0.12, 0, x * 0.2); } }));
+    const arm = (s) => {
+      const sh = J(R.body, s * 0.62, 3.2, 0.05);
+      sh.add(abPart('uarm', (m) => { m.cyl(8, AB.robe2, 0, -0.5, 0, 0.16, 1.0).cyl(8, AB.skinD, 0, -1.2, 0, 0.09, 0.6); for (let k = 0; k < 4; k++) m.box(AB.robe3, (hash(k + 80) - 0.5) * 0.2, -0.9 - k * 0.12, 0.1, 0.12, 0.35, 0.04); }));
+      const el = J(sh, 0, -1.5, 0); el.add(abPart('farm', (m) => { m.cyl(8, AB.skin, 0, -0.7, 0, 0.085, 1.4).sph(AB.skinD, 0, 0, 0, 0.1, 0.1, 0.1); }));
+      const hd = J(el, 0, -1.45, 0); hd.add(abPart('hand', (m) => { m.box(AB.skin, 0, -0.08, 0, 0.18, 0.16, 0.08); for (let k = 0; k < 4; k++) { const x = -0.07 + k * 0.047; m.cyl(5, AB.skinD, x, -0.3, 0.02, 0.02, 0.28).cone(5, AB.claw, x, -0.52, 0.03, 0.022, 0.2, PI, 0, 0); } m.cone(5, AB.claw, 0.11, -0.3, 0.06, 0.02, 0.18, PI, 0, -0.5); }));
+      return [sh, el, hd];
+    };
+    [R.shL, R.elL, R.hdL] = arm(-1); [R.shR, R.elR, R.hdR] = arm(1);
+    root.scale.setScalar(AB_S); return R;
+  },
+  place(k, lane, zt, th, U) {
+    if (k === 'wall') { const v = trapAdd('cr_markvis', lane, zt, th); v.tr = { aI: Math.max(20, U * 0.85) }; const o = trapAdd('ab_claw', lane, zt, th); o.tr = { aI: v.tr.aI }; CR.atk.push(o); }
+    else { const vk = k === 'low' ? 'ab_hairvis' : 'ab_reachvis', v = trapAdd(vk, 0, zt, th); v.tr = { aS: Math.max(18, U * 0.8) }; v.obj.scale.x = CR.side < 0 ? 1 : -1; CR.atk.push(v); for (const l of [-1, 0, 1]) trapAdd(k === 'low' ? 'ab_hair' : 'ab_reach', l, zt, th, { vis: v }); }
+  },
+  update(R, dt, d) {
+    const s = CR.side, U = CR.U, t = time;
+    let x = s * (ROAD_HALF + 2.7), y = 0.6 + 0.25 * Math.sin(t * 1.6), z = dist + crRel(d, U), lean = 0, shriek = 0;
+    R.shL.rotation.set(0.25 + 0.1 * Math.sin(t * 1.3), 0, -0.25); R.shR.rotation.set(0.25 + 0.1 * Math.sin(t * 1.3 + 1), 0, 0.25); R.elL.rotation.set(-0.5, 0, 0); R.elR.rotation.set(-0.5, 0, 0);
+    R.shL.scale.y = R.shR.scale.y = 1;
+    const claw = crAct(['ab_claw'], 22, 4 + U), sw = crAct(['ab_hairvis', 'ab_reachvis'], 26, 2 + 0.8 * U);
+    R.root.position.set(x, y, zOf(z));
+    if (claw) {
+      const a = (claw.z1 + claw.z2) / 2 - dist, aI = claw.tr.aI, zt = (claw.z1 + claw.z2) / 2, k = smooth(clamp((aI + 22 - a) / 14, 0, 1)), back = a < -4 ? smooth(clamp((-4 - a) / U, 0, 1)) : 0, w = k * (1 - back);
+      x = lerp(x, s * (ROAD_HALF + 2.3), w); z = lerp(z, zt + 1.6, w); y = lerp(y, 0.8, w); lean = w; shriek = a > aI - 2 && a < aI + 10 ? 1 : 0;
+      R.root.position.set(x, y, zOf(z));
+      const near = s > 0 ? 'L' : 'R', sh = R['sh' + near], el = R['el' + near], strike = smooth(clamp((aI + 6 - a) / 6, 0, 1)) * (1 - back);
+      sh.rotation.set(lerp(0.25, -2.2, k * (1 - strike)), 0, 0);
+      if (strike > 0) tgAimAb(sh, el, laneX(claw.lane), 0.35, zOf(zt), strike);
+      if (!claw.tr.done && a <= aI) { claw.tr.done = true; sfx('thud'); sfx('snap'); addShake(3.5); buzz(25); for (let i = 0; i < 14; i++) addPart(laneX(claw.lane) + rnd(-0.5, 0.5), 0.2, zt + rnd(-0.5, 0.5), rnd(-2.5, 2.5), rnd(1.5, 4), rnd(-2.5, 2.5), rnd(0.5, 0.8), pick([SW.plank, SW.plank2, 0xc8c8c0]), rnd(0.06, 0.12), -12); }
+    }
+    if (sw) {
+      const a = (sw.z1 + sw.z2) / 2 - dist, aS = sw.tr.aS, k = smooth(clamp((aS + 26 - a) / 12, 0, 1)) * (1 - smooth(clamp((-2 - a) / (0.8 * U), 0, 1))), e = smooth(clamp((aS + 16 - a) / 16, 0, 1));
+      x = lerp(x, s * (ROAD_HALF + 2.6), k); z = lerp(z, (sw.z1 + sw.z2) / 2 + 0.8, k); lean = Math.max(lean, k); R.root.position.set(x, y, zOf(z));
+      if (sw.kind === 'ab_reachvis') { R.shL.rotation.set(lerp(0.25, -1.5, k), 0, -s * e * 0.6); R.shR.rotation.set(lerp(0.25, -1.5, k), 0, -s * e * 0.6); }
+      else R.hair.rotation.z = s * e * 0.9 * k;
+      if (e > 0.1 && e < 0.9) shriek = 1;
+      if (!sw.tr.cry && k > 0.4) { sw.tr.cry = true; sfx('shriek'); }
+    } else R.hair.rotation.z = Math.sin(t * 1.1) * 0.08;
+    R.root.rotation.set(0, -s * (0.55 + lean * 0.5), 0);
+    R.body.rotation.set(0.12 * lean + 0.04 * Math.sin(t * 1.6), 0, s * 0.18 * lean);
+    R.head.rotation.set(-0.1 + 0.05 * Math.sin(t * 2.2) - shriek * 0.25, 0, Math.sin(t * 25) * 0.04 * shriek);
+    R.eyes.scale.setScalar(1 + 0.5 * shriek + 0.15 * Math.sin(t * 7));
+    R.wisps.forEach((w, i) => { const a = t * (0.9 + i * 0.2) + i * PI / 2; w.position.set(Math.cos(a) * 1.2, 1.4 + i * 0.5 + 0.3 * Math.sin(t * 2 + i), Math.sin(a) * 1.2); w.scale.setScalar(0.8 + 0.3 * Math.sin(t * 5 + i)); });
+    if (Math.random() < 0.9 * FR) addPart(x + rnd(-1.6, 1.6), rnd(0.1, 1.6), z + rnd(-1.5, 1.5), rnd(-0.3, 0.3), rnd(0.05, 0.3), rnd(-0.3, 0.3), rnd(1.2, 2.0), pick([0x9aa49c, 0x7a8a84, 0xb4bcb4]), rnd(0.25, 0.45), 0.1);   // her fog
+  }
+};
+function tgAimAb(sh, el, tx, ty, tz, k) {   // the same straight-arm aim as the giant's, for a figure of her proportions
+  sh.parent.updateWorldMatrix(true, false); sh.updateWorldMatrix(false, false);
+  sh.getWorldPosition(_ta); _tb.set(tx, ty, tz).sub(_ta); const d = _tb.length();
+  sh.parent.getWorldQuaternion(_tq1); _tb.applyQuaternion(_tq1.invert()).normalize();
+  _tq2.setFromUnitVectors(_tdn, _tb); sh.quaternion.slerp(_tq2, k); el.rotation.set(0, 0, 0);
+  sh.scale.y = lerp(1, clamp(d / (3.6 * AB_S), 0.6, 3.2), k);
+}
+function abHair() {   // a hank of hair along +x, whipping across at ankle height
+  const m = new MB();
+  for (let k = 0; k < 9; k++) { const y = 0.24 + (k % 3) * 0.2, z = -0.3 + (k / 8) * 0.6; for (let i = 0; i < 6; i++) { const x = 0.6 + i * 1.9; m.box([AB.hair, AB.hair2, AB.hair3][(k + i) % 3], x, y + Math.sin(i * 1.3 + k) * 0.08, z + Math.sin(i * 0.9 + k * 2) * 0.12, 2.0, 0.06, 0.05, 0, (hash(k * 7 + i) - 0.5) * 0.12, Math.sin(i + k) * 0.05); } }
+  m.sph(AB.hair2, 0.2, 0.45, 0, 0.5, 0.35, 0.45);
+  return m.done();
+}
+function abReach() {   // both arms, side by side, along +x at head height, the claws at the far end
+  const m = new MB();
+  for (const [z, y] of [[-0.3, 1.38], [0.3, 1.44]]) {
+    m.cylX(8, AB.robe2, 1.0, y, z, 0.17, 2.0).cylX(8, AB.skin, 5.4, y, z, 0.1, 7.0).sph(AB.skinD, 2.1, y, z, 0.12, 0.12, 0.12);
+    for (let k = 0; k < 9; k++) m.box(k & 1 ? AB.robe3 : AB.robe, 2.4 + k * 0.7, y - 0.17, z, 0.5, 0.12, 0.05, 0, 0, (hash(k + 90) - 0.5) * 0.3);   // rags hanging from the sleeve
+    m.box(AB.skin, 9.0, y, z, 0.24, 0.12, 0.2);
+    for (let k = 0; k < 4; k++) m.cylX(5, AB.skinD, 9.3, y - 0.02, z - 0.08 + k * 0.05, 0.02, 0.4).cone(5, AB.claw, 9.62, y - 0.06, z - 0.08 + k * 0.05, 0.022, 0.24, 0, 0, -PI / 2 - 0.4);
+    for (let k = 0; k < 5; k++) m.box(AB.robe3, 0.6 + k * 0.35, y - 0.24, z, 0.25, 0.3, 0.04, 0, 0, 0.2);
+  }
+  return m.done();
+}
+const AB_X = ROAD_HALF + 1.9;
+Object.assign(OBK, {
+  ab_claw: { t: 'wall', h1: 9, d: 1.6, hw: 1.0, nofit: true }, ab_hair: { t: 'low', h1: 0.85, d: 0.9, hw: 1.3, nofit: true }, ab_reach: { t: 'high', h0: 1.15, h1: 2.4, d: 0.9, hw: 1.3, nofit: true },
+  ab_hairvis: { t: 'deco', h1: 0, d: 1.0, hw: 0, nofit: true }, ab_reachvis: { t: 'deco', h1: 0, d: 1.0, hw: 0, nofit: true }
+});
+['ab_claw', 'ab_hair', 'ab_reach'].forEach((k) => TRAP_NONE.add(k));
+Object.assign(TRAP_HINT, { ab_claw: '↔ PENÇEDEN KAÇ', ab_hair: '↑ SAÇLAR SAVRULUYOR · ZIPLA', ab_reach: '↓ KOLLARIN ALTINDAN KAY' });
+TRAP_OBJ.ab_hairvis = () => crSweepObj('ab:hairsweep', abHair, AB_X);
+TRAP_OBJ.ab_reachvis = () => crSweepObj('ab:reachsweep', abReach, AB_X);
+TRAP_AN.ab_hairvis = (o, a) => { const e = crSweepAn(o, a, () => { sfx('swing'); addShake(1.5); }); o.obj.userData.piv.position.y = 0.04 * Math.sin(time * 14) * (1 - e); };
+TRAP_AN.ab_reachvis = (o, a) => { crSweepAn(o, a, () => { sfx('swing'); addShake(1.5); }); };
+
+/* ==== Karakuş · the great black bird over the clock towers. It flies ahead of the runner; it carries a tower bell and lets it fall into a
+   lane (jump it or change lanes), it dives and drives its talons into a lane (change lanes), and it lands on the kerb and sweeps one wing
+   across the road at head height (slide). Black plumage with a violet sheen and gold-tipped feathers, so it reads against any sky.
+   ASSET SLOT (Karakuş): kkBody / kkHead / kkWing / kkHand / kkTail / kkLeg / kkFoot, kkBellMB (the bell), kkWingSweep (the sweep wing) ==== */
+const KK = { f: 0x231d2a, f2: 0x2e2636, f3: 0x3c3246, sheen: 0x5a4676, gold: 0xd8a84a, gold2: 0x9a722e, beak: 0xe2b652, beak2: 0xa07a32, leg: 0xcaa244, claw: 0x161216, eye: 0xffb030, belly: 0x5e505c, belly2: 0x4c404a, white: 0xe2dac8 };
+const KK_X = ROAD_HALF + 1.8;
+function kkPart(key, fn) { return makeModel(cached('kk:' + key, () => { const m = new MB(); fn(m); return m.done(); }), true, MAT.vcOb); }
+function kkFeather(m, c, tip, x, y, z, L, w, ry) {   // one flight feather: a long vane from (x, y, z) in direction ry (0 = +x), a gold tip
+  const dx = Math.cos(ry), dz = -Math.sin(ry);
+  m.box(c, x + dx * L / 2, y, z + dz * L / 2, L, 0.05, w, 0, ry, 0);
+  m.box(tip, x + dx * (L - 0.12), y + 0.004, z + dz * (L - 0.12), 0.22, 0.056, w * 1.02, 0, ry, 0);
+  m.box(KK.f3, x + dx * L * 0.45, y + 0.03, z + dz * L * 0.45, L * 0.8, 0.02, 0.04, 0, ry, 0);   // the shaft
+}
+function kkWing(m, s) {   // the arm half of a wing, along +x (s mirrors it)
+  m.cyl(8, KK.f2, s * 1.3, 0, 0.12, 0.2, 2.6, 0, 0, PI / 2).box(KK.f3, s * 1.3, 0.06, 0.32, 2.6, 0.16, 0.26).box(KK.sheen, s * 1.3, 0.12, 0.18, 2.4, 0.03, 0.2);
+  for (let k = 0; k < 7; k++) m.box(k & 1 ? KK.f3 : KK.f2, s * (0.25 + k * 0.38), 0.03, -0.12, 0.42, 0.08, 0.72, 0, s * (hash(k + 3) - 0.5) * 0.12, 0);   // coverts
+  for (let k = 0; k < 8; k++) { const x = s * (0.2 + k * 0.32); m.box(k & 1 ? KK.f : KK.f2, x, -0.04, -0.95, 0.3, 0.05, 1.45); m.box(KK.gold2, x, -0.035, -1.62, 0.27, 0.052, 0.14); }   // secondaries
+}
+function kkHand(m, s) {   // the hand half: primaries fanning back, the outer ones longest
+  m.cyl(6, KK.f2, s * 0.6, 0, 0.12, 0.13, 1.2, 0, 0, PI / 2);
+  for (let k = 0; k < 4; k++) m.box(KK.f3, s * (0.15 + k * 0.32), 0.03, -0.06, 0.36, 0.07, 0.6);
+  for (let k = 0; k < 9; k++) { const ry = 0.08 + k * 0.12, L = 2.5 + (k < 4 ? -k * 0.08 : -0.32 - (k - 4) * 0.1); kkFeather(m, k & 1 ? KK.f : KK.f2, k % 3 ? KK.gold2 : KK.gold, s * (0.95 - k * 0.1), -0.02 - k * 0.004, 0.1 - k * 0.12, L, 0.3, s > 0 ? ry : PI - ry); }
+}
+function kkTail(m) { for (let k = 0; k < 9; k++) { const a = (k - 4) * 0.14, L = 2.0 - Math.abs(k - 4) * 0.08; m.box(k & 1 ? KK.f : KK.f2, Math.sin(a) * L / 2, 0, -Math.cos(a) * L / 2, 0.32, 0.05, L, 0, -a, 0); m.box(KK.belly, Math.sin(a) * L * 0.7, 0.005, -Math.cos(a) * L * 0.7, 0.3, 0.054, 0.16, 0, -a, 0); m.box(KK.gold, Math.sin(a) * (L - 0.1), 0.006, -Math.cos(a) * (L - 0.1), 0.3, 0.055, 0.18, 0, -a, 0); } m.box(KK.f2, 0, 0.08, -0.2, 0.7, 0.18, 0.7); }
+function kkBody(m) {
+  m.sph(KK.f, 0, 0, 0, 0.95, 0.85, 1.7).sph(KK.belly, 0, -0.28, 0.5, 0.78, 0.66, 0.95);
+  for (let r = 0; r < 4; r++) for (let k = -2; k <= 2; k++) m.box((r + k) & 1 ? KK.belly2 : KK.belly, k * 0.26, -0.05 - r * 0.24, 1.08 - r * 0.14 - Math.abs(k) * 0.06, 0.25, 0.2, 0.06, 0.35, k * 0.25, 0);   // chest scales
+  for (let k = 0; k < 6; k++) m.box(k & 1 ? KK.f3 : KK.f2, 0, 0.76 - k * 0.03, 0.85 - k * 0.42, 0.95 - k * 0.07, 0.08, 0.52, 0.12, 0, 0);   // mantle
+  for (let k = 0; k < 11; k++) { const a = -1.35 + k * 0.27; m.box(k & 1 ? KK.gold : KK.f3, Math.sin(a) * 0.62, 0.32 + Math.cos(a) * 0.4, 1.12, 0.2, 0.44, 0.1, -0.45, 0, -a); }   // the gold ruff
+  for (const s of [-1, 1]) { m.sph(KK.f2, s * 0.7, 0.3, 0.3, 0.42, 0.4, 0.6); for (let k = 0; k < 4; k++) m.box(KK.f3, s * 0.82, 0.05 - k * 0.12, 0.4 - k * 0.3, 0.06, 0.3, 0.42, 0, 0, s * 0.2); }   // shoulders, flank feathers
+}
+function kkHead(m) {
+  m.cyl(8, KK.f2, 0, -0.12, -0.2, 0.42, 0.8, 1.0, 0, 0);
+  m.sph(KK.f, 0, 0.25, 0.3, 0.5, 0.48, 0.62).sph(KK.f2, 0, 0.42, 0.05, 0.42, 0.34, 0.5);
+  for (let k = 0; k < 5; k++) m.box(k & 1 ? KK.gold : KK.sheen, (k - 2) * 0.12, 0.66 - Math.abs(k - 2) * 0.04, -0.35, 0.06, 0.06, 1.15, 0.32 + Math.abs(k - 2) * 0.08, (k - 2) * 0.14, 0);   // crest plumes
+  for (const s of [-1, 1]) {
+    m.box(KK.f3, s * 0.26, 0.5, 0.62, 0.24, 0.08, 0.32, 0.3, 0, s * 0.25);   // brow
+    m.box(KK.white, s * 0.36, 0.2, 0.48, 0.05, 0.08, 0.44, 0.2, 0, 0);   // the pale streak under the eye
+    m.sph(0x0c0808, s * 0.37, 0.39, 0.67, 0.035, 0.045, 0.02);
+    m.gsph(KK.eye, s * 0.34, 0.39, 0.63, 0.075);
+  }
+  m.box(KK.beak, 0, 0.33, 0.86, 0.3, 0.2, 0.18).box(KK.beak, 0, 0.27, 1.1, 0.26, 0.24, 0.5, 0.12, 0, 0).box(KK.beak2, 0, 0.36, 1.08, 0.12, 0.05, 0.44, 0.12, 0, 0);
+  m.cone(6, KK.beak2, 0, 0.1, 1.36, 0.1, 0.36, PI * 0.8, 0, 0).sph(0x2a1a10, 0.07, 0.34, 0.95, 0.025, 0.02, 0.03).sph(0x2a1a10, -0.07, 0.34, 0.95, 0.025, 0.02, 0.03);
+}
+function kkLeg(m) { m.sph(KK.f2, 0, -0.15, 0, 0.3, 0.42, 0.32); for (let k = 0; k < 5; k++) m.box(k & 1 ? KK.f3 : KK.f, (k - 2) * 0.1, -0.5, 0.05, 0.1, 0.28, 0.06, 0, 0, (k - 2) * 0.12); }
+function kkFoot(m) {
+  m.cyl(6, KK.leg, 0, -0.25, 0, 0.09, 0.5); for (let k = 0; k < 3; k++) m.cyl(6, KK.gold2, 0, -0.1 - k * 0.13, 0, 0.1, 0.03);
+  for (const rz of [-0.4, 0, 0.4]) { m.box(KK.leg, -Math.sin(rz) * 0.2, -0.52, 0.17, 0.08, 0.08, 0.36, 0, -rz, 0); m.cone(5, KK.claw, -Math.sin(rz) * 0.42, -0.56, 0.38, 0.05, 0.24, PI / 2 + 0.6, 0, rz); }
+  m.box(KK.leg, 0, -0.5, -0.16, 0.08, 0.08, 0.26).cone(5, KK.claw, 0, -0.58, -0.32, 0.05, 0.2, -(PI / 2 + 0.6), 0, 0);
+}
+function kkBellMB(m) {   // a bronze tower bell, mouth down, about 1 m tall
+  m.cyl(16, CK.bronze, 0, 0.1, 0, 0.56, 0.2).cyl(16, CK.brass2, 0, 0.23, 0, 0.5, 0.1).cyl(16, CK.bronze, 0, 0.5, 0, 0.41, 0.46).cyl(16, CK.brass, 0, 0.63, 0, 0.42, 0.06);
+  m.sph(CK.bronze, 0, 0.74, 0, 0.41, 0.2, 0.41).cyl(8, CK.iron2, 0, 0.9, 0, 0.12, 0.14).geo(G.ring, CK.iron2, 0, 1.0, 0, 0.13, 0.13, 0.5);
+  for (const [x, y, z] of [[0.38, 0.42, 0.12], [-0.3, 0.55, 0.26], [0.1, 0.3, -0.5]]) m.sph(CK.verd, x, y, z, 0.1, 0.12, 0.06);
+  m.box(0x2a1a10, 0.32, 0.36, 0.3, 0.03, 0.28, 0.02, 0, 0.75, 0.2).sph(CK.iron, 0, 0.1, 0, 0.13, 0.13, 0.13);
+  for (let k = 0; k < 8; k++) { const a = k / 8 * PI * 2; m.box(CK.brass, Math.cos(a) * 0.42, 0.63, Math.sin(a) * 0.42, 0.05, 0.08, 0.04, 0, -a, 0); }   // the cast letters
+}
+function kkWingSweep() {   // the near wing held out across the road: down from the shoulder, then level, tilted so its face shows; lowest edge ~1.27 m
+  const m = new MB(), Y = 1.8, TL = -0.38, ty = (z) => Y + z * Math.sin(-TL);   // ty: height at depth z (z < 0 toward the trailing edge)
+  m.beam(KK.f2, [0, 2.75, 0.1], [1.9, Y, 0.1], 0.36).beam(KK.f3, [0, 2.85, 0.32], [1.9, Y + 0.08, 0.32], 0.18);
+  m.cyl(8, KK.f2, 5.0, Y, 0.12, 0.2, 6.2, 0, 0, PI / 2).box(KK.sheen, 5.0, Y + 0.13, 0.3, 6.2, 0.04, 0.18);
+  for (let k = 0; k < 16; k++) m.box(k & 1 ? KK.f3 : KK.f2, 2.0 + k * 0.4, ty(-0.15) + 0.06, -0.15, 0.42, 0.08, 0.62, TL, (hash(k + 11) - 0.5) * 0.1, 0);
+  for (let k = 0; k < 19; k++) { const x = 2.0 + k * 0.32; m.box(k & 1 ? KK.f : KK.f2, x, ty(-0.72), -0.72 * Math.cos(TL), 0.3, 0.05, 1.15, TL, 0, 0); m.box(KK.gold2, x, ty(-1.3) + 0.004, -1.3 * Math.cos(TL), 0.27, 0.052, 0.14, TL, 0, 0); }
+  for (let k = 0; k < 9; k++) kkFeather(m, k & 1 ? KK.f : KK.f2, k % 3 ? KK.gold2 : KK.gold, 8.1 - k * 0.08, Y - 0.04 - k * 0.03, 0.1 - k * 0.1, 2.7 - k * 0.1, 0.32, 0.05 + k * 0.1);
+  return m.done();
+}
+Object.assign(OBK, {
+  kk_dive: { t: 'wall', h1: 9, d: 2.0, hw: 1.05, nofit: true }, kk_bell: { t: 'low', h1: 0.95, d: 1.4, hw: 1.1, nofit: true },
+  kk_wing: { t: 'high', h0: 1.15, h1: 2.6, d: 0.9, hw: 1.3, nofit: true }, kk_wingvis: { t: 'deco', h1: 0, d: 1.0, hw: 0, nofit: true }
+});
+['kk_dive', 'kk_wing'].forEach((k) => TRAP_NONE.add(k));
+Object.assign(TRAP_HINT, { kk_dive: '↔ PENÇELERDEN KAÇ', kk_bell: '↔ ÇAN DÜŞÜYOR · KAÇ YA DA ATLA', kk_wing: '↓ KANADIN ALTINDAN KAY' });
+TRAP_OBJ.kk_wingvis = () => crSweepObj('kk:wingsweep', kkWingSweep, KK_X);
+TRAP_AN.kk_wingvis = (o, a) => { crSweepAn(o, a, () => { sfx('swing'); sfx('caw'); addShake(1.5); for (let i = 0; i < 10; i++) addPart(rnd(-ROAD_HALF, ROAD_HALF), rnd(1.2, 1.8), (o.z1 + o.z2) / 2 + rnd(-0.6, 0.6), rnd(-1, 1), rnd(-0.5, 0.5), rnd(-1, 1), rnd(0.8, 1.4), pick([KK.f, KK.f3, KK.gold2]), rnd(0.08, 0.14), -1.5); }); };
+TRAP_OBJ.kk_bell = () => {
+  const g = new THREE.Group(), bell = makeModel(cached('kk:bell', () => { const m = new MB(); kkBellMB(m); return m.done(); }), true, MAT.vcOb); g.add(bell);
+  const crater = litObj('kk:crater', (m) => { m.cyl(16, 0x3a3440, 0, 0.01, 0, 1.2, 0.02); for (let k = 0; k < 9; k++) { const t = (k / 9) * PI * 2; m.box(k & 1 ? CK.st2 : CK.st3, Math.cos(t) * 1.15, 0.06, Math.sin(t) * 1.15, 0.42, 0.12 + hash(k + 5) * 0.1, 0.3, (hash(k) - 0.5) * 0.6, -t, (hash(k + 1) - 0.5) * 0.5); } }, false);
+  g.add(crater);
+  const ring = glowObj('v5:dmark', (m) => dangerMark(m, 1.0)), arrows = glowObj('v5:darrow', (m) => dangerArrows(m, 1.3)), shadow = litObj('v5:dshadow', (m) => m.cyl(16, 0x140a08, 0, 0, 0, 1, 0.01), false);
+  shadow.position.y = 0.115; ring.position.y = 0.13; arrows.position.y = 0.14; g.add(shadow, ring, arrows);
+  Object.assign(g.userData, { rock: bell, crater, ring, arrows, shadow }); return g;
+};
+TRAP_AN.kk_bell = (o, a, dt) => {   // the giant's falling rock, with a bell: it swings as it falls and lands upright with a clang
+  const U = o.obj.userData, t = o.tr;
+  if (!t.p0 && a <= t.aR) t.p0 = { x: CR.side * 6, y: 7, wz: (o.z1 + o.z2) / 2 + 5 };   // (in case the bird was not there to let go)
+  TRAP_AN.tg_rock(o, a, dt);
+  if (a > t.aL && a <= t.aR) { const e = clamp((t.aR - a) / (t.aR - t.aL), 0, 1); U.rock.rotation.set(Math.sin(e * 9) * 0.5 * (1 - e), e * 2, Math.cos(e * 7) * 0.4 * (1 - e)); }
+  else if (t.land && !t.clang) { t.clang = true; U.rock.position.set(0, 0, 0); U.rock.rotation.set(0, 0.4, 0); sfx('clang'); sfx('gong'); }
+};
+CRS.karakus = {
+  intro: 'KARAKUŞ GÖKTE!', outro: 'KARAKUŞ UZAKLAŞTI!',
+  cry() { sfx('caw'); sfx('whoosh'); },
+  sched(second) { return second ? [['wall', 8], ['drop', 11], ['high', 14], ['wall', 17], ['drop', 20], ['high', 23]] : [['drop', 8], ['wall', 11], ['high', 14], ['drop', 17], ['wall', 20]]; },
+  build() {
+    const root = new THREE.Group(), R = { root }, J = (p, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
+    R.body = J(root, 0, 0, 0); R.body.add(kkPart('body', kkBody));
+    R.head = J(R.body, 0, 0.55, 1.55); R.head.add(kkPart('head', kkHead));
+    R.tail = J(R.body, 0, 0.05, -1.45); R.tail.add(kkPart('tail', kkTail));
+    for (const [n, s] of [['L', -1], ['R', 1]]) {
+      const w = J(R.body, s * 0.72, 0.38, 0.3); w.add(kkPart('wing' + n, (m) => kkWing(m, s)));
+      const h = J(w, s * 2.6, 0, 0); h.add(kkPart('hand' + n, (m) => kkHand(m, s)));
+      const lg = J(R.body, s * 0.38, -0.55, 0.35); lg.add(kkPart('leg', kkLeg));
+      const ft = J(lg, 0, -0.55, 0); ft.add(kkPart('foot', kkFoot));
+      R['w' + n] = w; R['h' + n] = h; R['lg' + n] = lg; R['ft' + n] = ft;
+    }
+    R.bell = J(R.body, 0, -2.65, 0.3); R.bell.add(makeModel(cached('kk:bell', () => { const m = new MB(); kkBellMB(m); return m.done(); }), true, MAT.vcOb));
+    R.ph = 0; return R;
+  },
+  place(k, lane, zt, th, U) {
+    if (k === 'wall') { const v = trapAdd('cr_markvis', lane, zt, th); v.tr = { aI: Math.max(20, U * 0.85) }; const o = trapAdd('kk_dive', lane, zt, th); o.tr = { aI: v.tr.aI }; CR.atk.push(o); }
+    else if (k === 'drop') { const o = trapAdd('kk_bell', lane, zt, th); o.tr = { aL: 15, aR: 15 + Math.max(17, U * 0.9), p0: null }; CR.atk.push(o); }
+    else { const v = trapAdd('kk_wingvis', 0, zt, th); v.tr = { aS: Math.max(18, U * 0.8) }; v.obj.scale.x = CR.side < 0 ? 1 : -1; CR.atk.push(v); for (const l of [-1, 0, 1]) trapAdd('kk_wing', l, zt, th, { vis: v }); }
+  },
+  update(R, dt, d) {
+    const s = CR.side, U = CR.U, t = time, mid = (o) => (o.z1 + o.z2) / 2;
+    let x = s * (ROAD_HALF + 2.8), y = 6.4 + 0.5 * Math.sin(t * 1.3), z = dist + crRel(d, U), ry = PI, pitch = 0.08, roll = s * 0.12 * Math.sin(t * 0.7), flap = 1, up = 0, legs = 1.2, look = s * 0.9, scream = 0;
+    if (d < 1.5 * U) { y += 3; flap = 1.3; }
+    const dive = crAct(['kk_dive'], 24, 4 + U), sw = crAct(['kk_wingvis'], 30, 2 + 0.8 * U), drop = crAct(['kk_bell'], 22, 2);
+    let hideW = null;
+    R.bell.visible = CR.atk.some((o) => o.kind === 'kk_bell' && !o.tr.p0 && mid(o) - dist < o.tr.aR + 70);
+    if (drop) {   // over the lane, high, then let go
+      const a = mid(drop) - dist, tr = drop.tr, w = smooth(clamp((tr.aR + 22 - a) / 14, 0, 1)), rel = a < tr.aR ? smooth(clamp((tr.aR - a) / 12, 0, 1)) : 0, k = w * (1 - rel);
+      x = lerp(x, lerp(laneX(drop.lane), s * (ROAD_HALF + 2.8), 0.2), k); y = lerp(y, 7.2, w) + rel * 2.5; z = lerp(z, mid(drop) + 5, k);
+      legs = lerp(legs, -0.25, k); look = lerp(look, 0, w); pitch = lerp(pitch, 0.25, k);
+      if (!tr.p0 && a <= tr.aR) { R.root.position.set(x, y, zOf(z)); R.root.rotation.set(0, ry, 0); R.root.updateMatrixWorld(true); R.bell.getWorldPosition(_ta); tr.p0 = { x: _ta.x, y: _ta.y, wz: dist - _ta.z }; R.bell.visible = false; sfx('whoosh'); sfx('caw'); }
+    }
+    if (dive) {   // a stoop onto the lane, landing facing the runner with the wings raised, then away again
+      const a = mid(dive) - dist, aI = dive.tr.aI, zt = mid(dive), tx = laneX(dive.lane);
+      const k = smooth(clamp((aI + 24 - a) / 16, 0, 1)), back = a < -4 ? smooth(clamp((-4 - a) / U, 0, 1)) : 0, q = k * (1 - back);
+      x = lerp(x, tx, q); y = lerp(y, 1.72, q) + Math.sin(q * PI) * 1.2; z = lerp(z, zt, q);
+      ry = lerp(PI, s > 0 ? PI * 2 : 0, smooth(q)); pitch = lerp(pitch, 0.75, Math.sin(q * PI) * (a > aI ? 1 : 0.3)); up = q; legs = lerp(legs, a > aI ? -0.7 : 0, q); look = lerp(look, 0, q); flap = lerp(1, 0.25, q);
+      if (a <= aI && a > -4) scream = 1;
+      if (!dive.tr.done && a <= aI) { dive.tr.done = true; sfx('thud'); sfx('caw'); addShake(4); buzz(30); for (let i = 0; i < 20; i++) { const an = rnd(0, PI * 2); addPart(tx + Math.cos(an) * 0.6, 0.15, zt + Math.sin(an) * 0.6, Math.cos(an) * rnd(2, 5), rnd(1.5, 4), Math.sin(an) * rnd(2, 5), rnd(0.5, 0.9), pick([CK.st, CK.st2, CK.sand2, KK.f3]), rnd(0.07, 0.15), -12); } }
+    }
+    if (sw) {   // lands on the kerb, wing held back along the road, then swept across
+      const a = mid(sw) - dist, aS = sw.tr.aS, k = smooth(clamp((aS + 30 - a) / 14, 0, 1)) * (1 - smooth(clamp((-2 - a) / (0.8 * U), 0, 1)));
+      x = lerp(x, s * (KK_X + 0.8), k); y = lerp(y, 2.4, k); z = lerp(z, mid(sw), k); ry = lerp(ry, s > 0 ? PI * 2 : 0, k); pitch = lerp(pitch, -0.1, k); up = Math.max(up, 0.4 * k); legs = lerp(legs, 0, k); look = lerp(look, 0, k); flap = lerp(flap, 0.2, k);
+      if (sw.obj.userData.piv.visible && k > 0.5) hideW = s < 0 ? 'R' : 'L';
+      const e = smooth(clamp((aS + 16 - a) / 16, 0, 1)); if (e > 0.05 && e < 0.95) scream = 1;
+      if (!sw.tr.cry && k > 0.5) { sw.tr.cry = true; sfx('caw'); }
+    }
+    R.root.position.set(x, y, zOf(z)); R.root.rotation.set(0, ry, 0);
+    R.body.rotation.set(pitch, 0, roll);
+    // wings: flap in flight; raised over the back on the ground
+    R.ph += dt * (5.5 + 2 * flap) * Math.max(0.25, flap);
+    const f = Math.sin(R.ph) * 0.65 * flap, fl = Math.sin(R.ph - 0.9) * 0.5 * flap;
+    const wz = lerp(f + 0.05, 1.15, up), hz = lerp(fl, -0.55, up);
+    R.wR.rotation.set(0, lerp(0, -0.25, up), wz); R.wL.rotation.set(0, lerp(0, 0.25, up), -wz);
+    R.hR.rotation.set(0, 0, hz); R.hL.rotation.set(0, 0, -hz);
+    R.wL.visible = hideW !== 'L'; R.wR.visible = hideW !== 'R';
+    if (flap > 0.6 && Math.sign(Math.sin(R.ph)) !== Math.sign(R.lastF || 1) && Math.sin(R.ph) > 0 && Math.abs(z - dist) < 50) sfx('whoosh');
+    R.lastF = Math.sin(R.ph);
+    R.lgL.rotation.x = R.lgR.rotation.x = legs; R.ftL.rotation.x = R.ftR.rotation.x = legs > 0.5 ? 0.6 : 0;
+    R.tail.rotation.set(0.1 * Math.sin(t * 2) - pitch * 0.4, 0, 0.15 * Math.sin(t * 1.3));
+    R.head.rotation.set(-pitch * 0.8 + scream * 0.3 + 0.05 * Math.sin(t * 3), look, Math.sin(t * 30) * 0.05 * scream);
+    if (y > 3 && Math.random() < 0.08 * FR) addPart(x + rnd(-2, 2), y - 0.5, z + rnd(-1, 1), rnd(-0.4, 0.4), rnd(-0.8, -0.3), rnd(-0.4, 0.4), rnd(1.4, 2.2), pick([KK.f, KK.f3, KK.gold2]), rnd(0.07, 0.11), -0.5);   // a loose feather
+  }
+};
+
+/* ==== Yelbegen · the seven-headed giant of the steppe epics, here grown through with the core's crystal. It strides beside the road; one head
+   breathes fire into a lane and the fire keeps burning there (change lanes), a frost head breathes across the road and a ridge of ice
+   crystals grows out of it (jump), and the big head sweeps a jet of flame across the road at head height (slide).
+   ASSET SLOT (Yelbegen): ybPart(torso / arm / leg / neck / head*), the breath jets (R.fire, R.ice), TRAP_OBJ.yb_fire / yb_frostvis / yb_flamevis ==== */
+const YB = { skin: 0x5c5070, skin2: 0x4a405c, skinL: 0x72668a, belly: 0x7c6c80, horn: 0xdcd2c2, horn2: 0xa8a090, cry: 0x9ff0ff, cry2: 0xc69aff, crys: 0x7ab8dc, crys2: 0x5a86bc, fur: 0x2c2434, fur2: 0x3e3446, iron: 0x6a6070, eyeF: 0xff8a2a, eyeI: 0x9ff4ff, tooth: 0xf0ead6, mouth: 0x2a0a12, bone: 0xd8d0b4 };
+const YB_X = ROAD_HALF + 1.9, _yup = new THREE.Vector3(0, 1, 0), _ydir = new THREE.Vector3();
+function ybPart(key, fn) { return makeModel(cached('yb:' + key, () => { const m = new MB(); fn(m); return m.done(); }), true, MAT.vcOb); }
+function ybCrystal(m, x, y, z, h, r, rx, rz, c, glow) { m.cone(6, c, x, y, z, r, h, rx, 0, rz); if (glow) m.glow(G.cone6, YB.cry, x, y + Math.cos(rx) * h * 0.1, z + Math.sin(rx) * h * 0.1, r * 0.45, h * 0.7, r * 0.45, rx, 0, rz); }
+function ybHead(m, big, eye) {
+  const S = big ? 1.35 : 1;
+  m.sph(YB.skin, 0, 0.2 * S, 0, 0.42 * S, 0.38 * S, 0.46 * S).box(YB.skin2, 0, 0.12 * S, 0.42 * S, 0.44 * S, 0.24 * S, 0.5 * S, 0.1, 0, 0).box(YB.skinL, 0, 0.27 * S, 0.4 * S, 0.34 * S, 0.06 * S, 0.44 * S, 0.12, 0, 0);
+  m.box(YB.mouth, 0, 0.0, 0.5 * S, 0.36 * S, 0.05 * S, 0.4 * S);
+  for (let k = 0; k < 5; k++) for (const s of [-1, 1]) m.cone(5, YB.tooth, s * 0.15 * S, -0.04 * S, (0.3 + k * 0.1) * S, 0.025 * S, 0.1 * S, PI, 0, 0);
+  for (const s of [-1, 1]) {
+    m.cone(6, YB.horn, s * 0.26 * S, 0.45 * S, -0.1 * S, 0.08 * S, 0.55 * S, -0.6, 0, -s * 0.55).cone(5, YB.horn2, s * 0.32 * S, 0.3 * S, -0.25 * S, 0.05 * S, 0.3 * S, -1.1, 0, -s * 0.9);
+    m.box(YB.skin2, s * 0.2 * S, 0.34 * S, 0.3 * S, 0.18 * S, 0.07 * S, 0.2 * S, 0.3, 0, s * 0.3);
+    m.gsph(eye, s * 0.2 * S, 0.27 * S, 0.38 * S, 0.06 * S);
+    m.sph(0x1a1018, s * 0.08 * S, 0.2 * S, 0.68 * S, 0.03 * S, 0.025 * S, 0.02 * S);
+  }
+  if (big) { for (let k = 0; k < 5; k++) ybCrystal(m, (k - 2) * 0.16, 0.62, -0.1 - Math.abs(k - 2) * 0.05, 0.4 + (k === 2 ? 0.25 : 0), 0.07, -0.25, (k - 2) * 0.25, k & 1 ? YB.crys2 : YB.crys, true); m.geo(G.ring, YB.iron, 0, -0.05, -0.1, 0.5, 0.42, 0.6, PI / 2, 0, 0); }
+}
+function ybJaw(m, big) { const S = big ? 1.35 : 1; m.box(YB.skin2, 0, -0.06 * S, 0.24 * S, 0.38 * S, 0.12 * S, 0.48 * S).box(YB.mouth, 0, 0.0, 0.24 * S, 0.3 * S, 0.03 * S, 0.42 * S); for (let k = 0; k < 4; k++) for (const s of [-1, 1]) m.cone(5, YB.tooth, s * 0.13 * S, 0.03 * S, (0.12 + k * 0.1) * S, 0.022 * S, 0.09 * S); }
+function ybNeck(m, L) { m.cyl(8, YB.skin, 0, L / 2, 0, 0.24, L).cyl(8, YB.belly, 0, L / 2, 0.08, 0.18, L * 0.96); for (let k = 0; k < Math.floor(L / 0.35); k++) { m.cyl(8, YB.skin2, 0, 0.2 + k * 0.35, 0, 0.26, 0.06); ybCrystal(m, 0, 0.25 + k * 0.35, -0.22, 0.28 - k * 0.02, 0.06, -0.6, 0, k & 1 ? YB.crys2 : YB.crys, k % 2 === 0); } }
+function ybTorso(m) {
+  m.sph(YB.skin, 0, 1.6, -0.05, 1.65, 1.5, 1.15).sph(YB.belly, 0, 0.85, 0.4, 1.2, 0.9, 0.82);
+  for (const s of [-1, 1]) { m.sph(YB.skinL, s * 0.6, 2.05, 0.75, 0.62, 0.48, 0.4).sph(YB.skin2, s * 1.6, 2.6, 0, 0.78, 0.66, 0.72); for (let k = 0; k < 3; k++) m.box(YB.skin2, s * 0.45, 1.2 - k * 0.32, 0.98 - k * 0.04, 0.3, 0.06, 0.08, 0.2, 0, 0); }
+  for (let k = 0; k < 11; k++) { const a = hash(k + 300) * PI * 2, rr = 0.4 + hash(k + 301) * 0.9; ybCrystal(m, Math.cos(a) * rr, 2.2 + hash(k + 302) * 0.9, -0.85 - hash(k + 303) * 0.3, 0.5 + hash(k + 304) * 0.8, 0.12 + hash(k + 305) * 0.1, -0.9 - hash(k + 306) * 0.5, Math.cos(a) * 0.6, k & 1 ? YB.crys2 : YB.crys, k % 3 === 0); }
+  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) ybCrystal(m, s * (1.5 + k * 0.25), 3.05 - k * 0.12, -0.15, 0.45 - k * 0.08, 0.1, -0.3, s * (0.5 + k * 0.2), k & 1 ? YB.crys : YB.crys2, k === 0);
+  m.cyl(16, YB.fur, 0, 0.12, 0, 1.28, 0.42).cyl(16, YB.iron, 0, 0.3, 0, 1.3, 0.08);
+  for (let k = 0; k < 12; k++) { const a = k / 12 * PI * 2; m.box(k & 1 ? YB.fur2 : YB.fur, Math.sin(a) * 1.2, -0.35 - hash(k + 320) * 0.2, Math.cos(a) * 1.0, 0.45, 0.7 + hash(k + 321) * 0.3, 0.1, 0, a, 0); }
+  for (const [x, z] of [[-0.7, 1.0], [0.75, 0.95]]) { m.sph(YB.bone, x, -0.2, z, 0.2, 0.22, 0.2); m.sph(0x1a1410, x - 0.07, -0.18, z + 0.17, 0.05, 0.05, 0.03).sph(0x1a1410, x + 0.07, -0.18, z + 0.17, 0.05, 0.05, 0.03); }   // trophy skulls on the belt
+  m.gbox(YB.cry2, -0.9, 1.5, 0.95, 0.04, 0.9, 0.02, 0, 0, 0.3).gbox(YB.cry2, 1.0, 1.7, 0.9, 0.04, 0.7, 0.02, 0, 0, -0.4).gbox(YB.cry, 0, 2.4, 1.1, 0.5, 0.04, 0.02);   // glowing veins
+}
+function ybArm(m) { m.sph(YB.skin2, 0, 0, 0, 0.5, 0.5, 0.5).cyl(8, YB.skin, 0, -0.9, 0, 0.38, 1.8); for (let k = 0; k < 2; k++) ybCrystal(m, 0.05, -0.5 - k * 0.6, -0.3, 0.42, 0.08, -1.1, 0.3, YB.crys, k === 0); }
+function ybFore(m) { m.cyl(8, YB.skin, 0, -0.85, 0, 0.32, 1.7).cyl(12, YB.iron, 0, -1.2, 0, 0.36, 0.5); for (let k = 0; k < 4; k++) m.box(YB.crys2, Math.cos(k * 1.6) * 0.36, -1.2, Math.sin(k * 1.6) * 0.36, 0.1, 0.4, 0.1, 0, -k * 1.6, 0); }
+function ybHand(m) { m.box(YB.skin2, 0, -0.25, 0, 0.6, 0.5, 0.4); for (let k = 0; k < 4; k++) { const x = -0.22 + k * 0.15; m.cyl(6, YB.skin, x, -0.65, 0.05, 0.07, 0.4).cone(5, YB.horn, x, -0.95, 0.08, 0.07, 0.24, PI, 0, 0); } m.cyl(6, YB.skin, 0.33, -0.4, 0.12, 0.08, 0.36, 0, 0, -0.6); }
+function ybThigh(m) { m.cyl(8, YB.skin, 0, -0.9, 0, 0.46, 1.8).sph(YB.fur, 0, -0.1, 0, 0.55, 0.4, 0.5); }
+function ybShin(m) { m.cyl(8, YB.skin2, 0, -0.87, 0, 0.36, 1.75).cyl(8, YB.fur2, 0, -1.4, 0, 0.42, 0.3); ybCrystal(m, 0, -0.5, 0.32, 0.4, 0.08, 1.1, 0, YB.crys, false); }
+function ybFoot(m) { m.box(YB.skin2, 0, -0.18, 0.25, 0.7, 0.36, 1.0); for (let k = 0; k < 3; k++) m.cone(5, YB.horn, -0.22 + k * 0.22, -0.25, 0.85, 0.08, 0.26, PI / 2, 0, 0); }
+function ybJet(col, col2) { const m = new MB(); m.glow(G.cyl8, col, 0, 0.5, 0, 0.32, 1, 0.32).glow(G.cyl8, col2, 0, 0.5, 0, 0.15, 1, 0.15); return m.done(); }
+const YB_NECKS = [[-1.25, 1.9, 'I'], [-0.85, 2.2, 'F'], [-0.42, 2.0, 'I'], [0, 1.0, 'B'], [0.42, 2.0, 'F'], [0.85, 2.2, 'I'], [1.25, 1.9, 'F']];
+CRS.yelbegen = {
+  intro: 'YELBEGEN YÜRÜYOR!', outro: 'YELBEGEN DURDU!',
+  cry() { sfx('roar'); sfx('rumble'); },
+  sched(second) { return second ? [['low', 8], ['wall', 11], ['high', 14], ['wall', 17], ['low', 20], ['high', 23]] : [['wall', 8], ['low', 11], ['wall', 14], ['high', 17], ['low', 20]]; },
+  build() {
+    const root = new THREE.Group(), R = { root, heads: [] }, J = (p, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
+    R.hips = J(root, 0, 3.6, 0); R.torso = J(R.hips, 0, 0, 0); R.torso.add(ybPart('torso', ybTorso));
+    for (const [x, L, ty] of YB_NECKS) {
+      const n = J(R.torso, x, 2.95, 0.15), big = ty === 'B'; n.add(ybPart('neck' + L, (m) => ybNeck(m, L)));
+      const h = J(n, 0, L, 0.05); h.add(ybPart('head' + ty, (m) => ybHead(m, big, ty === 'I' ? YB.eyeI : YB.eyeF)));
+      const jw = J(h, 0, 0.06 * (big ? 1.35 : 1), 0.1); jw.add(ybPart('jaw' + (big ? 'B' : 'S'), (m) => ybJaw(m, big)));
+      R.heads.push({ n, h, jw, ty, x, rz: -x * 0.42, rx: big ? 0.35 : 0.2, mouth: new THREE.Vector3(0, 0.05, big ? 0.85 : 0.65) });
+    }
+    for (const [n, s] of [['L', -1], ['R', 1]]) {
+      const sh = J(R.torso, s * 1.95, 2.5, 0); sh.add(ybPart('arm', ybArm));
+      const el = J(sh, 0, -1.8, 0); el.add(ybPart('fore', ybFore));
+      const hd = J(el, 0, -1.7, 0); hd.add(ybPart('hand', ybHand));
+      const hp = J(R.hips, s * 0.72, 0, 0); hp.add(ybPart('thigh', ybThigh));
+      const kn = J(hp, 0, -1.8, 0); kn.add(ybPart('shin', ybShin));
+      const ft = J(kn, 0, -1.75, 0); ft.add(ybPart('foot', ybFoot));
+      Object.assign(R, { ['sh' + n]: sh, ['el' + n]: el, ['hd' + n]: hd, ['hp' + n]: hp, ['kn' + n]: kn, ['ft' + n]: ft });
+    }
+    R.fire = new THREE.Mesh(cached('yb:jetF', () => ybJet(0xff7a2a, 0xffe08a)).glow, MAT.glow); R.ice = new THREE.Mesh(cached('yb:jetI', () => ybJet(0x6ae0ff, 0xe8ffff)).glow, MAT.glow);
+    R.fire.visible = R.ice.visible = false; root.add(R.fire, R.ice);
+    R.ph = 0; return R;
+  },
+  place(k, lane, zt, th, U) {
+    if (k === 'wall') { const o = trapAdd('yb_fire', lane, zt, th); o.tr = { aI: Math.max(20, U * 0.85) }; CR.atk.push(o); }
+    else if (k === 'low') { const v = trapAdd('yb_frostvis', 0, zt, th); v.tr = { aS: Math.max(18, U * 0.8), side: CR.side }; CR.atk.push(v); for (const l of [-1, 0, 1]) trapAdd('yb_frost', l, zt, th, { vis: v }); }
+    else { const v = trapAdd('yb_flamevis', 0, zt, th); v.tr = { aS: Math.max(18, U * 0.8) }; v.obj.scale.x = CR.side < 0 ? 1 : -1; CR.atk.push(v); for (const l of [-1, 0, 1]) trapAdd('yb_flame', l, zt, th, { vis: v }); }
+  },
+  update(R, dt, d) {
+    const s = CR.side, U = CR.U, t = time, mid = (o) => (o.z1 + o.z2) / 2;
+    let x = s * (ROAD_HALF + 3.5), z = dist + crRel(d, U), face = PI + s * 0.5, run = 1, roar = d < 2 * U ? 1 : 0, lean = 0;
+    const fire = crAct(['yb_fire'], 26, 4 + U), frost = crAct(['yb_frostvis'], 24, 2 + U), flame = crAct(['yb_flamevis'], 30, 2 + 0.8 * U);
+    let breath = null;   // [jet mesh, head index, target point (scene)]
+    for (const act of [frost, fire, flame]) {   // he stops at the kerb opposite each attack, turned to the road (the poses blend in turn)
+      if (!act) continue;
+      const a = mid(act) - dist, pre = act === flame ? 30 : act === fire ? 26 : 24, sA = act.tr.aI ?? act.tr.aS;
+      const k = smooth(clamp((sA + pre - a) / 12, 0, 1)) * (1 - smooth(clamp((-2 - a) / (0.8 * U), 0, 1)));
+      x = lerp(x, s * (YB_X + 1.5), k); z = lerp(z, mid(act) + (act === flame ? 0 : 6), k); face = lerp(face, -s * PI / 2 + (s > 0 ? PI * 2 : 0), k); run = Math.min(run, 1 - k); lean = Math.max(lean, k);
+      if (act === fire) {
+        if (a < sA + 7 && a > sA - 10) breath = [R.fire, 4, [laneX(fire.lane), 0.3, zOf(mid(fire))]];
+        if (a < sA + 12 && a > sA - 10) roar = 1;
+      } else if (act === frost) {
+        const e = clamp((sA + 14 - a) / 14, 0, 1), fx = lerp(s * ROAD_HALF, -s * ROAD_HALF, e);
+        if (a < sA + 16 && a > sA - 2) breath = [R.ice, 2, [fx, 0.3, zOf(mid(frost))]];
+        if (a < sA + 18 && a > sA - 2) roar = 1;
+        if (!frost.tr.cry && a < sA + 16) { frost.tr.cry = true; sfx('crystalspikes'); sfx('roar'); }
+      } else {
+        if (a < sA + 18 && a > sA - 4) roar = 1;
+        if (!flame.tr.cry && a < sA + 18) { flame.tr.cry = true; sfx('roar'); sfx('ember'); }
+      }
+    }
+    const bigOut = flame ? smooth(clamp((flame.tr.aS + 30 - (mid(flame) - dist)) / 12, 0, 1)) : 0;   // the big head leans out over the road for the flame jet
+    R.root.position.set(x, 0, zOf(z)); R.root.rotation.set(0, face, 0);
+    // stride
+    R.ph += dt * 2 * PI * 0.8 * run;
+    const sp = Math.sin(R.ph), cp = Math.cos(R.ph);
+    if (run > 0.5 && Math.sign(sp) !== Math.sign(R.lastStep || 1) && Math.abs(z - dist) < 60) { addShake(1.6); sfx('stomp'); for (let i = 0; i < 6; i++) addPart(x + rnd(-1.2, 1.2), 0.2, z + rnd(-1, 1), rnd(-2, 2), rnd(1, 3), rnd(-2, 2), 0.7, pick([0x8a7aa0, 0x6a5a80, YB.crys]), rnd(0.15, 0.3), -6); }
+    R.lastStep = sp;
+    R.hips.position.y = 3.6 - Math.abs(cp) * 0.25 * run - lean * 0.35; R.hips.rotation.set(0, sp * 0.1 * run, 0);
+    R.torso.rotation.set(0.25 * run + 0.35 * lean, s * 0.2 * run, 0);
+    R.hpL.rotation.set(-0.6 * sp * run - 0.3 * lean, 0, 0.06); R.hpR.rotation.set(0.6 * sp * run - 0.1 * lean, 0, -0.06);
+    R.knL.rotation.set((0.35 + 0.6 * Math.max(0, -cp)) * run + 0.5 * lean, 0, 0); R.knR.rotation.set((0.35 + 0.6 * Math.max(0, cp)) * run + 0.25 * lean, 0, 0);
+    R.ftL.rotation.x = -0.15 * run - 0.2 * lean; R.ftR.rotation.x = -0.15 * run;
+    R.shL.rotation.set(0.5 * sp * run - 0.9 * lean, 0, -0.18 - 0.3 * lean); R.shR.rotation.set(-0.5 * sp * run - 0.9 * lean, 0, 0.18 + 0.3 * lean);
+    R.elL.rotation.set(-0.6 - 0.3 * lean, 0, 0); R.elR.rotation.set(-0.6 - 0.3 * lean, 0, 0);
+    // seven heads: each sways on its own; the one breathing reaches toward its target
+    R.heads.forEach((H, i) => {
+      H.n.rotation.set(H.rx + 0.14 * Math.sin(t * 1.4 + i * 1.3) + 0.3 * lean, 0.18 * Math.sin(t * 0.9 + i), H.rz + 0.1 * Math.sin(t * 1.1 + i * 2.1));
+      if (i === 3 && bigOut > 0) H.n.rotation.set(lerp(H.n.rotation.x, 1.0, bigOut), H.n.rotation.y * (1 - bigOut), H.n.rotation.z * (1 - bigOut));
+      H.h.rotation.set(-0.2 + 0.1 * Math.sin(t * 2 + i), 0, 0);
+      const o = Math.max(roar * (0.6 + 0.4 * Math.sin(t * 9 + i * 1.7)), 0.12 + 0.1 * Math.sin(t * 2.5 + i));
+      H.jw.rotation.x = 0.7 * o;
+    });
+    R.fire.visible = R.ice.visible = false;
+    if (breath) {
+      const [jet, hi, tgt] = breath, H = R.heads[hi];
+      H.n.rotation.x = 0.9; H.h.rotation.x = 0.35; H.jw.rotation.x = 0.8;
+      R.root.updateMatrixWorld(true);
+      _ta.copy(H.mouth); H.h.localToWorld(_ta); _tb.set(tgt[0], tgt[1], tgt[2]);
+      R.root.worldToLocal(_ta); R.root.worldToLocal(_tb);
+      const dx = _tb.x - _ta.x, dy = _tb.y - _ta.y, dz = _tb.z - _ta.z, L = Math.hypot(dx, dy, dz);
+      jet.visible = true; jet.position.copy(_ta); jet.quaternion.setFromUnitVectors(_yup, _ydir.set(dx / L, dy / L, dz / L));
+      const fl = 1 + 0.15 * Math.sin(t * 40); jet.scale.set(fl, L, fl);
+      if (Math.random() < 0.6 * FR) addPart(tgt[0] + rnd(-0.5, 0.5), 0.3, dist - tgt[2] + rnd(-0.5, 0.5), rnd(-1.5, 1.5), rnd(1, 3), rnd(-1.5, 1.5), rnd(0.4, 0.7), jet === R.fire ? pick([0xff8a2a, 0xffd060, 0xff5a1a]) : pick([0x9ff4ff, 0xe8ffff, 0x7ab8dc]), rnd(0.07, 0.13), jet === R.fire ? 2 : -4, true);
+    }
+  }
+};
+// fire in a lane: it lands at aI and keeps burning until you are past
+function ybFireMB(m) {
+  m.cyl(16, 0x1a1214, 0, 0.012, 0, 1.25, 0.02);
+  for (let k = 0; k < 7; k++) { const a = k / 7 * PI * 2; m.rock(900 + k, k & 1 ? 0x3a3040 : 0x2a2230, Math.cos(a) * 1.0, 0.04, Math.sin(a) * 1.0, 0.2, 0.08, 0.18); }
+}
+function ybFlames() { const m = new MB(); for (let k = 0; k < 9; k++) { const a = k / 9 * PI * 2, r = k ? 0.55 : 0; m.glow(G.cone6, k & 1 ? 0xff6a1a : 0xff9a2a, Math.cos(a) * r, 0.9, Math.sin(a) * r, 0.42, 1.8 + hash(k + 40) * 0.9, 0.42); m.glow(G.cone6, 0xffe08a, Math.cos(a) * r * 0.8, 0.6, Math.sin(a) * r * 0.8, 0.22, 1.1, 0.22); } return m.done(); }
+TRAP_OBJ.yb_fire = () => {
+  const g = new THREE.Group(), scorch = litObj('yb:scorch', ybFireMB, false), fl = new THREE.Mesh(cached('yb:flames', ybFlames).glow, MAT.glow), mk = crMarkObj();
+  g.add(scorch, fl, mk); Object.assign(g.userData, { scorch, fl, mk }); return g;
+};
+TRAP_AN.yb_fire = (o, a) => {
+  const U = o.obj.userData, t = o.tr, on = a <= t.aI, x = laneX(o.lane), zc = (o.z1 + o.z2) / 2;
+  TRAP_AN.cr_markvis(t.mkO || (t.mkO = { obj: U.mk, tr: { aI: t.aI } }), a);
+  U.scorch.visible = on; U.fl.visible = on && a > -8;
+  if (!on) return;
+  if (!t.lit) { t.lit = true; sfx('ember'); sfx('thud'); addShake(3); buzz(25); }
+  const f = 1 + 0.12 * Math.sin(time * 23) + 0.08 * Math.sin(time * 37); U.fl.scale.set(1 + 0.06 * Math.sin(time * 19), f * clamp((t.aI - a) / 3 + 0.3, 0.3, 1), 1 + 0.06 * Math.cos(time * 21)); U.fl.rotation.y = time * 0.8;
+  if (Math.random() < 0.7 * FR) addPart(x + rnd(-0.8, 0.8), rnd(0.3, 1.5), zc + rnd(-0.8, 0.8), rnd(-0.4, 0.4), rnd(2, 4), rnd(-0.4, 0.4), rnd(0.4, 0.8), pick([0xff8a2a, 0xffd060, 0xff5a1a]), rnd(0.06, 0.12), 1.5, true);
+};
+// the ice ridge: crystals grow across the road from the giant's side, finished by aS
+function ybCrystalRow() {
+  const m = new MB();
+  for (let i = 0; i < 15; i++) {
+    const x = -4.7 + i * 0.67, h = 0.62 + hash(i + 500) * 0.25;
+    m.cone(6, i & 1 ? YB.crys : YB.crys2, x, h / 2, (hash(i + 501) - 0.5) * 0.35, 0.3, h, (hash(i + 502) - 0.5) * 0.3, 0, (hash(i + 503) - 0.5) * 0.4);
+    m.cone(6, 0xc8f0ff, x + 0.18, 0.2, 0.15, 0.13, 0.4, 0.2, 0, -0.5).cone(6, 0xa8d8f0, x - 0.16, 0.18, -0.12, 0.12, 0.34, -0.25, 0, 0.5);
+    m.glow(G.cone6, YB.cry, x, h * 0.42, 0, 0.12, h * 0.75, 0.12);
+  }
+  m.box(0xd8f4ff, 0, 0.03, 0, 9.6, 0.06, 1.0);
+  return m.done();
+}
+Object.assign(OBK, {
+  yb_fire: { t: 'wall', h1: 9, d: 2.0, hw: 1.05, nofit: true }, yb_frost: { t: 'low', h1: 0.85, d: 1.0, hw: 1.3, nofit: true }, yb_flame: { t: 'high', h0: 1.15, h1: 2.6, d: 0.9, hw: 1.3, nofit: true },
+  yb_frostvis: { t: 'deco', h1: 0, d: 1.0, hw: 0, nofit: true }, yb_flamevis: { t: 'deco', h1: 0, d: 1.0, hw: 0, nofit: true }
+});
+['yb_frost', 'yb_flame'].forEach((k) => TRAP_NONE.add(k));
+Object.assign(TRAP_HINT, { yb_fire: '↔ ATEŞTEN KAÇ', yb_frost: '↑ BUZ SIRTI · ZIPLA', yb_flame: '↓ ALEVİN ALTINDAN KAY' });
+TRAP_OBJ.yb_frostvis = () => { const g = new THREE.Group(), c = makeModel(cached('yb:icerow', ybCrystalRow), true, MAT.vcOb); g.add(c); g.userData.c = c; return g; };
+TRAP_AN.yb_frostvis = (o, a) => {
+  const U = o.obj.userData, t = o.tr, e = clamp((t.aS + 14 - a) / 14, 0, 1), out = a < -4 ? clamp((-4 - a) / 8, 0, 1) : 0;
+  U.c.visible = e > 0 && out < 1;
+  // grown from the giant's side: a clip that moves across (scale x anchored at that side), and the whole row rises
+  const sd = t.side || 1, w = Math.max(0.02, e);
+  U.c.scale.set(w, smooth(Math.min(1, e * 1.4)) * (1 - out), 1); U.c.position.set(sd * 4.8 * (1 - w), -out * 0.3, 0);
+  if (e > 0 && e < 1 && Math.random() < 0.6 * FR) addPart(sd * (4.8 - 9.6 * e), 0.3, (o.z1 + o.z2) / 2 + rnd(-0.4, 0.4), rnd(-1, 1), rnd(1, 2.5), rnd(-0.5, 0.5), rnd(0.4, 0.7), pick([0xe8ffff, 0x9ff4ff, 0xc8f0ff]), rnd(0.06, 0.1), -5, true);
+  if (!t.done && e >= 1) { t.done = true; sfx('shard'); addShake(1.5); }
+};
+function ybFlameJet() {   // a jet of fire from the big head, down to head height and straight across the road
+  const m = new MB();
+  for (let i = 0; i < 6; i++) { const f = i / 5; m.glow(G.cyl8, i & 1 ? 0xff7a2a : 0xff9a3a, f * 2.0, 6.2 - f * 4.6, 0, 0.42 - f * 0.08, 1.05, 0.42 - f * 0.08, 0, 0, 0.41); }
+  for (let i = 0; i < 12; i++) { const x = 2.4 + i * 0.75, r = 0.36 + 0.08 * Math.sin(i * 1.7); m.glow(G.sph, i & 1 ? 0xff6a1a : 0xff9a2a, x, 1.58 + 0.06 * Math.sin(i * 2.3), (hash(i + 70) - 0.5) * 0.2, 0.46, r, r); m.glow(G.sph, 0xffe08a, x, 1.58, 0, 0.36, r * 0.5, r * 0.5); }
+  return m.done();
+}
+TRAP_OBJ.yb_flamevis = () => { const g = new THREE.Group(), piv = new THREE.Group(); piv.position.set(-YB_X, 0, 0); piv.add(new THREE.Mesh(cached('yb:flamejet', ybFlameJet).glow, MAT.glow)); g.add(piv); g.userData.piv = piv; return g; };
+TRAP_AN.yb_flamevis = (o, a) => {
+  const e = crSweepAn(o, a, () => { sfx('ember'); addShake(2); });
+  const U = o.obj.userData; U.piv.visible = a < o.tr.aS + 16 && a > -6;
+  U.piv.scale.set(1, 1 + 0.08 * Math.sin(time * 31), 1 + 0.1 * Math.sin(time * 27));
+  if (U.piv.visible && Math.random() < 0.8 * FR) { const sd = o.obj.scale.x < 0 ? 1 : -1, xx = rnd(-ROAD_HALF, ROAD_HALF); if (e > 0.95) addPart(xx, rnd(1.3, 1.9), (o.z1 + o.z2) / 2 + rnd(-0.4, 0.4), rnd(-0.5, 0.5), rnd(0.5, 2), rnd(-0.5, 0.5), rnd(0.3, 0.6), pick([0xff8a2a, 0xffd060]), rnd(0.06, 0.11), 1, true); }
+};
+
+/* ===== v6-G · theme audit: what was left of the old sci-fi worlds goes. The crystal core's ringed planet becomes a cracked crystal moon,
+   its energy-core crates become stone reliquaries bound in bronze with crystals growing through the lid, its road signs speak of the
+   world they stand in, and the power-up bag decides in every world (the Nebula's extra shields used to break its order).
+   ASSET SLOT (core sky): planetCanvas() · (core crate): NEW_OB.corecrate */
+function planetCanvas() {
+  const w = 512, h = 320, cx = 256, cy = 160, R0 = 70, n = vnoise(91), n2 = vnoise(92);
+  const L = [-0.5, -0.6, 0.62], ln = Math.hypot(...L); L[0] /= ln; L[1] /= ln; L[2] /= ln;
+  const vein = (x, y) => { const a = Math.abs(n(x / 9, y / 9) - 0.5), b = Math.abs(n2(x / 5 + 17, y / 5) - 0.5); return Math.min(a * 2.2, b * 3.0); };   // ridged noise: small near a crack
+  return rgbaCanvas(w, h, (x, y) => {
+    const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy);
+    if (d > R0 + 0.5) { const g = clamp(1 - (d - R0) / 64, 0, 1); return g > 0.01 ? [200, 186, 255, g * g * 0.32] : null; }   // a soft halo
+    const cover = clamp(R0 - d + 0.5, 0, 1), nx = dx / R0, ny = dy / R0, nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+    const lit = clamp(0.25 + 0.9 * Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]), 0, 1.1) * (0.8 + 0.2 * nz);
+    const mot = 0.82 + 0.18 * n(x / 14, y / 14), cr = n2(x / 7, y / 7) > 0.72 ? 0.8 : 1;   // mottling and shallow craters
+    let c = [224 * lit * mot * cr, 214 * lit * mot * cr, 238 * lit * mot * cr];
+    const v = vein(x, y);
+    if (v < 0.07) { const k = 1 - v / 0.07; c = [lerp(c[0], 150, k), lerp(c[1], 246, k), lerp(c[2], 255, k)]; }   // glowing crystal veins (not lit: they shine on the dark side too)
+    else if (v < 0.12) { const k = 1 - (v - 0.07) / 0.05; c = [c[0] * (1 - 0.35 * k), c[1] * (1 - 0.3 * k), c[2] * (1 - 0.15 * k)]; }   // the crack's dark lip
+    return [c[0], c[1], c[2], cover];
+  });
+}
+NEW_OB.corecrate = () => {   // a carved stone reliquary of the core, bronze-bound, a glowing tamga on its face, crystals growing through the lid
+  const m = new MB(), S = 0x4c4668, S2 = 0x3a3454, S3 = 0x5e5880, BR = 0xb0803e, BR2 = 0x7a5428;
+  m.box(S, 0, 0.36, 0, 0.84, 0.64, 0.76).box(S2, 0, 0.72, 0, 0.9, 0.1, 0.82).box(S3, 0, 0.79, 0, 0.78, 0.05, 0.7);
+  for (const x of [-0.29, 0.29]) { m.box(BR, x, 0.41, 0, 0.08, 0.74, 0.8); m.box(BR2, x, 0.41, 0.405, 0.1, 0.1, 0.02); }
+  m.box(BR, 0, 0.05, 0, 0.9, 0.08, 0.82);
+  for (const [x, y] of [[-0.36, 0.15], [0.36, 0.15], [-0.36, 0.62], [0.36, 0.62]]) m.sph(BR2, x, y, 0.39, 0.03, 0.03, 0.02);
+  m.gbox(0x9ff0ff, 0, 0.4, 0.385, 0.2, 0.03, 0.01).gbox(0x9ff0ff, 0, 0.4, 0.385, 0.03, 0.24, 0.01).gbox(0x9ff0ff, -0.07, 0.49, 0.385, 0.03, 0.08, 0.01, 0, 0, 0.6).gbox(0x9ff0ff, 0.07, 0.49, 0.385, 0.03, 0.08, 0.01, 0, 0, -0.6);
+  for (const [x, z, hh, rz, c] of [[0.12, 0.06, 0.32, -0.2, 0x7ab8dc], [-0.1, -0.08, 0.24, 0.3, 0x9a7ae8], [0.02, 0.14, 0.18, 0.1, 0xb8e8ff], [-0.2, 0.12, 0.14, 0.45, 0x7ab8dc]]) {
+    m.cone(6, c, x, 0.8 + hh / 2, z, 0.07, hh, 0.1, 0, rz); m.glow(G.cone6, 0x9ff0ff, x, 0.8 + hh * 0.4, z, 0.03, hh * 0.6, 0.03, 0.1, 0, rz);
+  }
+  return m.done();
+};
+SIGN_TXT[3] = ['GÖKTAŞI YAĞAR', 'GÖK BURADA İNCE', 'YEDİ BAŞ UYANIK', 'KRİSTALE DOKUNMA', 'KALINTI BÖLGESİ', 'IŞIK BURADA DOĞAR'];   // index 0 stands by the falling stones, 3 by the crystals, 4 by the ruins
+TIPS.push('KIRMIZI NİŞANGAH: O ŞERİTTEN ÇIK', 'YARATIK SALDIRISINI ÖNCEDEN GÖSTERİR', 'TEPEGÖZ AĞACI YERDEN SÜPÜRÜR: ZIPLA');
+
+/* v6-G · the rest of the core's machinery becomes stone, bronze and crystal (same hitboxes, same footprints, no arrows on the floor):
+   laser bar → crystal eaves (crystals hang from a lintel down to 1.2 m: slide under) · laser gate → a gate of bronze chains with crystal
+   pendants · floor vent → a wind well · gravity ramp → a crystal-veined stone ramp · magnetic pad → a Kut stone · spring pad → a
+   crystal bloom · pipe line → a fallen column · sentry orb → a floating guardian crystal · beacon and relay lamp → stone posts with
+   bronze lanterns · the sky gate's sign is a stone tablet in a bronze frame instead of hazard stripes.
+   ASSET SLOT: NEW_OB.laserbar / lasergate / gravvent / gravramp / magpad / springpad · buildNebProp (neb_pipe, neb_sentry, neb_beacon,
+   neb_lamp) · gateCanvas */
+const CORE_ST = { S: 0x4c4668, S2: 0x3a3454, S3: 0x5e5880, BR: 0xb0803e, BR2: 0x7a5428, CR: [0x7ab8dc, 0x9a7ae8, 0xb8e8ff], GL: 0x9ff0ff };
+NEW_OB.laserbar = () => {
+  const m = new MB(), { S, S2, S3, BR, CR, GL } = CORE_ST;
+  for (const s of [-1, 1]) {
+    m.box(S2, s * 1.3, 0.15, 0, 0.56, 0.3, 0.56, 0, 0, 0, 0.05).box(S, s * 1.3, 1.2, 0, 0.34, 2.1, 0.36, 0, 0, 0, 0.05).box(S3, s * 1.3, 2.36, 0, 0.46, 0.12, 0.46);
+    m.box(BR, s * 1.3, 0.62, 0, 0.38, 0.06, 0.4).box(BR, s * 1.3, 1.74, 0, 0.38, 0.06, 0.4);
+    m.cone(6, CR[0], s * 1.42, 0.42, 0.16, 0.07, 0.3, 0, 0, s * 0.35).glow(G.cone6, GL, s * 1.42, 0.4, 0.16, 0.03, 0.2, 0.03, 0, 0, s * 0.35);
+  }
+  m.box(S, 0, 2.2, 0, 3.0, 0.3, 0.5, 0, 0, 0, 0.05).box(S3, 0, 2.4, 0, 3.1, 0.1, 0.56).box(BR, 0, 2.07, 0.255, 2.6, 0.05, 0.02);
+  for (let k = 0; k < 9; k++) {   // the lowest tips reach 1.2 m: the eaves read as "slide under"
+    const x = -1.0 + k * 0.25, L = 0.55 + ((k * 37) % 5) * 0.075, z = k & 1 ? 0.08 : -0.08, r = 0.085 + (k % 3) * 0.015;
+    m.cone(6, CR[k % 3], x, 2.05 - L / 2, z, r, L, PI, 0, 0).glow(G.cone6, GL, x, 2.05 - L * 0.42, z + (k & 1 ? 0.06 : -0.06), r * 0.4, L * 0.7, r * 0.4, PI, 0, 0);
+  }
+  return m.done();
+};
+NEW_OB.lasergate = () => {
+  const m = new MB(), { S, S2, S3, BR, BR2, CR, GL } = CORE_ST;
+  for (const s of [-1, 1]) {
+    m.box(S2, s * 1.32, 0.12, 0, 0.6, 0.24, 0.5, 0, 0, 0, 0.05).box(S, s * 1.32, 1.3, 0, 0.32, 2.2, 0.34, 0, 0, 0, 0.05);
+    for (const y of [0.5, 1.3, 2.1]) m.box(S3, s * 1.32, y, 0, 0.36, 0.08, 0.38);
+    m.oct(CR[1], s * 1.32, 2.95, 0, 0.16, 0.32, 0.16).glow(G.oct, GL, s * 1.32, 2.95, 0, 0.07, 0.2, 0.07);
+  }
+  m.box(S, 0, 2.47, 0, 3.0, 0.32, 0.46, 0, 0, 0, 0.05).box(S3, 0, 2.67, 0, 3.1, 0.08, 0.5).box(BR, 0, 2.33, 0.235, 2.7, 0.05, 0.02);
+  for (let k = 0; k < 7; k++) {   // bronze chains from the lintel, crystal pendants at 1.2-1.4 m
+    const x = -0.9 + k * 0.3, py = 1.3 + ((k * 3) % 4) * 0.035;
+    for (let i = 0, y = 2.25; y > py + 0.18; i++, y -= 0.11) m.box(i & 1 ? BR : BR2, x, y, 0, 0.035, 0.1, i & 1 ? 0.035 : 0.06);
+    m.oct(CR[k % 3], x, py, 0, 0.1, 0.18, 0.1).glow(G.oct, GL, x, py, 0.06, 0.04, 0.1, 0.04);
+  }
+  return m.done();
+};
+NEW_OB.gravvent = () => {   // a wind well: a stone ring in the road breathing a cold updraft (lift + glide)
+  const m = new MB(), { S, S3, CR, GL } = CORE_ST;
+  m.cyl(16, 0x1a1630, 0, 0.02, 0, 0.8, 0.04).glow(G.cyl16, 0x7ff6ff, 0, 0.045, 0, 0.66, 0.02, 0.66).glow(G.cyl16, 0xd8ffff, 0, 0.05, 0, 0.3, 0.02, 0.3);
+  for (let k = 0; k < 12; k++) { const a = (k / 12) * PI * 2; m.box(k & 1 ? S : S3, Math.cos(a) * 0.84, 0.09, Math.sin(a) * 0.72, 0.24, 0.18, 0.36, 0, -a, 0, 0.04); }
+  for (let k = 0; k < 4; k++) { const a = PI / 4 + k * PI / 2, x = Math.cos(a) * 0.86, z = Math.sin(a) * 0.74; m.cone(6, CR[k % 3], x, 0.32, z, 0.06, 0.28, 0, 0, Math.cos(a) * 0.3).glow(G.cone6, GL, x, 0.3, z, 0.025, 0.18, 0.025, 0, 0, Math.cos(a) * 0.3); }
+  for (let k = 0; k < 7; k++) { const a = k * 2.3, r = 0.15 + (k % 3) * 0.15; m.gsph(k & 1 ? GL : 0xd8ffff, Math.cos(a) * r, 0.35 + k * 0.17, Math.sin(a) * r * 0.8, 0.035 + (k % 2) * 0.015); }
+  return m.done();
+};
+NEW_OB.gravramp = () => {   // a carved stone ramp with crystal veins along its slope (launches upward)
+  const m = new MB(), { S, S2, S3, BR, CR, GL } = CORE_ST;
+  m.box(S2, 0, 0.08, 0, 2.0, 0.16, 1.6, 0, 0, 0, 0.04).box(S3, 0, 0.2, 0, 1.9, 0.06, 1.45, 0.14, 0, 0);
+  for (const [x, c, w] of [[-0.5, GL, 0.05], [0, 0xd8ffff, 0.04], [0.5, GL, 0.05]]) m.gbox(c, x, 0.235, 0, w, 0.015, 1.3, 0.14, 0, 0);
+  m.box(BR, 0, 0.17, 0.74, 1.9, 0.05, 0.05);
+  for (const s of [-1, 1]) {
+    m.box(S, s * 1.04, 0.22, -0.4, 0.18, 0.44, 0.6, 0, 0, 0, 0.04);
+    m.cone(6, CR[s < 0 ? 0 : 1], s * 1.04, 0.62, -0.5, 0.08, 0.36, 0, 0, s * 0.15).glow(G.cone6, GL, s * 1.04, 0.6, -0.5, 0.035, 0.24, 0.035, 0, 0, s * 0.15);
+    m.cone(6, CR[2], s * 1.08, 0.52, -0.25, 0.05, 0.2, 0.3, 0, s * 0.4);
+  }
+  return m.done();
+};
+NEW_OB.magpad = () => {   // a Kut stone set in the road: a gold line of light runs along it, two crystal orbs pull the gold in (turbo + magnet)
+  const m = new MB(), { S, S2, S3, BR, CR, GL } = CORE_ST;
+  m.box(S2, 0, 0.04, 0, 2.0, 0.08, 1.7, 0, 0, 0, 0.03).box(S3, 0, 0.085, 0, 1.6, 0.01, 1.4);
+  m.gbox(NB.gold, 0, 0.095, 0, 0.08, 0.01, 1.4).gbox(0xfff0a0, 0, 0.1, 0, 0.03, 0.01, 1.4);
+  for (const s of [-1, 1]) {
+    m.gbox(GL, s * 0.42, 0.095, 0, 0.04, 0.01, 1.2).box(BR, s * 0.82, 0.09, 0, 0.06, 0.02, 1.5);
+    m.cyl(8, S, s * 0.82, 0.12, 0, 0.2, 0.12).oct(CR[2], s * 0.82, 0.32, 0, 0.12, 0.16, 0.12).glow(G.sph, GL, s * 0.82, 0.32, 0, 0.17, 0.17, 0.17);
+  }
+  for (const z of [-0.5, 0, 0.5]) m.gbox(NB.gold, 0, 0.1, z, 0.22, 0.01, 0.03);   // tamga ticks across the gold line
+  return m.done();
+};
+NEW_OB.springpad = () => {   // a crystal bloom: stone petals round a soft glowing heart (the bounce chains)
+  const m = new MB(), { S, S2, CR, GL } = CORE_ST;
+  m.cyl(16, S2, 0, 0.06, 0, 0.85, 0.12).cyl(16, S, 0, 0.14, 0, 0.72, 0.06);
+  for (let k = 0; k < 8; k++) { const a = (k / 8) * PI * 2; m.oct(CR[k % 3], Math.cos(a) * 0.55, 0.26, Math.sin(a) * 0.55, 0.3, 0.07, 0.14, 0, -a, 0.35 * (k & 1 ? 1 : 0.6)); }
+  m.sph(0x8a7ad8, 0, 0.32, 0, 0.42, 0.16, 0.42).glow(G.ring, GL, 0, 0.47, 0, 0.6, 0.6, 0.6, PI / 2, 0, 0).glow(G.ring, NB.gold, 0, 0.5, 0, 0.32, 0.32, 0.32, PI / 2, 0, 0).gsph(0xfff0a0, 0, 0.52, 0, 0.08);
+  return m.done();
+};
+function buildNebProp(name) {
+  const { S, S2, S3, BR, BR2, CR, GL } = CORE_ST;
+  if (name === 'neb_pipe') {   // a fallen fluted column along the road, crystals growing out of its cracks
+    const m = new MB();
+    m.cylZ(12, S, 0, 0.42, -0.4, 0.4, 4.6);
+    for (const z of [-2.4, -1.1, 0.2, 1.5]) m.cylZ(12, S3, 0, 0.42, z, 0.43, 0.14);
+    m.box(S2, 0, 0.45, 2.3, 1.0, 0.9, 0.7, 0.1, 0.3, 0, 0.05).box(S3, 0, 0.94, 2.32, 1.1, 0.12, 0.8, 0.1, 0.3, 0);
+    m.rock(611, S2, 0.45, 0, -2.95, 0.35, 0.3, 0.35, true, 0.3).rock(612, S3, -0.5, 0, -2.7, 0.25, 0.22, 0.3, true, 0.3);
+    for (const [x, y, z, h, rz, c] of [[0.1, 0.84, -0.6, 0.42, -0.25, 0], [-0.15, 0.8, -0.35, 0.3, 0.35, 1], [0.2, 0.78, 0.9, 0.26, -0.5, 2], [-0.3, 0.7, 1.1, 0.22, 0.6, 0]])
+      m.cone(6, CR[c], x, y + h / 2 - 0.1, z, 0.07, h, 0, 0, rz).glow(G.cone6, GL, x, y + h * 0.4 - 0.1, z, 0.03, h * 0.6, 0.03, 0, 0, rz);
+    for (const z of [-1.7, 0.6]) m.sph(NB.moss, 0.05, 0.8, z, 0.3, 0.06, 0.45);
+    return m.done();
+  }
+  if (name === 'neb_sentry') {   // a floating guardian crystal with a bronze band and three shards circling it
+    const m = new MB();
+    m.oct(0x7a6ad8, 0, 0, 0, 0.34, 0.6, 0.34).cyl(16, BR, 0, 0, 0, 0.3, 0.08).gbox(GL, 0, 0, 0.3, 0.1, 0.04, 0.01).gbox(GL, 0, 0, -0.3, 0.1, 0.04, 0.01);
+    m.gsph(GL, 0, 0.66, 0, 0.05).gsph(GL, 0, -0.66, 0, 0.05).glow(G.ring, NB.cyan, 0, 0, 0, 0.55, 0.55, 0.55, PI / 2, 0, 0);
+    for (let k = 0; k < 3; k++) { const a = k * 2.1; m.oct(CR[k], Math.cos(a) * 0.72, Math.sin(a * 2) * 0.12, Math.sin(a) * 0.72, 0.07, 0.14, 0.07, 0, 0, 0.3); }
+    return m.done();
+  }
+  if (name === 'neb_beacon') {   // a stone post with a bronze lantern cage (its light blinks before a hazard on its side)
+    const m = new MB();
+    m.cone(8, S2, 0, 0.3, 0, 0.42, 0.6).box(S, 0, 1.0, 0, 0.18, 1.2, 0.18, 0, 0, 0, 0.04).cyl(8, BR2, 0, 1.62, 0, 0.2, 0.06).cone(8, BR2, 0, 2.27, 0, 0.24, 0.22).gsph(BR, 0, 2.42, 0, 0.04);
+    for (const [x, z] of [[-0.14, -0.14], [0.14, -0.14], [-0.14, 0.14], [0.14, 0.14]]) m.box(BR, x, 1.9, z, 0.03, 0.52, 0.03);
+    return m.done();
+  }
+  if (name === 'neb_lamp') {   // a carved stone pillar, a bronze arm and a hanging crystal lantern
+    const m = new MB();
+    m.cyl(8, S2, 0, 0.2, 0, 0.32, 0.4).box(S, 0, 2.5, 0, 0.3, 4.4, 0.3, 0, 0, 0, 0.05).box(S3, 0, 4.76, 0, 0.42, 0.16, 0.42);
+    for (const y of [1.2, 2.6, 4.0]) m.box(S3, 0, y, 0, 0.34, 0.06, 0.34);
+    m.box(BR, 0.62, 4.6, 0, 1.3, 0.07, 0.07).box(BR2, 0.34, 4.32, 0, 0.62, 0.05, 0.05, 0, 0, 0.75).box(BR2, 1.25, 4.5, 0, 0.03, 0.18, 0.03);
+    m.cyl(6, BR2, 1.25, 4.36, 0, 0.16, 0.06).cone(6, BR2, 1.25, 3.78, 0, 0.1, 0.12, PI, 0, 0);
+    m.oct(0xbff8ff, 1.25, 4.05, 0, 0.13, 0.26, 0.13, 0, 0, 0, true).gsph(NB.cyan, 1.25, 4.05, 0, 0.09);
+    for (const [x, z] of [[-0.12, 0], [0.12, 0], [0, -0.12], [0, 0.12]]) m.box(BR2, 1.25 + x, 4.05, z, 0.02, 0.56, 0.02);
+    return m.done();
+  }
+  return buildNebProp__v6g(name);
+}
+function gateCanvas(name) {   // a carved stone tablet in a bronze frame with a tamga at each end
+  const w = 208, h = 40;
+  const [c, g] = makeCanvas(w, h);
+  g.fillStyle = '#1b1427'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#b0803e'; g.fillRect(2, 2, w - 4, h - 4);
+  g.fillStyle = '#7a5428'; g.fillRect(3, h - 4, w - 6, 1);
+  g.fillStyle = '#3a3454'; g.fillRect(4, 4, w - 8, h - 8);
+  for (let i = 0; i < 70; i++) { g.fillStyle = i & 1 ? '#4c4668' : '#2e2846'; g.fillRect(5 + ((i * 53) % (w - 12)), 5 + ((i * 29) % (h - 11)), 2, 1); }
+  for (const s of [0, 1]) {
+    const px = (x, y, ww, hh) => g.fillRect(s ? w - x - ww : x, y, ww, hh);
+    g.fillStyle = '#9ff0ff';
+    px(11, 10, 2, 21); px(7, 24, 10, 2);
+    for (let k = 0; k < 5; k++) { px(11 - k - 1, 15 - k, 1, 1); px(13 + k, 15 - k, 1, 1); }
+  }
+  drawText(name, w / 2, 9, 9, 2, 'center', 8, g);
+  drawText('· · · · ·', w / 2, 27, 11, 1, 'center', -1, g);
+  return c;
+}
+
 /* v3 · obstacle fit: each obstacle model is measured once (raycasts through the band the hero occupies) and its hitbox follows
    what the player sees: low/small = top of that band, high = underside above the lane; no model reaches into the next lane */
 const OBFIT = {}, OB_YOFF = { spikelog: 0.48, rollog: 0.48 };
@@ -9185,6 +10224,7 @@ function prewarm() {
   for (const k in OBK) tmp.push(obsObj(k));
   for (const c of [-1, 0, 1, 9]) tmp.push(treeObj(c));
   tgEnsure();
+  for (const k in CRS) crEnsure(k);
   calibrateObs();
   for (let th = 0; th < NTH; th++) {
     tmp.push(poolGet('ramp:' + th, () => makeModel(cached('ramp:' + th, () => buildRamp(th)))), poolGet('gate:' + th, () => makeGate(th)));

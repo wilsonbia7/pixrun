@@ -51,6 +51,9 @@ node scripts/death.js build/v5a shots/smoke       # tökezleme / ölüm / canlan
 node scripts/revive.js build/v5a shots/r          # canlanma ve Kut tılsımı akışı: hepsi PASS
 node scripts/bot.js build/v5a 1 6 12500           # adalet botu: 6 tohum, 12,5 km; beklenen: hits 0
 node scripts/trapshots.js build/v5a shots/t1      # tuzak, Tepegöz ve ped sahneleri
+node scripts/density2.js build/v5a 1 12000        # bölüm türüne göre yoğunluk (boş yol %, olaylar arası süre)
+node scripts/v6fshots.js build/v5a shots/cr       # yaratık karşılaşmaları (tanıtım, kovalamaca, her saldırı)
+node scripts/v6gshots.js build/v5a shots/g        # Kristal Çekirdek engelleri, pedleri ve dekorları
 ```
 
-Son durum (V5-1): hata yok, 6 tohumda 12,5 km sıfır çarpma, canlanma testleri geçiyor, ölüm döngüsü doğru.
+Son durum (V6-G): hata yok, 6 tohumda 12,5 km sıfır çarpma, sekiz yaratık karşılaşmasının hepsi tetikleniyor, canlanma testleri geçiyor, ölüm döngüsü doğru. Ayrıntı: `docs/DEVIR_NOTU.md`.

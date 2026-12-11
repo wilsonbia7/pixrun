@@ -214,7 +214,7 @@ function secEnter(z0, th, tier) {
     s.motif = tier === 0 ? 'slalom' : pick(tier >= 2 ? ['slalom', 'gates', 'hurdle', 'mixed', 'trains', 'trains', 'trains', 'trains'] : ['slalom', 'gates', 'mixed', 'trains', 'trains', 'trains']);
     s.kinds = secKinds(th);
     if (s.t === 'rest') SP.nextPU = Math.min(SP.nextPU, z0 + 8);
-    if (s.t !== 'warm' && z0 < s.a + 60 && !TG.on && STATE === 'run') secSign(s, th, Math.max(z0 - 3, dist + 40));
+    if (s.t !== 'warm' && z0 < s.a + 60 && !TG.on && !CR.on && STATE === 'run') secSign(s, th, Math.max(z0 - 3, dist + 40));
     SP.sec = s;
   }
   return SP.sec;
@@ -300,5 +300,5 @@ function trapHints2() {
   const s = secAt(dist), key = s.w * 64 + s.i;
   if (SP.secShown === key) return;
   const first = SP.secShown == null; SP.secShown = key;
-  if (!first && !TG.on && s.t !== 'warm' && dist - s.a < 30) floatText(SEC_NAME[s.t][themeAt(dist)], W / 2, H * 0.22, 0.85, 1.7);
+  if (!first && !TG.on && !CR.on && s.t !== 'warm' && dist - s.a < 30) floatText(SEC_NAME[s.t][themeAt(dist)], W / 2, H * 0.22, 0.85, 1.7);
 }

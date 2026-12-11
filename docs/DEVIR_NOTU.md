@@ -12,12 +12,12 @@ Teknik olarak oyun tek bir HTML dosyası (Three.js r159), bütün modeller kodla
 
 - **Kahraman (V5-1):** maskeli Kıpçak savaşçısı; proje sahibinin gönderdiği iki referans görsele ve Kıpçak/Kuman teçhizatı araştırmasına göre: yaldızlı alın bantlı, perçinli, uzun konik çelik miğfer ve tepesindeki kırmızı at kılı tuğ; bıyıklı gümüş yüz maskesi (yüz hiç görünmez); miğferden omuzlara inen zincir zırh (aventail); çelik lamel zırh (küçük plakalar, aralarında deri bağcık sıraları); katmanlı lamel omuzluklar; çelik kolluklar; altında hardal/turuncu kaftan, kemerden dize yırtmaçlı etek; bronz plakalı kemer; sol kalçada kavisli kılıç, sağ kalçada sadak, sırtta kompozit yay; koyu şalvar, uzun deri çizme. Yay ve kılıç şimdilik süs; ok atma mekaniği **istenmedi**. (Önceki Hun okçusu V4-2 idi; yerini bu aldı.)
 - **Atmosfer:** her dünyada dramatik ışık; koyu arka plan, doygun ışık kaynakları, sıcak ışık / soğuk gölge. Atmosfer şu hâliyle çok beğenildi, bozulmamalı.
-- **Dünyalar (karanlık fantastik set):** 1) Harabe Ormanı, 2) Zehirli Bataklık, 3) Saat Kulesi Harabeleri, 4) Kristal Çekirdek (Nebula ile kristal kanyonun birleşimi). Her dünya 3 km; dünyalar arası ~300 m yumuşak karışım, bir geçiş yapısı ve dünya başlık kartı. **Şu an yalnızca Harabe Ormanı yeni tarza ve yeni tuzaklara geçirildi**; diğer üç dünya oyunda hâlâ eski adlarıyla (Kristal Kanyon, Ay Kolonisi, Nebula) ve eski engellerle duruyor.
+- **Dünyalar (karanlık fantastik set):** 1) Harabe Ormanı, 2) Zehirli Bataklık, 3) Saat Kulesi Harabeleri, 4) Kristal Çekirdek (Nebula ile kristal kanyonun birleşimi). Her dünya 3 km; dünyalar arası ~300 m yumuşak karışım, bir geçiş yapısı ve dünya başlık kartı. V6-D'den beri dördü de yeni tarzda; her birinin kendi engelleri, tuzakları, yolu, gökyüzü ve (V6-F'den beri) yaratıkları var.
 - **Orman zemin bölgeleri:** taş yol, tahta köprü, dere geçidi, harabe zemin; her bölgenin kendi tehlikesi var (kırık köprü tahtası, derin su çukuru, dönen dikenli merdane, harabe duvarları, çöken köprü şeridi).
 - **Çatı oyunu:** Subway Surfers tarzı uzun vagon/blok dizileri, rampalar, çatıdan çatıya atlama, kenara tutunup tırmanma.
-- **Güçlendirmeler:** 4 tane, yaklaşık 45–60 saniyede bir: mıknatıs, kalkan, uçuş, süper zıplama. 2x ve hayalet kaldırıldı (kodda ağırlıkları 0). Uçuş ileride Zümrüdüanka ile değişecek.
+- **Güçlendirmeler:** 4 tane, yaklaşık 45–60 saniyede bir, bir sıra torbasından (V6-B: hepsi düzenli gelir, her dünyada): Mıknatıs Taşı, Kalkan, Ak Güvercinler (jetpack'in yerine; iki beyaz güvercin kahramanı omuzlarından tutup kaldırır), Kartal Tüyü (süper zıplama). 2x ve hayalet kaldırıldı (kodda ağırlıkları 0). Zümrüdüanka uçuşu ayrı bir büyük olay olarak planlı.
 - **Büyük olaylar (onaylandı):** 360° burgu yol, anlık dünya değişimi (gölge âlemine ya da altın gök rüyasına geçiş), Tepegöz kovalamacası, Zümrüdüanka'nın kahramanı taşıması + kısa at sırtı bölümleri. Tepegöz yapıldı; diğerleri sırada.
-- **Görsel dil (V5-1, bir ölüm sebebiydi):** Tepegöz'ün kaya işareti ile zıplatan mantar birbirine çok benziyordu. Kural artık şu: **tehlike = kırmızı nişangah** (dış halka, merkeze kapanan dört ok ucu, kısa artı) ve düşen her şey için **büyüyen koyu gölge**; **yardım = camgöbeği/beyaz yukarı oklar**, yerde halka asla yok. Güçlendirme küplerinin altındaki halkalar da ışık sütununa çevrildi, hız pedi camgöbeği oldu.
+- **Görsel dil (V5-1, bir ölüm sebebiydi):** Tepegöz'ün kaya işareti ile zıplatan mantar birbirine çok benziyordu. Kural artık şu: **tehlike = kırmızı nişangah** (dış halka, merkeze kapanan dört ok ucu, kısa artı) ve düşen her şey için **büyüyen koyu gölge**; **yardım = doğal ışık ve yükselen zerreler** (V5-1'deki camgöbeği yukarı okları proje sahibi V6'da temaya uymadığı için kaldırttı; V6-G'de Kristal Çekirdek'in pedlerindeki ok desenleri de gitti), yerde halka asla yok.
 - **Canlanma (V5-1):** ölünce kısa bir "CANLAN / BİTİR" teklifi çıkar (7 sn). Gerçek kural: her canlanma **1 Kut tılsımı** (hep 1, artmaz). Kut tılsımı yolda nadir çıkar (yaklaşık her 0,9–1,4 km'de bir güçlendirmenin yerine), kalıcı olarak birikir, HUD'da paranın yanında görünür. Canlanınca olduğun yerden devam edersin: Kut şok dalgası arkandaki 8 m ile önündeki 50 m'yi temizler, 3 saniyelik geri sayım ve 2,6 sn dokunulmazlık. **Oyun bitene kadar test modu açık: canlanma sınırsız ve bedava** (`SAVE.testRev`, varsayılan `true`; duraklat menüsündeki "CANLANMA: TEST/KUT" çipiyle Kut kuralı denenebilir). Oyun bitince varsayılan `false` yapılacak.
 - **Tabelalar ve olaylar** saçma şakalar değil, daha derin bir hikâye taşımalı.
 - Boz kurt yalnızca mitolojik figür olarak kullanılabilir, asla siyasi amblem olarak değil.
@@ -32,9 +32,9 @@ Teknik olarak oyun tek bir HTML dosyası (Three.js r159), bütün modeller kodla
 6. **Ani geçiş yok:** dünya değişimleri yumuşak, olaylar önceden haber verilmiş.
 7. **Performans:** üst seviye Android'de akıcı; kalite kademeleri iki yönlü otomatik; arka planda oyun durur; sahne değişimlerinde shader derlemesi takılması olmaz (ön ısıtma var).
 
-## Bugünkü durum (V6: A–E bitti, sırada V6-F)
+## Bugünkü durum (V6 bitti: A–G)
 
-**Kökteki `index.html` = V6-E'nin doğrulanmış sürümü** (oynanabilir, bot 12 tohumda 0 çarpma), `work/index.html` ile aynı. `bash scripts/build_v2.sh <ad>` depodaki dosyalardan `work/index.html`'i birebir yeniden üretir (kontrol edildi). Ayrıntılı çalışma notları: `docs/V6_NOTES.md`.
+**Kökteki `index.html` = V6-G'nin doğrulanmış sürümü** (oynanabilir, adalet botu 6 tohumda 12,5 km 0 çarpma), `work/index.html` ile aynı. Aynı sürüm claude.ai artifact'ında da yayında; telefondan geri bildirim bekleniyor. `bash scripts/build_v2.sh <ad>` depodaki dosyalardan `work/index.html`'i birebir yeniden üretir (kontrol edildi). Ayrıntılı çalışma notları: `docs/V6_NOTES.md`.
 
 **Proje sahibinin V6 isteği (aynen):**
 
@@ -49,10 +49,10 @@ Teknik olarak oyun tek bir HTML dosyası (Three.js r159), bütün modeller kodla
 | V6-C | daha detaylı kahraman, aynı iskelette 4 karakter + ana menüde karakter seçimi, canlı koşu döngüsü, her hareket için en az 4 animasyon çeşidi | bitti (`mk_p22.py`, `v6c.js`) |
 | V6-D | dünyalar: Zehirli Bataklık (Kristal Kanyon'un yerine), Saat Kulesi Harabeleri (Ay Kolonisi'nin yerine), Kristal Çekirdek (Nebula + kanyonun kristalleri); her birinin kendi engelleri, blokları, hareketli blokları, rampaları, çukurları, yolu, zemini, dekoru, gökyüzü/ışığı/sisi, paleti; renk dengesi; gece parlak ışık havuzlarında siyah delik hatası (grade eğrisi) düzeltildi | bitti (`mk_p23.py`, `v6d_a..d.js`) |
 | V6-E | parkur düzeni ve yoğunluk (bölümler, ritim, vagon dizileri) + biyoma özel tuzaklar | bitti (`mk_p24.py`, `v6e_a.js`, `v6e_b.js`) |
-| V6-F | yaratıklar: Tepegöz detay + animasyon + daha sık; Evren ve Albastı (bataklık), Karakuş (saat kulesi), Yelbegen (kristal çekirdek) | başlanmadı |
-| V6-G | tema/mantık denetimi, tam regresyon, doküman, yayın, telefondan geri bildirim | başlanmadı |
+| V6-F | yaratıklar: Tepegöz detay + animasyon + daha sık; Evren ve Albastı (bataklık), Karakuş (saat kulesi), Yelbegen (kristal çekirdek) | bitti (`mk_p25.py`, `v6f_a.js`, `v6f_b.js`, `v6f_c.js`) |
+| V6-G | tema/mantık denetimi, tam regresyon, doküman, yayın, telefondan geri bildirim | bitti (`mk_p26.py`, `v6g.js`); telefondan geri bildirim bekleniyor |
 
-**V6-A…D testleri:** sayfa hatası yok; adalet botu tohum 1 ve 2'de 12,5 km 0 çarpma; ekran görüntüleriyle gündüz/gece kontrol edildi (`docs/ekran/v6d_dunyalar.png`). Telefonda henüz denenmedi (artifact en son V5-1 ile yayınlandı).
+**V6-A…D testleri:** sayfa hatası yok; adalet botu tohum 1 ve 2'de 12,5 km 0 çarpma; ekran görüntüleriyle gündüz/gece kontrol edildi (`docs/ekran/v6d_dunyalar.png`).
 
 ### V6-E'de yapılanlar
 
@@ -64,13 +64,35 @@ Teknik olarak oyun tek bir HTML dosyası (Three.js r159), bütün modeller kodla
 - **Ölçümler:** boş yol oranı %62–63 (V6-D %53), engeller arası ortanca süre ~0,6 s (V6-D 1,1 s), tekil engel km başına 35 (V6-D 26), vagon km başına 363–381 m (V6-D 550 m). `node scripts/density2.js build/<ad> 1 12000` bölüm türüne göre verir.
 - **Testler:** sayfa hatası yok; adalet botu tohum 1–12, 12,5 km: **0 çarpma**. Ekran görüntüleri: `docs/ekran/v6e_tuzaklar.png`, `node scripts/v6eshots.js`, `node scripts/v6esec.js`.
 
-Açık kalanlar: vagon metresi hâlâ V6-D'nin altında (tekil engeller ve ritim daha sık olduğu için bilerek bırakıldı; telefondan gelecek yoruma göre `genTrains` payı artırılabilir). Tepegöz kovalamacası (ormanda ~1. ve ~2. km) hâlâ çok seyrek; V6-F'de düzelecek.
+Açık kalanlar: vagon metresi hâlâ V6-D'nin altında (tekil engeller ve ritim daha sık olduğu için bilerek bırakıldı; telefondan gelecek yoruma göre `genTrains` payı artırılabilir). Tepegöz kovalamacasının seyrekliği V6-F'de düzeldi.
+
+### V6-F'de yapılanlar
+
+- **Yaratık çerçevesi** (`v6f_b.js`): her dünyada iki karşılaşma (dünyanın 800. ve 1800. metresi). Yaratık arkada uyanır, adı ve çığlığıyla gelir, koşucuyu geçip yol kenarında yanında koşar; 5–6 saldırı yapar (aralar hıza bağlı, `U = max(15, hız)`, 3U), her saldırının parası var, kurtulunca 2000 × çarpan bonus. Bir sonraki dünya sınırına taşacak karşılaşma hiç başlamaz. Saldırılar standart hitbox türleriyle (duvar = şerit değiştir, alçak = zıpla, yüksek = kay), varışa kilitli; inecek yer kırmızı nişangahla işaretli; ipuçları satır başına bir kez.
+- **Tepegöz** (`v6f_a.js`): yüz detayları, göz kapağı (kırpar), çene (kükrer), koyun postu, kemer, kolluk, çarık; yeni saldırı: yerden süpürdüğü ağaç (zıpla). Kaya, şok dalgası, yumruklar duruyor. Ormanda 800. ve 1800. metrede.
+- **Evren** (bataklık, 800. m): dev yılan; ısırık (şerit değiştir), yol kabarır (zıpla), gövde kemeri (altından kay). Gece görünsün diye iri, parlak benekli, yola yakın.
+- **Albastı** (bataklık, 1800. m): sis cadısı; pençe (şerit değiştir), yerde sürünen saçlar (zıpla), uzanan kollar (altından kay). Soluk cübbe, parlak saç telleri, etrafında dönen ruh ışıkları.
+- **Karakuş** (saat kulesi, iki kez): pençe dalışı (şerit değiştir), şeride bırakılan bronz çan (zıpla), yerden süpüren kanat (altından kay).
+- **Yelbegen** (kristal çekirdek, iki kez): yedi başlı dev; ateş başı bir şeridi yakar (şerit değiştir), buz başı yerden buz sırtı çıkarır (zıpla), alev jeti yolun üstünden geçer (altından kay).
+- **Testler:** adalet botu 6 tohum × 12,5 km 0 çarpma; olay kaydıyla (scripts/botenc.js) sekiz karşılaşmanın sekizi de tetikleniyor. Ekran görüntüleri: `docs/ekran/v6f_yaratiklar.png`, `node scripts/v6fshots.js <derleme> <klasör> [ön ek]`.
+
+### V6-G'de yapılanlar (tema/mantık denetimi)
+
+- **Kristal Çekirdek'te kalan bilimkurgu izleri** temaya uygun karşılıklarıyla değişti (hitbox'lar aynı): halkalı gezegen → damarları parlayan çatlak kristal ay; enerji sandığı → bronz kuşaklı, tamgalı, kapağından kristal fışkıran taş sandık ("KRİSTAL SANDIK!"); lazer bariyeri → kristal saçak (sarkıtlar 1,2 m'ye iner: altından kay); lazer kapısı → bronz zincirlerin ucunda kristal sarkaçlar; metal menfez → yel kuyusu; yerçekimi rampası → kristal damarlı taş rampa; manyetik ped → Kut taşı; yaylı ped → kristal çiçeği; boru hattı → devrik sütun; gözcü robot küre → süzülen bekçi kristali; metal direkli lambalar → taş direk ve bronz fenerler; "GÖK GEÇİDİ" tabelası sarı-siyah uyarı şeritleri yerine bronz çerçeveli taş tablet. Pedlerde artık ok deseni yok.
+- **Mantık:** Nebula'dan kalan "%18 fazladan kalkan" kuralı kaldırıldı (sıra torbası her dünyada karar verir); bitiş ekranında "JETON" yerine "ALTIN"; kristal çekirdeğin tabela yazıları ve üç yeni ipucu; test kısayolu `PIXRUN.jump` artık açılış başlık kartını kapatıyor (test görüntülerinde başka dünyada "BÖLGE 1 HARABE ORMANI" görünüyordu; gerçek oyunda numaralandırma doğruydu).
+- **Yoğunluk (regresyonda bulundu):** sekiz yaratık karşılaşması 12 km'nin ~%40'ını kaplıyor ve saldırılarının arası bomboştu (her ~3 saniyede tek olay, en uzun boşluk 12 s; üstelik vagon avlularının yerine denk geliyorlardı). Artık iki saldırı arasında iki engel satırı var (her satırda bir şerit hep açık; ilk satır bir sonraki saldırının para dizisinin şeridine hiç girmez, yani paralar yolu gösterir), karşılaşmanın girişi karışık ritim, çıkışı vagon dizileriyle doluyor. Ölçüm (tohum 1): boş yol %79 → %70 (V6-E %62), olaylar arası p80 her bölümde 1,0–1,3 s, en uzun boşluk 4,6 s.
+- **Repo:** `.gitignore`'daki `build/` kuralı `vendor/three/package/build/three.min.js`'i de dışarıda bırakıyordu (yeni klonda test derlemesi `FileNotFoundError` veriyordu); kural `/build/` oldu, Three.js r159 (MIT) yerel kopyası repoya eklendi.
+- **Testler:** tam regresyon (sayfa hatası, adalet botu 6 tohum × 12,5 km, duman, ölüm döngüsü, canlanma, arayüz stresi, yoğunluk) aşağıdaki "Son test" satırında. Görüntüler: `docs/ekran/v6g_cekirdek.png`, `node scripts/v6gshots.js`, `node scripts/propiso.js`.
+
+**Son test (V6-G, 2026-12-11):** son derlemede (v6g3) sayfa hatası yok; adalet botu tohum 1–6 × 12,5 km: **0 çarpma**; olay kaydıyla tohum 7 ve 8'de sekiz karşılaşmanın sekizi de tetikleniyor, 0 çarpma; yoğunluk (tohum 1): boş yol %70, olaylar arası p80 1,0–1,3 s. Bir önceki derlemede (v6g2; tek fark karşılaşma dolgusu) duman testi, ölüm/yeniden başlama döngüsü, canlanma testi (15/15 PASS) ve arayüz stresi geçti, adalet botu orada da 6 tohumda 0 çarpma verdi. Repodaki dosyalardan `work/index.html` birebir yeniden üretiliyor (kontrol edildi).
 
 ### Sonra
 
-- **V6-F yaratıklar:** Tepegöz'e detay (yüz, deri, zırh/kürk, el ve ayak) ve yeni animasyonlar; her dünyada yaratık: bataklıkta Evren (yol kabarır → zıpla, gövde kemeri → kay, baş saldırısı → şerit değiştir) ve Albastı (sis, kollar), saat kulesinde Karakuş (pençe dalışı, kanat rüzgârı), kristal çekirdekte Yelbegen (başlar ritimle şeritlere ateş/buz). Hepsi standart hitbox türleriyle, varışa kilitli, botla doğrulanmış; yaratıklar bölüm planına (ör. tuzak geçidinin yerine bir "yaratık" bölümü) yerleştirilebilir.
-- **V6-G denetim:** kristal çekirdekte kalan Nebula artıkları (halkalı gezegen, bilimkurgu sandıkları), jetpack/mıknatıs anan ipuçları, `addPU`'daki Nebula kalkan önceliği, "BÖLGE 1 HARABE ORMANI" başlık mantığı; tam regresyon (errs, bot 6 tohum × 12,5 km, smoke, death, revive, uistress, density, pushots, charshots, moveshots), doküman, artifact yayını ve telefondan FPS/kalite geri bildirimi.
-- Artifact: slug `e822a34b-388e-45d0-a4d5-f3c0e2bfbfa7`, herkese açık (yayınlarken `shared_live: "public"`, `artifact_title: "Pixrun"`); son yayın V5-1. V6 henüz yayınlanmadı (V6-G'de).
+- **Telefondan geri bildirim:** 120 Hz ekranda FPS ve otomatik kalite kademesi, yoğunluk (vagon/engel sıklığı yeterli mi), yaratıkların okunabilirliği ve sıklığı, yeni animasyonların tekrar edip etmediği, karakter seçimi.
+- Geri bildirime göre ince ayar (ör. `genTrains` payı, yaratık sıklığı, renk dengesi).
+- Yol haritasındaki sıradaki büyük işler: Zümrüdüanka + at sırtı (V4-4), 360° burgu yol + anlık dünya değişimi (V4-5), ardından mağaza/görevler.
+- En son: `SAVE.testRev` varsayılanı `false`, APK (Capacitor).
+- Artifact: slug `e822a34b-388e-45d0-a4d5-f3c0e2bfbfa7`, herkese açık (yayınlarken `shared_live: "public"`, `artifact_title: "Pixrun"`); son yayın V6-G.
 
 ## Önceki durum (V5-1)
 
@@ -101,7 +123,7 @@ V4-3'te Harabe Ormanı'nın tuzakları ve Tepegöz kovalamacası tamamlandı. V5
 - Yuvarlanmanın en tepe iki karesinde sadak ya da miğfer 1–5 cm yüksek engelin alt çizgisine (1,1 m) değiyor; görsel, çarpışma doğru.
 - Nebula'nın kendi pedleri (springpad, gravvent…) henüz yeni yardım diline geçirilmedi; o dünya yeniden yapılırken geçirilecek.
 
-## Yol haritası (V5-1'de yazıldı; V6 sırası yukarıda, 1, 2 ve 6. maddeler V6'ya taşındı)
+## Yol haritası (V5-1'de yazıldı; 1, 2 ve 6. maddeler V6'da yapıldı)
 
 1. **V5-2 yoğunluk:** Subway Surfers seviyesinde tren ve engel sıklığı. Boş alanı ölç, desen aralıklarını, tren/avlu sıklığını ve para dizilerini ayarla; bot yine 0 çarpma.
 2. **V5-3 yaratıklar (onaylandı, dördü de):** her biri Tepegöz gibi varışa kilitli, botla doğrulanmış, birbirinden farklı mekanikli:
@@ -120,4 +142,4 @@ V4-3'te Harabe Ormanı'nın tuzakları ve Tepegöz kovalamacası tamamlandı. V5
 
 Her aşama şöyle ilerledi: plan ve sorular → onay → uygulama (yeni bir `scripts/mk_pNN.py` yaması) → hata taraması, duman testi, adalet botu, ekran görüntüleriyle görsel kontrol → telefonda denenecek yere yayın → telefondan geri bildirim → ince ayar. Büyük tasarım kararları hep sorularak alındı. Oyun claude.ai'da özel bir artifact olarak yayınlanıyordu; yeni ortamda kendi artifact'ını açabilir ya da bu reponun GitHub Pages'ini açıp kökteki `index.html`'i telefondan oynayabilirsin.
 
-Yeni bir Claude Code oturumu açarken bu repoyu seçmen yeterli; `CLAUDE.md` otomatik okunur. Başlangıç için Claude'a şunu söylemek iyi olur: "docs/DEVIR_NOTU.md'yi oku, V6-F (yaratıklar) ve V6-G (denetim, yayın) ile devam edeceğiz."
+Yeni bir Claude Code oturumu açarken bu repoyu seçmen yeterli; `CLAUDE.md` otomatik okunur. Başlangıç için Claude'a şunu söylemek iyi olur: "docs/DEVIR_NOTU.md'yi oku; V6 bitti, telefondan gelen geri bildirimle ince ayar yapıp yol haritasındaki sıradaki işe (Zümrüdüanka + at sırtı) geçeceğiz."

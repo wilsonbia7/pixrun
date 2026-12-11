@@ -73,3 +73,40 @@ V5-1 snapshot: work/index.v5_1.html
 - bot seeds 1-12 to 12500 m: 0 hits. errs clean. section name toast at H*0.22 checked against hints (no overlap)
 - shots: scripts/v6eshots.js (traps), scripts/v6esec.js (trains + signs); sheet docs/ekran/v6e_tuzaklar.png
 - repo root index.html = V6-E release build
+
+## V6-F done (build/v6f)
+- modules: scripts/v6f_a.js (Tepegöz: face, lid blink, jaw roar, sheepskin, belt, bracers, sandals; tree sweep tg_sweepvis/tg_sweep;
+  crFill; new tgPlan/tgUpdate; tgNext offsets 800/1800 per 12 km loop), v6f_b.js (creature framework CR/CR_SLOTS/crPlan/crUpdate/crRel/
+  crAct/crSweep*, cr_markvis red danger mark; Evren + Albastı), v6f_c.js (Karakuş + Yelbegen). scripts/mk_p25.py retires buildTepegoz,
+  tgPlan, tgUpdate, tgNext, dedups row hints (one hint per row), adds crReset to the spawner reset and prewarms every creature.
+- slots: forest Tepegöz at 800/1800 of the world; swamp Evren 800, Albastı 1800; clock Karakuş 800 + 1800; core Yelbegen 800 + 1800.
+  Each encounter: intro (name card + cry), 5-6 attacks at 3U spacing (U = max(15, speed)), coins per attack, end bonus 2000 x mult.
+  crPlan drops an encounter that would cross the next world boundary (nb - 70).
+- attacks (all locked to arrival, standard hitbox kinds): Evren bite = wall (change lane), hump = low (jump), arch = high (slide);
+  Albastı claw = wall, hair = low, reach = high; Karakuş dive = wall, bell drop = low, wing sweep = high; Yelbegen fire = wall,
+  frost ridge = low, flame jet = high; Tepegöz rock / wave / tree sweep / fists.
+- readability fixes from the shots: Evren and Albastı were near invisible at night → bigger, closer to the road, glowing spots, wisps,
+  pale robe; Evren's arch coil and Albastı's reach arms were above their hitboxes → lowered; Albastı/Karakuş sweep poses jumped → fade;
+  Yelbegen used a frost head for fire → head 4 (fire) / head 2 (frost).
+- tests: bot seeds 1-6 to 12500 m: 0 hits; botenc (seeds 3, 5) saw all 8 encounters fire; errs clean. shots: scripts/v6fshots.js
+  <build> <out> [prefix]; sheet docs/ekran/v6f_yaratiklar.png
+
+## V6-G done (build/v6g3)
+- scripts/v6g.js + scripts/mk_p26.py (theme audit):
+  - crystal core sky: cracked crystal moon with glowing veins and a halo instead of the ringed planet (planetCanvas)
+  - corecrate: stone reliquary, bronze straps, glowing tamga, crystals through the lid; pickup text 'KRİSTAL SANDIK!'
+  - laserbar → crystal eaves (crystals hang to 1.2 m: slide under); lasergate → gate of bronze chains with crystal pendants (the far-off
+    flicker removed); gravvent → wind well; gravramp → crystal-veined stone ramp; magpad → Kut stone; springpad → crystal bloom
+    (no chevrons / arrows on any helper); neb_pipe → fallen column; neb_sentry → floating guardian crystal; neb_beacon / neb_lamp →
+    stone posts with bronze lanterns; the GÖK GEÇİDİ sign is a stone tablet in a bronze frame (no hazard stripes). Hitboxes unchanged.
+  - core sign texts (SIGN_TXT[3]), three new tips (red mark, creatures telegraph, Tepegöz tree sweep), asset catalogue names
+  - addPU: the Nebula's 18 % extra shields removed (the bag decides in every world); end screen 'JETON' → 'ALTIN'
+  - debug PIXRUN.jump clears the opening world card (test shots showed BÖLGE 1 HARABE ORMANI in other worlds; real play was right)
+- density (found in the regression): the 8 encounters cover ~40 % of 12 km and had nothing between their attacks (one event per 3U,
+  max gap 12 s; they also sat where yards with trains used to be) → crGapFill (v6f_b.js): two static rows between attacks (row 1 never in
+  the next attack's coin lane, row 2 never in that lane nor the next attack's lane; 1 obstacle per row at tier 0, 2 from tier 1), and
+  crFill's intro uses 'mixed', the outro 'trains'. density2 seed 1: empty 79 % → 70 % (V6-E 62 %), event gap p80 1.0-1.3 s in every
+  section, max 4.6 s (was 12.3 s)
+- checked and left as is: BÖLGE n card numbering (themeAt switches at the boundary, floor is right), warp rings / star shards (fit the
+  falling-star core), PU names (MIKNATIS TAŞI, AK GÜVERCİNLER, KARTAL TÜYÜ), no user-facing 'JETPACK' text left
+- shots: scripts/v6gshots.js <build> <out>, scripts/propiso.js <build> <png> (isolated models); sheet docs/ekran/v6g_cekirdek.png
