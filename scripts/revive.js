@@ -40,12 +40,13 @@ const path = require('path');
   await page.evaluate(() => { PIXRUN.start(); PIXRUN.jump(1500); }); await step(100); await page.evaluate(() => die('crash')); await step(95);
   await page.evaluate(() => PIXRUN.giveup()); s = await st(); ok(s.s === 'over', 'give up → over');
   // 6 · picking up a Kut talisman on the road
-  await page.evaluate(() => { PIXRUN.kut(0); PIXRUN.god(true); PIXRUN.start(); PIXRUN.jump(900); window.__px().SP.nextKut = 0; });   // (v7) the Kut keeps its own clock in the spawner
-  await step(90);   // the spawner places it when its cursor next moves on
+  await page.evaluate(() => { PIXRUN.kut(0); PIXRUN.god(true); PIXRUN.start(); PIXRUN.jump(600); window.__px().SP.nextKut = 0; window.__ev('BIG.ankaW = 0; BIG.lastZ = 600'); });   // (v8c) Zümrüdüanka flies at 0.82-1.6 km and the jump plans her at once: start before her window and count her as done   // (v7) the Kut keeps its own clock in the spawner
+  await step(240);   // the spawner places it when its cursor next moves on (after the pattern already laid ahead)
   const kp = await page.evaluate(() => { const k = PUS.filter((p) => p.type === 'kut' && !p.taken); if (k[0]) { k[0].lane = PL.lane; k[0].z = dist + 30; k[0].y = 0; } return k.length; });
   ok(kp === 1, 'the spawner placed a Kut talisman (' + kp + ')');
   await step(20); await page.screenshot({ path: path.join(OUT, 'kut_road.png') });
-  await step(120); s = await st(); ok(s.kut === 1, 'picked up: Kut = 1 ' + JSON.stringify(s));
+  await page.evaluate(() => { const k = PUS.find((p) => p.type === 'kut' && !p.taken); if (k) { k.lane = PL.lane; k.z = dist + 4; k.y = PL.y; } });   // god mode may have carried the runner onto a roof: bring it to the runner's height
+  await step(60); s = await st(); ok(s.kut === 1, 'picked up: Kut = 1 ' + JSON.stringify(s));
   await page.screenshot({ path: path.join(OUT, 'kut_hud.png') });
   console.log('errors', JSON.stringify(errors(logs)));
   if (errors(logs).length) process.exitCode = 1;

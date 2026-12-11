@@ -6,7 +6,7 @@ Bu not, projeyi kendi Claude Code ortamından devralacak kişi için yazıldı. 
 
 Proje sahibi geliştirmeye başka bir bilgisayar ve Claude Code hesabından devam ediyor. Önceki oturumun Claude hafızası oraya taşınmaz; bilinmesi gereken her şey bu notta, `CLAUDE.md`'de ve `docs/V6_NOTES.md`'de.
 
-**Nerede kaldık (V8-B sonu, 2026-12-11):** V8-A (Kut ışığı, tema düzeltmeleri, gökyüzü canlıları) ve V8-B (Yol Defteri + V8-A'dan kalan küçükler) bitti; ayrıntılar aşağıda "V8-B" ve "V8-A" bölümlerinde. Kökteki `index.html` = `work/index.html` = V8-B; `app/www` aynı sürümün arkadaş kopyası. Sırada **V8-C (düşmanlar)** var. V7'nin kaydı "V7" bölümünde.
+**Nerede kaldık (V8-C sonu, 2026-12-11):** V8-A (Kut ışığı, tema düzeltmeleri, gökyüzü canlıları), V8-B (Yol Defteri + V8-A'dan kalan küçükler) ve V8-C (düşmanlar) bitti; ayrıntılar aşağıda "V8-C", "V8-B" ve "V8-A" bölümlerinde. Kökteki `index.html` = `work/index.html` = V8-C; `app/www` aynı sürümün arkadaş kopyası. Sırada **V8-D (Kül Dağı)** ve onunla gelen ortak altyapı (8 dünya, 24 km döngü, sıra karıştırma) var. V7'nin kaydı "V7" bölümünde.
 
 **V8 planı (2026-12-11, proje sahibiyle birlikte kararlaştırıldı):**
 
@@ -87,6 +87,26 @@ Teknik olarak oyun tek bir HTML dosyası (Three.js r159), bütün modeller kodla
 5. **Okunabilirlik:** kamera uzağı gösterdiği için tuzaklar iri silüetli ve koyu sahnede seçilecek kadar kontrastlı olmalı. Tehlike işaretleri kırmızı nişangah (amber tamgalar, parlayan gözler de sıcak tonda), yardımcılar doğal ışık ve yükselen zerreler (V6-B'den beri ok yok); ikisi asla birbirine benzememeli. Bilimkurgu yeşili ışıklar kaldırıldı.
 6. **Ani geçiş yok:** dünya değişimleri yumuşak, olaylar önceden haber verilmiş.
 7. **Performans:** üst seviye Android'de akıcı; kalite kademeleri iki yönlü otomatik; arka planda oyun durur; sahne değişimlerinde shader derlemesi takılması olmaz (ön ısıtma var).
+
+## V8-C (bitti, 2026-12-11)
+
+Yeni dosyalar: `scripts/v8c.js`, yama `scripts/mk_p34.py`; çekim/denetim betiği `v8cshot.js`. `revive.js` değişti (aşağıda).
+
+**Patronlar baştan ve düşman gibi.**
+- Her dünya patronuyla açılır: ormanda Tepegöz 500 m'de (`tgNext`), bataklıkta Evren, saat kulesinde Karakuş, kristalde Yelbegen 300 m'de (`CR_SLOTS`). Zümrüdüanka patrondan sonra (820–1600 m), âlem ondan sonra. Anka uçuşunun altına başka olay planlanmaz.
+- Hepsinin gözü kırmızı; kükreme KAÇ! yazısı ve ekran kenarında kırmızı tehlike çerçevesiyle gelir (`drawDanger`, `dangerPulse`).
+
+**SON VURUŞ.** Kovalamaca bitince patron yolun önüne atılır; zaman yavaşlar (`FIN.slow` → `timeScale`) ve zayıf noktasında (Tepegöz'ün gözü, yılanın başı, cadının yüzü, kuşun başı, Yelbegen'in büyük başı) altın bir nişan durur. Herhangi bir kaydırma ya da dokunuş vurur: kahraman kendi silahıyla (kılıç, yay, tüfek, davul, bira kupası, mim yayı) vurur, patron yoldan savrulur, +3000 × çarpan ve +25 altın. Iska bir şey kaybettirmez. O bölüm engelsiz tutulur (kovalamacanın kapanış treni sonra başlar), vuran kaydırma aynı zamanda güvenli bir hareket olur.
+
+**Kovalayan her dünyada başka:** ormanın Gölge'si, Batak İyesi, Çark İyesi, Kristal Sürüsü (`CHASE`, `chaserName()`). Dört yeni dünyanın kovalayanları da tabloda hazır.
+
+**Küçük düşmanlar (desen harfi `E`):** bataklıkta zehirli kurbağa şeride sıçrar (zıpla), saat kulesinde bronz bekçi şeride adım atar (şerit değiştir), kristalde örümcek ipiyle iner (kay). Hepsinden önce kırmızı halka (`cr_markvis`).
+
+**Düzeltmeler.** `frameDt` artık `update` içinde atanıyor (önceden hiç atanmıyordu; gerçek zamanlı sayaçlar her karede 1/60 sn sayıyordu). Örümcek bacakları 0,85'e küçüldü; son vuruş nişanı her ekran oranında görünür alanda.
+
+**Test değişikliği.** `revive.js`'in Kut toplama adımı 900 m'ye atlıyordu; V8-C'de Anka penceresi 820 m'de başladığı için atlama Anka'yı hemen planlıyor, yol desensiz kalıyor ve tılsım yerleşmiyordu. Adım artık 600 m'ye atlıyor, Anka'yı yapılmış sayıyor, 240 kare bekliyor ve tılsımı kahramanın yüksekliğine getiriyor (tanrı kipi kahramanı çatıya çıkarmış olabiliyor).
+
+**Testler (build/v8c):** v8cshot ALL PASS; errs temiz. Adalet botu 1–6 × 12500: hepsinde hits 0; gerçek olmayan isabet 0, 3, 4, 4, 3, 2; noPlan 0; selfCheck []. Canlanma 15/15 PASS. Ölüm ve duman EXIT 0.
 
 ## V8-B (bitti, 2026-12-11)
 
