@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Friends/app build: index.html (dev build) -> app/www (PWA for iOS/Android, and the Android APK's assets).
+
+Differences from the dev build:
+  * three.js is served next to the page (no CDN, works offline)
+  * revive rule is fixed to Kut: every revive costs one Kut talisman, the test chip is gone from the pause menu
+  * PWA: manifest, icons, iOS home-screen meta, service worker (offline)
+  * hooks for the Android shell: back button pauses / resumes, app to background pauses and silences audio
+The dev build (index.html, the artifact) is not touched.
+
+usage: python3 scripts/mk_app.py
+"""
+import hashlib
+import os
+import shutil
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, 'index.html')
+APP = os.path.join(ROOT, 'app')
+OUT = os.path.join(APP, 'www')
+THREE = os.path.join(ROOT, 'vendor', 'three', 'package', 'build', 'three.min.js')
+
+s = open(SRC, encoding='utf-8').read()
+
+
+def rep(old, new):
+    global s
+    n = s.count(old)
+    assert n == 1, 'expected exactly one match (%d): %r' % (n, old[:90])
+    s = s.replace(old, new)
+
+
+# three.js next to the page
+rep('<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>', '<script src="three.min.js"></script>')
+rep("pixFail('3B MOTORU YÜKLENEMEDİ. İNTERNET BAĞLANTINI KONTROL EDİP SAYFAYI YENİLE.')", "pixFail('3B MOTORU YÜKLENEMEDİ. UYGULAMAYI KAPATIP YENİDEN AÇ.')")
+
+# PWA + iOS home screen
+rep('<meta name="theme-color" content="#1b1427">', '\n'.join([
+    '<meta name="theme-color" content="#1b1427">',
+    '<link rel="manifest" href="manifest.webmanifest">',
+    '<link rel="icon" href="icons/icon-192.png">',
+    '<link rel="apple-touch-icon" href="icons/icon-180.png">',
+    '<meta name="apple-mobile-web-app-capable" content="yes">',
+    '<meta name="mobile-web-app-capable" content="yes">',
+    '<meta name="apple-mobile-web-app-title" content="Pixrun">',
+    '<meta name="apple-mobile-web-app-status-bar-style" content="black">']))
+rep('</body>', "<script>if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname!=='appassets.androidplatform.net')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});</script>\n</body>")
+
+# revive rule: Kut only
+rep('kut: 0, testRev: true,', 'kut: 0, testRev: false,')
+rep("  if (!(SAVE.qAuto >= 0 && SAVE.qAuto <= 5)) SAVE.qAuto = 0;\n}",
+    "  if (!(SAVE.qAuto >= 0 && SAVE.qAuto <= 5)) SAVE.qAuto = 0;\n  SAVE.testRev = false; // app build: every revive costs a Kut talisman\n}")
+rep("  chip(x + 14, y + 206, w - 28, 22, 'testrev', 'CANLANMA: ' + (SAVE.testRev ? 'TEST' : 'KUT'), '', true, 9);\n", '')
+rep("  chip(x + 14, y + 234, w - 28, 22, 'fpscap',", "  chip(x + 14, y + 206, w - 28, 22, 'fpscap',")
+rep("  const w = 188, h = 266, x = Math.round(W / 2 - w / 2), y = Math.round(H * 0.2);\n  panel(x, y, w, h);",
+    "  const w = 188, h = 238, x = Math.round(W / 2 - w / 2), y = Math.round(H * 0.2);\n  panel(x, y, w, h);")
+rep("    case 'testrev': SAVE.testRev = !SAVE.testRev;", "    case 'testrev__app': SAVE.testRev = !SAVE.testRev;")
+rep("testRev: (b) => { if (b != null) SAVE.testRev = !!b; return SAVE.testRev; },", "testRev: () => SAVE.testRev,")
+
+# Android shell hooks (MainActivity calls these)
+VIS = """  else if (AU.ac && AU.ac.state === 'suspended' && STATE !== 'pause') AU.ac.resume().catch(() => {});
+});
+"""
+rep(VIS, VIS + """// app shell (Android): back pauses a run, resumes from pause, leaves the results screen; false = close the app
+window.__pxBack = () => {
+  if (STATE === 'run' || STATE === 'count') { pauseGame(); return true; }
+  if (STATE === 'pause') { resumeGame(); return true; }
+  if (STATE === 'over') { toMenu(); return true; }
+  return STATE !== 'menu' && STATE !== 'boot';
+};
+window.__pxSleep = () => { pauseGame(); if (AU.ac && AU.ac.state === 'running') AU.ac.suspend().catch(() => {}); };
+window.__pxWake = () => { if (AU.ac && AU.ac.state === 'suspended' && STATE !== 'pause') AU.ac.resume().catch(() => {}); };
+""")
+
+build = hashlib.sha256(s.encode('utf-8')).hexdigest()[:10]
+
+if os.path.isdir(OUT):
+    shutil.rmtree(OUT)
+os.makedirs(OUT)
+open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(s)
+shutil.copyfile(THREE, os.path.join(OUT, 'three.min.js'))
+shutil.copyfile(os.path.join(APP, 'src', 'manifest.webmanifest'), os.path.join(OUT, 'manifest.webmanifest'))
+shutil.copyfile(os.path.join(APP, 'src', 'indir.html'), os.path.join(OUT, 'indir.html'))
+sw = open(os.path.join(APP, 'src', 'sw.js'), encoding='utf-8').read()
+assert sw.count('__BUILD__') == 1
+open(os.path.join(OUT, 'sw.js'), 'w', encoding='utf-8').write(sw.replace('__BUILD__', build))
+open(os.path.join(OUT, 'surum.txt'), 'w').write(build + '\n')
+subprocess.check_call([sys.executable, os.path.join(ROOT, 'scripts', 'mk_icons.py')])
+print('app/www ok, build', build, 'index', len(s.encode('utf-8')), 'bytes')

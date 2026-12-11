@@ -6,7 +6,7 @@ Bu not, projeyi kendi Claude Code ortamından devralacak kişi için yazıldı. 
 
 Pixrun, telefonda dikey oynanan 3D piksel-art bir sonsuz koşu oyunu. Subway Surfers'ın akıcılığını ve vagon üstünde koşma hissini, Dead Cells / Journey havasında karanlık ve dramatik bir dünyayla birleştirmek istiyoruz. Kahraman maskeli bir Kıpçak (Kuman) savaşçısı (yaya koşuyor; at sırtı bölümleri planlı). Dünyalar Türk ve Orta Asya mitolojisinden besleniyor: Tepegöz, Zümrüdüanka, balbal taşları, tuğlar, tamgalar. Amaç sıradan bir koşu oyunu değil; her birkaç yüz metrede "vay" dedirten bir olay, her tuzakta gerçekten düşünülmüş bir tasarım.
 
-Teknik olarak oyun tek bir HTML dosyası (Three.js r159), bütün modeller kodla çiziliyor, gerçek bir piksel render hattı var (düşük iç çözünürlük, keskin büyütme, dünya paletleri, Bayer dithering, 1 px kontur, piksel bloom). Hedef cihaz üst seviye Android. APK en sonda Capacitor ile yapılacak.
+Teknik olarak oyun tek bir HTML dosyası (Three.js r159), bütün modeller kodla çiziliyor, gerçek bir piksel render hattı var (düşük iç çözünürlük, keskin büyütme, dünya paletleri, Bayer dithering, 1 px kontur, piksel bloom). Hedef cihaz üst seviye Android. V6-H'den beri arkadaşlar arasında dağıtılan bir sürüm var: iPhone'da Safari → Ana Ekrana Ekle (PWA), Android'de APK (küçük bir WebView kabuğu, GitHub Actions derliyor) ya da Chrome → Ana ekrana ekle.
 
 ## Görsel ve oyun yönü (verilmiş kararlar)
 
@@ -18,7 +18,7 @@ Teknik olarak oyun tek bir HTML dosyası (Three.js r159), bütün modeller kodla
 - **Güçlendirmeler:** 4 tane, yaklaşık 45–60 saniyede bir, bir sıra torbasından (V6-B: hepsi düzenli gelir, her dünyada): Mıknatıs Taşı, Kalkan, Ak Güvercinler (jetpack'in yerine; iki beyaz güvercin kahramanı omuzlarından tutup kaldırır), Kartal Tüyü (süper zıplama). 2x ve hayalet kaldırıldı (kodda ağırlıkları 0). Zümrüdüanka uçuşu ayrı bir büyük olay olarak planlı.
 - **Büyük olaylar (onaylandı):** 360° burgu yol, anlık dünya değişimi (gölge âlemine ya da altın gök rüyasına geçiş), Tepegöz kovalamacası, Zümrüdüanka'nın kahramanı taşıması + kısa at sırtı bölümleri. Tepegöz yapıldı; diğerleri sırada.
 - **Görsel dil (V5-1, bir ölüm sebebiydi):** Tepegöz'ün kaya işareti ile zıplatan mantar birbirine çok benziyordu. Kural artık şu: **tehlike = kırmızı nişangah** (dış halka, merkeze kapanan dört ok ucu, kısa artı) ve düşen her şey için **büyüyen koyu gölge**; **yardım = doğal ışık ve yükselen zerreler** (V5-1'deki camgöbeği yukarı okları proje sahibi V6'da temaya uymadığı için kaldırttı; V6-G'de Kristal Çekirdek'in pedlerindeki ok desenleri de gitti), yerde halka asla yok.
-- **Canlanma (V5-1):** ölünce kısa bir "CANLAN / BİTİR" teklifi çıkar (7 sn). Gerçek kural: her canlanma **1 Kut tılsımı** (hep 1, artmaz). Kut tılsımı yolda nadir çıkar (yaklaşık her 0,9–1,4 km'de bir güçlendirmenin yerine), kalıcı olarak birikir, HUD'da paranın yanında görünür. Canlanınca olduğun yerden devam edersin: Kut şok dalgası arkandaki 8 m ile önündeki 50 m'yi temizler, 3 saniyelik geri sayım ve 2,6 sn dokunulmazlık. **Oyun bitene kadar test modu açık: canlanma sınırsız ve bedava** (`SAVE.testRev`, varsayılan `true`; duraklat menüsündeki "CANLANMA: TEST/KUT" çipiyle Kut kuralı denenebilir). Oyun bitince varsayılan `false` yapılacak.
+- **Canlanma (V5-1):** ölünce kısa bir "CANLAN / BİTİR" teklifi çıkar (7 sn). Gerçek kural: her canlanma **1 Kut tılsımı** (hep 1, artmaz). Kut tılsımı yolda nadir çıkar (yaklaşık her 0,9–1,4 km'de bir güçlendirmenin yerine), kalıcı olarak birikir, HUD'da paranın yanında görünür. Canlanınca olduğun yerden devam edersin: Kut şok dalgası arkandaki 8 m ile önündeki 50 m'yi temizler, 3 saniyelik geri sayım ve 2,6 sn dokunulmazlık. **Geliştirme sürümünde (kökteki `index.html`, artifact) test modu açık: canlanma sınırsız ve bedava** (`SAVE.testRev`, varsayılan `true`; duraklat menüsündeki "CANLANMA: TEST/KUT" çipiyle Kut kuralı denenebilir). **Arkadaş sürümünde (`app/www`, V6-H) Kut kuralı sabit**, çip yok.
 - **Tabelalar ve olaylar** saçma şakalar değil, daha derin bir hikâye taşımalı.
 - Boz kurt yalnızca mitolojik figür olarak kullanılabilir, asla siyasi amblem olarak değil.
 
@@ -32,9 +32,9 @@ Teknik olarak oyun tek bir HTML dosyası (Three.js r159), bütün modeller kodla
 6. **Ani geçiş yok:** dünya değişimleri yumuşak, olaylar önceden haber verilmiş.
 7. **Performans:** üst seviye Android'de akıcı; kalite kademeleri iki yönlü otomatik; arka planda oyun durur; sahne değişimlerinde shader derlemesi takılması olmaz (ön ısıtma var).
 
-## Bugünkü durum (V6 bitti: A–G)
+## Bugünkü durum (V6 bitti: A–G; V6-H: tam kontrol + arkadaş sürümü)
 
-**Kökteki `index.html` = V6-G'nin doğrulanmış sürümü** (oynanabilir, adalet botu 6 tohumda 12,5 km 0 çarpma), `work/index.html` ile aynı. Aynı sürüm claude.ai artifact'ında da yayında; telefondan geri bildirim bekleniyor. `bash scripts/build_v2.sh <ad>` depodaki dosyalardan `work/index.html`'i birebir yeniden üretir (kontrol edildi). Ayrıntılı çalışma notları: `docs/V6_NOTES.md`.
+**Kökteki `index.html` = V6-H'nin doğrulanmış sürümü** (V6-G + Kristal Çekirdek boş yol düzeltmesi), `work/index.html` ile aynı. Aynı sürüm claude.ai artifact'ında da yayında; arkadaş sürümü `app/www` (bkz. aşağıda V6-H); telefondan geri bildirim bekleniyor. `bash scripts/build_v2.sh <ad>` depodaki dosyalardan `work/index.html`'i birebir yeniden üretir (kontrol edildi). Ayrıntılı çalışma notları: `docs/V6_NOTES.md`.
 
 **Proje sahibinin V6 isteği (aynen):**
 
@@ -51,6 +51,7 @@ Teknik olarak oyun tek bir HTML dosyası (Three.js r159), bütün modeller kodla
 | V6-E | parkur düzeni ve yoğunluk (bölümler, ritim, vagon dizileri) + biyoma özel tuzaklar | bitti (`mk_p24.py`, `v6e_a.js`, `v6e_b.js`) |
 | V6-F | yaratıklar: Tepegöz detay + animasyon + daha sık; Evren ve Albastı (bataklık), Karakuş (saat kulesi), Yelbegen (kristal çekirdek) | bitti (`mk_p25.py`, `v6f_a.js`, `v6f_b.js`, `v6f_c.js`) |
 | V6-G | tema/mantık denetimi, tam regresyon, doküman, yayın, telefondan geri bildirim | bitti (`mk_p26.py`, `v6g.js`); telefondan geri bildirim bekleniyor |
+| V6-H | proje sahibinin ayrı isteği: detaylı tam kontrol, iOS/Android'e kurulabilir arkadaş sürümü, planlama listesi | bitti (`mk_p27.py`, `mk_app.py`, `android/`, `.github/workflows/uygulama.yml`) |
 
 **V6-A…D testleri:** sayfa hatası yok; adalet botu tohum 1 ve 2'de 12,5 km 0 çarpma; ekran görüntüleriyle gündüz/gece kontrol edildi (`docs/ekran/v6d_dunyalar.png`).
 
@@ -86,12 +87,26 @@ Açık kalanlar: vagon metresi hâlâ V6-D'nin altında (tekil engeller ve ritim
 
 **Son test (V6-G, 2026-12-11):** son derlemede (v6g3) sayfa hatası yok; adalet botu tohum 1–6 × 12,5 km: **0 çarpma**; olay kaydıyla tohum 7 ve 8'de sekiz karşılaşmanın sekizi de tetikleniyor, 0 çarpma; yoğunluk (tohum 1): boş yol %70, olaylar arası p80 1,0–1,3 s. Bir önceki derlemede (v6g2; tek fark karşılaşma dolgusu) duman testi, ölüm/yeniden başlama döngüsü, canlanma testi (15/15 PASS) ve arayüz stresi geçti, adalet botu orada da 6 tohumda 0 çarpma verdi. Repodaki dosyalardan `work/index.html` birebir yeniden üretiliyor (kontrol edildi).
 
+### V6-H'de yapılanlar (tam kontrol + telefona kurulum)
+
+Proje sahibinin isteği: "Tüm kontrolleri yapmanı rica ediyorum. Oyunu iOS ve Android'de indirilebilir hale getirelim, arkadaşlar ile kendi aramızda oynarız. Kontrolden sonra neler yapabileceğimizi listele, planlama yapalım. Kontrolü detaylı yap." Verdiği kararlar: arkadaş sürümünde **her canlanma 1 Kut** (test çipi gizli); iPhone için **Safari → Ana Ekrana Ekle** (PWA); Android için **APK + Ana Ekrana Ekle**.
+
+- **Tam kontrol (v6g3 üzerinde):** adalet botu tohum 1–12 × 12,5 km; olay kaydıyla tohum 13–14 (8/8 karşılaşma, 0 çarpma); sayfa hatası taraması; duman testi; ölüm döngüsü; canlanma (hepsi PASS); arayüz stresi (360×640 ve 412×915); yoğunluk (tohum 1–2); güçlendirme, karakter ve hareket görüntüleri (gözle kontrol edildi); 36 km sızıntı testi (yığın 250→271 MB'de duruyor, doku 89'da sabit, geometri artışı her turda azalıyor: sızıntı yok); karo maliyeti.
+- **Bulunan 1 (düzeltildi, `mk_p27.py`):** Kristal Çekirdek'te her 500 m'de bir ışınlanma kapısı var. Kapının önüne uzun bir vagon sahası (32–52 satır, 200–300 m) denk gelince planlayıcı sahayı atıp yalnızca kısa bir altın dizisi bırakıyordu: 200–270 m boş yol (8–12 sn). Artık saha bir sonraki kapıdan önce bitecek kadar kısaltılıyor (`yardEnd`) ve bir desen kapı yüzünden atılırsa kapıya kadar karışık ritimle dolduruluyor. Sonuç: tohum 1–2'de en uzun boşluk 12 sn'den 5 sn'nin altına indi; kalan 4–5 sn'lik boşluklar bilinçli nefes yerleri (dünya kapıları, yaratık girişleri).
+- **Bulunan 2 (açık):** v6g3'te tohum 9, 2798 m'de (orman sonu, vagon deseni `c..|cBB|LBB|…`) 2 yandan çarpma verdi, bot o anda plan bulamadı. Aynı tohumla 5 kez yeniden koşturuldu, 24 tohumluk orman taraması (72 km) ve v6h'nin 12 tohumluk regresyonu yapıldı: tekrar etmedi. Neden yeniden üretilemedi: botun başlamasından önce menüde geçen kare sayısı makinenin yüküne bağlı ve rastgele sayı dizisini kaydırıyor; koşular birebir tekrar etmiyor. `scripts/botdump.js` artık bot başlarken tohumu yeniden kuruyor ve ilk gerçek çarpmada çevredeki bütün engelleri, karşılaşma durumunu yazıyor; bir dahaki sefere düzen yakalanır. (Yeniden tohumlamaya rağmen koşular hâlâ birkaç kare oynuyor; tam determinizm için oyunda zamana bağlı başka bir kaynak daha var, bulunmadı.)
+- **Arkadaş sürümü:** `scripts/mk_app.py` kökteki `index.html`'den `app/www`'yi üretir: three.js yanında (internetsiz çalışır), canlanma kuralı Kut'a sabit, duraklat menüsünden CANLANMA çipi kalktı (panel kısaldı), PWA manifesti (tam ekran, dikey), iOS ana ekran etiketleri, service worker (index ağdan, gerisi önbellekten; çevrimdışı çalışır), Android kabuğu için `__pxBack` / `__pxSleep` / `__pxWake` kancaları. İkonlar oyunun kendi kahramanından (`scripts/iconshot.js` + `scripts/mk_icons.py`, kaynaklar `app/ikon_kaynak/`). `app/www/indir.html` arkadaşlar için kurulum sayfası.
+- **Android:** `android/` küçük bir Java WebView kabuğu (Capacitor yerine; bağımlılık yok, her şey elimizde): dosyalar APK içinden `https://appassets.androidplatform.net/` adresiyle sunulur (localStorage kalıcı), tam ekran + dikey kilit + ekran kararmaz, kamera çentiği kadar boşluk bırakılır, geri tuşu koşuyu duraklatır / duraklatmadan devam ettirir / sonuç ekranından menüye döner / menüde uygulamayı kapatır, arka plana geçince oyun durur ve ses kesilir. İmza anahtarı `android/pixrun-arkadas.keystore` bilerek repoda (her yeni APK eskisinin üstüne kurulsun diye); gizli değil, Play Store için yeni ve gizli bir anahtar gerekir. Java kaynağı yerelde Android 15 (API 35) çerçeve kütüphanesine karşı derlenip denetlendi; tam Gradle derlemesi bu ortamda yapılamadı (dl.google.com kapalı), GitHub Actions'ta yapılıyor.
+- **Yayın:** `.github/workflows/uygulama.yml` main'e her push'ta `app/www`'yi GitHub Pages'e koyar ve APK'yı derleyip `v1.<n>` adıyla Releases'e ekler (en son APK: `releases/latest/download/pixrun.apk`). Pages'in bir kez açılması gerekir: repo Settings → Pages → Source: **GitHub Actions**.
+- **Tarayıcı testi (app/www):** dış istek yok; `testRev` kilitli `false`; geri tuşu kancaları doğru durumlara geçiyor; Kut'suz ölünce teklif yok, oyun bitiyor; 2 Kut'la canlanınca 1 Kut kalıyor; manifest ve ikonlar 200; sayfa hatası yok.
+
+**Son test (V6-H, build/v6h = kökteki `index.html`, 2026-12-11):** adalet botu tohum 1–12 × 12,5 km: **0 çarpma** (gerçek olmayanlar dahil 0); olay kaydıyla tohum 13 ve 14'te sekiz karşılaşmanın sekizi tetikleniyor, 0 çarpma; sayfa hatası yok; duman testi bütün dünyalarda geçti; ölüm/canlanma/yeniden başlama döngüsü doğru; canlanma testi 15/15 PASS; arayüz stresi 360×640 ve 412×915'te hatasız; yoğunluk tohum 1–3: boş yol %67–70, olaylar arası p80 1,0–1,4 s, en uzun boşluk 5,7 sn (önce 12 sn). Repodaki dosyalardan `work/index.html` birebir yeniden üretiliyor (kontrol edildi).
+
 ### Sonra
 
 - **Telefondan geri bildirim:** 120 Hz ekranda FPS ve otomatik kalite kademesi, yoğunluk (vagon/engel sıklığı yeterli mi), yaratıkların okunabilirliği ve sıklığı, yeni animasyonların tekrar edip etmediği, karakter seçimi.
 - Geri bildirime göre ince ayar (ör. `genTrains` payı, yaratık sıklığı, renk dengesi).
 - Yol haritasındaki sıradaki büyük işler: Zümrüdüanka + at sırtı (V4-4), 360° burgu yol + anlık dünya değişimi (V4-5), ardından mağaza/görevler.
-- En son: `SAVE.testRev` varsayılanı `false`, APK (Capacitor).
+- Arkadaş sürümü hazır (V6-H): her yeni sürümde `python3 scripts/mk_app.py` + push yeter, APK ve site kendiliğinden güncellenir. Mağazalara (Play Store / App Store) çıkmak istenirse: gizli yeni imza anahtarı, AAB, gizlilik politikası; iOS için Apple geliştirici hesabı.
 - Artifact: slug `e822a34b-388e-45d0-a4d5-f3c0e2bfbfa7`, herkese açık (yayınlarken `shared_live: "public"`, `artifact_title: "Pixrun"`); son yayın V6-G.
 
 ## Önceki durum (V5-1)

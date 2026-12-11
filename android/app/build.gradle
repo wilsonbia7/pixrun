@@ -1,0 +1,51 @@
+// Pixrun Android shell: a full-screen WebView that serves the app build (../app/www) from the APK's assets.
+plugins {
+    id 'com.android.application'
+}
+
+def runNo = Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+
+android {
+    namespace 'com.pixrun.oyun'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.pixrun.oyun'
+        minSdk 24
+        targetSdk 35
+        versionCode runNo
+        versionName "1.${runNo}"
+    }
+
+    // Friends-only signing key, committed on purpose so every new APK installs over the old one
+    // (keeping records and Kut talismans). It is not a secret; a Play Store release needs a new private key.
+    signingConfigs {
+        arkadas {
+            storeFile rootProject.file('pixrun-arkadas.keystore')
+            storePassword 'pixrun-arkadas'
+            keyAlias 'pixrun'
+            keyPassword 'pixrun-arkadas'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.arkadas
+        }
+        debug {
+            signingConfig signingConfigs.arkadas
+        }
+    }
+
+    sourceSets {
+        main {
+            assets.srcDirs = ['../../app/www']
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

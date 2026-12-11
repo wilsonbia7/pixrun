@@ -4250,6 +4250,7 @@ function makeWarpGate() {
   return grp;
 }
 // the next warp gate this pattern would run into (0 if none): 500 m marks of world 4, never on a world border
+function yardEnd(z0, nb) { const wz = Math.ceil((z0 + 1) / 500) * 500; return themeAt(wz) === 3 && wz % WORLD_LEN !== 0 ? Math.min(nb - 40, wz - 16) : nb - 40; }
 function nebWarpAt(z0, len) {
   const wz = Math.ceil((z0 + 1) / 500) * 500;
   return themeAt(wz) === 3 && wz % WORLD_LEN !== 0 && z0 + len > wz - 14 ? wz : 0;
@@ -8657,8 +8658,8 @@ function spawnAll() {
     let rows = null, mirror = false;
     const cp = colPattern(z0);
     if (cp) [rows, mirror] = cp;
-    else if (sec.t === 'yard' && (nb - 40 - z0) / RR > 28 && room > 60 && !(SP.lastYard > z0 - 20)) {
-      const y = genYard(tier, Math.min(rndi(32, 52), Math.floor((nb - 40 - z0) / RR)));
+    else if (sec.t === 'yard' && (yardEnd(z0, nb) - z0) / RR > 28 && room > 60 && !(SP.lastYard > z0 - 20)) {
+      const y = genYard(tier, Math.min(rndi(32, 52), Math.floor((yardEnd(z0, nb) - z0) / RR)));
       if (y && !conflicts(y, z0, false)) { rows = y; SP.lastYard = z0 + y.length * RR; }
     }
     if (!rows) for (let t = 0; t < 12; t++) { const c = secPattern(sec, tier, th, room, RR); if (!c) continue; const m = c.B ? false : chance(0.5); if (!conflicts(c, z0, m)) { rows = c; mirror = m; break; } }
@@ -8666,7 +8667,13 @@ function spawnAll() {
     if (rows && !rows.B && SP.rhyEnd != null && z0 - SP.rhyEnd < (speed || 14) * 0.75) { SP.cursor = SP.rhyEnd + (speed || 14) * 0.75; SP.rhyEnd = null; SP.rhyAt = null; continue; }
     const len = rows ? rows.length * RR : 24;
     const wz = nebWarpAt(z0, len);
-    if (wz) { placeWarp(wz); if (wz - 12 - z0 > 6) coinLine(z0 + 2, Math.min(18, wz - 12 - z0)); SP.cursor = wz + 26; continue; }
+    if (wz) {
+      placeWarp(wz);
+      const f0 = Math.max(z0 + 4, SP.rhyEnd != null ? SP.rhyEnd + (speed || 14) * 0.75 : 0);
+      if (wz - 16 - f0 > 40) { crFill(f0, wz - 16, tier, th, null, 'mixed'); SP.rhyEnd = null; }   // (v6h) no bare road up to the gate
+      else if (wz - 12 - z0 > 6) coinLine(z0 + 2, Math.min(18, wz - 12 - z0));
+      SP.cursor = wz + 26; continue;
+    }
     if (z0 + len > nb - 30) { placeGate(nb); if (nb - 24 - z0 > 6) coinLine(z0 + 2, Math.min(18, nb - 26 - z0)); for (let z = nb - 16; z < nb + 18; z += 1.6) addCoin(0, z, 0.7 + Math.max(0, Math.sin((z - nb + 16) / 34 * PI * 3)) * 0.9); SP.cursor = nb + 36; continue; }
     if (!rows) { coinLine(z0 + 2, 18); SP.cursor = z0 + 24; continue; }
     SP.secPlace = sec;

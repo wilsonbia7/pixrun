@@ -110,3 +110,16 @@ V5-1 snapshot: work/index.v5_1.html
 - checked and left as is: BÖLGE n card numbering (themeAt switches at the boundary, floor is right), warp rings / star shards (fit the
   falling-star core), PU names (MIKNATIS TAŞI, AK GÜVERCİNLER, KARTAL TÜYÜ), no user-facing 'JETPACK' text left
 - shots: scripts/v6gshots.js <build> <out>, scripts/propiso.js <build> <png> (isolated models); sheet docs/ekran/v6g_cekirdek.png
+
+## V6-H done (build/v6h): full check + friends build
+- full check on v6g3: bots 1-12 x 12.5 km (seed 9: 2 side hits at 2798 m, forest end, train pattern c..|cBB|LBB..., bot had no plan;
+  not reproduced in 5 reruns, a 24-seed forest sweep to 3 km or the v6h regression: runs are not bit-exact because menu frames before the
+  bot starts consume Math.random; botdump.js re-seeds at bot start and snapshots the road at the first real hit), botenc 13-14 (8/8),
+  errs, smoke, death, revive (all PASS), uistress 360x640 / 412x915, density 1-2, pushots / charshots / moveshots reviewed, 36 km
+  longrun: heap 250 -> 271 MB flat, textures 61 -> 89 and flat, geometries 401 -> 939 with shrinking growth (cache filling, no leak)
+- mk_p27.py: crystal core warp gates every 500 m threw away a long yard picked in front of them and left 200-270 m of bare road (8-12 s).
+  yardEnd() cuts yards to end before the next warp; a pattern dropped for a warp is replaced by crFill(..., 'mixed') up to the gate.
+  gaps.js (density + every gap > 3.5 s with the spawner decisions around it) found it
+- mk_app.py -> app/www: local three.js, revive rule fixed to Kut (chip removed, pause panel 266 -> 238 px), PWA manifest / icons /
+  iOS meta / service worker, __pxBack / __pxSleep / __pxWake hooks; android/: Java WebView shell (assets via appassets.androidplatform.net,
+  immersive, portrait, keep screen on, cut-out padding, back = pause/resume/menu/exit); .github/workflows/uygulama.yml: Pages + APK release

@@ -7,7 +7,7 @@ Bu repoda çalışan Claude önce `docs/DEVIR_NOTU.md`'yi okusun: projenin amac�
 - Proje sahibiyle Türkçe konuş. Akıcı, doğal cümleler; abartılı övgü yok, dürüst ol, bilmediğini biliyormuş gibi yapma.
 - Aşama aşama ilerle: önce planı ve soruları sun, büyük tasarım kararlarını (kahraman, dünya, mekanik, görsel yön) **sormadan alma**. Seçenek sunarken önerini belirt.
 - Her aşamanın sonunda oyunu telefonda denenebilecek bir yere yayınla (claude.ai artifact ya da GitHub Pages) ve telefondan geri bildirim iste: FPS göstergesi, kalite kademesi, yeni mekaniğin hissi, okunabilirlik.
-- APK yok: Capacitor ile APK en sonda, her şey bitince yapılacak.
+- Arkadaş sürümü (V6-H): `python3 scripts/mk_app.py` kökteki `index.html`'den `app/www`'yi üretir (her canlanma 1 Kut, test çipi yok, yerel three.js, PWA manifest/ikon/service worker, Android kabuk kancaları). `git push` sonrası `.github/workflows/uygulama.yml` `app/www`'yi GitHub Pages'e koyar ve `android/` WebView kabuğundan APK derleyip Releases'e ekler. Geliştirme sürümü (`index.html`, artifact) test modunda kalır. `index.html` her değiştiğinde `mk_app.py`'yi de çalıştır. Play Store / App Store yok (proje sahibinin kararı: arkadaşlar arasında).
 - Çalışırken kısa durum notları ver (ne yapıyorsun, ne buldun).
 - Bir şey test edilmeden "bitti" deme. Test sonuçlarını olduğu gibi raporla.
 

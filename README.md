@@ -10,7 +10,26 @@ Telefonda dikey oynanan, 3D piksel-art bir sonsuz koşu oyunu. Kahraman maskeli 
 
 `index.html` dosyasını bir tarayıcıda aç (Three.js CDN'den yüklendiği için internet gerekir). En iyisi telefonda dikey ekranda denemek. Masaüstünde ok tuşları da çalışır.
 
-Kontroller: sağa/sola kaydır = şerit değiştir, yukarı = zıpla, aşağı = kay (havadayken aşağı = hızlı iniş), çift dokunuş = hızlan. Ölünce "CANLAN" (şu an test modu: sınırsız). Sağ üstteki FPS göstergesi ve kalite kademesi telefon testinde rapor edilecek değerlerdir.
+Kontroller: sağa/sola kaydır = şerit değiştir, yukarı = zıpla, aşağı = kay (havadayken aşağı = hızlı iniş), çift dokunuş = hızlan. Ölünce "CANLAN" (geliştirme sürümünde test modu: sınırsız; arkadaş sürümünde her canlanma 1 Kut). Sağ üstteki FPS göstergesi ve kalite kademesi telefon testinde rapor edilecek değerlerdir.
+
+## Arkadaşlarla oyna (telefona kur)
+
+![Arkadaş sürümü: ikon, duraklat menüsü, Kut ile canlanma](docs/ekran/v6h_arkadas_surumu.png)
+
+Arkadaş sürümü `app/www/` klasöründe: oyunun aynısı, yalnızca **her canlanma 1 Kut tılsımı ister** (test çipi yok), three.js yanında gelir (internetsiz çalışır), ana ekran simgesi ve çevrimdışı önbellek vardır.
+
+- **Kurulum sayfası:** https://wilsonbia7.github.io/pixrun/indir.html (oyunun kendisi: https://wilsonbia7.github.io/pixrun/)
+- **iPhone / iPad:** Safari ile aç → Paylaş → Ana Ekrana Ekle. Simgeden açınca tam ekran çalışır; bir kez açtıktan sonra internetsiz de olur.
+- **Android:** kurulum sayfasındaki "APK İNDİR" (en son APK: https://github.com/wilsonbia7/pixrun/releases/latest/download/pixrun.apk), indirince dokun, "bilinmeyen uygulamalar" iznini ver. İstersen Chrome → ⋮ → Ana ekrana ekle de olur.
+
+Nasıl üretiliyor:
+
+```bash
+python3 scripts/mk_app.py     # index.html → app/www (Kut kuralı, yerel three.js, manifest, ikonlar, service worker)
+git push                      # .github/workflows/uygulama.yml: app/www'yi GitHub Pages'e koyar, android/'dan APK derleyip Releases'e ekler
+```
+
+`android/` küçük bir Java WebView kabuğudur (Capacitor yok): oyun dosyaları APK'nın içinden sabit bir https adresiyle sunulur (kayıtlar güncellemelerde silinmez), tam ekran, dikey kilit, ekran kararmaz, geri tuşu koşuyu duraklatır / devam ettirir, uygulama arka plana geçince oyun durur ve ses kesilir. İmza anahtarı (`android/pixrun-arkadas.keystore`) bilerek repoda: her yeni APK eskisinin üstüne kurulsun diye. Gizli değildir; Play Store'a çıkılacaksa yeni ve gizli bir anahtar gerekir.
 
 ## Klasörler
 
@@ -29,6 +48,8 @@ Kontroller: sağa/sola kaydır = şerit değiştir, yukarı = zıpla, aşağı =
 | `patches/` | Erken aşamaların (v0.11 öncesi) yamaları, tarihçe |
 | `orig/index.html` | Projenin ilk hali |
 | `vendor/three/package/build/three.min.js` | Three.js r159 (MIT, testler için yerel kopya) |
+| `app/www/` | Arkadaş sürümü (PWA + APK içeriği), `scripts/mk_app.py` üretir; `app/src/` şablonlar, `app/ikon_kaynak/` ikonların kaynak görüntüleri |
+| `android/` | APK kabuğu (Java WebView, Gradle); `.github/workflows/uygulama.yml` derler |
 | `docs/DEVIR_NOTU.md` | **Projenin bütün hikâyesi, kararlar, kurallar, yol haritası. Önce bunu oku.** |
 | `docs/tasarim/` | Tasarım girdileri (Nebula 50 nesne listesi) |
 | `CLAUDE.md` | Claude Code bu repoda açılınca otomatik okur: çalışma kuralları + mimari |
@@ -54,6 +75,8 @@ node scripts/trapshots.js build/v5a shots/t1      # tuzak, Tepegöz ve ped sahne
 node scripts/density2.js build/v5a 1 12000        # bölüm türüne göre yoğunluk (boş yol %, olaylar arası süre)
 node scripts/v6fshots.js build/v5a shots/cr       # yaratık karşılaşmaları (tanıtım, kovalamaca, her saldırı)
 node scripts/v6gshots.js build/v5a shots/g        # Kristal Çekirdek engelleri, pedleri ve dekorları
+node scripts/botdump.js build/v5a 1 4 12500       # bot.js + ilk gerçek çarpmada yolun dökümü (engeller, karşılaşma durumu)
+node scripts/gaps.js build/v5a 1 12000            # yoğunluk + 3,5 sn'den uzun her boşluk ve çevresindeki planlayıcı kararları
 ```
 
-Son durum (V6-G): hata yok, 6 tohumda 12,5 km sıfır çarpma, sekiz yaratık karşılaşmasının hepsi tetikleniyor, canlanma testleri geçiyor, ölüm döngüsü doğru. Ayrıntı: `docs/DEVIR_NOTU.md`.
+Son durum (V6-H): hata yok, 12 tohumda 12,5 km sıfır çarpma, sekiz yaratık karşılaşmasının hepsi tetikleniyor, canlanma testleri 15/15, ölüm döngüsü doğru, 36 km'de bellek sızıntısı yok, en uzun boş yol 5,7 sn. Ayrıntı: `docs/DEVIR_NOTU.md`.
