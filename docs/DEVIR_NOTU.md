@@ -6,9 +6,7 @@ Bu not, projeyi kendi Claude Code ortamından devralacak kişi için yazıldı. 
 
 Proje sahibi geliştirmeye başka bir bilgisayar ve Claude Code hesabından devam ediyor. Önceki oturumun Claude hafızası oraya taşınmaz; bilinmesi gereken her şey bu notta, `CLAUDE.md`'de ve `docs/V6_NOTES.md`'de.
 
-**V7 ara kaydı (2026-12-11):** proje sahibi planlama listesinden 5, 6 ve 7. maddeleri ve yeni karakterleri istedi. Bitenler: V7-A (güçlendirme sıklığı + ana menüde YETENEKLER sayfası: altınla 5 seviyeye kadar güçlendirme süresi; `mk_p28.py`, `scripts/v7a.js`), V7-B (eski karakterlerin detayı + 11 yeni karakter, hepsi baştan açık: Kaan (Cengiz Han görünümünde, iki kılıç), Bedevi çöl savaşçısı, İngiliz şövalye, Viking, Haşhaşi, korsan, Çinli, Agojie (Dahomey Amazonu), firavun, Alman bira bayramcısı, Fransız mim; `mk_p29.py`, `scripts/v7b.js`), V7-C (Zümrüdüanka'nın kahramanı sırtında taşıdığı uçuş ve Kırat'la at sırtı bölümü; `mk_p30.py`, `scripts/v7c.js`). Bu üçü bu kayıtta; adalet botu tohum 1–6 × 12,5 km: 0 çarpma; errs, revive (15/15), death, smoke temiz. Sırada V7-D: 360° burgu yol + anlık dünya değişimi (Altın Gök Rüyası / Gölge Âlemi; `scripts/v7d.js` yazılıyor, henüz derlemeye bağlı değil).
-
-**Nerede kaldık (V6 sonu):** V6 (A–H) bitti. Bütün kod `main`'de, çalışma ağacında yarım iş yok. Kökteki `index.html` geliştirme sürümü (test modu: sınırsız canlanma), `app/www` arkadaş sürümü (her canlanma 1 Kut), APK v1.1 Releases'te. Proje sahibi henüz planlama listesinden (aşağıda) seçim yapmadı ve arkadaşların telefonlarından geri bildirim bekleniyor.
+**Nerede kaldık (V7 sonu, 2026-12-11):** V7 (A–D) bitti; ayrıntılar aşağıda "V7" bölümünde. Proje sahibi planlama listesinden 5 (Zümrüdüanka + at sırtı), 6 (360° burgu yol + anlık dünya değişimi) ve 7'nin bir parçasını (altınla güçlendirme yükseltme) istedi, ayrıca 11 yeni karakter. Hepsi `main`'de; kökteki `index.html` = `work/index.html` = V7-D; `app/www` aynı sürümün arkadaş kopyası. Telefondan geri bildirim bekleniyor (özellikle burgunun hissi ve olay sıklığı).
 
 **Önce bunları kontrol et:**
 
@@ -19,20 +17,20 @@ Proje sahibi geliştirmeye başka bir bilgisayar ve Claude Code hesabından deva
 
 **Açık kalan tek hata kaydı:** v6g3'te tohum 9'da bir kez görülen orman çarpması (aşağıda V6-H, "Bulunan 2"), yeniden üretilemedi. Bot bir gün yine çarpma verirse `node scripts/botdump.js` dökümüyle desen yakalanır.
 
-**Planlama listesi (V6-H sonunda proje sahibine sunuldu; henüz seçim yok):**
+**Planlama listesi (V6-H sonunda proje sahibine sunuldu; V7'de 5 ve 6 yapıldı, 7'den yetenek yükseltme yapıldı):**
 
 1. Arkadaşların telefonlarından geri bildirim topla, ona göre ince ayar (FPS / kalite kademesi, yoğunluk, zorluk, yaratık sıklığı, okunabilirlik).
 2. Arkadaşların karakterleri: proje sahibi arkadaşlarına karakter tasarım istemi yazdırıyor; gelen tasarımlar ana menüdeki karakter seçimine eklenecek (aynı iskelet, `buildWarrior()` ve V6-C'nin karakter sistemi; kurallar: Türk/Orta Asya mitolojisi havası, karanlık fantastik, piksel-art, yüz maskesi/miğfer serbest, siyasi sembol yok).
 3. Haftalık ortak tohumlu meydan okuma + paylaşılabilir rekor kartı (arka uç gerekmez: herkes aynı yolu koşar, skor görsel olarak paylaşılır).
 4. Çevrimiçi skor tablosu (arka uç gerekir: ör. küçük bir sunucu ya da hazır bir servis; hile önleme düşünülmeli).
-5. Zümrüdüanka uçuşu + at sırtı bölümleri (V4-4).
-6. 360° burgu yol + anlık dünya değişimi (V4-5).
-7. İlerleme: altınla alınan kostümler, günlük görevler, başarımlar, belki altınla Kut alma.
+5. ~~Zümrüdüanka uçuşu + at sırtı bölümleri (V4-4).~~ V7-C'de yapıldı.
+6. ~~360° burgu yol + anlık dünya değişimi (V4-5).~~ V7-D'de yapıldı.
+7. İlerleme: ~~altınla güçlendirme yükseltme~~ (V7-A'da yapıldı: YETENEKLER); kalanlar: altınla alınan kostümler, günlük görevler, başarımlar, belki altınla Kut alma.
 8. Ses ve müzik: dünyaya ve yaratığa özel.
 9. Kayıt dışa aktarma (kodla taşıma; telefon değişince ilerleme kaybolmasın).
 10. İleride Play Store / TestFlight.
 
-Önerilen sıra: önce 1 ve 2 (arkadaşlar oynarken en çok bunlar fark edilir), sonra 3, sonra 5–6. Hangisiyle başlanacağını proje sahibine sor; büyük tasarım kararlarını sormadan alma.
+Önerilen sıra (V7 sonrası): önce 1 (V7'nin büyük olayları ve 15 karakter telefonda nasıl duruyor), sonra 2 ve 3, sonra 7'nin kalanı ve 8. Hangisiyle başlanacağını proje sahibine sor; büyük tasarım kararlarını sormadan alma.
 
 **Her yeni sürümde:** `bash scripts/build_v2.sh <ad>` → testler (en az `errs`, `bot` 6 tohum, `revive`, `smoke`) → `cp work/index.html index.html` → `python3 scripts/mk_app.py` → commit + push. Push sonrası APK (`v1.<n>`) ve site kendiliğinden güncellenir; arkadaşlar APK'yı yeniden indirip eskisinin üstüne kurar, PWA kendini yeniler.
 
@@ -66,9 +64,62 @@ Teknik olarak oyun tek bir HTML dosyası (Three.js r159), bütün modeller kodla
 6. **Ani geçiş yok:** dünya değişimleri yumuşak, olaylar önceden haber verilmiş.
 7. **Performans:** üst seviye Android'de akıcı; kalite kademeleri iki yönlü otomatik; arka planda oyun durur; sahne değişimlerinde shader derlemesi takılması olmaz (ön ısıtma var).
 
-## Bugünkü durum (V6 bitti: A–G; V6-H: tam kontrol + arkadaş sürümü)
+## V7 (bitti: A–D, 2026-12-11)
 
-**Kökteki `index.html` = V6-H'nin doğrulanmış sürümü** (V6-G + Kristal Çekirdek boş yol düzeltmesi), `work/index.html` ile aynı. Aynı sürüm claude.ai artifact'ında da yayında; arkadaş sürümü `app/www` (bkz. aşağıda V6-H); telefondan geri bildirim bekleniyor. `bash scripts/build_v2.sh <ad>` depodaki dosyalardan `work/index.html`'i birebir yeniden üretir (kontrol edildi). Ayrıntılı çalışma notları: `docs/V6_NOTES.md`.
+**Proje sahibinin V7 isteği (özet; asıl mesaj argolu olduğu için burada özetlendi):** kalıcı ilerleme, 360° burgu yol ve anlık dünya değişimi, planlanmış büyük olaylar (planlama listesindeki 5. madde: Zümrüdüanka uçuşu ve at sırtı). Güçlendirmeler toplanan parayla geliştirilebilsin: ayrı bir bölüm ("yetenekler gibi"), örneğin kalkan her seviyede birkaç saniye daha uzun sürsün, en fazla 5 seviye. Güçlendirmeler çok seyrek gelmeye başladı, buna bakılsın. Yeni karakterler (hepsi araştırılarak, görünce hangi milletten olduğu anlaşılacak geleneksel kıyafetlerle, bizim dünyamıza uygun savaşçılar): Arap; Cengiz Han (adı yalnızca "Kaan", iki kılıç, kendisi gibi giyinsin; miğfer olsa da olur olmasa da); İngiliz (sarışın); Viking; Hasan Sabbah dönemi Haşhaşi (yüzü kapalı); korsan; Çinli (geleneksel kıyafet); Afrikalı (ırkçı çağrışım olmadan); Mısır firavunu; uzun çoraplı, elinde bira, turuncu sakallı Alman; Fransız mim. Kıpçak ve diğer eski karakterler "tuhaf duruyor", daha detaylı olsun.
+
+**Sorulan sorular ve cevaplar:** yükseltme parası → **altın**; yeni karakterler → **hepsi baştan açık**; Afrikalı karakter → **Dahomey Amazonu (Agojie)**; Arap karakter → **çöl savaşçısı (Bedevi)**.
+
+| Aşama | Konu | Durum |
+|---|---|---|
+| V7-A | Güçlendirme sıklığı: V6'da güçlendirme yalnızca sıradan bir desenden sonraki boşluğa düşüyordu, Kut da bir güçlendirmenin yerini alıyordu; ölçüm: 466 sn'de 6 güçlendirme (~78 sn'de bir). Artık her bölümden sonra boş bir yer aranıyor (boş şerit ya da vagon çatısı): koşunun 20–26 sn'sinde bir güçlendirme, Kut kendi saatiyle ayrıca. Ana menüde **YETENEKLER**: altınla her güçlendirme 5 seviyeye kadar uzar (mıknatıs +2,5 sn, kalkan +6 sn, güvercinler +1,2 sn, süper zıplama +2,5 sn her seviyede; fiyatlar 400 / 1200 / 2800 / 5500 / 9500 altın; `SAVE.upMag/upShd/upJet/upSj`) | bitti (`mk_p28.py`, `v7a.js`) |
+| V7-B | 15 karakter aynı iskelette: ortak gövdeye gerçek eller, diz kapakları, katmanlı omuzluklar; eski karakterler detaylandı; 11 yeni karakter, hepsi baştan açık: Kaan (Cengiz Han görünümü, iki kılıç), Bedevi çöl savaşçısı, İngiliz şövalye, Viking, Haşhaşi, korsan, Çinli, Agojie, firavun, Alman bira bayramcısı, Fransız mim | bitti (`mk_p29.py`, `v7b.js`) |
+| V7-C | **Zümrüdüanka:** her dünyanın başında (260–760 m) kuş arkadan iner, kahramanı sırtına alır, 11 sn yolun üstünde taşır (altında güvercin uçuşunun fiziği: bot ve çarpışma değişmez). **At sırtı (Kırat):** at yanına gelir, kahraman eyere sıçrar; çit ve vagon dizisi; at bir çarpmayı karşılar (kahraman düşer, koşu bitmez). Gece feneri at sırtında atın başının önüne taşınır (`rideLamp`; yoksa atın kafasını beyaza yakıyordu) | bitti (`mk_p30.py`, `v7c.js`) |
+| V7-D | **Âlem kapısı + 360° burgu yol:** büyük bir halkadan geçince dünya tek karede değişir: zemin ve yol kenarı kaybolur, yol âlemin göğünde sürer. **Altın Gök Rüyası** (bulut denizi, yüzen adalar ve altın köşkler, alçak büyük güneş; altınlar ×2) ve **Gölge Âlemi** (uçurum, kara kaya parçaları, yukarıdan sarkan kuleler, kızıl taçlı kara güneş; puan ×2) sırayla gelir. Kapıdan biraz sonra yol kendi ekseni etrafında tam tur döner (yalnızca para dizisi var; dönen yolun altında sarmal çizer), çıkışta +1000 × çarpan; sonra âlemde normal desenler, çıkış halkasıyla eve dönüş | bitti (`mk_p31.py`, `v7d.js`) |
+
+### Dünya içindeki olay takvimi (V7-D'de yeniden düzenlendi)
+
+Bir dünya 3 km. V6'da: Anka yeri yoktu, yaratık ~800 m ve ~1800 m'de (her karşılaşma ~700–900 m sürüyor). V7-C'de at sırtı 2330–2720 m penceresine konmuştu ama `scripts/evplan.js` ile ölçünce doğal bir koşuda **at hiç gelmiyordu** (ikinci yaratık o pencereyi her seferinde yiyordu; V7-C'nin testleri atı `jump` ile çağırdığı için görülmemişti). Âlem de at da ~350 m istiyor; ikisine birden yer yoktu. Karar (V7-D): ikinci karşılaşması birincinin tekrarı olan dünyalarda (ormandaki ikinci Tepegöz kovalamacası, ikinci Karakuş, ikinci Yelbegen) tekrar kaldırıldı, yerine âlem ve at sırtı geldi. Bataklık iki farklı yaratığını (Evren, Albastı) koruyor; orada âlem ve at yok.
+
+| Dünya | Sıra (yaklaşık, m) |
+|---|---|
+| Orman | Anka 420–700 → Tepegöz 800–1270 → Altın âlem 1560–2000 → at 2100–2430 |
+| Bataklık | Anka 350–710 → Evren 850–1660 → Albastı 1800–2650 |
+| Saat Kulesi | Anka 370–740 → Karakuş 820–1640 → Gölge âlemi 1900–2400 → at 2420–2900 |
+| Kristal Çekirdek | Anka 370–790 → Yelbegen 810–1640 → Altın âlem 1910–2400 → at 2500–2920 |
+
+Âlem türü bu "boş" dünyalar arasında sırayla değişir (orman altın, saat kulesi gölge, kristal altın, sonraki orman gölge…). Kurallar `v7d.js`'teki `bigPlan` / `realmPlan` / `bigFree` / `realmKind`'da; yaratıklar âlem bitmeden başlamaz (`crPlan` sarmalayıcısı). Yeni bir büyük olay eklenecekse önce `node scripts/evplan.js build/<ad> 1 16000` ile dünya başına yer ölç.
+
+### V7-D teknik notları
+
+- **Burgu yalnızca görseldir:** `twistPatch` her `toon` / `curveMat` malzemesinin vertex shader'ına `bendPatch` ile birlikte eklenir; dünya uzayında yol ekseni etrafında (yükseklik `TW_H`) döndürür: eksene `TW_R0` (10 m) içindekiler tam, `TW_R1`'de (13 m) sıfır. Oyun mantığı, çarpışma ve bot dönüşü görmez. Gökyüzü aynı açıyla yolun kaybolma noktası etrafında döner (`uSR`). **Kural:** yeni bir malzeme bu yamalardan geçmezse burguda yerinde kalır.
+- Âlemde zemin, dekor, parıltı ve yol kenarı nesneleri gizlenir (yaratık nesneleri hariç); dönüşte bütün karolar yeniden kurulur (`realmHideWorld`).
+- Âlem modelleri `MAT.vcRig` kullanır (`MAT.vcOb`'un turuncu tehlike kenarı yalnızca engellerde).
+- LUT'a iki palet eklendi: 4 (altın rüya: lavanta gölgeden kremaya, kehribar, gül/şeftali, fildişi altın), 5 (gölge âlemi). Gökyüzü shader'ı iki âlemi kendisi çiziyor (`uRealm`).
+- Âlem bölgesinde güçlendirme yerine para konur (`addPU`, `puSpotY` sarmalayıcıları).
+
+### Son test (V7, build/v7d)
+
+**build/v7d = kökteki `index.html`, 2026-12-11.**
+
+- **Adalet botu:** tohum 1–6 × 12,5 km, **0 çarpma**; `noPlan` 0. Dokunulmazken olan, gerçek sayılmayan temaslar tohum başına 0–4.
+- **`evplan.js`:** tohum 1–2 × 16 km. Her dünyada Anka var. Bataklık dışındaki dünyalarda âlem ve at sırtı geliyor, bataklıkta iki yaratık (yukarıdaki tablo).
+- **Doğal koşu:** olaylar gerçekten oynanıyor: Anka taşıması 472. m'de, âlem 1569–2005 m'de, at sırtı 2116–2423 m'de.
+- **`v7dshot.js both`:** iki âlemde de kapı, giriş, burgu (θ 0 → 2π), çıkış ve eve dönüş çekildi; sayfa hatası yok.
+- **Diğer testler:** errs temiz; revive 15/15 PASS; ölüm döngüsü doğru; smoke bütün dünyalarda geçti.
+
+V7-A/B/C'nin kendi testleri (`upshot`, `charsheet`, `charmenu`, `ridesheet`, `v7cshot`) o aşamalarda temiz geçti.
+
+**Görsel ayarlar:**
+- Altın rüyada yol önce camgöbeği/beyaz, buz gibi görünüyordu. Paletteki gök mavisi dilim fildişi altınla değiştirildi ve ışık biraz kısıldı.
+- Kameraya yakın geçen halkalar koyu lacivert şeritler çiziyordu. Halka yarıçapı 8,8 m'ye, burgu yarıçapı 10/13 m'ye çekildi.
+- Kapı parlaması 0,22'ye indi.
+
+**Telefonda bakılacaklar:** burgunun hızı ve mide bulandırıp bulandırmadığı (dönüş 5,5 U ≈ 5,5 sn), âlemdeki okunabilirlik (özellikle gölge âleminde engeller), olay sıklığı (ikinci yaratığın kaldırılması hissediliyor mu).
+
+## V6 kaydı (A–H)
+
+**V6-H sonunda kökteki `index.html` V6-H'nin doğrulanmış sürümüydü** (V6-G + Kristal Çekirdek boş yol düzeltmesi), `work/index.html` ile aynıydı; o sürüm claude.ai artifact'ında da yayındaydı; arkadaş sürümü `app/www` (bkz. aşağıda V6-H). `bash scripts/build_v2.sh <ad>` depodaki dosyalardan `work/index.html`'i birebir yeniden üretir (kontrol edildi). Ayrıntılı çalışma notları: `docs/V6_NOTES.md`.
 
 **Proje sahibinin V6 isteği (aynen):**
 
@@ -139,7 +190,7 @@ Proje sahibinin isteği: "Tüm kontrolleri yapmanı rica ediyorum. Oyunu iOS ve 
 
 - **Telefondan geri bildirim:** 120 Hz ekranda FPS ve otomatik kalite kademesi, yoğunluk (vagon/engel sıklığı yeterli mi), yaratıkların okunabilirliği ve sıklığı, yeni animasyonların tekrar edip etmediği, karakter seçimi.
 - Geri bildirime göre ince ayar (ör. `genTrains` payı, yaratık sıklığı, renk dengesi).
-- Sıradaki işler: en üstteki "Planlama listesi" (proje sahibi seçecek). Zümrüdüanka + at sırtı (V4-4) ve 360° burgu yol + anlık dünya değişimi (V4-5) o listede 5. ve 6. madde.
+- Sıradaki işler: en üstteki "Planlama listesi" (proje sahibi seçecek). Oradaki 5. ve 6. madde (Zümrüdüanka + at sırtı, burgu yol + âlem) V7'de yapıldı.
 - Arkadaş sürümü hazır (V6-H): her yeni sürümde `python3 scripts/mk_app.py` + push yeter, APK ve site kendiliğinden güncellenir. Mağazalara (Play Store / App Store) çıkmak istenirse: gizli yeni imza anahtarı, AAB, gizlilik politikası; iOS için Apple geliştirici hesabı.
 - Artifact: slug `e822a34b-388e-45d0-a4d5-f3c0e2bfbfa7`, herkese açık (yayınlarken `shared_live: "public"`, `artifact_title: "Pixrun"`); son yayın V6-H (sürüm 1796982384-e766). Önceki hesaba ait; yeni hesaptan yayınlanamaz (bkz. "Yeni ortamda ilk iş").
 

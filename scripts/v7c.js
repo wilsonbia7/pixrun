@@ -3,7 +3,7 @@
    of the underworld on her back) swoops down from behind the camera, slides under the hero and carries him on her back over the road for
    11 s. Underneath it is the doves' flight (same height, same camera, same landing with a short guard), so the physics, the coins and the
    fairness bot are unchanged; a long road of gold in the sky, and a gift of score when she lets him go.
-   AT SIRTI: in the stretch before each world's gate Kırat, the grey steppe horse of the epics, gallops up beside the hero; he leaps into the
+   AT SIRTI: after the realm (v7d.js sets out each world's events) Kırat, the grey steppe horse of the epics, gallops up beside the hero; he leaps into the
    saddle and rides through a run of fences (jump; a whole row is a fence line) and wagons (change lanes). Riding changes nothing in the
    physics (same speed, same jump): the horse is his guard: one crash throws him off instead of ending the run. No slide obstacles are placed
    in a ride, and a slide on horseback is not taken (a fast drop in the air still is).

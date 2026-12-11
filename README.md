@@ -1,6 +1,6 @@
 # Pixrun
 
-Telefonda dikey oynanan, 3D piksel-art bir sonsuz koşu oyunu. Kahraman maskeli bir Kıpçak savaşçısı (yaya); karanlık fantastik dünyalarda koşuyor, tuzaklardan kaçıyor, Tepegöz'den kurtuluyor. Tek dosya HTML + Three.js r159; bütün modeller kodla yapılıyor (GLB yok).
+Telefonda dikey oynanan, 3D piksel-art bir sonsuz koşu oyunu. Ana menüden 15 savaşçıdan biri seçilir (maskeli Kıpçak savaşçısı, Hun okçusu, Kaan, Viking, Agojie, firavun…); karanlık fantastik dünyalarda koşuyor, tuzaklardan ve yaratıklardan kaçıyor, Zümrüdüanka'nın sırtında uçuyor, Kırat'la dörtnala gidiyor, bir halkadan geçip altın ya da gölge âleme düşüyor ve yolun kendi etrafında döndüğü burgudan geçiyor. Toplanan altınla güçlendirmeler YETENEKLER sayfasından 5 seviyeye kadar uzatılıyor. Tek dosya HTML + Three.js r159; bütün modeller kodla yapılıyor (GLB yok).
 
 ![Kıpçak savaşçısı](docs/ekran/kahraman.png)
 ![Orman tuzakları](docs/ekran/final_traps.png)
@@ -40,7 +40,7 @@ git push                      # .github/workflows/uygulama.yml: app/www'yi GitHu
 | `work/index.pre_p6.html` | Derleme zincirinin başladığı taban dosya |
 | `work/index.html` | Derleme çıktısı (temiz, yayınlanan dosya) |
 | `work/index.v010.html`, `index.v011.html`, `index.pre_*.html` | Eski sürümlerin anlık görüntüleri (tarihçe) |
-| `scripts/mk_p6.py … mk_p19.py` | Sırayla uygulanan yamalar: her aşama bir yama |
+| `scripts/mk_p6.py … mk_p31.py` | Sırayla uygulanan yamalar: her aşama bir yama |
 | `scripts/*.js` (builder/pose/v43a–e, v51 vb.) | Yamaların içine enjekte ettiği oyun kodu parçaları |
 | `scripts/build_v2.sh` | Tam derleme: tabandan başlayıp bütün yamaları uygular |
 | `scripts/build_test.py` | Yerel test derlemesi (yerel three.js + `--debug` kancaları) |
@@ -78,6 +78,12 @@ node scripts/v6fshots.js build/v5a shots/cr       # yaratık karşılaşmaları 
 node scripts/v6gshots.js build/v5a shots/g        # Kristal Çekirdek engelleri, pedleri ve dekorları
 node scripts/botdump.js build/v5a 1 4 12500       # bot.js + ilk gerçek çarpmada yolun dökümü (engeller, karşılaşma durumu)
 node scripts/gaps.js build/v5a 1 12000            # yoğunluk + 3,5 sn'den uzun her boşluk ve çevresindeki planlayıcı kararları
+node scripts/evplan.js build/v5a 1 16000          # her dünyada büyük olayların yeri: Anka, yaratık, âlem, at sırtı
+node scripts/v7dshot.js build/v5a shots/d both    # âlem kapısı, 360° burgu ve çıkış (altın + gölge)
+node scripts/v7cshot.js build/v5a shots/c both    # Zümrüdüanka uçuşu ve at sırtı
+node scripts/ridesheet.js build/v5a shots/rs      # at ve kuş, binicisiyle, birkaç açıdan
+node scripts/charsheet.js build/v5a shots/ch      # 15 karakterin önden / arkadan / yakın çekimleri
+node scripts/upshot.js build/v5a shots/u          # YETENEKLER sayfası ve satın almalar
 ```
 
-Son durum (V6-H): hata yok, 12 tohumda 12,5 km sıfır çarpma, sekiz yaratık karşılaşmasının hepsi tetikleniyor, canlanma testleri 15/15, ölüm döngüsü doğru, 36 km'de bellek sızıntısı yok, en uzun boş yol 5,7 sn. Ayrıntı: `docs/DEVIR_NOTU.md`.
+Son durum (V7-D): hata yok, 6 tohumda 12,5 km sıfır çarpma, her dünyada Zümrüdüanka; orman, saat kulesi ve kristal çekirdekte âlem + 360° burgu + at sırtı, bataklıkta iki yaratık; canlanma testleri 15/15, ölüm döngüsü doğru, duman testi bütün dünyalarda geçti. Ayrıntı: `docs/DEVIR_NOTU.md` (V7 bölümü).
