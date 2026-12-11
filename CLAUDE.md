@@ -1,6 +1,6 @@
 # Pixrun — Claude Code talimatları
 
-Bu repoda çalışan Claude önce `docs/DEVIR_NOTU.md`'yi okusun: projenin amacı, alınmış bütün kararlar ve yol haritası orada.
+Bu repoda çalışan Claude önce `docs/DEVIR_NOTU.md`'yi okusun: projenin amacı, alınmış bütün kararlar ve yol haritası orada. Proje yeni bir ortama devredildi (2026-12-11); işe o nottaki "Yeni ortamda ilk iş" bölümüyle başla (GitHub Pages, push izni, artifact, planlama listesi).
 
 ## Çalışma düzeni
 

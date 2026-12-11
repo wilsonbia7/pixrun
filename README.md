@@ -19,6 +19,7 @@ Kontroller: sağa/sola kaydır = şerit değiştir, yukarı = zıpla, aşağı =
 Arkadaş sürümü `app/www/` klasöründe: oyunun aynısı, yalnızca **her canlanma 1 Kut tılsımı ister** (test çipi yok), three.js yanında gelir (internetsiz çalışır), ana ekran simgesi ve çevrimdışı önbellek vardır.
 
 - **Kurulum sayfası:** https://wilsonbia7.github.io/pixrun/indir.html (oyunun kendisi: https://wilsonbia7.github.io/pixrun/)
+  (Bu iki adres repo sahibi GitHub Pages'i bir kez açınca çalışır: Settings → Pages → Source: GitHub Actions, sonra Uygulama iş akışını yeniden koştur. 2026-12-11 itibarıyla henüz açılmadı; APK bağlantısı şimdiden çalışıyor.)
 - **iPhone / iPad:** Safari ile aç → Paylaş → Ana Ekrana Ekle. Simgeden açınca tam ekran çalışır; bir kez açtıktan sonra internetsiz de olur.
 - **Android:** kurulum sayfasındaki "APK İNDİR" (en son APK: https://github.com/wilsonbia7/pixrun/releases/latest/download/pixrun.apk), indirince dokun, "bilinmeyen uygulamalar" iznini ver. İstersen Chrome → ⋮ → Ana ekrana ekle de olur.
 

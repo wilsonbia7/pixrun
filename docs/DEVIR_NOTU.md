@@ -2,6 +2,38 @@
 
 Bu not, projeyi kendi Claude Code ortamından devralacak kişi için yazıldı. Ne yapmak istediğimizi, şimdiye kadar hangi kararları neden verdiğimizi, nelere özellikle dikkat ettiğimizi ve sırada ne olduğunu anlatıyor. Kod tarafının özeti `CLAUDE.md`'de, çalıştırma ve test komutları `README.md`'de.
 
+## Yeni ortamda ilk iş (devir: 2026-12-11)
+
+Proje sahibi geliştirmeye başka bir bilgisayar ve Claude Code hesabından devam ediyor. Önceki oturumun Claude hafızası oraya taşınmaz; bilinmesi gereken her şey bu notta, `CLAUDE.md`'de ve `docs/V6_NOTES.md`'de.
+
+**Nerede kaldık:** V6 (A–H) bitti. Bütün kod `main`'de, çalışma ağacında yarım iş yok. Kökteki `index.html` geliştirme sürümü (test modu: sınırsız canlanma), `app/www` arkadaş sürümü (her canlanma 1 Kut), APK v1.1 Releases'te. Proje sahibi henüz planlama listesinden (aşağıda) seçim yapmadı ve arkadaşların telefonlarından geri bildirim bekleniyor.
+
+**Önce bunları kontrol et:**
+
+1. **GitHub Pages hâlâ kapalı** (devir anında repo `has_pages: false`; Uygulama iş akışının ilk koşusunda `apk` işi geçti, `pages` işi `configure-pages` adımında Pages açık olmadığı için düştü). Pages açılana kadar `indir.html` kurulum sayfası ve iPhone kurulumu çalışmaz; APK çalışır. Yapılacak (yalnızca repo sahibi yapabilir): repo Settings → Pages → Source: **GitHub Actions**; sonra Actions → Uygulama → son koşu → "Re-run failed jobs" (ya da `app/` altında bir değişiklik push'la). Açılınca adresler: `https://wilsonbia7.github.io/pixrun/` ve `.../pixrun/indir.html`. Önceki ortamda Pages API'si ve `github.io` ağ vekili tarafından kapalıydı, bu yüzden açılıp açılmadığı oradan doğrulanamadı; yeni ortamda `gh api repos/wilsonbia7/pixrun --jq .has_pages` ile bak.
+2. **Push izni:** yeni hesap farklı bir GitHub hesabına bağlıysa repo sahibi onu Settings → Collaborators'tan **Write** izniyle eklemeli ve Claude GitHub uygulamasının `wilsonbia7/pixrun`'a erişimi olmalı. Repo herkese açık olduğu için okuma her durumda çalışır, push çalışmaz.
+3. **Artifact:** claude.ai'daki Pixrun artifact'ı (slug aşağıda, "Sonra" bölümünde) önceki hesaba ait; başka bir hesap onu yeniden yayınlayamaz. Yeni ortamda geliştirme sürümünü telefonda denemek için ya kendi artifact'ını aç (kökteki `index.html`, test modu açık), ya da Pages açıldıktan sonra arkadaş sürümünü kullan (Kut kuralı; test modu yok).
+4. **Araçlar:** testler Node + Playwright + Chromium ister (claude.ai bulut ortamında hazır geliyor; `require('playwright')` çalışmalı). `scripts/mk_icons.py` Python Pillow ister. Android'i yerelde Gradle ile derlemeye uğraşma: Gradle `dl.google.com`'a gider, önceki ortamda kapalıydı; APK GitHub Actions'ta derleniyor. Java kaynağını değiştirirsen en azından `javac` ile denetle, sonra push'la ve Actions koşusunun yeşil bittiğine bak (`gh api "repos/wilsonbia7/pixrun/actions/runs?per_page=3"`).
+
+**Açık kalan tek hata kaydı:** v6g3'te tohum 9'da bir kez görülen orman çarpması (aşağıda V6-H, "Bulunan 2"), yeniden üretilemedi. Bot bir gün yine çarpma verirse `node scripts/botdump.js` dökümüyle desen yakalanır.
+
+**Planlama listesi (V6-H sonunda proje sahibine sunuldu; henüz seçim yok):**
+
+1. Arkadaşların telefonlarından geri bildirim topla, ona göre ince ayar (FPS / kalite kademesi, yoğunluk, zorluk, yaratık sıklığı, okunabilirlik).
+2. Arkadaşların karakterleri: proje sahibi arkadaşlarına karakter tasarım istemi yazdırıyor; gelen tasarımlar ana menüdeki karakter seçimine eklenecek (aynı iskelet, `buildWarrior()` ve V6-C'nin karakter sistemi; kurallar: Türk/Orta Asya mitolojisi havası, karanlık fantastik, piksel-art, yüz maskesi/miğfer serbest, siyasi sembol yok).
+3. Haftalık ortak tohumlu meydan okuma + paylaşılabilir rekor kartı (arka uç gerekmez: herkes aynı yolu koşar, skor görsel olarak paylaşılır).
+4. Çevrimiçi skor tablosu (arka uç gerekir: ör. küçük bir sunucu ya da hazır bir servis; hile önleme düşünülmeli).
+5. Zümrüdüanka uçuşu + at sırtı bölümleri (V4-4).
+6. 360° burgu yol + anlık dünya değişimi (V4-5).
+7. İlerleme: altınla alınan kostümler, günlük görevler, başarımlar, belki altınla Kut alma.
+8. Ses ve müzik: dünyaya ve yaratığa özel.
+9. Kayıt dışa aktarma (kodla taşıma; telefon değişince ilerleme kaybolmasın).
+10. İleride Play Store / TestFlight.
+
+Önerilen sıra: önce 1 ve 2 (arkadaşlar oynarken en çok bunlar fark edilir), sonra 3, sonra 5–6. Hangisiyle başlanacağını proje sahibine sor; büyük tasarım kararlarını sormadan alma.
+
+**Her yeni sürümde:** `bash scripts/build_v2.sh <ad>` → testler (en az `errs`, `bot` 6 tohum, `revive`, `smoke`) → `cp work/index.html index.html` → `python3 scripts/mk_app.py` → commit + push. Push sonrası APK (`v1.<n>`) ve site kendiliğinden güncellenir; arkadaşlar APK'yı yeniden indirip eskisinin üstüne kurar, PWA kendini yeniler.
+
 ## Ne yapıyoruz
 
 Pixrun, telefonda dikey oynanan 3D piksel-art bir sonsuz koşu oyunu. Subway Surfers'ın akıcılığını ve vagon üstünde koşma hissini, Dead Cells / Journey havasında karanlık ve dramatik bir dünyayla birleştirmek istiyoruz. Kahraman maskeli bir Kıpçak (Kuman) savaşçısı (yaya koşuyor; at sırtı bölümleri planlı). Dünyalar Türk ve Orta Asya mitolojisinden besleniyor: Tepegöz, Zümrüdüanka, balbal taşları, tuğlar, tamgalar. Amaç sıradan bir koşu oyunu değil; her birkaç yüz metrede "vay" dedirten bir olay, her tuzakta gerçekten düşünülmüş bir tasarım.
@@ -28,7 +60,7 @@ Teknik olarak oyun tek bir HTML dosyası (Three.js r159), bütün modeller kodla
 2. **Kilitli ama değişken:** tuzakların çarpışması yerleştirildiği anda sabit; görünen animasyon varışa kalan mesafeyle sürülüyor. Oyuncu oraya vardığında tuzak her hızda aynı, önceden işaret edilmiş durumda. Haksız ölüm yok.
 3. **Adalet botu her zaman 0 çarpma** (6 tohum × 12,5 km). Bu, her tuzağın kaçınılabilir olduğunun kanıtı. Her aşamada çalıştırılıyor.
 4. **Görüntü = hitbox.** Para ve engel kutuları görünenle uyuşmalı; üst üste binen nesne, dünyasına uymayan nesne olmamalı.
-5. **Okunabilirlik:** kamera uzağı gösterdiği için tuzaklar iri silüetli ve koyu sahnede seçilecek kadar kontrastlı olmalı. Tehlike işaretleri kırmızı nişangah (amber tamgalar, parlayan gözler de sıcak tonda), yardımcılar camgöbeği yukarı ok; ikisi asla birbirine benzememeli. Bilimkurgu yeşili ışıklar kaldırıldı.
+5. **Okunabilirlik:** kamera uzağı gösterdiği için tuzaklar iri silüetli ve koyu sahnede seçilecek kadar kontrastlı olmalı. Tehlike işaretleri kırmızı nişangah (amber tamgalar, parlayan gözler de sıcak tonda), yardımcılar doğal ışık ve yükselen zerreler (V6-B'den beri ok yok); ikisi asla birbirine benzememeli. Bilimkurgu yeşili ışıklar kaldırıldı.
 6. **Ani geçiş yok:** dünya değişimleri yumuşak, olaylar önceden haber verilmiş.
 7. **Performans:** üst seviye Android'de akıcı; kalite kademeleri iki yönlü otomatik; arka planda oyun durur; sahne değişimlerinde shader derlemesi takılması olmaz (ön ısıtma var).
 
@@ -105,9 +137,9 @@ Proje sahibinin isteği: "Tüm kontrolleri yapmanı rica ediyorum. Oyunu iOS ve 
 
 - **Telefondan geri bildirim:** 120 Hz ekranda FPS ve otomatik kalite kademesi, yoğunluk (vagon/engel sıklığı yeterli mi), yaratıkların okunabilirliği ve sıklığı, yeni animasyonların tekrar edip etmediği, karakter seçimi.
 - Geri bildirime göre ince ayar (ör. `genTrains` payı, yaratık sıklığı, renk dengesi).
-- Yol haritasındaki sıradaki büyük işler: Zümrüdüanka + at sırtı (V4-4), 360° burgu yol + anlık dünya değişimi (V4-5), ardından mağaza/görevler.
+- Sıradaki işler: en üstteki "Planlama listesi" (proje sahibi seçecek). Zümrüdüanka + at sırtı (V4-4) ve 360° burgu yol + anlık dünya değişimi (V4-5) o listede 5. ve 6. madde.
 - Arkadaş sürümü hazır (V6-H): her yeni sürümde `python3 scripts/mk_app.py` + push yeter, APK ve site kendiliğinden güncellenir. Mağazalara (Play Store / App Store) çıkmak istenirse: gizli yeni imza anahtarı, AAB, gizlilik politikası; iOS için Apple geliştirici hesabı.
-- Artifact: slug `e822a34b-388e-45d0-a4d5-f3c0e2bfbfa7`, herkese açık (yayınlarken `shared_live: "public"`, `artifact_title: "Pixrun"`); son yayın V6-H (sürüm 1796982384-e766).
+- Artifact: slug `e822a34b-388e-45d0-a4d5-f3c0e2bfbfa7`, herkese açık (yayınlarken `shared_live: "public"`, `artifact_title: "Pixrun"`); son yayın V6-H (sürüm 1796982384-e766). Önceki hesaba ait; yeni hesaptan yayınlanamaz (bkz. "Yeni ortamda ilk iş").
 
 ## Önceki durum (V5-1)
 
@@ -138,7 +170,7 @@ V4-3'te Harabe Ormanı'nın tuzakları ve Tepegöz kovalamacası tamamlandı. V5
 - Yuvarlanmanın en tepe iki karesinde sadak ya da miğfer 1–5 cm yüksek engelin alt çizgisine (1,1 m) değiyor; görsel, çarpışma doğru.
 - Nebula'nın kendi pedleri (springpad, gravvent…) henüz yeni yardım diline geçirilmedi; o dünya yeniden yapılırken geçirilecek.
 
-## Yol haritası (V5-1'de yazıldı; 1, 2 ve 6. maddeler V6'da yapıldı)
+## Yol haritası (V5-1'de yazıldı; 1, 2, 6 ve 8. maddeler V6'da yapıldı; güncel liste en üstte "Planlama listesi")
 
 1. **V5-2 yoğunluk:** Subway Surfers seviyesinde tren ve engel sıklığı. Boş alanı ölç, desen aralıklarını, tren/avlu sıklığını ve para dizilerini ayarla; bot yine 0 çarpma.
 2. **V5-3 yaratıklar (onaylandı, dördü de):** her biri Tepegöz gibi varışa kilitli, botla doğrulanmış, birbirinden farklı mekanikli:
@@ -151,10 +183,10 @@ V4-3'te Harabe Ormanı'nın tuzakları ve Tepegöz kovalamacası tamamlandı. V5
 5. **V4-5 360° burgu yol + anlık dünya değişimi:** yol kendi ekseninde dönen bir burguya girer; bir anda gölge âlemine ya da altın gök rüyasına geçiş.
 6. **Diğer dünyaların yeniden yapımı:** Zehirli Bataklık, Saat Kulesi Harabeleri, Kristal Çekirdek; her biri ormandaki kalitede kendi tuzak setiyle (her tuzağın gerçek işlevi, kilitli-ama-değişken zamanlama, bot doğrulaması).
 7. **Sonraki büyük aşamalar (planlı):** mağaza ve kostümler (yıldız parçaları), görevler, günlük ödüller, başarımlar, kilidi açılan ikinci karakter (dört ayaklı yaratık fikri vardı); sinyal gücü kombo sistemi, boss, ray üstünde kayma ve zipline, karanlık bölümler.
-8. **En son:** test modu canlanmayı kapat (`SAVE.testRev` varsayılanı `false`), APK'yı Capacitor ile yap.
+8. **En son:** test modu canlanmayı kapat, APK yap. **Yapıldı (V6-H), planlanandan farklı:** test modu yalnızca arkadaş sürümünde kapalı (`mk_app.py`), geliştirme sürümü test modunda kalıyor; APK Capacitor yerine bağımlılıksız kendi WebView kabuğumuzla (`android/`).
 
 ## Nasıl çalıştık
 
-Her aşama şöyle ilerledi: plan ve sorular → onay → uygulama (yeni bir `scripts/mk_pNN.py` yaması) → hata taraması, duman testi, adalet botu, ekran görüntüleriyle görsel kontrol → telefonda denenecek yere yayın → telefondan geri bildirim → ince ayar. Büyük tasarım kararları hep sorularak alındı. Oyun claude.ai'da özel bir artifact olarak yayınlanıyordu; yeni ortamda kendi artifact'ını açabilir ya da bu reponun GitHub Pages'ini açıp kökteki `index.html`'i telefondan oynayabilirsin.
+Her aşama şöyle ilerledi: plan ve sorular → onay → uygulama (yeni bir `scripts/mk_pNN.py` yaması) → hata taraması, duman testi, adalet botu, ekran görüntüleriyle görsel kontrol → telefonda denenecek yere yayın → telefondan geri bildirim → ince ayar. Büyük tasarım kararları hep sorularak alındı. Geliştirme sürümü claude.ai'da bir artifact olarak yayınlanıyordu (önceki hesapta); arkadaş sürümü GitHub Pages ve Releases'ten dağıtılıyor. Yeni ortamda geliştirme sürümü için kendi artifact'ını aç.
 
-Yeni bir Claude Code oturumu açarken bu repoyu seçmen yeterli; `CLAUDE.md` otomatik okunur. Başlangıç için Claude'a şunu söylemek iyi olur: "docs/DEVIR_NOTU.md'yi oku; V6 bitti, telefondan gelen geri bildirimle ince ayar yapıp yol haritasındaki sıradaki işe (Zümrüdüanka + at sırtı) geçeceğiz."
+Yeni bir Claude Code oturumu açarken `wilsonbia7/pixrun` reposunu seç (`main`); `CLAUDE.md` otomatik okunur. Başlangıç için Claude'a şunu söylemek iyi olur: "docs/DEVIR_NOTU.md'yi oku, özellikle en üstteki 'Yeni ortamda ilk iş' bölümünü. V6-H bitti (tam kontrol + arkadaş sürümü). Önce GitHub Pages ve push iznini kontrol et, sonra planlama listesinden hangisiyle başlayacağımızı bana sor."
