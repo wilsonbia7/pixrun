@@ -25,7 +25,7 @@ Bu repoda çalışan Claude önce `docs/DEVIR_NOTU.md`'yi okusun: projenin amac�
 
 ## Mimari özeti
 
-- Tek dosya: `work/index.html` (Three.js r159 CDN'den). Kaynak, `work/index.pre_p6.html` tabanına `scripts/mk_p*.py` yamalarının sırayla uygulanmasıyla üretilir; yeni iş yeni bir yama olarak eklenir (son yama `mk_p32.py`; sıradaki `mk_p33.py`). `build_v2.sh` `mk_p1[0-9]`, `mk_p2[0-9]` ve `mk_p3[0-9]`'u sırayla kendisi bulur; `mk_p40`'a gelinirse glob'a eklenmeli.
+- Tek dosya: `work/index.html` (Three.js r159 CDN'den). Kaynak, `work/index.pre_p6.html` tabanına `scripts/mk_p*.py` yamalarının sırayla uygulanmasıyla üretilir; yeni iş yeni bir yama olarak eklenir (son yama `mk_p33.py`; sıradaki `mk_p34.py`). `build_v2.sh` `mk_p1[0-9]`, `mk_p2[0-9]` ve `mk_p3[0-9]`'u sırayla kendisi bulur; `mk_p40`'a gelinirse glob'a eklenmeli.
 - Yamalar `rep(eski, yeni)` ile tam metin değiştirir ve metnin tam bir kez geçtiğini doğrular; büyük kod parçaları `scripts/*.js` dosyalarından enjekte edilir (ör. V4-3: `v43a.js`…`v43e.js`, V5-1: `v51.js`, hepsi `/* v3 · obstacle fit:` satırının önüne). Kahraman modeli `mk_p18.py` içindeki `buildWarrior()`; eklem adları (RIG.head, RIG.plume, RIG.bow, RIG.lantern = sadak, ROBE etek) animasyonlarca kullanılır, değiştirme.
 - Koordinatlar: şerit `LANE 2.6`, `laneX(l)` (l ∈ −1,0,1), yol yarı genişliği `ROAD_HALF 4.4`, satır `ROW 3` (`RR = ROW·rowScale()`), `zOf(wz) = −(wz − dist)`; model yerel +z kameraya bakar. Kamera (camX, 3.55, 4.15) → (camX·0.5, 1.05, −7.5).
 - Oyuncu: ayakta tepe `STAND_TOP 1.45` (miğfer ucu görsel olarak ~1,58), kayarken `ROLL_TOP 1.0`, zıplama `JUMP_V 10.2`, `GRAV 28` (tepe ≈ 1.86 m). İkinci tökezleme = yakalanma.
@@ -37,6 +37,7 @@ Bu repoda çalışan Claude önce `docs/DEVIR_NOTU.md`'yi okusun: projenin amac�
 - Büyük olaylar (V7): `bigPlan` (v7d) Anka, âlem ve at sırtını planlar, yaratıklar `crPlan` / `tgPlan`. Dünya başına takvim ve kuralları `docs/DEVIR_NOTU.md` "V7" bölümünde. Yeni bir büyük olay eklemeden önce `node scripts/evplan.js build/<ad> 1 16000` ile her dünyada yer olduğunu ölç (V7-C'de at sırtı bu yüzden doğal koşuda hiç gelmiyordu).
 - Bükme ve burgu yalnızca görsel: `bendPatch` (yolun kıvrımı) ve `twistPatch` (V7-D'nin 360° burgusu) `toon()` / `curveMat()` malzemelerinin vertex shader'ına eklenir. Yeni malzeme bunlardan geçmeli, yoksa kıvrımda ve burguda yerinde kalır. Âlem / binek modelleri `MAT.vcRig` kullanır; `MAT.vcOb`'un turuncu kenarı yalnızca engeller içindir.
 - Koruma ve gökyüzü (V8-A): kahraman korunurken yanıp sönmez; `kutStep` (v8a.js) altın kenar ışığı (`MAT.hero`, `uKut`), ayaktaki halka ve canlanmada ışık sütunu çizer. Gökyüzü canlıları `evModel` / `evObj` (v8a2.js): kanatlar kol + el diye iki parça, sağ kanat `scale.z = -1` aynası (y'de 180° döndürme değil, yoksa geriye süpürülmüş tüyler öne döner), el yukarı vuruşta katlanır (`evFold`). Her dünyanın kendi canlıları var (`EV_LIST`, `EV8`); yeni bir canlı `node scripts/skyshot.js build/<ad> shots/k` ile hem stüdyoda hem dünyada görülür.
+- Yol Defteri (V8-B, v8b.js): menüde YETENEKLER'in yanında. Metinler düz Türkçe yazılır, `trUp` büyük harfe çevirir (font yalnız büyük harf; â, î, û, tırnak ve noktalı virgül fontta yok, `bookshot.js` her karakteri denetler). Sayfa kilidi `SAVE.bk` (bit = dünya sırası 0-7, 8 Zümrüdüanka, 9 Kaf Dağı), okunanlar `SAVE.bkRead`. Dünyaya ilk varış `worldCard` sarmalayıcısında açar. Büyük dünya küreleri (`MB_LOD`, yarıçap ≥ 0,25) ve kubbe başlıkları düz gölgelenir (köşeli); kahraman pürüzsüz kalır.
 - Debug derlemede `window.__px()` iç durumu açar (OBS, PL, update, render, addObs, trap{…}, life{die, stumble, addPU, doRevive, REV} vb.).
 
 ## Komutlar
@@ -53,6 +54,7 @@ node scripts/evplan.js build/v5a 1 16000  # her dünyada hangi büyük olay nere
 node scripts/v7dshot.js build/v5a shots/d both  # âlem kapısı, burgu, çıkış (altın + gölge)
 node scripts/kutshot.js build/v5a shots/k   # canlanmada Kut ışığı (sütun, kenar ışığı, halka)
 node scripts/skyshot.js build/v5a shots/g   # gökyüzü canlıları: stüdyo + her dünyada uçuşlar
+node scripts/bookshot.js build/v5a shots/b  # Yol Defteri: font denetimi, sekmeler, kilit, kaydırma, Esc/Enter/geri
 node scripts/lookcmp.js build/v5a shots/c   # her dünyada aynı noktalar (önce/sonra karşılaştırması için)
 ```
 

@@ -1,6 +1,6 @@
 // Pixrun service worker: the game keeps working offline once it has been opened.
 // index.html is network-first (a new build shows up on the next online launch), everything else cache-first.
-const V = 'pixrun-ab41eb6ff0';
+const V = 'pixrun-408593f49c';
 const CORE = ['./', 'index.html', 'three.min.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(V).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));

@@ -6,7 +6,7 @@ Bu not, projeyi kendi Claude Code ortamından devralacak kişi için yazıldı. 
 
 Proje sahibi geliştirmeye başka bir bilgisayar ve Claude Code hesabından devam ediyor. Önceki oturumun Claude hafızası oraya taşınmaz; bilinmesi gereken her şey bu notta, `CLAUDE.md`'de ve `docs/V6_NOTES.md`'de.
 
-**Nerede kaldık (V8-A sonu, 2026-12-11):** V8'in ilk aşaması (V8-A: Kut ışığı, tema düzeltmeleri, gökyüzü canlıları) bitti; ayrıntılar aşağıda "V8-A" bölümünde. Kökteki `index.html` = `work/index.html` = V8-A; `app/www` aynı sürümün arkadaş kopyası. Sırada **V8-B (Yol Defteri)** var. V7'nin kaydı "V7" bölümünde.
+**Nerede kaldık (V8-B sonu, 2026-12-11):** V8-A (Kut ışığı, tema düzeltmeleri, gökyüzü canlıları) ve V8-B (Yol Defteri + V8-A'dan kalan küçükler) bitti; ayrıntılar aşağıda "V8-B" ve "V8-A" bölümlerinde. Kökteki `index.html` = `work/index.html` = V8-B; `app/www` aynı sürümün arkadaş kopyası. Sırada **V8-C (düşmanlar)** var. V7'nin kaydı "V7" bölümünde.
 
 **V8 planı (2026-12-11, proje sahibiyle birlikte kararlaştırıldı):**
 
@@ -87,6 +87,29 @@ Teknik olarak oyun tek bir HTML dosyası (Three.js r159), bütün modeller kodla
 5. **Okunabilirlik:** kamera uzağı gösterdiği için tuzaklar iri silüetli ve koyu sahnede seçilecek kadar kontrastlı olmalı. Tehlike işaretleri kırmızı nişangah (amber tamgalar, parlayan gözler de sıcak tonda), yardımcılar doğal ışık ve yükselen zerreler (V6-B'den beri ok yok); ikisi asla birbirine benzememeli. Bilimkurgu yeşili ışıklar kaldırıldı.
 6. **Ani geçiş yok:** dünya değişimleri yumuşak, olaylar önceden haber verilmiş.
 7. **Performans:** üst seviye Android'de akıcı; kalite kademeleri iki yönlü otomatik; arka planda oyun durur; sahne değişimlerinde shader derlemesi takılması olmaz (ön ısıtma var).
+
+## V8-B (bitti, 2026-12-11)
+
+Yeni dosyalar: `scripts/v8b.js` (Yol Defteri), yama `scripts/mk_p33.py`; çekim betiği `bookshot.js`. `v8a2.js` V8-A'dan kalanlar için değişti.
+
+**Yol Defteri.** Ana menüde YETENEKLER'in yanında (artık ikisi ortanın iki yanında) **YOL DEFTERİ** düğmesi; okunmamış sayfa varsa üstünde yanıp sönen bir nokta.
+- İki sekme: **SİSLER KITASI** (12 sayfa: başlangıç, Gölge, sekiz dünya, Zümrüdüanka, Kaf Dağı) ve **YOLCULAR** (15 karakterin her birine kendi kültürüne uygun kısa bir hikâye).
+- Hikâye sayfaları oynayarak açılır: bir dünyaya ilk varışta (`worldCard` sarmalı) o dünyanın sayfası, Zümrüdüanka'nın sırtında bit 8, döngünün sonunda (Kaf Dağı) bit 9. Açılanlar `SAVE.bk`, okunanlar `SAVE.bkRead` bit alanlarında. Kilitli sayfada başlık "? ? ?", bir asma kilit ve "BU SAYFA HENÜZ BOŞ…" diye başlayan bir satır. Yeni sayfa açılınca dünya kartının altında "YOL DEFTERİNE YENİ SAYFA" yazar (`uiBusyBands` bu satırı da tanır; büyük yazılar üstüne binmez).
+- Henüz eklenmemiş dört dünyanın (Kül Dağı, Erlik'in Yeraltı, Ak Buzul, Taklamakan) sayfaları şimdiden yazılı; o dünyalar gelince kendiliğinden açılacaklar (bitler 4–7).
+- Kullanım: oklar, kaydırma, klavyede ←/→ ya da A/D sayfa, ↑/↓ ya da Tab sekme, Esc/Backspace geri. Android geri tuşu `window.__pxMenuBack` ile kitabı kapatır.
+- Yazı tipi yalnızca büyük harf: metinler `trUp` ile büyütülür (i→İ, ı→I). Fontta Â/Î/Û, tırnak ve noktalı virgül yok; metinler buna göre yazıldı. Asit için yeşil denmedi ("köpüren sarı gölcükler"; CLAUDE.md kural 5).
+- Panel genişliği en fazla 300 px, ölçek 1; yükseklik en uzun sayfaya göre ayarlanır (en uzunu 10 satır, W 390'da).
+
+**V8-A'dan kalanlar.**
+- Gece yarasaları: kahverengi-kızıl gövde, kor rengi gözler, daha alçak ve yakın uçuş (y 5–7,5, z -18…-12); eskiden gece göğünde nokta gibiydiler.
+- Balıkçıllar daha büyük (`EV_SCALE.heron` 3,0) ve daha yakın; yarasa ölçeği 2,8.
+- Dünyadaki büyük küreler ve kubbe kapakları köşeli (düz normal): `MB_LOD` açıkken 0,25 m'den büyük küreler ve yarım küreler. Kahraman iskeleti pürüzsüz kalır.
+
+**Testler (build/v8b):**
+- bookshot: eksik glif yok; Enter menüyü bozmuyor (gerçek tuş basımı ile; sentetik `dispatchEvent` dinleyici sırasını karıştırıyor), varış sayfaları açıyor ve kaydediyor, sekme/kaydırma/ok tuşları/geri tuşu çalışıyor, YETENEKLER sayfası bozulmadı, kitap dışına dokunmak bir şey yapmıyor; errors [].
+- skyshot: 7 stüdyo + 12 dünya karesi, errors []. Köşeli küreler için önce/sonra kareleri: kırılma yok.
+- errs: temiz. Adalet botu 1–6 × 12500: hepsinde hits 0; gerçek olmayan isabet 2, 2, 3, 0, 1, 1; noPlan 0; selfCheck [].
+- Canlanma: 15/15 PASS. Ölüm: üç döngü de doğru (tökezleme → ölüm → canlanma teklifi). Duman: dört dünyaya da ulaşıldı, EXIT 0.
 
 ## V8-A (bitti, 2026-12-11)
 

@@ -40,7 +40,7 @@ git push                      # .github/workflows/uygulama.yml: app/www'yi GitHu
 | `work/index.pre_p6.html` | Derleme zincirinin başladığı taban dosya |
 | `work/index.html` | Derleme çıktısı (temiz, yayınlanan dosya) |
 | `work/index.v010.html`, `index.v011.html`, `index.pre_*.html` | Eski sürümlerin anlık görüntüleri (tarihçe) |
-| `scripts/mk_p6.py … mk_p32.py` | Sırayla uygulanan yamalar: her aşama bir yama |
+| `scripts/mk_p6.py … mk_p33.py` | Sırayla uygulanan yamalar: her aşama bir yama |
 | `scripts/*.js` (builder/pose/v43a–e, v51 vb.) | Yamaların içine enjekte ettiği oyun kodu parçaları |
 | `scripts/build_v2.sh` | Tam derleme: tabandan başlayıp bütün yamaları uygular |
 | `scripts/build_test.py` | Yerel test derlemesi (yerel three.js + `--debug` kancaları) |
@@ -82,10 +82,13 @@ node scripts/evplan.js build/v5a 1 16000          # her dünyada büyük olaylar
 node scripts/v7dshot.js build/v5a shots/d both    # âlem kapısı, 360° burgu ve çıkış (altın + gölge)
 node scripts/kutshot.js build/v5a shots/k          # canlanmada Kut ışığı
 node scripts/skyshot.js build/v5a shots/g          # gökyüzü canlıları: stüdyo + her dünyada uçuşlar
+node scripts/bookshot.js build/v5a shots/b         # Yol Defteri (hikâye kitabı)
 node scripts/v7cshot.js build/v5a shots/c both    # Zümrüdüanka uçuşu ve at sırtı
 node scripts/ridesheet.js build/v5a shots/rs      # at ve kuş, binicisiyle, birkaç açıdan
 node scripts/charsheet.js build/v5a shots/ch      # 15 karakterin önden / arkadan / yakın çekimleri
 node scripts/upshot.js build/v5a shots/u          # YETENEKLER sayfası ve satın almalar
 ```
 
-Son durum (V8-A): canlanmada yanıp sönme yerine Kut ışığı (altın kenar ışığı, ayakta sönen halka, gökten inen ışık sütunu); köşeli piksel bulutlar, piksel ay, kristal yolda neon yerine kristal kakmalar, gece daha yumuşak ışık; eklemli kanatlı yeni gökyüzü canlıları (kuzgun, berkut, ak kuğu, balıkçıl, ebabil, yarasa, kristal pervane, ateşböceği), her dünyaya kendi takımı. Hata yok, 6 tohumda 12,5 km sıfır çarpma, canlanma 15/15, ölüm döngüsü doğru, duman testi bütün dünyalarda geçti. Ayrıntı: `docs/DEVIR_NOTU.md` (V8-A bölümü).
+Son durum (V8-B): ana menüde YETENEKLER'in yanında **Yol Defteri**: Sisler Kıtası'nın hikâyesi (başlangıç, Gölge, her dünya için bir bölüm, Zümrüdüanka, Kaf Dağı; dünyaya ilk varışta açılır) ve 15 karakterin kısa hikâyeleri (hepsi baştan açık). V8-A'dan kalanlar da bitti: gece yarasaları daha açık renkli, büyük ve yakın; balıkçıllar daha büyük ve yakın; büyük dünya küreleri ve mantar başlıkları köşeli. Ayrıntı: `docs/DEVIR_NOTU.md` (V8-B bölümü).
+
+Önceki durum (V8-A): canlanmada yanıp sönme yerine Kut ışığı (altın kenar ışığı, ayakta sönen halka, gökten inen ışık sütunu); köşeli piksel bulutlar, piksel ay, kristal yolda neon yerine kristal kakmalar, gece daha yumuşak ışık; eklemli kanatlı yeni gökyüzü canlıları (kuzgun, berkut, ak kuğu, balıkçıl, ebabil, yarasa, kristal pervane, ateşböceği), her dünyaya kendi takımı. Hata yok, 6 tohumda 12,5 km sıfır çarpma, canlanma 15/15, ölüm döngüsü doğru, duman testi bütün dünyalarda geçti. Ayrıntı: `docs/DEVIR_NOTU.md` (V8-A bölümü).

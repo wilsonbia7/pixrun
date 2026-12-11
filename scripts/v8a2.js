@@ -14,7 +14,7 @@
 G.cone4 = new THREE.ConeGeometry(1, 1, 4);
 const EV_HAND = { crow: ['chand', 0.3, 1.0], bat: ['bhand', 0.17, 0.9], eagle: ['ehand', 0.78, 0.6], heron: ['hhand', 0.4, 0.8], swan: ['khand', 0.42, 0.7], swift: ['fhand', 0.1, 0.3] };
 Object.assign(EV_WING, { heron: ['hwing', 0.03], swan: ['kwing', 0.04], swift: ['fwing', 0.01], moth: ['mwing', 0] });
-Object.assign(EV_SCALE, { heron: 2.2, swan: 2.3, swift: 1.7, moth: 2.7 });
+Object.assign(EV_SCALE, { heron: 3.0, swan: 2.3, swift: 1.7, moth: 2.7, bat: 2.8 });
 EV_NAMES.push('heron', 'swan', 'swift', 'moth', 'fly');
 // a fan of feathers from one root: each points along +z (wings) or -x (tails), swept by its own angle
 function evFan(m, cols, x0, y, z0, n, len, dLen, wid, a0, da, tail) {
@@ -36,13 +36,13 @@ function evModel(name) {
     case 'cwing': m.box(0x1d1a24, -0.02, 0, 0.15, 0.2, 0.02, 0.3).box(0x2a2632, 0.03, 0.008, 0.14, 0.1, 0.012, 0.28); for (let k = 0; k < 4; k++) m.box(0x15131a, -0.13, -0.003, 0.04 + k * 0.075, 0.08, 0.012, 0.065); break;
     case 'chand': m.box(0x1d1a24, -0.01, 0.004, 0.06, 0.15, 0.016, 0.12); evFan(m, [0x16141c, 0x1d1a24], 0.05, 0, 0, 5, 0.3, -0.02, 0.045, -0.05, -0.13); break;
     case 'bat':   // a bat: a furred diamond, ember eyes, tall ears
-      m.oct(0x1a1418, 0, 0, 0, 0.12, 0.075, 0.075).oct(0x2a2024, 0.03, -0.02, 0, 0.08, 0.05, 0.06).oct(0x1a1418, 0.11, 0.03, 0, 0.06, 0.055, 0.055);
-      for (const s of [-1, 1]) m.geo(G.cone4, 0x1a1418, 0.11, 0.1, 0.03 * s, 0.022, 0.07, 0.022).gsph(0xff5a3a, 0.16, 0.04, 0.025 * s, 0.012);
+      m.oct(0x3a2420, 0, 0, 0, 0.12, 0.075, 0.075).oct(0x5a3a30, 0.03, -0.02, 0, 0.08, 0.05, 0.06).oct(0x3a2420, 0.11, 0.03, 0, 0.06, 0.055, 0.055);
+      for (const s of [-1, 1]) m.geo(G.cone4, 0x4a2c26, 0.11, 0.1, 0.03 * s, 0.022, 0.07, 0.022).gsph(0xff7a3a, 0.165, 0.04, 0.026 * s, 0.02);
       break;
-    case 'bwing': m.box(0x2c1e28, -0.03, 0, 0.085, 0.16, 0.01, 0.17).box(0x120c10, 0.04, 0.004, 0.085, 0.022, 0.016, 0.17); break;
+    case 'bwing': m.box(0x7a4038, -0.03, 0, 0.085, 0.16, 0.01, 0.17).box(0x2e1814, 0.04, 0.004, 0.085, 0.022, 0.016, 0.17); break;
     case 'bhand':   // three finger bones with membrane panels between them: the scalloped bat wing
-      evFan(m, [0x120c10], 0.04, 0.004, 0, 1, 0.2, 0, 0.016, 0.1, 0).box(0x120c10, 0.04 + Math.sin(-0.5) * 0.09, 0.004, Math.cos(-0.5) * 0.09, 0.016, 0.016, 0.18, 0, -0.5, 0).box(0x120c10, 0.04 + Math.sin(-1.1) * 0.07, 0.004, Math.cos(-1.1) * 0.07, 0.016, 0.016, 0.14, 0, -1.1, 0);
-      m.box(0x2c1e28, 0.04 + Math.sin(-0.2) * 0.085, 0, Math.cos(-0.2) * 0.085, 0.1, 0.01, 0.17, 0, -0.2, 0).box(0x2c1e28, 0.04 + Math.sin(-0.8) * 0.07, 0, Math.cos(-0.8) * 0.07, 0.09, 0.01, 0.14, 0, -0.8, 0);
+      evFan(m, [0x2e1814], 0.04, 0.004, 0, 1, 0.2, 0, 0.016, 0.1, 0).box(0x2e1814, 0.04 + Math.sin(-0.5) * 0.09, 0.004, Math.cos(-0.5) * 0.09, 0.016, 0.016, 0.18, 0, -0.5, 0).box(0x2e1814, 0.04 + Math.sin(-1.1) * 0.07, 0.004, Math.cos(-1.1) * 0.07, 0.016, 0.016, 0.14, 0, -1.1, 0);
+      m.box(0x7a4038, 0.04 + Math.sin(-0.2) * 0.085, 0, Math.cos(-0.2) * 0.085, 0.1, 0.01, 0.17, 0, -0.2, 0).box(0x7a4038, 0.04 + Math.sin(-0.8) * 0.07, 0, Math.cos(-0.8) * 0.07, 0.09, 0.01, 0.14, 0, -0.8, 0);
       break;
     case 'eagle':   // the golden eagle (berkut): dark brown, a golden nape, a hooked dark beak with a yellow cere
       m.oct(0x4a3424, 0, 0, 0, 0.55, 0.19, 0.2).oct(0x6a4a30, 0.15, -0.06, 0, 0.3, 0.1, 0.14).oct(0x5a3e26, 0.56, 0.07, 0, 0.17, 0.14, 0.13).oct(0xc08a3a, 0.47, 0.12, 0, 0.13, 0.09, 0.12);
@@ -155,7 +155,7 @@ const EV8 = {
 for (const k of ['herons', 'swans', 'swifts']) EV8[k].sky = true;
 EV_LIST[0].c = () => !NIGHT && (curTheme === 0 || curTheme === 2);   // ravens: forest and the clock-tower ruins (the swamp has herons)
 EV_LIST.push(
-  { w: 4, c: () => !NIGHT && curTheme === 1, f: () => { const dir = chance(0.5) ? 1 : -1, n = chance(0.5) ? 2 : 3; sky({ k: 'herons', t: 0, dur: 22, dir, x: -dir * 40, y: rnd(8, 11), z: rnd(-34, -26) }, Array(n).fill('heron')); } },
+  { w: 4, c: () => !NIGHT && curTheme === 1, f: () => { const dir = chance(0.5) ? 1 : -1, n = chance(0.5) ? 2 : 3; sky({ k: 'herons', t: 0, dur: 22, dir, x: -dir * 40, y: rnd(7, 9), z: rnd(-26, -20) }, Array(n).fill('heron')); } },
   { w: 2.5, c: () => !NIGHT && curTheme <= 1, f: () => { const dir = chance(0.5) ? 1 : -1; sky({ k: 'swans', t: 0, dur: 26, dir, x: -dir * 46, y: rnd(13, 17), z: rnd(-52, -42) }, Array(7).fill('swan')); } },
   { w: 4, c: () => !NIGHT && curTheme === 2, f: () => { for (const b of sky({ k: 'swifts', t: 0, dur: 14, cx: rnd(-8, 8), y: rnd(9, 13), z: rnd(-34, -26) }, Array(8).fill('swift')).objs) b.userData.px = b.userData.py = b.userData.pz = undefined; } },
   { w: 4.5, c: () => curTheme === 3, f: () => { const dir = chance(0.5) ? 1 : -1; sky({ k: 'moths', t: 0, dur: 16, dir, x: -dir * 16, y: rnd(3.5, 6), z: rnd(-22, -14) }, Array(5).fill('moth')); } },
