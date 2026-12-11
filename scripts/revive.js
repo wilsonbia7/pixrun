@@ -40,8 +40,10 @@ const path = require('path');
   await page.evaluate(() => { PIXRUN.start(); PIXRUN.jump(1500); }); await step(100); await page.evaluate(() => die('crash')); await step(95);
   await page.evaluate(() => PIXRUN.giveup()); s = await st(); ok(s.s === 'over', 'give up → over');
   // 6 · picking up a Kut talisman on the road
-  await page.evaluate(() => { PIXRUN.kut(0); PIXRUN.god(true); PIXRUN.start(); PIXRUN.jump(900); SP.lastPU = -1e9; SP.nextKut = 0; addPU(PL.lane, dist + 30, 0); });
-  const kp = await page.evaluate(() => PUS.filter((p) => p.type === 'kut').length); ok(kp === 1, 'a Kut talisman was placed');
+  await page.evaluate(() => { PIXRUN.kut(0); PIXRUN.god(true); PIXRUN.start(); PIXRUN.jump(900); window.__px().SP.nextKut = 0; });   // (v7) the Kut keeps its own clock in the spawner
+  await step(90);   // the spawner places it when its cursor next moves on
+  const kp = await page.evaluate(() => { const k = PUS.filter((p) => p.type === 'kut' && !p.taken); if (k[0]) { k[0].lane = PL.lane; k[0].z = dist + 30; k[0].y = 0; } return k.length; });
+  ok(kp === 1, 'the spawner placed a Kut talisman (' + kp + ')');
   await step(20); await page.screenshot({ path: path.join(OUT, 'kut_road.png') });
   await step(120); s = await st(); ok(s.kut === 1, 'picked up: Kut = 1 ' + JSON.stringify(s));
   await page.screenshot({ path: path.join(OUT, 'kut_hud.png') });

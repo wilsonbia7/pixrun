@@ -6,7 +6,9 @@ Bu not, projeyi kendi Claude Code ortamından devralacak kişi için yazıldı. 
 
 Proje sahibi geliştirmeye başka bir bilgisayar ve Claude Code hesabından devam ediyor. Önceki oturumun Claude hafızası oraya taşınmaz; bilinmesi gereken her şey bu notta, `CLAUDE.md`'de ve `docs/V6_NOTES.md`'de.
 
-**Nerede kaldık:** V6 (A–H) bitti. Bütün kod `main`'de, çalışma ağacında yarım iş yok. Kökteki `index.html` geliştirme sürümü (test modu: sınırsız canlanma), `app/www` arkadaş sürümü (her canlanma 1 Kut), APK v1.1 Releases'te. Proje sahibi henüz planlama listesinden (aşağıda) seçim yapmadı ve arkadaşların telefonlarından geri bildirim bekleniyor.
+**V7 ara kaydı (2026-12-11):** proje sahibi planlama listesinden 5, 6 ve 7. maddeleri ve yeni karakterleri istedi. Bitenler: V7-A (güçlendirme sıklığı + ana menüde YETENEKLER sayfası: altınla 5 seviyeye kadar güçlendirme süresi; `mk_p28.py`, `scripts/v7a.js`), V7-B (eski karakterlerin detayı + 11 yeni karakter, hepsi baştan açık: Kaan (Cengiz Han görünümünde, iki kılıç), Bedevi çöl savaşçısı, İngiliz şövalye, Viking, Haşhaşi, korsan, Çinli, Agojie (Dahomey Amazonu), firavun, Alman bira bayramcısı, Fransız mim; `mk_p29.py`, `scripts/v7b.js`), V7-C (Zümrüdüanka'nın kahramanı sırtında taşıdığı uçuş ve Kırat'la at sırtı bölümü; `mk_p30.py`, `scripts/v7c.js`). Bu üçü bu kayıtta; adalet botu tohum 1–6 × 12,5 km: 0 çarpma; errs, revive (15/15), death, smoke temiz. Sırada V7-D: 360° burgu yol + anlık dünya değişimi (Altın Gök Rüyası / Gölge Âlemi; `scripts/v7d.js` yazılıyor, henüz derlemeye bağlı değil).
+
+**Nerede kaldık (V6 sonu):** V6 (A–H) bitti. Bütün kod `main`'de, çalışma ağacında yarım iş yok. Kökteki `index.html` geliştirme sürümü (test modu: sınırsız canlanma), `app/www` arkadaş sürümü (her canlanma 1 Kut), APK v1.1 Releases'te. Proje sahibi henüz planlama listesinden (aşağıda) seçim yapmadı ve arkadaşların telefonlarından geri bildirim bekleniyor.
 
 **Önce bunları kontrol et:**
 

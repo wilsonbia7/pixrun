@@ -68,6 +68,7 @@ window.__pxBack = () => {
   if (STATE === 'run' || STATE === 'count') { pauseGame(); return true; }
   if (STATE === 'pause') { resumeGame(); return true; }
   if (STATE === 'over') { toMenu(); return true; }
+  if (STATE === 'menu' && window.__pxMenuBack && window.__pxMenuBack()) return true;   // (v7) a menu page closes first
   return STATE !== 'menu' && STATE !== 'boot';
 };
 window.__pxSleep = () => { pauseGame(); if (AU.ac && AU.ac.state === 'running') AU.ac.suspend().catch(() => {}); };

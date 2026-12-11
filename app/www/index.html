@@ -2832,7 +2832,7 @@ const PU_W = [3, 2.2, 2, 2, 0, 0];   // v4: 2x and ghost retired
 function randomPU__v5() { let s = 0; const tot = PU_W.reduce((a, b) => a + b, 0), r = Math.random() * tot; for (let i = 0; i < PU_TYPES.length; i++) { s += PU_W[i]; if (r < s) return PU_TYPES[i]; } return 'magnet'; }
 
 const SP = { cursor: 0, nextPU: 0, busy: [0, 0, 0], gates: new Set() };
-function resetSpawner(z0) {
+function resetSpawner__v7c(z0) {
   for (const o of OBS) poolPut(o.obj);
   for (const p of PUS) poolPut(p.obj);
   for (const g of GATES) poolPut(g.obj);
@@ -2890,7 +2890,7 @@ function blockObj(th, mover, rows, v) {
     return g;
   });
 }
-function addPU(lane, z, y) {
+function addPU__v7(lane, z, y) {
   if (z - (SP.lastPU ?? -1e9) < speedFor(z) * 18) { for (let i = -1; i <= 1; i++) addCoin(lane, z + i * 1.4, (y || 0) + 0.7); return; }   // too soon after the last one: coins instead
   SP.lastPU = z;
   let type = randomPU();   // (v6g) the bag decides in every world
@@ -3064,7 +3064,7 @@ function spawnAll__v6() {
     if (gz + gap > SP.nextPU) {
       const lanes = [-1, 0, 1].filter((l) => laneFree(l, gz + gap));
       if (lanes.length) addPU(pick(lanes), gz + gap * 0.5);
-      SP.nextPU = gz + speedFor(gz) * rnd(24, 32);
+      
     } else if (chance(0.38) && gap > 8) coinLine(gz + 2, gap - 4);
     SP.cursor = Math.max(gz + gap, SP.minNext || 0);
   }
@@ -3147,6 +3147,7 @@ function collide(prevDist) {
     if (hit === 'stumble') { o.gone = true; if (o.kind === 'crate' || o.kind === 'corecrate') crateBreak(o, false); else if (o.kind === 'beartrap') trapSnap(o); else burst(o); stumble(); continue; }
     if (hit === 'side') { o.cd = runTime + 0.45; bounceBack(); stumble(); continue; }
     if (hasPU('shield')) { usePU('shield'); PL.inv = 1.3; addShake(6); if (hit === 'fall') { PL.vy = 11; PL.air = true; } continue; }
+    if (horseSave(hit)) continue;
     die(hit === 'fall' ? 'fall' : 'crash', o);
     return;
   }
@@ -4483,7 +4484,7 @@ function activatePU__v5(t, p) {
 function onPUEnd(t) {
   if (t === 'jetpack') { PL.air = true; PL.vy = 0; PL.inv = Math.max(PL.inv, 1.4); }
 }
-function updatePowerups(dt) {
+function updatePowerups__v7c(dt) {
   for (const t of PU_TYPES) if (ACTIVE[t] > 0) { ACTIVE[t] -= dt; if (ACTIVE[t] <= 0) { ACTIVE[t] = 0; onPUEnd(t); } }
 }
 function skyCoins() {
@@ -4591,6 +4592,7 @@ function stumble() {
   PL.stumbleT = 0.45; PL.slow = 0.6;
   if (GL.t > 0) {
     if (hasPU('shield')) { usePU('shield'); GL.t = 0; PL.inv = 1.0; return; }
+    if (horseSave('caught')) return;
     die('caught'); return;
   }
   GL.t = GLITCH_TIME;
@@ -4900,12 +4902,12 @@ function poseRig(dt) {
   Rg.lantern.rotation.set(-clamp(LAN.x, -1.2, 1.4) * 0.6, 0, clamp(LAN.z, -0.8, 0.8) * 0.6);
   Rg.core.scale.setScalar(PL.dead ? 0.5 : 1 + Math.sin(time * 9) * 0.06 + Math.sin(time * 23) * 0.04);
   const jet = hasPU('jetpack') && !PL.dead && !menu;
-  Rg.pack.visible = false; Rg.flames.visible = false; bowHold((jet && FLY.v === 3) || sjBow());
+  Rg.pack.visible = false; Rg.flames.visible = false; bowHold((jet && FLY.v === 3) || sjBow() || rideBow());
   Rg.shield.visible = false; if (Rg.shield.visible) { Rg.shield.rotation.y = time * 0.8; Rg.shield.rotation.x = time * 0.3; Rg.shield.scale.setScalar(1 + Math.sin(time * 6) * 0.03); }
   Rg.magnet.visible = false; if (Rg.magnet.visible) { Rg.magnet.rotation.y = time * 3; Rg.magnet.position.y = 1.85 + Math.sin(time * 5) * 0.06; }
   Rg.root.visible = !(PL.inv > 0 && DASH.t <= 0 && !PL.dead && Math.floor(time * 14) % 2 === 0);
   headL.intensity = nightF * 24 * (menu ? 0 : 1);
-  headL.position.set(PL.x, PL.y + 1.5, -0.25);
+  headL.position.set(PL.x, PL.y + 1.5 + rideLamp() * 0.5, -0.25 - rideLamp() * 1.5);
   headL.target.position.set(PL.x * 0.9, PL.ground, -17);
   Rg.root.updateMatrixWorld(true);
   scarfStep(dt);
@@ -5366,7 +5368,7 @@ function updateRun(dt) {
   updateEvents(dt, true, false);
   updateDayNight();
   camX = lerp(camX, PL.x * 0.62, damp(7, dt));
-  camLift = lerp(camLift, hasPU('jetpack') ? PL.y * 0.88 : Math.max(PL.ground, PL.y * 0.7) * 0.78, damp(PL.ground > camLift ? 5 : 3.5, dt));
+  camLift = lerp(camLift, (hasPU('jetpack') ? PL.y * 0.88 : Math.max(PL.ground, PL.y * 0.7) * 0.78) + rideLift(), damp(PL.ground > camLift ? 5 : 3.5, dt));
   milestones();
   if (tutorialT > 0) tutorialT -= dt;
 }
@@ -5667,6 +5669,7 @@ window.__pxBack = () => {
   if (STATE === 'run' || STATE === 'count') { pauseGame(); return true; }
   if (STATE === 'pause') { resumeGame(); return true; }
   if (STATE === 'over') { toMenu(); return true; }
+  if (STATE === 'menu' && window.__pxMenuBack && window.__pxMenuBack()) return true;   // (v7) a menu page closes first
   return STATE !== 'menu' && STATE !== 'boot';
 };
 window.__pxSleep = () => { pauseGame(); if (AU.ac && AU.ac.state === 'running') AU.ac.suspend().catch(() => {}); };
@@ -7034,7 +7037,7 @@ function puHeroFx(dt) {
 }
 /* ---- the doves: in (swoop from above and the sides), hold (by the shoulders, wings beating), out (let go, climb away) ---- */
 const DOVES = { g: null, ph: 'off', t: 0, from: null };
-function dovesStep(dt) {
+function dovesStep__v7c(dt) {
   if (!DOVES.g) { DOVES.g = [doveMesh(1.9), doveMesh(1.9)]; for (const d of DOVES.g) { d.visible = false; scene.add(d); } }
   const on = hasPU('jetpack') && (STATE === 'run' || STATE === 'pause' || STATE === 'count') && !PL.dead;
   if (on && (DOVES.ph === 'off' || DOVES.ph === 'out')) { DOVES.ph = 'in'; DOVES.t = 0; DOVES.from = [0, 1].map((k) => [PL.x + (k ? 3.4 : -3.4), PL.y + 4.8, 4.5]); }
@@ -7140,7 +7143,7 @@ function dropSolid(R, g) {
   if (g.parent) g.parent.remove(g);
 }
 // detail every character shares: knee cops, boot straps and heels, sleeve bands, glove cuffs, a belt pouch and a knife
-function heroDetail(R) {
+function heroDetail__v7(R) {
   for (const [kn, s] of [[R.knL, -1], [R.knR, 1]]) heroSolid(R, kn, (m) => {
     m.sph(HERO.steel, 0, 0.02, -0.052, 0.056, 0.066, 0.034, true).sph(HERO.steelL, 0, 0.034, -0.07, 0.022, 0.02, 0.012);   // knee cop and its boss
     m.cyl(8, HERO.trim, 0, -0.035, -0.0, 0.062, 0.012);                                                                      // its lower rim
@@ -7163,7 +7166,7 @@ function heroDetail(R) {
   });
 }
 // a face for the characters without a mask (skin, eyes under brows, nose, mouth; beard and moustache optional)
-function faceParts(m, o) {
+function faceParts__v6(m, o) {
   const sk = o.skin, skD = o.skinD;
   m.cyl(8, sk, 0, 0.0, 0, 0.058, 0.09);
   m.geo(G.sphHi, sk, 0, 0.13, 0, 0.128, 0.148, 0.138, 0, 0, 0, 0, true);
@@ -7288,7 +7291,7 @@ function robeBands(col, C, R, tones, gold, fur) {
     col.set([c.r, c.g, c.b], i * 3);
   }
 }
-function buildHero(ci) {
+function buildHero__v7(ci) {
   const ch = CHARS[ci] || CHARS[0];
   for (const k in HERO_BASE) HERO[k] = HERO_BASE[k];
   Object.assign(HERO, ch.pal);
@@ -7299,7 +7302,7 @@ function buildHero(ci) {
   return R;
 }
 // the kaftan skirt picks up the character's colours (initRobe reads HERO; the patterned ones repaint it)
-function robeRepaint() {
+function robeRepaint__v7() {
   const ch = CHARS[SAVE.char || 0] || CHARS[0];
   if (!ROBE.g || !ch.robe) return;
   const col = ROBE.g.attributes.color; ch.robe(col.array, ROBE.C, ROBE.R); col.needsUpdate = true;
@@ -7336,7 +7339,7 @@ const MV = { lane: -1, laneT: 9, laneDir: 1, air: 0, jump: 0, sj: -1, sjAt: -9, 
 const LANE_T = 0.34, PICK_T = 0.72, FX_T = 1.05;
 
 // actions: the original logic runs first; the form of the move is chosen from what it did
-function doAction(a) {
+function doAction__v7c(a) {
   const lane0 = PL.lane, air0 = PL.air, vy0 = PL.vy, side0 = PL.sideT;
   doAction__v5(a);
   if (STATE !== 'run' || PL.dead) return;
@@ -7352,13 +7355,13 @@ function doAction(a) {
   }
   void air0;
 }
-function startFlip(T) {
+function startFlip__v7c(T) {
   startFlip__v5(T);
   if (PL.flip > 0) { MV.flip = MV.forceFlip >= 0 ? MV.forceFlip : bagNext(AV.flip); MV.flipDir = Math.random() < 0.5 ? -1 : 1; }
   MV.forceFlip = -1;
 }
 function onLand(fs) { MV.sj = -1; onLand__v5(fs); }
-function activatePU(t, p) {
+function activatePU__v7(t, p) {
   activatePU__v5(t, p);
   if (t !== 'jetpack' && (STATE === 'run' || STATE === 'menu')) { MV.pick = bagNext(AV.pick); MV.pickT = 0; }
 }
@@ -7481,7 +7484,7 @@ function moveLayer(dt, P, menu) {
 }
 /* ---- layer 2 (after the tuck): the flip forms, the slides, the side-roll forms ---- */
 const FLIP_TUCK = [1, 0.15, 0.35, 0.2, 0.75];
-function postLayer(P, fTuck, flipping, slideK, rolling) {
+function postLayer__v7c(P, fTuck, flipping, slideK, rolling) {
   if (flipping && MV.flip > 0) {
     const w = fTuck, v = MV.flip, T = (n, x) => { P[n] = lerp(P[n], x, w); };
     if (v === 1) { T('sL', 2.9); T('sR', 2.9); T('sLz', 0.25); T('sRz', -0.25); T('eL', 0.1); T('eR', 0.1); T('hL', 0.12); T('hR', 0.08); T('kL', -0.12); T('kR', -0.1); T('neckX', -0.2); T('torsoX', 0.08); }   // layout
@@ -7550,8 +7553,8 @@ function drawCharSel() {
     BTNS.push({ x: xa, y: y0 + 6, w: 24, h: 26, id: d < 0 ? 'chPrev' : 'chNext' });
   }
 }
-function drawMenu() { drawMenu__v5(); drawCharSel(); }
-function onButton(id) {
+function drawMenu__v7() { drawMenu__v5(); drawCharSel(); }
+function onButton__v7(id) {
   if (id === 'chPrev' || id === 'chNext') { sfx('click'); if (STATE === 'menu') switchChar((SAVE.char || 0) + (id === 'chPrev' ? -1 : 1)); return; }
   onButton__v5(id);
 }
@@ -8664,7 +8667,7 @@ function secPattern(sec, tier, th, room, RR) {
     }
   }
 }
-function spawnAll() {
+function spawnAll__v7() {
   const ahead = dist + 150;
   let guard = 0;
   while (SP.cursor < ahead && guard++ < 24) {
@@ -8703,7 +8706,7 @@ function spawnAll() {
     if (gz + gap > SP.nextPU) {
       const lanes = [-1, 0, 1].filter((l) => laneFree(l, gz + gap));
       if (lanes.length) addPU(pick(lanes), gz + gap * 0.5);
-      SP.nextPU = gz + speedFor(gz) * rnd(24, 32);
+      
     } else if (chance(sec.t === 'rest' ? 0.8 : 0.38) && gap > 8) coinLine(gz + 2, gap - 4);
     SP.cursor = Math.max(gz + gap, SP.minNext || 0);
     if (rows.endF != null) { SP.rhyF = rows.endF; SP.rhyAt = gz + gap; } else SP.rhyAt = null;
@@ -9274,7 +9277,7 @@ function crFill(z1, z2, tier, th, lane, motif) {   // (v6g) motif: the intro and
   SP.rhyAt = null; SP.cursor = cur;
 }
 function tgNext(z) { const P = NTH * WORLD_LEN; for (let b = Math.floor(z / P) * P; ; b += P) for (const off of [800, 1800]) if (b + off > z) return b + off; }   // (v6f) the forest's two encounters, as the other worlds'
-function tgPlan(z0, nb) {
+function tgPlan__v7c(z0, nb) {
   if (!TG.on && themeAt(z0) !== 0) return crPlan(z0, nb);   // the other worlds have their own creatures (v6f_b)
   if (TG.on || z0 < TG.next || themeAt(z0) !== 0) return false;
   const U = Math.max(15, (speed || 14) * 1.0), second = (z0 % (NTH * WORLD_LEN)) > 1700, th = 0, tier = tierFor(z0);
@@ -10209,6 +10212,1364 @@ function gateCanvas(name) {   // a carved stone tablet in a bronze frame with a 
   drawText('· · · · ·', w / 2, 27, 11, 1, 'center', -1, g);
   return c;
 }
+
+/* ===== V7-A · power-ups that really come round, and YETENEKLER (skills): gold buys longer power-ups, five levels each =====
+   Frequency: the V6 spawner only dropped a power-up into the gap after an ordinary pattern, so yards, rhythm roads, creature
+   encounters and warp stretches never got one, and every Kut talisman took a power-up's place: measured 6 power-ups in 466 s
+   (one every ~78 s). Now every stretch the spawner lays down is searched afterwards for a clear spot (an empty lane on the
+   ground, or the roof of a train car that covers it), one power-up every 20-26 s of running, and the Kut talisman comes on top
+   on its own clock. A spot is clear only if nothing that collides sits in that lane within 3.5 m, no charging boar or moving
+   block is near (they change lanes / drive in) and no other pickup is within 12 m; coins under it are lifted out.
+   Skills: SAVE.upMag / upShd / upJet / upSj (0-5). Each level adds a fixed time to that power-up; prices rise per level. */
+const UPG = [
+  { t: 'magnet', key: 'upMag', step: 2.5, desc: 'ALTINLARI ÇEKER' },
+  { t: 'shield', key: 'upShd', step: 6, desc: 'BİR ÇARPMAYI KARŞILAR' },
+  { t: 'jetpack', key: 'upJet', step: 1.2, desc: 'YOLUN ÜSTÜNDE TAŞIR' },
+  { t: 'sjump', key: 'upSj', step: 2.5, desc: 'SÜPER ZIPLAMA' }
+];
+const UPG_COST = [400, 1200, 2800, 5500, 9500];
+const UPG_MAX = 5;
+const PU_BASE = { magnet: PU_DUR.magnet, shield: PU_DUR.shield, jetpack: PU_DUR.jetpack, sjump: PU_DUR.sjump };
+Object.assign(SAVE, { upMag: 0, upShd: 0, upJet: 0, upSj: 0 });
+const upLv = (u) => clamp(Math.floor(SAVE[u.key] || 0), 0, UPG_MAX);
+const upDur = (u, lv) => PU_BASE[u.t] + u.step * lv;
+function applyUpgrades() { for (const u of UPG) PU_DUR[u.t] = upDur(u, upLv(u)); }
+function activatePU(t, p) { applyUpgrades(); activatePU__v7(t, p); }
+
+/* ---- placement ---- */
+function addPU__v7c(lane, z, y) {
+  if (z - (SP.lastPU ?? -1e9) < speedFor(z) * 16) { for (let i = -1; i <= 1; i++) addCoin(lane, z + i * 1.4, (y || 0) + 0.7); return; }   // too soon: coins instead
+  SP.lastPU = z;
+  puPush(lane, z, y || 0, randomPU());
+  SP.nextPU = z + speedFor(z) * rnd(20, 26);
+}
+function puPush(lane, z, y, type) {
+  for (let i = COINS.length - 1; i >= 0; i--) { const c = COINS[i]; if (!c.taken && c.lane === lane && Math.abs(c.z - z) < 1.8 && Math.abs(c.y - (y + 0.7)) < 1.2) COINS.splice(i, 1); }   // nothing sits inside the pickup
+  PUS.push({ lane, z, y, type, taken: false, obj: poolGet('pu:' + type, () => (type === 'kut' ? kutModel() : puModel(type))) });
+}
+// the height a pickup can float at in (lane, z): 0 on clear road, the roof on a car that covers the spot, null if the spot is not clear
+function puSpotY__v7c(l, z) {
+  for (const p of PUS) if (!p.taken && Math.abs(p.z - z) < 12) return null;
+  let roof = null;
+  for (const o of OBS) {
+    if (o.gone || o.type === 'deco' || o.z2 < z - 40 || o.z1 > z + 40) continue;
+    if (o.type === 'moving' || o.kind === 'boar') { if (Math.abs(o.lane - l) <= 1) return null; continue; }
+    if (o.lane !== l || o.z2 < z - 3.5 || o.z1 > z + 3.5) continue;
+    if (o.type === 'block' && roof == null && o.z1 < z - 4 && o.z2 > z + 4 && !(o.base > 0)) { roof = o.h || BLOCK_H; continue; }
+    return null;
+  }
+  if (roof != null) for (const o of OBS) if (!o.gone && o.lane === l && o.base > 0 && o.z2 > z - 3.5 && o.z1 < z + 3.5) return null;   // something stands on that roof
+  return roof == null ? 0 : roof;
+}
+function puSpot(zA, zB) {
+  for (let z = zA; z < zB; z += 2) {
+    const L = [-1, 0, 1]; for (let i = 2; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; }
+    for (const l of L) { const y = puSpotY(l, z); if (y != null) return [l, z, y]; }
+  }
+  return null;
+}
+function spawnAll() {
+  const c0 = SP.cursor;
+  spawnAll__v7();
+  const c1 = SP.cursor - 6;
+  if (c1 <= c0) return;
+  if (SP.nextPU < c1) {   // overdue: the spawner's own gap placement found no room in this stretch
+    const s = puSpot(Math.max(c0, SP.nextPU, (SP.lastPU ?? -1e9) + speedFor(SP.nextPU) * 16), c1);   // a rest section pulls nextPU in, never closer than 16 s
+    if (s) { SP.lastPU = s[1]; puPush(s[0], s[1], s[2], randomPU()); SP.nextPU = s[1] + speedFor(s[1]) * rnd(20, 26); }
+  }
+  if ((SP.nextKut ?? 1e9) < c1) {
+    const s = puSpot(Math.max(c0, SP.nextKut), c1);
+    if (s) { puPush(s[0], s[1], s[2], 'kut'); SP.nextKut = s[1] + 900 + Math.random() * 500; }
+  }
+}
+
+/* ---- YETENEKLER: the skills page, opened from the menu ---- */
+const UPUI = { open: false, flash: -1, flashT: 0, msg: '', msgT: 0 };
+function drawUpBtn() {
+  const w = 104, h = 22, x = Math.round(W / 2 - w / 2), y = Math.round(H * 0.07) + 118;
+  R(ctx, x + 2, y + 2, w, h, 8); R(ctx, x, y, w, h, 8); R(ctx, x + 1, y + 1, w - 2, h - 2, 14); R(ctx, x + 1, y + h - 3, w - 2, 2, 18);
+  stamp(ctx, PU_ICONS.sjump, x + 5, y + 5, PU_MAP.sjump);
+  drawText('YETENEKLER', x + 20, y + 8, 9, 1, 'left');
+  if (UPG.some((u) => upLv(u) < UPG_MAX && SAVE.coins >= UPG_COST[upLv(u)]) && Math.floor(time * 2) % 2 === 0) R(ctx, x + w - 7, y + 3, 4, 4, 9);   // something is affordable
+  BTNS.push({ x, y, w, h, id: 'upOpen' });
+}
+function drawUpPage() {
+  dim();
+  BTNS.push({ x: 0, y: 0, w: W, h: H, id: 'upNone' });   // taps outside the panel do nothing (no accidental run start)
+  const w = Math.min(W - 12, 236), rh = 46, h = 58 + UPG.length * rh + 36, x = Math.round(W / 2 - w / 2), y = Math.max(8, Math.round(H / 2 - h / 2));
+  panel(x, y, w, h);
+  drawText('YETENEKLER', W / 2, y + 8, 9, 2, 'center', 8);
+  ctx.drawImage(SPR.coin[0], Math.round(W / 2 - 22), y + 27); drawText(fmtInt(SAVE.coins), W / 2 - 8, y + 28, 9, 1, 'left', 8);
+  drawText('HER SEVİYE SÜREYİ UZATIR', W / 2, y + 40, 15, 1, 'center');
+  for (let i = 0; i < UPG.length; i++) {
+    const u = UPG[i], lv = upLv(u), ry = y + 54 + i * rh, flash = UPUI.flash === i && UPUI.flashT > 0;
+    R(ctx, x + 5, ry, w - 10, rh - 4, flash ? 17 : 18); R(ctx, x + 5, ry, w - 10, 1, 8);
+    R(ctx, x + 9, ry + 5, 16, 16, 8); R(ctx, x + 10, ry + 6, 14, 14, 14); ctx.drawImage(SPR.puIcon[u.t], x + 11, ry + 7);
+    drawText(PU_NAME[u.t], x + 30, ry + 5, 7, 1, 'left');
+    drawText(u.desc, x + 30, ry + 14, 15, 1, 'left');
+    for (let k = 0; k < UPG_MAX; k++) { R(ctx, x + 30 + k * 11, ry + 25, 9, 6, 8); R(ctx, x + 31 + k * 11, ry + 26, 7, 4, k < lv ? 9 : 14); }
+    const d = upDur(u, lv), sec = (v) => (Math.round(v * 10) / 10).toString().replace('.', ',');
+    drawText(sec(d) + ' SN' + (lv < UPG_MAX ? '  +' + sec(u.step) : ''), x + 30, ry + 33, lv < UPG_MAX ? 11 : 9, 1, 'left');
+    const bw = 58, bx = x + w - 10 - bw, by = ry + 9, bh = 24;
+    if (lv >= UPG_MAX) { R(ctx, bx, by, bw, bh, 8); R(ctx, bx + 1, by + 1, bw - 2, bh - 2, 14); drawText('TAM', bx + bw / 2, by + 9, 9, 1, 'center'); continue; }
+    const cost = UPG_COST[lv], ok = SAVE.coins >= cost;
+    R(ctx, bx + 2, by + 2, bw, bh, 8); R(ctx, bx, by, bw, bh, 8); R(ctx, bx + 1, by + 1, bw - 2, bh - 2, ok ? 10 : 18); R(ctx, bx + 1, by + bh - 3, bw - 2, 2, ok ? 17 : 14);
+    drawText('GELİŞTİR', bx + bw / 2, by + 4, ok ? 7 : 4, 1, 'center');
+    ctx.drawImage(SPR.coin[0], bx + 6, by + 12); drawText(fmtInt(cost), bx + 18, by + 13, ok ? 7 : 4, 1, 'left', ok ? 8 : -1);
+    BTNS.push({ x: bx, y: by, w: bw, h: bh, id: 'up' + i });
+  }
+  button('GERİ', x + 14, y + h - 32, w - 28, 24, 'upClose', false);
+  if (UPUI.msgT > 0) drawText(UPUI.msg, W / 2, y + h + 8, 12, 1, 'center', 8);
+}
+function buyUpgrade(i) {
+  const u = UPG[i], lv = upLv(u); if (lv >= UPG_MAX) return;
+  const cost = UPG_COST[lv];
+  if (SAVE.coins < cost) { UPUI.msg = 'ALTIN YETMİYOR: ' + fmtInt(cost - SAVE.coins) + ' DAHA'; UPUI.msgT = 1.6; sfx('lane'); buzz(30); return; }
+  SAVE.coins -= cost; SAVE[u.key] = lv + 1; writeSave(); applyUpgrades();
+  UPUI.flash = i; UPUI.flashT = 0.35; UPUI.msgT = 0;
+  sfx('power'); buzz([20, 30, 20]);
+}
+function drawMenu() {
+  if (UPUI.open) { UPUI.flashT -= frameDt || 1 / 60; UPUI.msgT -= frameDt || 1 / 60; drawUpPage(); return; }
+  drawMenu__v7(); drawUpBtn();
+}
+function onButton(id) {
+  if (id === 'upNone') return;
+  if (id === 'upOpen') { sfx('click'); UPUI.open = true; UPUI.msgT = 0; return; }
+  if (id === 'upClose') { sfx('click'); UPUI.open = false; return; }
+  if (id.startsWith('up') && id.length === 3) { buyUpgrade(+id[2]); return; }
+  onButton__v7(id);
+}
+// back (Android shell) and Esc close the page; Enter / space do not start a run underneath it
+window.__pxMenuBack = () => { if (UPUI.open) { UPUI.open = false; return true; } return false; };
+window.addEventListener('keydown', (e) => {
+  if (STATE !== 'menu' || !UPUI.open) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  if (e.key === 'Escape' || e.key === 'Backspace') UPUI.open = false;
+}, true);
+
+/* ===== V7-B · fifteen characters on the one rig: the shared body gets real hands, flat knee cops, layered shoulder lames and
+   faces with ears, lids, nostrils, chins, hair and beard styles; eleven new warriors join the four (all open from the start).
+   Every character is still buildWarrior's skeleton, so every animation fits; a character may swap any joint's base solid
+   (restyle: torso, sleeves, forearms, thighs, shins, belt, head, back item, hip item) and the kaftan skirt's length and paint.
+   ASSET SLOT (characters): CHARS[i] = { id, name, sub, pal, armour (false: no shared knee cops / bracers), skirt (length, 0 = none),
+   robe(col, C, R) skirt paint, dress(R) }. Weapons in the hands hang from RIG.elL / RIG.elR (fist at y −0.215). */
+if (!G.cone4) G.cone4 = new THREE.ConeGeometry(1, 1, 4);   // a four-sided point, for the heater shield
+
+/* ---- joints: swap a base solid once ---- */
+function reJoint(R, grp, fn) {
+  R._re = R._re || new Set();
+  if (!R._re.has(grp)) { R._re.add(grp); dropSolid(R, grp.children[0]); }
+  return fn ? heroSolid(R, grp, fn) : null;
+}
+function restyle(R, o) {
+  if (o.torso) reJoint(R, R.torso, o.torso);
+  if (o.belt) reJoint(R, R.hips, o.belt);
+  if (o.sleeve) for (const [g, s] of [[R.shL, -1], [R.shR, 1]]) reJoint(R, g, (m) => o.sleeve(m, s));
+  if (o.fore) for (const [g, s] of [[R.elL, -1], [R.elR, 1]]) reJoint(R, g, (m) => o.fore(m, s));
+  if (o.thigh) for (const [g, s] of [[R.hpL, -1], [R.hpR, 1]]) reJoint(R, g, (m) => o.thigh(m, s));
+  if (o.shin) for (const [g, s] of [[R.knL, -1], [R.knR, 1]]) reJoint(R, g, (m) => o.shin(m, s));
+  if (o.head) reJoint(R, R.head, o.head);
+  if (o.back !== undefined) { dropSolid(R, R.bow.children[0]); if (o.back) heroSolid(R, R.bow, o.back); }
+  if (o.hip !== undefined) { const q = R.lantern.children[0]; dropSolid(R, q.children[0]); if (o.hip) heroSolid(R, q, o.hip); }
+  if (o.plume === false) R.plumeR.visible = false;
+}
+
+/* ---- small parts ---- */
+const tint = (c, k) => { const a = new THREE.Color(c); a.multiplyScalar(k); return a.getHex(); };
+// a closed fist at the end of the forearm (palm block, curled fingers, knuckle line, thumb over them); s = −1 left, 1 right
+function fist(m, c, s) {
+  const cD = tint(c, 0.72);
+  m.box(c, 0, -0.196, -0.004, 0.06, 0.07, 0.054);
+  m.box(c, 0, -0.226, -0.028, 0.058, 0.032, 0.03);
+  for (let k = 0; k < 4; k++) m.box(cD, (k - 1.5) * 0.0145, -0.238, -0.04, 0.011, 0.01, 0.008);
+  m.box(c, -s * 0.029, -0.205, -0.03, 0.02, 0.042, 0.02, 0.35, 0, -s * 0.25);
+}
+// a flat blade segment in the y–z plane at x (thickness along x)
+function segYZ(m, c, x, A, B, w, t) { const dy = B[0] - A[0], dz = B[1] - A[1], L = Math.hypot(dy, dz); m.box(c, x, (A[0] + B[0]) / 2, (A[1] + B[1]) / 2, t, L, w, Math.atan2(dz, dy), 0, 0); }
+// a blade from point P (y, z) along angle a (0 = up, π/2 = back), length L, base width w, total bend k; spine darker
+function bladeYZ(m, x, P, a, L, w, k, cS, cD, n) {
+  n = n || 6; let p = P;
+  for (let i = 0; i < n; i++) {
+    const l = L / n, aa = a + (k * (i + 0.5)) / n, q = [p[0] + Math.cos(aa) * l, p[1] + Math.sin(aa) * l], ww = w * (1 - (0.6 * (i + 1)) / n);
+    segYZ(m, cS, x, p, q, ww, 0.01);
+    const o = ww * 0.32, py = -Math.sin(aa) * o, pz = Math.cos(aa) * o;
+    segYZ(m, cD, x + 0.001, [p[0] + py, p[1] + pz], [q[0] + py, q[1] + pz], ww * 0.22, 0.012);
+    p = q;
+  }
+  return p;
+}
+// a sword held in the fist: grip through the hand, a guard, the blade trailing back and down (sabre: bend > 0)
+function heldSword(m, o) {
+  const F = [-0.214, -0.016], a = o.a != null ? o.a : 2.2, d = [Math.cos(a), Math.sin(a)], G0 = [F[0] + d[0] * 0.05, F[1] + d[1] * 0.05];
+  segYZ(m, o.grip || 0x3a2418, 0, [F[0] - d[0] * 0.06, F[1] - d[1] * 0.06], G0, 0.024, 0.024);
+  m.sph(o.trim || 0xd4a548, 0, F[0] - d[0] * 0.07, F[1] - d[1] * 0.07, 0.018, 0.018, 0.018);
+  m.box(o.trim || 0xd4a548, 0, G0[0], G0[1], o.gw || 0.08, 0.016, 0.026, a, 0, 0);
+  bladeYZ(m, 0, G0, a, o.len || 0.55, o.w || 0.045, o.bend || 0, o.steel || 0xd4dae2, o.steelD || 0x8a929c, o.n);
+}
+
+/* ---- faces: skull, jaw, ears, eyes with lids, nose with nostrils, lips, chin; hair and beard styles ---- */
+function faceParts(m, o) {
+  const sk = o.skin, skD = o.skinD, lip = o.lip || tint(skD, 0.86), hc = o.hairC != null ? o.hairC : o.beard || o.moust || 0x1a1410, bc = o.beard || o.beardC || hc;
+  m.cyl(8, sk, 0, 0.0, 0, 0.058, 0.09).cyl(8, skD, 0, -0.02, 0.0, 0.06, 0.03);
+  m.geo(G.sphHi, sk, 0, 0.13, 0, 0.128, 0.148, 0.138, 0, 0, 0, 0, true);
+  m.sphR(sk, 0, 0.026, -0.094, 0.036, 0.026, 0.03).sphR(skD, 0, 0.012, -0.084, 0.034, 0.012, 0.024);                    // chin and its shadow
+  for (const s of [-1, 1]) {
+    if (!o.noEars) m.sphR(sk, 0.13 * s, 0.118, 0.006, 0.016, 0.034, 0.026, 0, 0, 0.12 * s).sphR(skD, 0.137 * s, 0.116, 0.002, 0.008, 0.022, 0.015);   // ears
+    m.sphR(skD, 0.046 * s, 0.144, -0.114, 0.034, 0.02, 0.012, 0, 0.3 * s, 0.1 * s);                                       // the eye socket's shade
+    m.sphR(o.white || 0xf2ece0, 0.046 * s, 0.142, -0.118, 0.025, 0.012, 0.012, 0, 0.3 * s, 0.12 * s);                     // eye white
+    m.sphR(o.eye || 0x2a1a10, 0.044 * s, 0.142, -0.128, 0.0115, 0.0115, 0.006).sphR(0x060506, 0.044 * s, 0.142, -0.132, 0.005, 0.005, 0.003);   // iris, pupil
+    m.sphR(o.lid || 0x1a1210, 0.046 * s, 0.152, -0.121, 0.028, 0.0045, 0.01, 0, 0.3 * s, 0.12 * s);                       // upper lid line
+    if (o.kohl) m.box(o.kohl, 0.078 * s, 0.146, -0.108, 0.03, 0.005, 0.006, 0, 0.55 * s, -0.12 * s);                       // the kohl wing
+    m.sphR(o.brow || hc, 0.048 * s, 0.168, -0.12, 0.036, o.browW || 0.008, 0.014, 0, 0.32 * s, (o.browA != null ? o.browA : 0.18) * s);   // brow
+    m.sphR(skD, 0.074 * s, 0.108, -0.102, 0.02, 0.026, 0.012, 0, 0.62 * s, 0);                                           // cheekbone
+    if (o.blush) m.sphR(o.blush, 0.064 * s, 0.098, -0.112, 0.022, 0.014, 0.008, 0, 0.6 * s, 0);
+    if (o.ear) m.sph(o.ear, 0.136 * s, 0.075, -0.004, 0.012, 0.012, 0.012);                                               // earring
+    if (!o.noNose) m.sphR(tint(skD, 0.7), 0.011 * s, 0.083, -0.136, 0.006, 0.004, 0.005);                                // nostril
+  }
+  if (!o.noNose) m.sphR(sk, 0, 0.12, -0.132, 0.016, 0.046, 0.022, 0.25, 0, 0).sphR(tint(sk, 1.06), 0, 0.09, -0.14, 0.02, 0.016, 0.018);   // nose bridge, tip
+  m.sphR(tint(lip, 0.8), 0, 0.061, -0.124, 0.024, 0.005, 0.008).sphR(lip, 0, 0.052, -0.122, 0.02, 0.006, 0.008);          // lips
+  if (o.paint) for (const s of [-1, 1]) for (let k = 0; k < 3; k++) m.box(o.paint, 0.05 * s, 0.112 - k * 0.018, -0.124, 0.03, 0.006, 0.006, 0, 0.3 * s, 0);
+  // moustache
+  const mk = o.mouK || (o.moust ? 'droop' : null), mc = o.moust || bc;
+  for (const s of [-1, 1]) {
+    if (mk === 'droop') m.sphR(mc, 0.032 * s, 0.078, -0.124, 0.036, 0.011, 0.012, 0, 0.3 * s, -0.5 * s).sphR(mc, 0.066 * s, 0.05, -0.105, 0.012, 0.03, 0.01, 0, 0.6 * s, -0.2 * s);
+    if (mk === 'thin') { m.sphR(mc, 0.028 * s, 0.076, -0.126, 0.03, 0.006, 0.008, 0, 0.3 * s, -0.35 * s); m.box(mc, 0.058 * s, 0.02, -0.112, 0.008, 0.11, 0.008, 0.1, 0, 0.12 * s); }   // a long thin one, down past the chin
+    if (mk === 'curl') m.sphR(mc, 0.03 * s, 0.077, -0.126, 0.034, 0.011, 0.012, 0, 0.3 * s, -0.2 * s).sph(mc, 0.064 * s, 0.084, -0.112, 0.012, 0.012, 0.01);
+    if (mk === 'full') m.sphR(mc, 0.034 * s, 0.074, -0.126, 0.04, 0.016, 0.016, 0, 0.3 * s, -0.25 * s);
+  }
+  // beard
+  const bk = o.beardK || (o.beard ? 'full' : null);
+  if (bk === 'full' || bk === 'braids' || bk === 'big') {
+    const big = bk === 'big' ? 1.25 : 1;
+    m.sphR(bc, 0, 0.035, -0.07, 0.122, 0.074 * big, 0.08, 0.2, 0, 0).sphR(bc, 0, 0.0 - (big - 1) * 0.08, -0.098, 0.07 * big, 0.06 * big, 0.05, 0.3, 0, 0);
+    for (const s of [-1, 1]) m.sphR(bc, 0.112 * s, 0.09, -0.04, 0.026, 0.06, 0.05);                                    // sideburns
+    m.sphR(tint(bc, 0.75), 0, 0.054, -0.122, 0.018, 0.008, 0.006);                                                       // the mouth's gap in it
+    if (bk === 'braids') for (const s of [-1, 1]) { for (let k = 0; k < 4; k++) m.sph(k & 1 ? tint(bc, 0.82) : bc, 0.03 * s, -0.04 - k * 0.032, -0.1 + k * 0.006, 0.019, 0.02, 0.019); m.cyl(8, o.bead || 0xb8924a, 0.03 * s, -0.17, -0.078, 0.014, 0.018); }
+  }
+  if (bk === 'wispy') { m.cone(8, bc, 0, -0.03, -0.108, 0.026, 0.12, PI + 0.2, 0, 0); m.sphR(bc, 0, 0.03, -0.11, 0.03, 0.02, 0.02); }   // a pointed chin beard
+  if (bk === 'goatee') m.sphR(bc, 0, 0.024, -0.104, 0.03, 0.034, 0.024, 0.2, 0, 0);
+  if (bk === 'short') { m.sphR(bc, 0, 0.006, -0.056, 0.12, 0.044, 0.078, 0.15, 0, 0); for (const s of [-1, 1]) m.sphR(bc, 0.11 * s, 0.07, -0.04, 0.03, 0.06, 0.05); }
+  if (bk === 'false') { for (let k = 0; k < 5; k++) m.box(k & 1 ? o.bead || 0xd4a548 : bc, 0, 0.0 - k * 0.026, -0.11 - k * 0.004, 0.034 - k * 0.003, 0.026, 0.024); }   // the pharaoh's plaited false beard
+  // hair
+  const hk = o.hairK;
+  if (hk === 'short' || hk === 'long' || hk === 'topknot' || hk === 'slick') {
+    m.geo(G.sphHi, hc, 0, 0.19, 0.022, 0.134, 0.118, 0.142, 0, 0, 0, 0, true);
+    for (const s of [-1, 1]) m.sphR(hc, 0.118 * s, 0.15, 0.02, 0.026, 0.06, 0.08);                                        // over the temples
+    m.sphR(tint(hc, 0.82), 0, 0.22, -0.11, 0.1, 0.03, 0.03, -0.3, 0, 0);                                                  // the hairline's fringe
+    m.sphR(hc, 0, 0.11, 0.045, 0.128, 0.12, 0.1);                                                                       // the back of the head, down to the nape
+  }
+  if (hk === 'long') {
+    m.sphR(hc, 0, 0.09, 0.08, 0.13, 0.15, 0.07).sphR(tint(hc, 0.85), 0, 0.0, 0.07, 0.12, 0.08, 0.06);                   // falling to the shoulders at the back
+    for (const s of [-1, 1]) m.sphR(hc, 0.122 * s, 0.06, -0.01, 0.03, 0.11, 0.06);                                       // locks by the cheeks
+  }
+  if (hk === 'topknot') { m.sph(hc, 0, 0.31, 0.03, 0.052, 0.05, 0.052); m.cyl(8, o.pin || 0xd4a548, 0, 0.31, 0.03, 0.058, 0.02); m.box(o.pin || 0xd4a548, 0, 0.32, 0.03, 0.17, 0.008, 0.008); }
+  if (hk === 'mongol') {   // shaved crown under the hat; two braids looped behind the ears
+    for (const s of [-1, 1]) { m.geo(G.torus, hc, 0.132 * s, 0.07, 0.04, 0.03, 0.045, 0.03, 0, PI / 2, 0); m.sphR(hc, 0.13 * s, 0.13, 0.03, 0.02, 0.04, 0.03); }
+  }
+}
+
+/* ---- the shared armoured body, refined: fists in place of the glove balls, slimmer shoulder lames, flat knee cops ---- */
+function heroDetail(R) {
+  heroDetail__v7(R);
+  for (const kn of [R.knL, R.knR]) dropSolid(R, kn.children[kn.children.length - 1]);   // the v6 knee solid (a round ball that read as a white knee) ...
+  for (const [kn, s] of [[R.knL, -1], [R.knR, 1]]) heroSolid(R, kn, (m) => {           // ... comes back with its straps and heel, and a flat knee cop
+    m.cyl(8, HERO.belt, 0, -0.235, 0, 0.051, 0.022).box(HERO.trim, 0.045 * s, -0.235, -0.012, 0.016, 0.026, 0.02);
+    m.box(HERO.belt, 0, -0.335, 0.045, 0.07, 0.04, 0.05).box(HERO.fur, 0, -0.355, -0.04, 0.104, 0.012, 0.22).box(HERO.belt, 0.0, -0.12, -0.05, 0.012, 0.16, 0.008);
+  });
+  // knee cops: a flat fluted plate with side wings and a small boss
+  for (const [kn, s] of [[R.knL, -1], [R.knR, 1]]) heroSolid(R, kn, (m) => {
+    m.sphR(HERO.steel2, 0, 0.018, -0.056, 0.058, 0.07, 0.026, -0.12, 0, 0).sphR(HERO.steel, 0, 0.024, -0.064, 0.044, 0.054, 0.018, -0.12, 0, 0);
+    for (const w of [-1, 1]) m.box(HERO.steel2, 0.05 * w, 0.012, -0.034, 0.012, 0.06, 0.05, 0, 0.5 * w, 0);
+    m.sph(HERO.trim, 0, 0.028, -0.084, 0.012, 0.012, 0.008).box(HERO.steelD, 0, -0.028, -0.06, 0.07, 0.008, 0.02);
+  });
+  for (const [el, s] of [[R.elL, -1], [R.elR, 1]]) {   // the forearm: sleeve, bracer with a ridge and gilded rims, a fist
+    reJoint(R, el, (m) => {
+      m.geo(G.armL, HERO.cloak2, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, true);
+      m.cyl(8, HERO.steel, 0, -0.092, 0, 0.049, 0.13).cyl(8, HERO.trim, 0, -0.028, 0, 0.051, 0.012).cyl(8, HERO.trim, 0, -0.156, 0, 0.051, 0.012);
+      m.box(HERO.steelL, 0, -0.092, -0.05, 0.012, 0.11, 0.008).box(HERO.steelD, 0.05 * s, -0.092, 0, 0.006, 0.1, 0.03);
+      fist(m, HERO.glove, s);
+    });
+  }
+  for (const [sh, s] of [[R.shL, -1], [R.shR, 1]]) reJoint(R, sh, (m) => {   // sleeve and a pauldron of curved lames on the outer side only
+    m.geo(G.armU, HERO.cloak2, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, true);
+    m.sph(HERO.steel, 0.016 * s, 0.026, 0, 0.068, 0.04, 0.074, true).sph(HERO.trim, 0.03 * s, 0.06, 0, 0.012, 0.012, 0.012);
+    for (let k = 0; k < 4; k++) for (let j = -3; j <= 3; j++) {
+      const a = (s > 0 ? 0 : PI) + j * 0.34, r = 0.06 + k * 0.007, y = 0.0 - k * 0.034;
+      m.box((j + k) % 3 === 0 ? HERO.steel2 : HERO.steel, Math.cos(a) * r + 0.016 * s, y, Math.sin(a) * r, 0.032, 0.04, 0.01, 0, PI / 2 - a, 0);
+      m.box(HERO.lace, Math.cos(a) * (r + 0.003) + 0.016 * s, y - 0.02, Math.sin(a) * (r + 0.003), 0.034, 0.005, 0.006, 0, PI / 2 - a, 0);
+    }
+  });
+}
+
+/* ---- cloth bodies for the unarmoured ---- */
+// the torso as cloth (wider at the shoulders), shoulder masses, two front folds; at height y the front surface is z ≈ −(0.0875 + 0.089 y)
+const trX = (y) => 0.165 * (0.7 + 0.3 * clamp(y / 0.42, 0, 1)), trZ = (y) => 0.125 * (0.7 + 0.3 * clamp(y / 0.42, 0, 1));
+const tzx = (x, y) => -trZ(y) * Math.sqrt(Math.max(0.05, 1 - (x / trX(y)) ** 2)) - 0.004, tzF = (y) => tzx(0, y);
+// a flat piece lying on the torso's curved cloth at (x, y): turned to follow the surface, tilted with the taper; o.back for the back
+function onT(m, c, x, y, w, h, d, o) {
+  o = o || {};
+  const rx = trX(y), rz = trZ(y), u = clamp(x / rx, -0.96, 0.96), th = (o.back ? 1 : -1) * Math.acos(u), ct = Math.cos(th), st = Math.sin(th);
+  let nx = ct / rx, nz = st / rz; const nl = Math.hypot(nx, nz); nx /= nl; nz /= nl;
+  const off = (o.off || 0) + 0.003 + d / 2;
+  m.box(c, rx * ct + nx * off, y, rz * st + nz * off, w, h, d, (o.back ? 1 : -1) * 0.089 * Math.abs(st), Math.atan2(-rz * ct, -rx * st), (o.back ? -1 : 1) * (o.rz || 0));
+}
+// a strap or edge laid over the torso from (x0, y0) to (x1, y1), in short pieces that each follow the surface
+function strapT(m, c, x0, y0, x1, y1, w, d, o) {
+  o = o || {}; const L = Math.hypot(x1 - x0, y1 - y0), n = o.n || Math.max(2, Math.round(L / 0.035)), rz = Math.atan2(-(x1 - x0), y1 - y0);
+  for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; onT(m, c, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, w, (L / n) * 1.2, d, { off: o.off, rz, back: o.back }); }
+}
+function clothTorso(m, c, cD, o) {
+  o = o || {};
+  m.geo(G.tcyl12, c, 0, 0.2, 0, 0.165, 0.42, 0.125, PI, 0, 0);
+  m.sph(c, -0.15, 0.36, 0, 0.075, 0.07, 0.085, true).sph(c, 0.15, 0.36, 0, 0.075, 0.07, 0.085, true);
+  if (!o.noFolds) for (const x of [-0.06, 0.07]) strapT(m, cD, x, 0.06, x + 0.012, 0.3, 0.008, 0.004, { off: -0.004 });
+  if (o.pecs) for (const s of [-1, 1]) m.sphR(c, 0.06 * s, 0.3, tzx(0.06, 0.3) + 0.022, 0.062, 0.05, 0.03).sphR(cD, 0.06 * s, 0.255, tzx(0.06, 0.255) + 0.02, 0.05, 0.008, 0.02);
+}
+// a ring around the torso at height y (bands, stripes, edges), slightly proud of the cloth
+function torsoRing(m, c, y, h, k) { m.geo(G.cyl12, c, 0, y, 0, trX(y) * (k || 1.03), h, trZ(y) * (k || 1.03)); }
+function plainArm(m, c, s, cuff) { m.geo(G.armU, c, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, true); if (cuff) m.cyl(8, cuff, 0, -0.17, 0, 0.05, 0.02); }
+function plainFore(m, c, hand, s, o) {
+  o = o || {};
+  m.geo(G.armL, c, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, true);
+  if (o.wide) m.geo(G.tcyl12, c, 0, -0.13, 0, o.wide, 0.12, o.wide, PI, 0, 0).geo(G.tcyl12, o.wideIn || tint(c, 0.6), 0, -0.135, 0, o.wide * 0.86, 0.12, o.wide * 0.86, PI, 0, 0);   // a wide sleeve's mouth
+  if (o.cuff) m.cyl(8, o.cuff, 0, -0.16, 0, 0.048, 0.03);
+  if (o.wrist) m.cyl(8, o.wrist, 0, -0.17, 0, 0.042, 0.022);
+  fist(m, hand, s);
+}
+function plainThigh(m, c, o) { o = o || {}; m.geo(G.legU, c, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, true); if (o.band) m.cyl(8, o.band, 0, -0.3, 0, 0.06, 0.03); }
+// shins and feet: 'boot' (tall), 'shoe', 'sandal' (bare shin, straps), 'sock' (knee sock + shoe), 'wrap' (leg wraps), 'slipper' (curled toe)
+function plainShin(m, k, o) {
+  const c = o.c, cD = tint(c, 0.7), sole = o.sole || 0x241a14;
+  if (k === 'boot' || k === 'slipper') m.geo(G.legL, c, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, true);
+  else m.geo(G.legL, o.leg, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, true);
+  if (k === 'boot') { m.cyl(8, cD, 0, 0.0, 0, 0.066, 0.05); if (o.trim) m.cyl(8, o.trim, 0, -0.03, 0, 0.06, 0.01); }
+  if (k === 'sock') { m.geo(G.legL, o.sock, 0, 0.002, 0, 1.08, 1.0, 1.08, 0, 0, 0, 0, true); m.cyl(8, tint(o.sock, 0.84), 0, -0.02, 0, 0.064, 0.03); for (let i = 0; i < 4; i++) m.box(tint(o.sock, 0.78), 0, -0.08 - i * 0.03, -0.056, 0.05, 0.006, 0.006); }
+  if (k === 'wrap') for (let i = 0; i < 6; i++) m.cyl(8, i & 1 ? o.wrap : tint(o.wrap, 0.82), 0, -0.04 - i * 0.04, 0, 0.058 - i * 0.002, 0.036, 0.18 * (i & 1 ? 1 : -1), 0, 0);
+  if (k === 'sandal') {
+    m.geo(G.sphHi, o.leg, 0, -0.3, -0.04, 0.055, 0.045, 0.11, 0, 0, 0, 0, true);
+    m.box(c, 0, -0.345, -0.04, 0.09, 0.02, 0.21); for (const y of [-0.31, -0.25, -0.19]) m.cyl(8, c, 0, y, 0, 0.056, 0.012);
+    m.box(c, 0, -0.32, -0.1, 0.07, 0.012, 0.012);
+    return;
+  }
+  const toe = k === 'slipper' ? 1 : 0;
+  m.geo(G.sphHi, c, 0, -0.3, -0.04, 0.062, 0.056, 0.118, 0, 0, 0, 0, true);
+  if (toe) m.sph(c, 0, -0.28, -0.16, 0.026, 0.03, 0.03).sph(c, 0, -0.255, -0.17, 0.016, 0.02, 0.016);                    // turned-up toe
+  m.box(sole, 0, -0.345, -0.04, 0.1, 0.02, 0.21).box(tint(sole, 0.8), 0, -0.345, 0.052, 0.08, 0.03, 0.05);
+  if (k === 'shoe' || k === 'sock') { m.box(o.buckle || cD, 0, -0.27, -0.09, 0.05, 0.02, 0.03); }
+}
+// a sash or belt with a knot / buckle at the front
+function waist(m, c, o) {
+  o = o || {};
+  m.geo(G.cyl12, o.under || c, 0, 0.02, 0, 0.155, 0.12, 0.125);
+  m.geo(G.cyl12, c, 0, 0.075, 0, 0.172, o.h || 0.05, 0.138);
+  if (o.knot) { m.sph(o.knot, 0.05, 0.075, -0.14, 0.03, 0.026, 0.018); m.box(o.knot, 0.06, 0.01, -0.142, 0.03, 0.12, 0.01, 0, 0, 0.1).box(tint(o.knot, 0.8), 0.035, 0.0, -0.14, 0.026, 0.1, 0.01, 0, 0, -0.1); }
+  if (o.buckle) m.box(o.buckle, 0, 0.075, -0.142, 0.05, 0.042, 0.012).box(tint(o.buckle, 0.6), 0, 0.075, -0.148, 0.026, 0.02, 0.006);
+}
+function robeCols(col, C, R, o) {
+  const a = new THREE.Color(o.a), b = new THREE.Color(o.b != null ? o.b : o.a), c = new THREE.Color();
+  for (let j = 0; j <= C; j++) for (let r = 0; r < R; r++) {
+    const i = j * R + r, jj = j % C;
+    c.copy(j % 2 ? b : a);
+    if (o.stripe && (jj % o.stripe.n) < (o.stripe.w || 1)) c.setHex(o.stripe.c);
+    if (o.front != null && Math.abs(jj - C / 2) <= (o.fw || 0)) c.setHex(o.front);
+    else if (o.hem != null && r >= R - (o.hemR || 1)) { c.setHex(o.hem); if (j % 2) c.multiplyScalar(0.86); }
+    else if (o.band != null && r === R - 1 - (o.hemR || 1)) c.setHex(o.band);
+    if (o.top != null && r === 0) c.setHex(o.top);
+    col.set([c.r, c.g, c.b], i * 3);
+  }
+}
+
+/* ---- the Kipchak's mask, with relief: sockets, gilded brows, a riveted rim, a sculpted moustache ---- */
+function kipcakHead(m) {
+  const MK = 0xb8bec8, MD = 0x8a909a, MDD = 0x5c626c;
+  m.cyl(8, HERO.mailD, 0, 0.0, 0, 0.058, 0.09);
+  m.geo(G.sphHi, MK, 0, 0.13, 0, 0.13, 0.15, 0.14, 0, 0, 0, 0, true);
+  m.sphR(MK, 0, 0.118, -0.134, 0.019, 0.05, 0.022, 0.25, 0, 0).sphR(MD, 0, 0.088, -0.142, 0.02, 0.015, 0.016);
+  for (const s of [-1, 1]) {
+    m.sphR(MDD, 0.047 * s, 0.144, -0.118, 0.038, 0.02, 0.014, 0, 0.3 * s, 0.2 * s);                    // a deep socket ...
+    m.sphR(HERO.eye, 0.047 * s, 0.144, -0.126, 0.032, 0.0075, 0.012, 0, 0.3 * s, 0.22 * s);             // ... and the slit in it
+    m.sphR(HERO.trim, 0.05 * s, 0.168, -0.124, 0.042, 0.008, 0.016, 0, 0.32 * s, 0.26 * s);            // gilded brows
+    m.sphR(MD, 0.07 * s, 0.108, -0.11, 0.024, 0.032, 0.014, 0, 0.62 * s, 0);                           // cheek plates
+    m.sphR(HERO.moust, 0.03 * s, 0.079, -0.126, 0.036, 0.012, 0.013, 0, 0.3 * s, -0.42 * s).sphR(HERO.moust, 0.062 * s, 0.06, -0.112, 0.013, 0.024, 0.011, 0, 0.6 * s, -0.25 * s);
+    for (let k = 0; k < 4; k++) m.sph(HERO.trim, 0.112 * s, 0.07 + k * 0.04, -0.07 + k * 0.006, 0.008, 0.008, 0.006);   // rivets down the mask's edge
+    m.box(MDD, 0.1 * s, 0.13, -0.09, 0.006, 0.16, 0.012, 0, 0.9 * s, 0);                               // the edge line
+  }
+  m.sphR(MDD, 0, 0.058, -0.125, 0.018, 0.005, 0.008).sphR(MD, 0, 0.03, -0.11, 0.034, 0.024, 0.02);      // mouth slit, chin
+  m.geo(G.cyl12, HERO.trim, 0, 0.205, 0, 0.143, 0.045, 0.15);
+  for (let k = 0; k < 12; k++) { const a = (k / 12) * PI * 2; m.box(HERO.steelL, Math.cos(a) * 0.145, 0.205, Math.sin(a) * 0.152, 0.014, 0.014, 0.012, 0, PI / 2 - a, 0); }
+  m.geo(G.tcyl12, HERO.steel, 0, 0.26, 0, 0.142, 0.07, 0.148, 0, 0, 0, 0, true);
+  m.geo(G.cone12, HERO.steel, 0, 0.35, 0, 0.1, 0.11, 0.105, 0, 0, 0, 0, true);
+  m.geo(G.cyl12, HERO.steelD, 0, 0.297, 0, 0.101, 0.008, 0.106);
+  m.box(HERO.trim, 0, 0.258, -0.131, 0.04, 0.04, 0.01, 0.56, 0, PI / 4).box(HERO.lace, 0, 0.258, -0.136, 0.016, 0.016, 0.006, 0.56, 0, PI / 4);
+  m.cyl(8, HERO.steel, 0, 0.43, 0, 0.012, 0.06).sph(HERO.trim, 0, 0.41, 0, 0.02, 0.02, 0.02, true);
+  m.geo(G.avent, HERO.mail, 0, 0.1075, 0.01, 0.195, 0.165, 0.205, 0, 0, 0, 0.16).geo(G.aventIn, HERO.mailD, 0, 0.1075, 0.01, 0.193, 0.165, 0.203);
+  for (let k = 0; k < 9; k++) { const a = PI * 1.5 + (k - 4) * 0.28 + PI; m.box(HERO.mailD, Math.cos(a) * 0.19, 0.04, Math.sin(a) * 0.2 + 0.01, 0.006, 0.12, 0.006, 0, PI / 2 - a, 0); }   // rows in the mail at the back
+}
+
+/* ---- the new warriors ---- */
+const SK = {
+  kaan: [0xc8946a, 0xa47250], arab: [0xbe8860, 0x9a6844], eng: [0xf0c8a8, 0xd4a488], vik: [0xeebc9c, 0xcc987c],
+  ass: [0xae7a56, 0x8a5c3e], pir: [0xd6a07a, 0xb07a58], cn: [0xe8c49e, 0xc89e7a], ago: [0x5e3c2a, 0x42281c],
+  egy: [0xb87a50, 0x925a38], ger: [0xf0c0a0, 0xd09a80], mime: [0xf4f0ec, 0xd6d0ca]
+};
+CHARS.push(
+  { // KAAN — the khan of the steppe: an ivory deel crossed to the right, gold brocade edges, a sable-brimmed hat with a gold finial,
+    // the Mongol braids looped behind the ears, a thin long moustache and a pointed beard; two sabres, the bow and quiver on his back
+    id: 'kaan', name: 'KAAN', sub: 'BOZKIRIN HANI - İKİ KILIÇ', armour: false, skirt: 0.48,
+    pal: { cloak: 0xe8dcc4, cloak2: 0xd8ccb2, cloakD: 0xc4b698, trim: 0xd8a83a, fur: 0x3a2a20, furD: 0x5a4430, pants: 0x2c3448, boot: 0x2a1e18, belt: 0x2a4a7a, glove: 0xc8946a, lace: 0x3a2418 },
+    robe(col, C, R) { robeCols(col, C, R, { a: 0xe8dcc4, b: 0xdacdb2, hem: 0x3a2a20, hemR: 1, band: 0xd8a83a, front: 0xd8a83a }); },
+    dress(R) {
+      const [sk, skD] = SK.kaan;
+      restyle(R, {
+        head: (m) => {
+          faceParts(m, { skin: sk, skinD: skD, hairC: 0x221e1c, hairK: 'mongol', beardC: 0x2e2a26, beardK: 'wispy', mouK: 'thin', browA: 0.28, eye: 0x1c120c });
+          m.geo(G.cyl12, 0x3a2a20, 0, 0.215, 0.0, 0.158, 0.07, 0.166);                                            // sable brim
+          for (let k = 0; k < 16; k++) { const a = (k / 16) * PI * 2; m.box(0x4e3a2c, Math.cos(a) * 0.16, 0.215, Math.sin(a) * 0.168, 0.03, 0.072, 0.012, 0, PI / 2 - a, 0); }   // fur tufts
+          m.geo(G.sphHi, 0xe8dcc4, 0, 0.27, 0.0, 0.13, 0.12, 0.136, 0, 0, 0, 0, true);                            // the ivory crown of the hat
+          for (let k = 0; k < 8; k++) { const a = (k / 8) * PI * 2; m.box(0xd8a83a, Math.cos(a) * 0.1, 0.31, Math.sin(a) * 0.104, 0.008, 0.1, 0.006, Math.sin(a) * 0.5, PI / 2 - a, -Math.cos(a) * 0.5); }   // gold seams
+          m.cyl(8, 0xd8a83a, 0, 0.39, 0, 0.026, 0.03).sph(0xc8242c, 0, 0.42, 0, 0.022, 0.03, 0.022, true).cyl(8, 0xd8a83a, 0, 0.45, 0, 0.008, 0.03);   // finial with a red stone
+          for (const s of [-1, 1]) m.box(0xc8242c, 0.07 * s, 0.19, 0.12, 0.016, 0.22, 0.008, 0.25, 0, 0.1 * s);   // two red ribbons behind
+        },
+        torso: (m) => {
+          clothTorso(m, HERO.cloak, HERO.cloakD);
+          const y0 = 0.4, y1 = 0.12;
+          strapT(m, 0xd8a83a, -0.04, y0, 0.12, y1, 0.034, 0.008); strapT(m, 0x2a4a7a, -0.03, y0, 0.13, y1, 0.012, 0.006, { off: 0.008 });   // the crossed collar edge, gold over blue
+          m.geo(G.torus, 0x3a2a20, 0, 0.405, 0, 0.11, 0.1, 0.125, PI / 2, 0, 0, 0.2);                                  // fur collar
+          for (const [x, y] of [[0.105, 0.16], [0.07, 0.24]]) m.sph(0xd8a83a, x + 0.03, y, tzx(x + 0.03, y) - 0.004, 0.012, 0.012, 0.01);   // knot buttons
+          for (const y of [0.2, 0.3]) for (const s of [-1, 1]) onT(m, 0xcab894, 0.085 * s, y, 0.06, 0.006, 0.004, { rz: 0.3 * s });   // brocade pattern
+        },
+        belt: (m) => {
+          waist(m, 0x2a4a7a, { under: HERO.cloak, knot: 0x2a4a7a, h: 0.06 });
+          for (let k = 0; k < 10; k++) { const a = (k / 10) * PI * 2; m.box(0xd8a83a, Math.cos(a) * 0.175, 0.075, Math.sin(a) * 0.141, 0.024, 0.026, 0.01, 0, PI / 2 - a, 0); }
+          m.box(0xd8a83a, -0.11, 0.0, 0.13, 0.016, 0.08, 0.01).cyl(8, 0x6a4a2a, -0.11, -0.06, 0.13, 0.025, 0.05);   // a flint pouch
+        },
+        sleeve: (m, s) => plainArm(m, HERO.cloak2, s),
+        fore: (m, s) => { plainFore(m, HERO.cloak2, sk, s, { cuff: 0x3a2a20 }); heldSword(m, { len: 0.6, w: 0.05, bend: 0.32, a: 2.15, trim: 0xd8a83a, grip: 0x2a1e18 }); },
+        thigh: (m) => plainThigh(m, HERO.pants),
+        shin: (m) => plainShin(m, 'slipper', { c: 0x2a1e18, trim: 0xd8a83a }),
+        plume: false
+      });
+    }
+  },
+  { // BEDEVİ — the desert warrior: a red-and-white checked keffiyeh under the black double agal, a white thobe to the ankles, a brown
+    // bisht with gold edges over the shoulders, a curved khanjar at the front of the belt, a scimitar in the hand, sandals
+    id: 'bedevi', name: 'BEDEVİ', sub: 'ÇÖLÜN SAVAŞÇISI - PALA VE HANÇER', armour: false, skirt: 0.6,
+    pal: { cloak: 0xf0ece2, cloak2: 0xe2ddd0, cloakD: 0xcac4b4, trim: 0xd4a548, fur: 0x5a3a22, pants: 0xe6e0d2, belt: 0x5a3a22, glove: 0xbe8860 },
+    robe(col, C, R) { robeCols(col, C, R, { a: 0xf0ece2, b: 0xe2ddd0, hem: 0xd8d2c4, front: 0xe8e2d6 }); },
+    dress(R) {
+      const [sk, skD] = SK.arab, BI = 0x5a3a22;
+      restyle(R, {
+        head: (m) => {
+          faceParts(m, { skin: sk, skinD: skD, hairC: 0x141010, beardC: 0x161212, beardK: 'short', mouK: 'full', browA: 0.22, browW: 0.01, eye: 0x24160c, noEars: true });
+          m.geo(G.sphHi, 0xf2eee6, 0, 0.17, 0.02, 0.15, 0.15, 0.156, 0, 0, 0, 0, true);                         // the keffiyeh over the head
+          for (let i = 0; i < 6; i++) for (let j = 0; j < 7; j++) { const a = PI * 0.15 + (j / 6) * PI * 0.7, y = 0.11 + i * 0.04; if ((i + j) % 2) continue; m.box(0xc0242a, Math.cos(a) * 0.152, y, Math.sin(a) * 0.158 + 0.02, 0.03, 0.03, 0.006, 0, PI / 2 - a, 0); }   // the red check at the back
+          for (const s of [-1, 1]) { m.box(0xf2eee6, 0.15 * s, 0.03, 0.03, 0.03, 0.26, 0.15, 0, 0, 0.06 * s); for (let i = 0; i < 4; i++) m.box(0xc0242a, 0.166 * s, 0.1 - i * 0.06, 0.03, 0.004, 0.026, 0.12); }   // its sides falling to the shoulders
+          m.box(0xf2eee6, 0, 0.0, 0.1, 0.26, 0.26, 0.05);                                                        // and the back
+          m.box(0xf2eee6, 0, 0.23, -0.13, 0.25, 0.03, 0.04);                                                     // the fold over the brow
+          m.geo(G.torus, 0x141012, 0, 0.255, 0.01, 0.145, 0.15, 0.06, PI / 2, 0, 0, 0.18).geo(G.torus, 0x141012, 0, 0.285, 0.015, 0.14, 0.145, 0.06, PI / 2, 0, 0, 0.18);   // the black double agal
+          m.box(0x141012, 0, 0.27, 0.15, 0.02, 0.08, 0.02).box(0x141012, 0.02, 0.16, 0.16, 0.01, 0.14, 0.01);   // its tassels at the back
+        },
+        torso: (m) => {
+          clothTorso(m, 0xf0ece2, 0xd2ccbe);
+          strapT(m, 0xd2ccbe, 0, 0.26, 0, 0.41, 0.014, 0.004);                                               // the thobe's front placket
+          for (let k = 0; k < 3; k++) m.sph(0xd4a548, 0, 0.38 - k * 0.04, tzF(0.38 - k * 0.04) - 0.004, 0.007, 0.007, 0.005);
+          // the bisht: an open brown cloak from the shoulders, gold-edged at the front
+          for (const s of [-1, 1]) { m.box(BI, 0.13 * s, 0.2, 0.0, 0.05, 0.42, 0.26, 0, 0, 0.06 * s); m.box(0xd4a548, 0.115 * s, 0.19, -0.134, 0.022, 0.32, 0.01, 0, 0.2 * s, 0.06 * s); }
+          m.box(BI, 0, 0.2, 0.13, 0.32, 0.44, 0.04).box(tint(BI, 0.8), 0, 0.2, 0.152, 0.01, 0.4, 0.006);
+          m.geo(G.torus, BI, 0, 0.41, 0, 0.12, 0.12, 0.13, PI / 2, 0, 0, 0.16);
+        },
+        belt: (m) => {
+          waist(m, 0x6a4628, { under: 0xf0ece2, h: 0.045, buckle: 0xd4a548 });
+          const S = [0.02, 0.06, -0.15]; for (let i = 0; i < 6; i++) { const t = i / 6, u = (i + 1) / 6, curve = (v) => [S[0] + 0.07 * v * v, S[1] - 0.18 * v, S[2] - 0.02 * v + 0.05 * v * v * v]; const A = curve(t), B = curve(u); m.beam(i === 5 ? 0xd4a548 : 0xb0802a, A, B, 0.04 - i * 0.004); }   // the khanjar's sheath, J-curved
+          m.box(0xd4a548, 0.02, 0.1, -0.152, 0.03, 0.06, 0.02).sph(0xc8c0a8, 0.02, 0.14, -0.152, 0.02, 0.02, 0.016);
+        },
+        sleeve: (m, s) => { plainArm(m, 0xe8e2d6, s); m.box(BI, 0.03 * s, -0.04, 0, 0.11, 0.2, 0.11); },
+        fore: (m, s) => { plainFore(m, 0xe8e2d6, sk, s, { wide: 0.062, wideIn: 0xb8b2a4 }); if (s > 0) heldSword(m, { len: 0.62, w: 0.06, bend: 0.5, a: 2.25, trim: 0xd4a548, grip: 0x2a1a10, gw: 0.06 }); },
+        thigh: (m) => plainThigh(m, 0xe6e0d2),
+        shin: (m) => plainShin(m, 'sandal', { c: 0x6a4628, leg: sk }),
+        back: null, hip: null, plume: false
+      });
+    }
+  },
+  { // İNGİLİZ ŞÖVALYE — fair hair to the jaw, a mail hauberk under a white surcoat with St George's red cross, a sword at the hip, a heater
+    // shield with three gold lions on the back, mail chausses and steel poleyns
+    id: 'ingiliz', name: 'İNGİLİZ ŞÖVALYE', sub: 'ASLAN YÜREKLİ - KILIÇ VE KALKAN', armour: true, skirt: 0.42,
+    pal: { cloak: 0xeeeae0, cloak2: 0x8a929c, cloakD: 0xd6d0c2, trim: 0xd4a548, steel: 0xb4bcc6, steel2: 0x969ea8, steelL: 0xd8dee4, steelD: 0x5c636c, mail: 0x7e8690, mailD: 0x4a5058, pants: 0x7e8690, boot: 0x4a3a2c, belt: 0x3a2418, glove: 0x5a4028, lace: 0x4a5058 },
+    robe(col, C, R) { robeCols(col, C, R, { a: 0xeeeae0, b: 0xe2ddd0, hem: 0xc8242c, hemR: 1, front: 0xc8242c, fw: 1 }); },
+    dress(R) {
+      const [sk, skD] = SK.eng, HC = 0xe0b850;
+      restyle(R, {
+        head: (m) => {
+          faceParts(m, { skin: sk, skinD: skD, hairC: HC, hairK: 'long', beardC: 0xc89a3a, beardK: 'short', brow: 0xb88a30, browA: 0.12, eye: 0x3a6aa8, blush: 0xe8a088, lip: 0xc07868 });
+          m.box(tint(HC, 0.85), 0, 0.25, -0.07, 0.2, 0.04, 0.1, -0.35, 0, 0);                                     // fringe swept to the side
+          m.geo(G.torus, 0x7e8690, 0, 0.0, 0.0, 0.1, 0.1, 0.12, PI / 2, 0, 0, 0.2);                               // the mail coif, down at the neck
+        },
+        torso: (m) => {
+          clothTorso(m, 0x7e8690, 0x4a5058, { noFolds: true });
+          for (let r = 0; r < 9; r++) { const y = 0.02 + r * 0.045; torsoRing(m, r & 1 ? 0x6e767e : 0x8a929a, y, 0.01, 1.01); }   // mail courses
+          m.geo(G.tcyl12, 0xeeeae0, 0, 0.165, 0, 0.165 * 1.035, 0.35, 0.125 * 1.04, PI, 0, 0);   // the sleeveless surcoat over the mail
+          for (const back of [false, true]) { strapT(m, 0xc8242c, 0, 0.0, 0, 0.33, 0.05, 0.005, { back, off: 0.006 }); strapT(m, 0xc8242c, -0.12, 0.23, 0.12, 0.23, 0.05, 0.005, { back, off: 0.006 }); }   // St George's cross
+          torsoRing(m, 0xd4a548, 0.335, 0.012, 1.06);
+        },
+        belt: (m) => {
+          waist(m, 0x3a2418, { under: 0xeeeae0, buckle: 0xd4a548 });
+          const S = [-0.2, 0.05, -0.05], E = [-0.26, -0.4, 0.22];
+          m.beam(0x2a1a12, S, E, 0.034).beam(0xd4a548, [E[0], E[1] + 0.02, E[2] - 0.01], E, 0.038);              // the scabbard, a gilded chape
+          m.box(0xd4a548, S[0], S[1] + 0.012, S[2] - 0.012, 0.022, 0.016, 0.11, 0.55, 0, 0);                       // the cross guard
+          m.beam(0x3a2418, [S[0], S[1] + 0.02, S[2] - 0.02], [S[0] + 0.004, S[1] + 0.1, S[2] - 0.11], 0.02).sph(0xd4a548, S[0] + 0.005, S[1] + 0.11, S[2] - 0.124, 0.022, 0.022, 0.022, true);
+        },
+        back: (m) => {   // the heater shield, white with three gold lions (simple passant shapes), slung on the back
+          m.box(0x3a2418, 0, 0.03, 0.0, 0.37, 0.36, 0.03); m.cone(4, 0x3a2418, 0, -0.2, 0.0, 0.26, 0.12, PI, PI / 4, 0);   // the wooden heater shape
+          m.box(0xc8242c, 0, 0.03, 0.018, 0.35, 0.34, 0.012); m.cone(4, 0xc8242c, 0, -0.19, 0.018, 0.245, 0.11, PI, PI / 4, 0);
+          for (let k = 0; k < 3; k++) { const y = 0.14 - k * 0.1, w = 0.15 - k * 0.025; m.box(0xe0b040, 0, y, 0.028, w, 0.03, 0.008).box(0xe0b040, -w / 2 + 0.012, y + 0.028, 0.028, 0.026, 0.04, 0.008).box(0xe0b040, w / 2 - 0.006, y - 0.024, 0.028, 0.018, 0.03, 0.008).box(0xe0b040, -w / 2 - 0.01, y + 0.01, 0.028, 0.03, 0.01, 0.008); }   // three gold lions passant
+          m.box(0xd4a548, 0, 0.205, 0.026, 0.36, 0.016, 0.01);
+        },
+        hip: null, plume: false
+      });
+      R.bow.position.set(0.0, 0.22, 0.175); R.bow.rotation.set(0, 0, 0.12); R.bowHome = { p: [0, 0.22, 0.175], r: [0, 0, 0.12] };
+    }
+  },
+  { // VİKİNG — braided fair beard, a rounded helmet with a spectacle guard, a fur cloak, a wool tunic, leg wraps, a bearded axe in the
+    // hand, a round painted shield on the back and a drinking horn at the hip
+    id: 'viking', name: 'VİKİNG', sub: 'KUZEYİN AKINCISI - BALTA VE KALKAN', armour: false, skirt: 0.26,
+    pal: { cloak: 0x4a6a52, cloak2: 0x3e5a46, cloakD: 0x2e4436, trim: 0xb8924a, fur: 0x6a5240, pants: 0x6a5a48, belt: 0x3a2418, glove: 0xeebc9c },
+    robe(col, C, R) { robeCols(col, C, R, { a: 0x4a6a52, b: 0x42604a, hem: 0xb8924a, hemR: 1 }); },
+    dress(R) {
+      const [sk, skD] = SK.vik, HC = 0xd8b060;
+      restyle(R, {
+        head: (m) => {
+          faceParts(m, { skin: sk, skinD: skD, hairC: HC, hairK: 'long', beardC: 0xd0a050, beardK: 'braids', moust: 0xc89848, mouK: 'droop', brow: 0xb8903c, browA: 0.24, eye: 0x4a7ab0, blush: 0xe0907a, bead: 0x9aa2ac });
+          m.geo(G.hemi, 0x8a929c, 0, 0.19, 0.01, 0.15, 0.16, 0.155);                                               // the rounded helmet bowl
+          m.geo(G.cyl12, 0x6a7078, 0, 0.2, 0.01, 0.153, 0.024, 0.158);
+          m.box(0x6a7078, 0, 0.29, 0.01, 0.018, 0.14, 0.3, 0.0, 0, 0).box(0x6a7078, 0, 0.29, 0.01, 0.3, 0.14, 0.018);   // the cross bands
+          for (const s of [-1, 1]) { m.geo(G.torus, 0x6a7078, 0.046 * s, 0.142, -0.13, 0.032, 0.026, 0.02, 0, 0, 0, 0.12); }   // spectacle guard
+          m.box(0x6a7078, 0, 0.12, -0.146, 0.018, 0.08, 0.012);                                                    // nasal
+        },
+        torso: (m) => {
+          clothTorso(m, 0x4a6a52, 0x2e4436);
+          torsoRing(m, 0xb8924a, 0.05, 0.02); m.box(0xb8924a, 0, 0.36, tzF(0.36) - 0.002, 0.1, 0.012, 0.006);
+          for (let k = 0; k < 4; k++) m.box(0xb8924a, -0.035 + k * 0.023, 0.33, tzF(0.33) - 0.003, 0.012, 0.012, 0.006, 0, 0, PI / 4);   // woven trim
+          // the fur cloak over the shoulders, pinned at the right with a round brooch
+          m.geo(G.torus, 0x6a5240, 0, 0.4, 0.0, 0.15, 0.14, 0.15, PI / 2, 0, 0, 0.3); m.box(0x6a5240, 0, 0.2, 0.135, 0.34, 0.44, 0.04);
+          for (let k = 0; k < 7; k++) m.box(0x8a6e56, -0.15 + k * 0.05, 0.0, 0.15, 0.04, 0.06, 0.02, 0, 0, (k & 1 ? 1 : -1) * 0.2);
+          m.cylZ(12, 0xb8924a, 0.11, 0.36, tzx(0.11, 0.36) - 0.01, 0.03, 0.012).sph(0xc8242c, 0.11, 0.36, tzx(0.11, 0.36) - 0.018, 0.01, 0.01, 0.006);
+        },
+        belt: (m) => { waist(m, 0x3a2418, { under: 0x4a6a52, buckle: 0x9aa2ac }); m.box(0x5a3a22, -0.12, 0.01, -0.12, 0.06, 0.08, 0.03); m.beam(0x2a1a12, [0.16, 0.06, -0.06], [0.2, -0.16, 0.0], 0.03).box(0x9aa2ac, 0.2, -0.17, 0.0, 0.03, 0.02, 0.03); },   // pouch, seax
+        sleeve: (m, s) => plainArm(m, 0x42604a, s),
+        fore: (m, s) => {
+          plainFore(m, 0x42604a, sk, s, { wrist: 0x9aa2ac });
+          if (s > 0) {   // the bearded axe: an ash haft, the head trailing down and back
+            const F = [-0.214, -0.016]; segYZ(m, 0x7a5a3a, 0, [F[0] + 0.03, F[1] - 0.12], [F[0] - 0.3, F[1] + 0.36], 0.026, 0.026);
+            const H = [F[0] - 0.27, F[1] + 0.33]; m.box(0x8a929c, 0, H[0] - 0.04, H[1] - 0.02, 0.014, 0.16, 0.1, 0.9, 0, 0).box(0xc8d0d8, 0, H[0] - 0.1, H[1] - 0.06, 0.016, 0.03, 0.12, 0.9, 0, 0);
+            m.box(0x5a6068, 0, H[0] + 0.01, H[1] + 0.01, 0.03, 0.05, 0.04, 0.9, 0, 0);
+          }
+        },
+        thigh: (m) => plainThigh(m, 0x6a5a48),
+        shin: (m) => plainShin(m, 'wrap', { c: 0x4a3626, leg: 0x6a5a48, wrap: 0xa89878 }),
+        back: (m) => {   // the round shield: planks painted in two colours, an iron boss, a rawhide rim
+          m.cylZ(24, 0x7a5a3a, 0, 0, 0, 0.27, 0.03);
+          for (let k = 0; k < 8; k++) { const a = (k / 8) * PI * 2 + PI / 8; m.box(k & 1 ? 0xc8242c : 0xe8dcc0, Math.cos(a) * 0.12, Math.sin(a) * 0.12, 0.018, 0.09, 0.24, 0.006, 0, 0, a - PI / 2); }   // painted sectors
+          m.sph(0x7a8088, 0, 0, 0.028, 0.06, 0.06, 0.04, true).geo(G.torus, 0x4a3a2a, 0, 0, 0.0, 0.27, 0.27, 0.08, 0, 0, 0, 0.1);   // iron boss, rawhide rim
+          for (let k = 0; k < 8; k++) { const a = (k / 8) * PI * 2; m.sph(0x9aa2ac, Math.cos(a) * 0.235, Math.sin(a) * 0.235, 0.02, 0.01, 0.01, 0.008); }
+        },
+        hip: (m) => { m.box(0x3a2418, 0, -0.02, 0, 0.02, 0.07, 0.012); for (let i = 0; i < 5; i++) m.cyl(8, i === 4 ? 0x2a1a12 : i & 1 ? 0xd8c8a0 : 0xe8dcc0, 0, -0.08 - i * 0.05, -0.01 * i * i * 0.6, 0.04 - i * 0.006, 0.05, -0.15 * i, 0, 0); },   // the drinking horn
+        plume: false
+      });
+      R.bow.position.set(0.0, 0.2, 0.18); R.bow.rotation.set(0, 0, 0); R.bowHome = { p: [0, 0.2, 0.18], r: [0, 0, 0] };
+    }
+  },
+  { // HAŞHAŞİ — Alamut's shadow: a deep hood, the face veiled to the eyes, an off-white robe over dark under-robes, a red sash, leather
+    // bracers with a blade along the left wrist, throwing knives on a cross strap, a curved dagger held low in the right hand
+    id: 'hashashi', name: 'HAŞHAŞİ', sub: 'ALAMUT\'UN GÖLGESİ - HANÇER', armour: false, skirt: 0.46,
+    pal: { cloak: 0xe6e0d2, cloak2: 0xd6cfc0, cloakD: 0xb8b0a0, trim: 0xa8242a, pants: 0x3a3430, belt: 0xa8242a, glove: 0x4a3020 },
+    robe(col, C, R) { robeCols(col, C, R, { a: 0xe6e0d2, b: 0xd8d1c2, hem: 0x3a3430, hemR: 1, front: 0x3a3430, fw: 1 }); },
+    dress(R) {
+      const [sk, skD] = SK.ass;
+      restyle(R, {
+        head: (m) => {
+          faceParts(m, { skin: 0x7a5440, skinD: 0x5a3c2c, hairC: 0x141010, browA: 0.32, browW: 0.011, eye: 0x2a1a0c, white: 0xd8d0c0, noEars: true, noNose: true });   // the upper face, in the hood's shadow
+          m.sphR(0x2a2624, 0, 0.065, -0.07, 0.128, 0.08, 0.078, 0.1, 0, 0);                                        // the veil over nose and mouth
+          for (let k = 0; k < 3; k++) m.box(0x1c1a18, 0, 0.09 - k * 0.026, -0.148 + k * 0.004, 0.15 - k * 0.02, 0.005, 0.008, 0.2, 0, 0);   // its folds
+          m.geo(G.sphHi, 0xe6e0d2, 0, 0.18, 0.05, 0.158, 0.18, 0.17, 0, 0, 0, 0, true);                            // the hood, set back off the face
+          m.cone(12, 0xe6e0d2, 0, 0.3, 0.1, 0.09, 0.16, -0.9, 0, 0);                                               // its point, falling back
+          m.geo(G.torus, 0xd8d2c4, 0, 0.165, -0.11, 0.128, 0.16, 0.08, 0, 0, 0, 0.12);                             // the hood's rolled rim round the opening
+          m.geo(G.ring, 0xa8242a, 0, 0.165, -0.132, 0.13, 0.162, 0.06);                                            // a thin red trim on it
+          m.sphR(0xe6e0d2, 0, 0.3, -0.07, 0.11, 0.05, 0.07, -0.4, 0, 0);                                           // the peak over the brow
+          m.box(0xe6e0d2, 0, 0.0, 0.11, 0.26, 0.2, 0.08);                                                          // the hood's fall on the back
+        },
+        torso: (m) => {
+          clothTorso(m, 0xe6e0d2, 0xb8b0a0);
+          for (const s of [-1, 1]) strapT(m, 0x3a3430, 0.0, 0.41, 0.09 * s, 0.08, 0.04, 0.004);              // the dark under-robe showing at the crossing
+          strapT(m, 0x5a3a22, 0.14, 0.02, -0.12, 0.41, 0.04, 0.008);                                             // a strap across
+          for (let k = 0; k < 5; k++) { const t = k / 4, x = 0.1 - 0.19 * t, y = 0.08 + 0.27 * t; onT(m, 0xc8d0d8, x, y + 0.025, 0.012, 0.05, 0.006, { off: 0.01, rz: 0.58 }); onT(m, 0x2a1a12, x, y - 0.012, 0.016, 0.03, 0.008, { off: 0.01, rz: 0.58 }); }   // throwing knives
+        },
+        belt: (m) => { waist(m, 0xa8242a, { under: 0xe6e0d2, knot: 0xa8242a, h: 0.07 }); m.box(0x5a3a22, 0.13, 0.0, -0.1, 0.05, 0.07, 0.03); },
+        sleeve: (m, s) => plainArm(m, 0xd6cfc0, s),
+        fore: (m, s) => {
+          plainFore(m, 0xd6cfc0, 0x3a2a1e, s, { cuff: 0x3a2a1e });
+          m.cyl(8, 0x4a3020, 0, -0.1, 0, 0.05, 0.11); for (let k = 0; k < 3; k++) m.cyl(8, 0x2a1a12, 0, -0.06 - k * 0.04, 0, 0.052, 0.008);   // leather bracer
+          if (s < 0) m.box(0xc8d0d8, 0.0, -0.17, -0.05, 0.008, 0.16, 0.016).box(0x8a929c, 0.0, -0.09, -0.05, 0.02, 0.03, 0.02);   // the wrist blade
+          if (s > 0) heldSword(m, { len: 0.26, w: 0.04, bend: 0.6, a: 2.5, trim: 0x8a929c, grip: 0x2a1a12, gw: 0.04, n: 4 });
+        },
+        thigh: (m) => plainThigh(m, 0x3a3430),
+        shin: (m) => plainShin(m, 'boot', { c: 0x3a2a1e }),
+        back: (m) => { m.beam(0x2a1a12, [-0.08, 0.2, 0], [0.12, -0.22, 0], 0.03); m.box(0x8a929c, -0.09, 0.22, 0, 0.06, 0.012, 0.02, 0, 0, 0.45).beam(0x3a2418, [-0.1, 0.23, 0], [-0.13, 0.3, 0], 0.02); },   // a short sword across the back
+        hip: null, plume: false
+      });
+      R.bow.position.set(0.0, 0.2, 0.17); R.bow.rotation.set(0, 0, 0); R.bowHome = { p: [0, 0.2, 0.17], r: [0, 0, 0] };
+    }
+  },
+  { // KORSAN — the sea wolf: a black tricorn with a white skull and gold lace over a red bandana, an eyepatch, a black curled beard, a long
+    // red coat with gold buttons and wide cuffs over a white shirt, a baldric, a cutlass in the hand, a flintlock in the sash, a gold earring
+    id: 'korsan', name: 'KORSAN', sub: 'DENİZ KURDU - PALA VE TABANCA', armour: false, skirt: 0.44,
+    pal: { cloak: 0xa8242a, cloak2: 0x921e24, cloakD: 0x6e161a, trim: 0xe0b040, pants: 0x2a2a34, belt: 0x2a1a12, glove: 0xd6a07a },
+    robe(col, C, R) { robeCols(col, C, R, { a: 0xa8242a, b: 0x981f25, hem: 0xe0b040, hemR: 1, front: 0x1c1c24, fw: 2 }); },
+    dress(R) {
+      const [sk, skD] = SK.pir;
+      restyle(R, {
+        head: (m) => {
+          faceParts(m, { skin: sk, skinD: skD, hairC: 0x161214, hairK: 'long', beardC: 0x161214, beardK: 'full', moust: 0x161214, mouK: 'curl', browA: 0.3, browW: 0.011, ear: 0xe0b040, eye: 0x2a1a10 });
+          m.sphR(0x101012, -0.046, 0.143, -0.126, 0.03, 0.026, 0.012, 0, -0.3, 0); m.box(0x101012, 0, 0.17, -0.02, 0.27, 0.008, 0.28, 0, 0, -0.42);   // the eyepatch and its cord
+          m.geo(G.sphHi, 0xb0242a, 0, 0.2, 0.01, 0.14, 0.1, 0.148, 0, 0, 0, 0, true); m.box(0xb0242a, 0.04, 0.16, 0.15, 0.03, 0.12, 0.02, 0.4, 0, 0.2);   // the bandana and its tails
+          m.geo(G.tcyl12, 0x161618, 0, 0.3, 0.01, 0.15, 0.11, 0.156);                                              // the tricorn's crown
+          m.geo(G.cyl12, 0x1e1e22, 0, 0.255, 0.01, 0.25, 0.012, 0.25);                                             // the brim's floor
+          for (let k = 0; k < 3; k++) { const a = PI / 2 + (k / 3) * PI * 2, c = Math.cos(a), sn = Math.sin(a);   // three brims turned up, a corner to the front
+            m.box(0x161618, c * 0.125, 0.3, sn * 0.125 + 0.01, 0.43, 0.09, 0.024, 0, PI / 2 - a, 0);
+            m.box(0xe0b040, c * 0.137, 0.345, sn * 0.137 + 0.01, 0.43, 0.012, 0.012, 0, PI / 2 - a, 0); }       // gold lace on the edges
+          const sz = -0.21;                                                                                        // the front corner
+          m.sph(0xf0ece2, 0, 0.31, sz, 0.026, 0.024, 0.01); for (const s of [-1, 1]) { m.sph(0x101012, 0.01 * s, 0.312, sz - 0.009, 0.007, 0.007, 0.004); m.box(0xf0ece2, 0.03 * s, 0.28, sz - 0.002, 0.05, 0.008, 0.006, 0, 0, 0.6 * s); }   // skull and bones
+        },
+        torso: (m) => {
+          clothTorso(m, 0xa8242a, 0x6e161a);
+          strapT(m, 0xf2eee4, 0, 0.1, 0, 0.41, 0.11, 0.006); for (let k = 0; k < 4; k++) onT(m, 0xf6f2ea, 0, 0.37 - k * 0.022, 0.07 - k * 0.01, 0.024, 0.012, { off: 0.006 + k * 0.004 });   // shirt and jabot
+          for (let k = 0; k < 5; k++) for (const s of [-1, 1]) { const y = 0.34 - k * 0.06; m.sph(0xe0b040, 0.075 * s, y, tzx(0.075, y) - 0.004, 0.011, 0.011, 0.008); }   // gold buttons
+          for (const s of [-1, 1]) strapT(m, 0x6e161a, 0.07 * s, 0.4, 0.11 * s, 0.26, 0.05, 0.008);                // lapels
+          strapT(m, 0x3a2418, 0.13, 0.4, -0.13, 0.02, 0.045, 0.01, { off: 0.008 }); onT(m, 0xe0b040, 0.02, 0.23, 0.03, 0.03, 0.006, { off: 0.02 });   // the baldric
+        },
+        belt: (m) => {
+          waist(m, 0x2a1a12, { under: 0x1c1c24, h: 0.05, buckle: 0xe0b040 }); m.geo(G.cyl12, 0x2a3a6a, 0, 0.03, 0, 0.176, 0.06, 0.142);   // a blue sash under the belt
+          m.box(0x4a3020, -0.07, 0.07, -0.16, 0.03, 0.03, 0.15, 0.7, 0.3, 0).box(0x8a929c, -0.08, 0.13, -0.19, 0.02, 0.02, 0.12, 0.7, 0.3, 0).sph(0xe0b040, -0.06, 0.04, -0.11, 0.02, 0.02, 0.02);   // the flintlock tucked in
+        },
+        sleeve: (m, s) => plainArm(m, 0x921e24, s),
+        fore: (m, s) => { plainFore(m, 0x921e24, sk, s, { wide: 0.066, wideIn: 0xe0b040, wrist: 0xf2eee4 }); if (s > 0) heldSword(m, { len: 0.5, w: 0.06, bend: 0.35, a: 2.2, trim: 0xe0b040, grip: 0x2a1a12, gw: 0.07 }); },
+        thigh: (m) => plainThigh(m, 0x2a2a34),
+        shin: (m) => plainShin(m, 'boot', { c: 0x241a14, trim: 0x5a3a22 }),
+        hip: (m) => { m.box(0x3a2418, 0, -0.02, 0, 0.02, 0.06, 0.012); m.cyl(8, 0x3a5a2a, 0, -0.16, 0, 0.05, 0.16).sph(0x3a5a2a, 0, -0.08, 0, 0.05, 0.03, 0.05).cyl(8, 0x3a5a2a, 0, -0.04, 0, 0.018, 0.06).cyl(8, 0x8a6a4a, 0, -0.005, 0, 0.02, 0.02); },   // a rum bottle
+        back: null, plume: false
+      });
+    }
+  },
+  { // ÇİN KILIÇ USTASI — a black hanfu with red-and-gold edges crossed right over left, wide sleeves, a red sash with a jade pendant,
+    // the hair in a topknot under a small gold crown and pin, a long thin moustache, a straight jian in the hand, cloth shoes
+    id: 'cin', name: 'ÇİN KILIÇ USTASI', sub: 'HANFU - JİAN KILICI', armour: false, skirt: 0.56,
+    pal: { cloak: 0x1e1c24, cloak2: 0x18161e, cloakD: 0x121016, trim: 0xd4a548, pants: 0x1e1c24, belt: 0xb0242a, glove: 0xe8c49e },
+    robe(col, C, R) { robeCols(col, C, R, { a: 0x1e1c24, b: 0x24222a, hem: 0xb0242a, hemR: 1, band: 0xd4a548, front: 0xb0242a, fw: 0 }); },
+    dress(R) {
+      const [sk, skD] = SK.cn;
+      restyle(R, {
+        head: (m) => {
+          faceParts(m, { skin: sk, skinD: skD, hairC: 0x141214, hairK: 'topknot', moust: 0x141214, mouK: 'thin', beardC: 0x141214, beardK: 'goatee', browA: 0.26, eye: 0x2a1a10, pin: 0xd4a548 });
+          m.cyl(12, 0xd4a548, 0, 0.29, 0.03, 0.06, 0.05).box(0xd4a548, 0, 0.33, 0.03, 0.03, 0.04, 0.08);         // the small gold crown over the knot
+          m.box(0xb0242a, 0, 0.28, 0.1, 0.02, 0.16, 0.01, 0.3, 0, 0);                                             // a red ribbon behind
+        },
+        torso: (m) => {
+          clothTorso(m, 0x1e1c24, 0x121016);
+          strapT(m, 0xe8e2d4, 0.07, 0.41, -0.04, 0.3, 0.05, 0.004);                                                 // the white inner collar
+          strapT(m, 0xb0242a, 0.05, 0.41, -0.12, 0.11, 0.045, 0.008, { off: 0.004 }); strapT(m, 0xd4a548, 0.065, 0.41, -0.105, 0.11, 0.01, 0.006, { off: 0.012 });   // the collar edge crossing right over left
+          for (const y of [0.16, 0.26]) for (const s of [-1, 1]) onT(m, 0x2e2a36, 0.1 * s, y, 0.045, 0.035, 0.004, { rz: PI / 4 });   // cloud-scroll pattern
+        },
+        belt: (m) => {
+          waist(m, 0xb0242a, { under: 0x1e1c24, h: 0.07 }); m.box(0xd4a548, 0, 0.11, -0.14, 0.3, 0.008, 0.008);
+          m.box(0xb0242a, -0.06, -0.02, -0.142, 0.012, 0.12, 0.006).sphR(0x5aa87a, -0.06, -0.1, -0.14, 0.024, 0.032, 0.01).box(0xb0242a, -0.06, -0.15, -0.14, 0.01, 0.06, 0.004);   // the jade pendant on its cord
+        },
+        sleeve: (m, s) => plainArm(m, 0x18161e, s),
+        fore: (m, s) => {
+          plainFore(m, 0x18161e, sk, s, { wide: 0.085, wideIn: 0xb0242a });
+          if (s > 0) heldSword(m, { len: 0.6, w: 0.034, bend: 0, a: 2.3, trim: 0xd4a548, grip: 0xb0242a, gw: 0.06, steel: 0xdce2ea });   // the straight double-edged jian
+          if (s > 0) m.box(0xb0242a, 0, -0.17, 0.07, 0.01, 0.12, 0.012, 0.4, 0, 0);                                // its tassel
+        },
+        thigh: (m) => plainThigh(m, 0x1e1c24),
+        shin: (m) => plainShin(m, 'shoe', { c: 0x141216, sole: 0xe8e2d4, leg: 0xe8e2d4 }),
+        back: (m) => { m.beam(0x2a1a12, [-0.18, 0.22, 0], [0.2, -0.24, 0], 0.03).beam(0xd4a548, [0.17, -0.2, 0], [0.2, -0.24, 0], 0.034); },   // the jian's scabbard across the back
+        hip: null, plume: false
+      });
+      R.bow.position.set(0.0, 0.2, 0.17); R.bow.rotation.set(0, 0, 0); R.bowHome = { p: [0, 0.2, 0.17], r: [0, 0, 0] };
+    }
+  },
+  { // AGOJİE — a warrior of the Dahomey Amazons: a blue-and-white striped sleeveless tunic, knee breeches, a cartridge belt of cowries,
+    // a white headband with a small crest, a short machete in the hand, a long musket slung on the back, armlets, bare feet
+    id: 'agojie', name: 'AGOJİE', sub: 'DAHOMEY AMAZONU - PALA VE TÜFEK', armour: false, skirt: 0.24,
+    pal: { cloak: 0x2a4a8a, cloak2: 0x2a4a8a, cloakD: 0x1e3666, trim: 0xd4a548, pants: 0x2a4a8a, belt: 0x5a3a22, glove: 0x5e3c2a },
+    robe(col, C, R) { robeCols(col, C, R, { a: 0x2a4a8a, b: 0x2a4a8a, stripe: { n: 2, w: 1, c: 0xe8e2d4 }, hem: 0x8a2a22, hemR: 1 }); },
+    dress(R) {
+      const [sk, skD] = SK.ago;
+      restyle(R, {
+        head: (m) => {
+          faceParts(m, { skin: sk, skinD: skD, hairC: 0x100c0a, hairK: 'short', browA: 0.2, eye: 0x1a0e08, lip: 0x5a2e26, lid: 0x140c08, ear: 0xd4a548, white: 0xece4d8 });
+          m.geo(G.cyl12, 0xece4d8, 0, 0.2, 0.01, 0.142, 0.05, 0.15);                                               // the white headband
+          for (let k = 0; k < 7; k++) { const a = PI * 1.5 + (k - 3) * 0.3; m.sph(0xf2ead8, Math.cos(a) * 0.15, 0.2, Math.sin(a) * 0.158, 0.012, 0.016, 0.008); }   // cowries on it
+          m.box(0x8a2a22, 0, 0.3, 0.02, 0.03, 0.1, 0.12).box(0x8a2a22, 0, 0.34, 0.05, 0.026, 0.06, 0.08);           // a small red crest
+        },
+        torso: (m) => {
+          clothTorso(m, 0x2a4a8a, 0x1e3666, { noFolds: true });
+          for (let r = 0; r < 10; r++) if (r & 1) torsoRing(m, 0xe8e2d4, 0.02 + r * 0.04, 0.02, 1.012);            // the stripes
+          onT(m, sk, 0, 0.395, 0.1, 0.04, 0.006, { off: 0.004 });                                                  // the neck opening
+          // the cartridge belt across the chest, a row of cowries
+          strapT(m, 0x5a3a22, -0.14, 0.02, 0.13, 0.41, 0.045, 0.01, { off: 0.006 });
+          for (let k = 0; k < 7; k++) { const t = (k + 0.5) / 7, x = -0.14 + 0.27 * t, y = 0.02 + 0.39 * t; onT(m, 0xf2ead8, x, y, 0.018, 0.024, 0.012, { off: 0.016 }); }
+          for (let k = 0; k < 6; k++) m.box(0x3a2418, -0.11 + k * 0.045, 0.02, -0.14, 0.03, 0.045, 0.03);           // cartridge pouches
+        },
+        belt: (m) => { waist(m, 0x5a3a22, { under: 0x2a4a8a, h: 0.06 }); for (let k = 0; k < 12; k++) { const a = (k / 12) * PI * 2; m.sph(0xf2ead8, Math.cos(a) * 0.176, 0.075, Math.sin(a) * 0.142, 0.012, 0.016, 0.008); } },
+        sleeve: (m, s) => { plainArm(m, sk, s); m.cyl(8, 0xd4a548, 0, -0.06, 0, 0.052, 0.024); m.cyl(8, 0x2a4a8a, 0, 0.02, 0, 0.06, 0.05); },
+        fore: (m, s) => {
+          plainFore(m, sk, sk, s, { wrist: 0xd4a548 });
+          if (s > 0) heldSword(m, { len: 0.42, w: 0.07, bend: 0.12, a: 2.25, trim: 0x8a6a4a, grip: 0x2a1a12, gw: 0.03, steel: 0xc8ccd2 });   // the machete
+        },
+        thigh: (m) => { plainThigh(m, 0x2a4a8a); },
+        shin: (m) => { plainShin(m, 'sandal', { c: 0x5a3a22, leg: sk }); m.cyl(8, 0xd4a548, 0, -0.27, 0, 0.05, 0.016); },
+        back: (m) => {   // the musket: a long dark stock, an iron barrel, brass bands
+          m.beam(0x5a3a22, [-0.2, -0.28, 0], [0.04, 0.1, 0], 0.05).beam(0x5a3a22, [0.04, 0.1, 0], [0.24, 0.42, 0], 0.03).beam(0x4a4e56, [0.0, 0.06, -0.012], [0.28, 0.5, -0.012], 0.022);
+          for (const t of [0.3, 0.6]) m.box(0xd4a548, 0.0 + 0.28 * t, 0.06 + 0.44 * t, -0.012, 0.04, 0.012, 0.04, 0, 0, -0.56);
+          m.beam(0x8a6a4a, [-0.16, -0.2, 0.02], [0.2, 0.38, 0.02], 0.012);                                         // the sling
+        },
+        hip: (m) => { m.box(0x3a2418, 0, -0.02, 0, 0.02, 0.06, 0.012); m.sph(0xc8a060, 0, -0.12, 0, 0.06, 0.08, 0.06).cyl(8, 0x8a6a4a, 0, -0.04, 0, 0.02, 0.04); },   // the powder gourd
+        plume: false
+      });
+      R.bow.position.set(0.0, 0.2, 0.16); R.bow.rotation.set(0, 0, 0.6); R.bowHome = { p: [0, 0.2, 0.16], r: [0, 0, 0.6] };
+    }
+  },
+  { // FİRAVUN — the nemes headcloth in gold and lapis stripes with the cobra at the brow, the plaited false beard, kohl, the broad usekh
+    // collar of gold, lapis and carnelian, a bare chest, gold armlets, the white shendyt kilt with a pleated gold apron, a khopesh, sandals
+    id: 'firavun', name: 'FİRAVUN', sub: 'NİL\'İN HÜKÜMDARI - KHOPEŞ', armour: false, skirt: 0.22,
+    pal: { cloak: 0xf2eee4, cloak2: 0xb87a50, cloakD: 0xd8d2c4, trim: 0xe0b040, pants: 0xb87a50, belt: 0xe0b040, glove: 0xb87a50 },
+    robe(col, C, R) { robeCols(col, C, R, { a: 0xf2eee4, b: 0xe6e0d2, front: 0xe0b040, fw: 2, hem: 0xe6e0d2 }); },
+    dress(R) {
+      const [sk, skD] = SK.egy, GO = 0xe0b040, LA = 0x1e3a8a;
+      restyle(R, {
+        head: (m) => {
+          faceParts(m, { skin: sk, skinD: skD, hairC: 0x141010, beardC: 0x1e3a8a, beardK: 'false', bead: GO, browA: 0.12, browW: 0.01, eye: 0x1a0e08, kohl: 0x0e0a0a, lid: 0x0e0a0a, noEars: true });
+          m.geo(G.sphHi, GO, 0, 0.18, 0.02, 0.15, 0.16, 0.158, 0, 0, 0, 0, true);                                // the nemes over the head
+          for (let k = 0; k < 7; k++) { const y = 0.1 + k * 0.035; m.geo(G.cyl12, LA, 0, y, 0.035, 0.155 * Math.sqrt(Math.max(0.1, 1 - ((y - 0.18) / 0.17) ** 2)) + 0.002, 0.012, 0.155 * Math.sqrt(Math.max(0.1, 1 - ((y - 0.18) / 0.17) ** 2)) + 0.002); }   // lapis stripes round it
+          m.box(GO, 0, 0.22, -0.142, 0.27, 0.04, 0.02);                                                            // the gold brow band
+          for (const s of [-1, 1]) {                                                                                // the lappets falling to the chest
+            m.box(GO, 0.15 * s, 0.07, -0.02, 0.04, 0.24, 0.13, 0, 0, 0.12 * s); m.box(GO, 0.16 * s, -0.08, -0.06, 0.05, 0.16, 0.08);
+            for (let k = 0; k < 6; k++) m.box(LA, 0.166 * s, 0.15 - k * 0.04, -0.04, 0.006, 0.016, 0.1);
+          }
+          m.box(GO, 0, 0.12, 0.12, 0.26, 0.2, 0.06).cyl(8, GO, 0, -0.01, 0.13, 0.03, 0.08);                          // the back, gathered in a queue
+          m.cyl(8, GO, 0, 0.25, -0.15, 0.016, 0.05).sph(GO, 0, 0.29, -0.158, 0.022, 0.03, 0.018).sph(0xc8242c, 0, 0.29, -0.174, 0.008, 0.008, 0.004);   // the uraeus cobra
+        },
+        torso: (m) => {
+          clothTorso(m, sk, skD, { noFolds: true, pecs: true });
+          strapT(m, skD, 0, 0.06, 0, 0.22, 0.008, 0.003, { off: -0.002 });                                               // the belly line
+          // the usekh collar: concentric rows of gold, lapis, carnelian and turquoise beads
+          const CR = [GO, LA, 0xc8442a, 0x3aa8a0, GO];
+          for (let r = 0; r < 5; r++) { const rr = 0.11 + r * 0.022; m.geo(G.cyl12, CR[r], 0, 0.405 - r * 0.012, 0, rr * 1.18, 0.018, rr); }
+          for (let k = 0; k < 14; k++) { const a = (k / 14) * PI * 2; m.sph(GO, Math.cos(a) * 0.22, 0.34, Math.sin(a) * 0.19, 0.01, 0.018, 0.01); }
+        },
+        belt: (m) => {
+          waist(m, GO, { under: 0xf2eee4, h: 0.05 });
+          for (let k = 0; k < 6; k++) m.box(k & 1 ? LA : 0xc8442a, -0.1 + k * 0.04, 0.075, -0.142, 0.03, 0.03, 0.006);   // inlay on the belt
+          m.box(GO, 0, -0.08, -0.15, 0.1, 0.24, 0.012); for (let k = 0; k < 5; k++) m.box(tint(GO, 0.78), -0.04 + k * 0.02, -0.08, -0.158, 0.004, 0.22, 0.004);   // the pleated apron
+          m.box(0xe8e2d4, 0, -0.2, -0.16, 0.08, 0.02, 0.012);
+        },
+        sleeve: (m, s) => { plainArm(m, sk, s); m.cyl(8, GO, 0, -0.06, 0, 0.052, 0.03); m.cyl(8, LA, 0, -0.06, 0, 0.053, 0.01); },
+        fore: (m, s) => {
+          plainFore(m, sk, sk, s, { wrist: GO });
+          if (s > 0) {   // the khopesh: a short straight neck, then the sickle hook
+            const F = [-0.214, -0.016]; segYZ(m, 0x2a1a12, 0, [F[0] + 0.05, F[1] - 0.05], [F[0] - 0.05, F[1] + 0.05], 0.026, 0.026);
+            const P = bladeYZ(m, 0, [F[0] - 0.05, F[1] + 0.05], 2.4, 0.16, 0.03, 0, 0xd8b070, 0xa08040, 3);
+            bladeYZ(m, 0, P, 2.4, 0.28, 0.07, 1.9, 0xd8b070, 0xa08040, 6);
+          }
+        },
+        thigh: (m) => plainThigh(m, sk),
+        shin: (m) => plainShin(m, 'sandal', { c: 0xc8a060, leg: sk }),
+        back: null, hip: null, plume: false
+      });
+    }
+  },
+  { // ALMAN — the beer-festival runner: a green felt Tirolean hat with a chamois brush, a big ginger beard, a white-and-red checked shirt,
+    // leather lederhosen with embroidered H-braces, cream knee socks, haferl shoes, a foaming stein in each hand
+    id: 'alman', name: 'ALMAN', sub: 'BİRA BAYRAMI - İKİ KOCA BARDAK', armour: false, skirt: 0,
+    pal: { cloak: 0xf2eee4, cloak2: 0xf2eee4, cloakD: 0xd8d2c4, trim: 0x3a6a3a, pants: 0x6a4a2a, belt: 0x5a3a20, glove: 0xf0c0a0 },
+    robe(col, C, R) { robeCols(col, C, R, { a: 0x6a4a2a }); },
+    dress(R) {
+      const [sk, skD] = SK.ger, GB = 0xd8602a, LH = 0x6a4a2a;
+      restyle(R, {
+        head: (m) => {
+          faceParts(m, { skin: sk, skinD: skD, hairC: GB, hairK: 'short', beardC: GB, beardK: 'big', moust: tint(GB, 0.9), mouK: 'full', brow: tint(GB, 0.85), browA: 0.08, browW: 0.011, eye: 0x3a6aa8, blush: 0xe88a70, lip: 0xc06a5a });
+          m.geo(G.cyl12, 0x2e4a2e, 0, 0.23, 0.0, 0.2, 0.016, 0.21);                                                // the hat's brim
+          m.geo(G.tcyl12, 0x3a5a3a, 0, 0.3, 0.0, 0.12, 0.13, 0.13, 0, 0, 0, 0, true); m.box(0x3a5a3a, 0, 0.37, 0.0, 0.02, 0.02, 0.2);   // crown with its pinched top
+          m.geo(G.cyl12, 0xc8242c, 0, 0.255, 0.0, 0.122, 0.02, 0.132);                                             // a red cord
+          m.cyl(8, 0xd8c8a0, 0.1, 0.33, 0.07, 0.012, 0.04); for (let k = 0; k < 7; k++) m.box(k & 1 ? 0xe8dcc0 : 0x5a4a3a, 0.1 + (k - 3) * 0.008, 0.38, 0.08, 0.01, 0.1, 0.012, 0, 0, (k - 3) * 0.12);   // the gamsbart brush
+        },
+        torso: (m) => {
+          clothTorso(m, 0xf2eee4, 0xd8d2c4, { noFolds: true });
+          for (let r = 0; r < 9; r++) for (let k = 0; k < 10; k++) { if ((r + k) & 1) continue; const a = PI * 1.5 + (k - 4.5) * 0.3, y = 0.03 + r * 0.045; m.box(0xc8242c, Math.cos(a) * trX(y) * 1.02, y, Math.sin(a) * trZ(y) * 1.02, 0.03, 0.03, 0.004, 0, PI / 2 - a, 0); }   // the red check
+          for (const s of [-1, 1]) for (const back of [false, true]) strapT(m, LH, 0.05 * s, 0.0, 0.065 * s, 0.41, 0.035, 0.008, { back, off: 0.006 });   // the braces
+          onT(m, LH, 0, 0.28, 0.15, 0.07, 0.01, { off: 0.008 }); onT(m, 0xe8dcc0, 0, 0.28, 0.1, 0.045, 0.004, { off: 0.018 }); for (const s of [-1, 1]) m.sph(0x3a6a3a, 0.03 * s, 0.28, tzx(0.03, 0.28) - 0.026, 0.014, 0.014, 0.006);   // the embroidered cross panel
+          m.box(0x3a6a3a, 0, 0.405, tzF(0.405) - 0.01, 0.05, 0.03, 0.01);                                         // a green tie at the collar
+        },
+        belt: (m) => {   // the lederhosen's waist with a flap at the front
+          waist(m, LH, { under: LH, h: 0.06 }); m.box(LH, 0, 0.0, -0.13, 0.16, 0.1, 0.03); m.box(0xe8dcc0, 0, 0.02, -0.148, 0.1, 0.03, 0.004);
+          for (const s of [-1, 1]) m.sph(0xc8c0a8, 0.07 * s, 0.03, -0.148, 0.01, 0.01, 0.006);
+        },
+        sleeve: (m, s) => plainArm(m, 0xf2eee4, s),
+        fore: (m, s) => {   // sleeves rolled up, a stein in each hand: grey stoneware, a pewter lid, beer foam spilling
+          plainFore(m, sk, sk, s, { wrist: 0xf2eee4 }); m.cyl(8, 0xe2ddd0, 0, -0.02, 0, 0.05, 0.05);
+          m.cyl(12, 0xc8c4bc, 0, -0.22, -0.11, 0.06, 0.16).cyl(12, 0x3a5aa0, 0, -0.27, -0.11, 0.062, 0.02).cyl(12, 0x3a5aa0, 0, -0.17, -0.11, 0.062, 0.02);
+          m.sph(0xf6f2e8, 0, -0.13, -0.11, 0.066, 0.04, 0.066).sph(0xf6f2e8, 0.03, -0.16, -0.16, 0.02, 0.04, 0.02);   // foam over the rim and running down
+          m.box(0xc8c4bc, 0, -0.22, -0.04, 0.014, 0.08, 0.03);                                                    // the handle in the fist
+        },
+        thigh: (m) => { m.geo(G.legU, LH, 0, 0, 0, 1.08, 1.0, 1.08, 0, 0, 0, 0, true); m.box(0x4a3018, 0, -0.27, -0.064, 0.06, 0.04, 0.012); m.cyl(8, 0x5a3a20, 0, -0.3, 0, 0.074, 0.02); for (let k = 0; k < 3; k++) m.box(0xe8dcc0, 0.074 * (k & 1 ? 1 : -1) * 0, -0.1 - k * 0.05, -0.07, 0.03, 0.006, 0.004); },
+        shin: (m) => plainShin(m, 'sock', { c: 0x3a2618, leg: sk, sock: 0xe8e0cc, buckle: 0xc8c0a8 }),
+        back: null, hip: (m) => { m.box(0x3a2418, 0, -0.02, 0, 0.02, 0.06, 0.012); m.geo(G.torus, 0xa0662a, 0, -0.12, 0, 0.06, 0.06, 0.05, 0, 0, 0, 0.18); m.box(0xa0662a, 0, -0.12, 0, 0.012, 0.1, 0.018, 0, 0, 0.5).box(0xa0662a, 0, -0.12, 0, 0.012, 0.1, 0.018, 0, 0, -0.5); for (let k = 0; k < 5; k++) m.box(0xf6f2e8, (k - 2) * 0.02, -0.08 - (k & 1) * 0.04, -0.016, 0.006, 0.006, 0.004); },   // a pretzel
+        plume: false
+      });
+    }
+  },
+  { // FRANSIZ MİM — the silent artist: a white face, black diamond marks through the eyes, arched brows, red lips, a black beret, a red
+    // neckerchief, a navy-and-white Breton striped shirt, black braces and trousers, white gloves, black shoes
+    id: 'mim', name: 'FRANSIZ MİM', sub: 'SESSİZ SANATÇI - GÖRÜNMEZ DUVAR', armour: false, skirt: 0,
+    pal: { cloak: 0xf2eee4, cloak2: 0xf2eee4, cloakD: 0xd8d2c4, trim: 0x101014, pants: 0x141418, belt: 0x101014, glove: 0xf6f4f0 },
+    robe(col, C, R) { robeCols(col, C, R, { a: 0x141418 }); },
+    dress(R) {
+      const [sk, skD] = SK.mime;
+      restyle(R, {
+        head: (m) => {
+          faceParts(m, { skin: sk, skinD: skD, hairC: 0x141214, hairK: 'slick', brow: 0x101014, browA: -0.3, browW: 0.007, eye: 0x2a2a3a, lip: 0xc8242c, lid: 0x101014 });
+          for (const s of [-1, 1]) { m.box(0x101014, 0.046 * s, 0.17, -0.124, 0.006, 0.04, 0.006, 0, 0.3 * s, 0); m.box(0x101014, 0.046 * s, 0.112, -0.124, 0.006, 0.036, 0.006, 0, 0.3 * s, 0); }   // the black diamond marks above and below the eyes
+          m.sphR(0xc8242c, 0, 0.056, -0.126, 0.026, 0.01, 0.008);                                                // red lips, a little fuller
+          m.geo(G.sphHi, 0x141418, 0.03, 0.27, 0.0, 0.15, 0.05, 0.15, 0, 0, -0.2, 0, true); m.cyl(8, 0x141418, 0.03, 0.31, 0.0, 0.008, 0.03);   // the beret, tilted
+        },
+        torso: (m) => {
+          clothTorso(m, 0xf2eee4, 0xd8d2c4, { noFolds: true });
+          for (let r = 0; r < 9; r++) torsoRing(m, 0x1e2a5a, 0.03 + r * 0.045, 0.02, 1.012);                       // the Breton stripes
+          for (const s of [-1, 1]) for (const back of [false, true]) strapT(m, 0x101014, 0.06 * s, 0.0, 0.07 * s, 0.41, 0.025, 0.006, { back, off: 0.008 });   // braces
+          m.geo(G.torus, 0xc8242c, 0, 0.405, 0, 0.11, 0.1, 0.125, PI / 2, 0, 0, 0.2); m.box(0xc8242c, 0.03, 0.35, tzF(0.35) - 0.016, 0.03, 0.08, 0.01, 0, 0, 0.3).box(0xc8242c, -0.01, 0.34, tzF(0.34) - 0.016, 0.03, 0.07, 0.01, 0, 0, -0.3);   // the neckerchief
+        },
+        belt: (m) => waist(m, 0x141418, { under: 0x141418, h: 0.05 }),
+        sleeve: (m, s) => { plainArm(m, 0xf2eee4, s); for (let k = 0; k < 4; k++) m.cyl(8, 0x1e2a5a, 0, -0.02 - k * 0.045, 0, 0.05, 0.018); },
+        fore: (m, s) => { plainFore(m, 0xf2eee4, 0xf6f4f0, s, { cuff: 0xf6f4f0 }); for (let k = 0; k < 3; k++) m.cyl(8, 0x1e2a5a, 0, -0.02 - k * 0.045, 0, 0.046, 0.018); },   // white gloves
+        thigh: (m) => plainThigh(m, 0x141418),
+        shin: (m) => plainShin(m, 'shoe', { c: 0x0e0e10, leg: 0x141418, sole: 0x0a0a0c, buckle: 0x202024 }),
+        back: null, hip: null, plume: false
+      });
+    }
+  }
+);
+
+/* ---- the Kipchak's new mask; the shared body for all with armour ---- */
+CHARS[0].dress = ((d) => (R) => { d(R); reJoint(R, R.head, kipcakHead); })(CHARS[0].dress);
+function buildHero(ci) {
+  const ch = CHARS[ci] || CHARS[0];
+  for (const k in HERO_BASE) HERO[k] = HERO_BASE[k];
+  Object.assign(HERO, ch.pal);
+  const R = buildWarrior();
+  R.bowHome = { p: [0, 0.22, 0.165], r: [0, 0, 0.82] };
+  if (ch.armour !== false) heroDetail(R);
+  ch.dress(R);
+  R.root.updateMatrixWorld(true);
+  return R;
+}
+function robeRepaint() {
+  const ch = CHARS[SAVE.char || 0] || CHARS[0];
+  ROBE.L = ch.skirt != null ? ch.skirt || 0.34 : 0.34;
+  if (ROBE.me) ROBE.me.visible = ch.skirt !== 0;
+  robeRepaint__v7();
+}
+
+/* ===== V7-C · two planned big events in every world.
+   ZÜMRÜDÜANKA: a few hundred metres into each world the emerald bird of Kaf Dağı (the Simurg of the old tales, who carried the hero up out
+   of the underworld on her back) swoops down from behind the camera, slides under the hero and carries him on her back over the road for
+   11 s. Underneath it is the doves' flight (same height, same camera, same landing with a short guard), so the physics, the coins and the
+   fairness bot are unchanged; a long road of gold in the sky, and a gift of score when she lets him go.
+   AT SIRTI: in the stretch before each world's gate Kırat, the grey steppe horse of the epics, gallops up beside the hero; he leaps into the
+   saddle and rides through a run of fences (jump; a whole row is a fence line) and wagons (change lanes). Riding changes nothing in the
+   physics (same speed, same jump): the horse is his guard: one crash throws him off instead of ending the run. No slide obstacles are placed
+   in a ride, and a slide on horseback is not taken (a fast drop in the air still is).
+   ASSET SLOT (Zümrüdüanka): ankaBuild() → R (root › body › head / tail / wings wL,wR › hands hL,hR / legs lgL,lgR › feet ftL,ftR); AK colours
+   ASSET SLOT (Kırat): horseBuild() → R (root › body › neck › head, tail, legs lf/rf/lh/rh › low); HS colours; HSC scale; HS_SEAT saddle height */
+
+const ANKA_DUR = 11, HSC = 0.78, HS_SEAT = 1.39 * HSC;
+const ANKA = { ph: 'off', zG: 0, z1: 0, side: 1, t: 0, R: null, U: 20, vx: 0, lastX: 0, ph2: 0, cry: false };
+const HORSE = { ph: 'off', zM: 0, zE: 0, side: 1, t: 0, R: null, U: 20, x: 0, z: 0, bob: 0, gph: 0, lastStep: 0, thrown: false, vx: 0, lastX: 0, yaw: 0 };
+const RIDE = { on: null, k: 0, hopT: 0, v: 0, pv: 0, t: 0, dur: 2, bag: [], arrowT: 99, last: 0 };
+const BIG = { ankaW: -1, horseW: -1, lastZ: 0 };
+
+Object.assign(SFX, {
+  neigh() { const t = AU.ac.currentTime; tone(620, 0.22, { type: 'sawtooth', vol: 0.045, slide: 1150, attack: 0.02 }); for (let i = 0; i < 5; i++) tone(1060 - i * 90, 0.09, { type: 'sawtooth', vol: 0.035, slide: 900 - i * 90, when: t + 0.2 + i * 0.075 }); noise(0.5, { type: 'bandpass', freq: 1800, q: 3, vol: 0.05, when: t + 0.1 }); },
+  hoof() { noise(0.06, { type: 'lowpass', freq: 380, vol: 0.16 }); },
+  anka() { const t = AU.ac.currentTime; tone(560, 0.5, { type: 'triangle', vol: 0.08, slide: 980, attack: 0.04 }); tone(980, 0.9, { type: 'sine', vol: 0.06, slide: 640, when: t + 0.35, attack: 0.05 }); tone(1460, 0.7, { type: 'triangle', vol: 0.03, slide: 1180, when: t + 0.4 }); noise(0.8, { type: 'highpass', freq: 3000, freq2: 5000, vol: 0.05 }); }
+});
+
+/* ---------- ZÜMRÜDÜANKA: the model (built facing +z like Karakuş, turned round in the scene) ---------- */
+const AK = { em: 0x1d8f5e, em2: 0x146c47, em3: 0x2bb578, deep: 0x0d4a34, teal: 0x2fc6b4, teal2: 0x1c8f8a, gold: 0xf2c14a, gold2: 0xc58a2c, red: 0xe0402a, red2: 0xa02420,
+  flame: 0xff8a2a, beak: 0xf4c650, beak2: 0xb4842c, eye: 0xff4a1a, claw: 0x1c1410, leg: 0xd8a040, blue: 0x2a5ad0, cream: 0xf6e8c2 };
+function akPart(key, fn) { return makeModel(cached('ak:' + key, () => { const m = new MB(); fn(m); return m.done(); }), true, MAT.vcRig); }
+function akFeather(m, c, tip, x, y, z, L, w, ry) {   // one flight feather from (x, y, z) in direction ry (0 = +x): the vane, a coloured tip, the shaft
+  const dx = Math.cos(ry), dz = -Math.sin(ry);
+  m.box(c, x + dx * L / 2, y, z + dz * L / 2, L, 0.05, w, 0, ry, 0);
+  m.box(tip, x + dx * (L - 0.14), y + 0.004, z + dz * (L - 0.14), 0.26, 0.056, w * 1.02, 0, ry, 0);
+  m.box(AK.deep, x + dx * L * 0.45, y + 0.03, z + dz * L * 0.45, L * 0.8, 0.02, 0.04, 0, ry, 0);
+}
+function akWing(m, s) {   // the arm half of a wing along +x (s mirrors): a gold leading edge, emerald coverts, teal secondaries tipped with fire
+  m.cyl(8, AK.em2, s * 1.2, 0, 0.12, 0.2, 2.4, 0, 0, PI / 2).box(AK.gold, s * 1.2, 0.1, 0.32, 2.4, 0.08, 0.12);
+  for (let k = 0; k < 7; k++) m.box(k & 1 ? AK.em3 : AK.em, s * (0.25 + k * 0.34), 0.03, -0.12, 0.4, 0.08, 0.72, 0, s * (hash(k + 3) - 0.5) * 0.12, 0);
+  for (let k = 0; k < 7; k++) m.box(k & 1 ? AK.gold2 : AK.gold, s * (0.3 + k * 0.32), 0.075, 0.14, 0.3, 0.04, 0.12);
+  for (let k = 0; k < 8; k++) { const x = s * (0.2 + k * 0.29); m.box(k & 1 ? AK.teal2 : AK.teal, x, -0.04, -0.95, 0.28, 0.05, 1.45); m.box(AK.red, x, -0.035, -1.58, 0.26, 0.052, 0.18); m.gbox(AK.flame, x, -0.03, -1.7, 0.2, 0.04, 0.07); }
+}
+function akHand(m, s) {   // the hand half: primaries fanning back, emerald with gold and red tips
+  m.cyl(6, AK.em2, s * 0.6, 0, 0.12, 0.13, 1.2, 0, 0, PI / 2).box(AK.gold, s * 0.6, 0.08, 0.24, 1.2, 0.06, 0.08);
+  for (let k = 0; k < 4; k++) m.box(AK.em3, s * (0.15 + k * 0.32), 0.03, -0.06, 0.36, 0.07, 0.6);
+  for (let k = 0; k < 9; k++) { const ry = 0.08 + k * 0.12, L = 2.4 + (k < 4 ? -k * 0.08 : -0.32 - (k - 4) * 0.1); akFeather(m, k & 1 ? AK.em : AK.em3, k % 3 ? AK.gold : AK.red, s * (0.95 - k * 0.1), -0.02 - k * 0.004, 0.1 - k * 0.12, L, 0.3, s > 0 ? ry : PI - ry); }
+}
+function akTail(m) {   // a fan of long emerald feathers with gold-and-blue eyes, and three streamers that end in flame
+  for (let k = 0; k < 9; k++) {
+    const a = (k - 4) * 0.13, L = 2.3 - Math.abs(k - 4) * 0.1, sx = Math.sin(a), cz = -Math.cos(a);
+    m.box(k & 1 ? AK.em : AK.em3, sx * L / 2, 0, cz * L / 2, 0.3, 0.05, L, 0, -a, 0);
+    m.box(AK.gold, sx * (L - 0.45), 0.006, cz * (L - 0.45), 0.32, 0.056, 0.34, 0, -a, 0).box(AK.blue, sx * (L - 0.45), 0.012, cz * (L - 0.45), 0.18, 0.058, 0.18, 0, -a, 0);
+    m.box(AK.red, sx * (L - 0.08), 0.006, cz * (L - 0.08), 0.3, 0.055, 0.16, 0, -a, 0);
+  }
+  for (const s of [-1, 0, 1]) {
+    const a = s * 0.09, L = 3.0 - Math.abs(s) * 0.3, sx = Math.sin(a), cz = -Math.cos(a);
+    m.box(AK.red2, sx * L / 2, 0.06, cz * L / 2, 0.06, 0.04, L, 0, -a, 0);
+    m.box(AK.red, sx * (L - 0.2), 0.06, cz * (L - 0.2), 0.22, 0.05, 0.44, 0, -a, 0).box(AK.flame, sx * (L + 0.08), 0.06, cz * (L + 0.08), 0.16, 0.05, 0.26, 0, -a, 0);
+  }
+  m.box(AK.em2, 0, 0.08, -0.2, 0.7, 0.18, 0.7);
+}
+function akBody(m) {
+  m.sph(AK.em, 0, 0, 0, 0.9, 0.8, 1.6).sph(AK.gold, 0, -0.26, 0.5, 0.74, 0.62, 0.92);   // emerald body, golden breast
+  for (let r = 0; r < 4; r++) for (let k = -2; k <= 2; k++) m.box((r + k) & 1 ? AK.gold2 : AK.gold, k * 0.25, -0.05 - r * 0.23, 1.04 - r * 0.14 - Math.abs(k) * 0.06, 0.24, 0.19, 0.06, 0.35, k * 0.25, 0);   // breast scales
+  for (let k = 0; k < 6; k++) m.box(k & 1 ? AK.em3 : AK.em2, 0, 0.72 - k * 0.03, 0.8 - k * 0.4, 0.9 - k * 0.07, 0.08, 0.5, 0.12, 0, 0);   // the mantle the rider sits on
+  for (let k = 0; k < 11; k++) { const a = -1.35 + k * 0.27; m.box(k & 1 ? AK.red : AK.gold, Math.sin(a) * 0.6, 0.3 + Math.cos(a) * 0.38, 1.08, 0.19, 0.42, 0.1, -0.45, 0, -a); }   // a ruff of fire round the neck
+  for (const s of [-1, 1]) { m.sph(AK.em2, s * 0.66, 0.28, 0.3, 0.4, 0.38, 0.58); for (let k = 0; k < 4; k++) m.box(AK.teal2, s * 0.78, 0.04 - k * 0.12, 0.38 - k * 0.3, 0.06, 0.3, 0.42, 0, 0, s * 0.2); }
+  for (let k = 0; k < 5; k++) m.box(k & 1 ? AK.gold : AK.cream, 0, 0.82 - k * 0.02, 0.36 - k * 0.14, 0.5 - k * 0.04, 0.03, 0.12);   // a gold-and-cream saddle of feathers where the rider sits
+}
+function akHead(m) {
+  m.cyl(8, AK.em2, 0, -0.12, -0.2, 0.4, 0.8, 1.0, 0, 0);
+  m.sph(AK.em, 0, 0.25, 0.3, 0.48, 0.46, 0.6).sph(AK.em3, 0, 0.42, 0.05, 0.4, 0.32, 0.48);
+  for (let k = 0; k < 7; k++) {   // a crest of flame plumes sweeping back
+    const t = (k - 3) / 3, ry = -t * 0.3;
+    m.box(k & 1 ? AK.red : AK.gold, t * 0.24, 0.7 - Math.abs(t) * 0.08, -0.45, 0.07, 0.07, 1.3, 0.45 + Math.abs(t) * 0.15, ry, 0);
+    m.gsph(AK.flame, t * 0.24 + 0.62 * Math.sin(-ry), 0.98 - Math.abs(t) * 0.1, -1.03, 0.07);
+  }
+  for (const s of [-1, 1]) {
+    m.box(AK.deep, s * 0.25, 0.5, 0.6, 0.24, 0.08, 0.3, 0.3, 0, s * 0.25);   // brow
+    m.box(AK.gold, s * 0.35, 0.2, 0.46, 0.05, 0.08, 0.44, 0.2, 0, 0);       // a gold streak under the eye
+    m.sph(0x0c0808, s * 0.36, 0.39, 0.66, 0.035, 0.045, 0.02);
+    m.gsph(AK.eye, s * 0.33, 0.39, 0.62, 0.075);
+    for (let k = 0; k < 3; k++) m.box(k & 1 ? AK.red : AK.gold, s * (0.3 + k * 0.03), -0.05 - k * 0.12, 0.18 - k * 0.06, 0.06, 0.34, 0.08, 0.3, 0, s * (0.2 + k * 0.1));   // cheek plumes hanging down
+  }
+  m.box(AK.beak, 0, 0.33, 0.86, 0.3, 0.2, 0.18).box(AK.beak, 0, 0.27, 1.1, 0.26, 0.24, 0.5, 0.12, 0, 0).box(AK.beak2, 0, 0.36, 1.08, 0.12, 0.05, 0.44, 0.12, 0, 0);
+  m.cone(6, AK.beak2, 0, 0.1, 1.36, 0.1, 0.36, PI * 0.8, 0, 0).sph(0x2a1a10, 0.07, 0.34, 0.95, 0.025, 0.02, 0.03).sph(0x2a1a10, -0.07, 0.34, 0.95, 0.025, 0.02, 0.03);
+}
+function akLeg(m) { m.sph(AK.em2, 0, -0.15, 0, 0.3, 0.42, 0.32); for (let k = 0; k < 5; k++) m.box(k & 1 ? AK.em3 : AK.em, (k - 2) * 0.1, -0.5, 0.05, 0.1, 0.28, 0.06, 0, 0, (k - 2) * 0.12); }
+function akFoot(m) {
+  m.cyl(6, AK.leg, 0, -0.25, 0, 0.09, 0.5); for (let k = 0; k < 3; k++) m.cyl(6, AK.gold2, 0, -0.1 - k * 0.13, 0, 0.1, 0.03);
+  for (const rz of [-0.4, 0, 0.4]) { m.box(AK.leg, -Math.sin(rz) * 0.2, -0.52, 0.17, 0.08, 0.08, 0.36, 0, -rz, 0); m.cone(5, AK.claw, -Math.sin(rz) * 0.42, -0.56, 0.38, 0.05, 0.24, PI / 2 + 0.6, 0, rz); }
+}
+function ankaBuild() {
+  const root = new THREE.Group(), R = { root }, J = (p, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
+  R.turn = J(root, 0, 0, 0); R.turn.rotation.y = PI;   // she is built facing +z
+  R.body = J(R.turn, 0, 0, 0); R.body.add(akPart('body', akBody));
+  R.head = J(R.body, 0, 0.55, 1.5); R.head.add(akPart('head', akHead));
+  R.tail = J(R.body, 0, 0.05, -1.4); R.tail.add(akPart('tail', akTail));
+  for (const [n, s] of [['L', -1], ['R', 1]]) {
+    const w = J(R.body, s * 0.68, 0.36, 0.3); w.add(akPart('wing' + n, (m) => akWing(m, s)));
+    const h = J(w, s * 2.4, 0, 0); h.add(akPart('hand' + n, (m) => akHand(m, s)));
+    const lg = J(R.body, s * 0.36, -0.52, 0.2); lg.add(akPart('leg', akLeg));
+    const ft = J(lg, 0, -0.55, 0); ft.add(akPart('foot', akFoot));
+    R['w' + n] = w; R['h' + n] = h; R['lg' + n] = lg; R['ft' + n] = ft;
+  }
+  root.scale.setScalar(0.6); root.visible = false; scene.add(root);
+  R.ph = 0; return R;
+}
+const AK_SEAT = [0, 0.86 * 0.6, -0.42 * 0.6];   // the rider's seat on her back, in the scene's terms (she is turned round): up and forward of her centre
+
+/* ---------- KIRAT: the grey steppe horse (built facing −z, in metres, scaled by HSC) ---------- */
+const HS = { coat: 0xc4c0b8, coat2: 0xa6a29a, coat3: 0x8a867e, dap: 0xdcd8d0, mane: 0x3a3634, mane2: 0x5a5450, leg: 0x6e6a64, hoof: 0x2a2624, muzzle: 0x4a4442, eye: 0x0e0a08,
+  lea: 0x5a3420, lea2: 0x3e2416, red: 0xa8242a, red2: 0x6e161a, gold: 0xd8a848, blue: 0x2a4a8a, felt: 0xe8dcc0, iron: 0x8a8e94 };
+function hsPart(key, fn) { return makeModel(cached('hs:' + key, () => { const m = new MB(); fn(m); return m.done(); }), true, MAT.vcRig); }
+function hsBody(m) {
+  m.sph(HS.coat, 0, 1.0, 0, 0.27, 0.31, 0.74).sph(HS.coat2, 0, 0.86, 0.02, 0.22, 0.2, 0.6);         // barrel, belly in shade
+  m.sph(HS.coat, 0, 1.04, -0.6, 0.26, 0.31, 0.3).sph(HS.coat, 0, 1.08, 0.58, 0.28, 0.32, 0.34);     // chest, quarters
+  for (const s of [-1, 1]) { m.sph(HS.coat, s * 0.14, 1.12, 0.62, 0.16, 0.24, 0.26); m.sph(HS.coat, s * 0.13, 1.06, -0.58, 0.14, 0.24, 0.2); }   // haunches, shoulders
+  m.sph(HS.coat, 0, 1.28, -0.42, 0.1, 0.08, 0.22);                                                   // withers
+  for (let k = 0; k < 22; k++) {   // dapples, paler on the quarters
+    const s = k & 1 ? 1 : -1, z = -0.5 + hash(k * 7 + 1) * 1.3, y = 0.92 + hash(k * 7 + 2) * 0.3, r = 0.045 + hash(k * 7 + 3) * 0.03;
+    const half = z > 0.3 ? 0.27 * Math.sqrt(Math.max(0, 1 - ((z - 0.58) / 0.34) ** 2)) + 0.12 : 0.27 * Math.sqrt(Math.max(0, 1 - (z / 0.74) ** 2));
+    m.sph(HS.dap, s * (half * Math.sqrt(Math.max(0.2, 1 - ((y - 1.0) / 0.31) ** 2)) - 0.005), y, z, 0.02, r, r);
+  }
+  // saddle cloth (red felt, a blue field, gold border and medallions) hanging down both flanks
+  m.box(HS.red, 0, 1.315, -0.02, 0.34, 0.03, 0.62);
+  for (const s of [-1, 1]) {
+    m.box(HS.red, s * 0.215, 1.15, -0.02, 0.03, 0.34, 0.62, 0, 0, s * 0.46);
+    m.box(HS.blue, s * 0.225, 1.16, -0.02, 0.03, 0.2, 0.44, 0, 0, s * 0.46);
+    m.box(HS.gold, s * 0.29, 1.0, -0.02, 0.034, 0.035, 0.64, 0, 0, s * 0.46);
+    for (let k = 0; k < 3; k++) m.sph(HS.gold, s * 0.24, 1.15, -0.2 + k * 0.18, 0.014, 0.04, 0.04);
+  }
+  // the steppe saddle: a seat between a high gold-capped pommel and a cantle; stirrups on leathers; the girth round the barrel
+  m.box(HS.lea, 0, 1.36, -0.02, 0.28, 0.06, 0.42).box(HS.felt, 0, 1.392, -0.02, 0.22, 0.02, 0.28);
+  m.box(HS.lea2, 0, 1.46, -0.24, 0.26, 0.18, 0.06, -0.25, 0, 0).box(HS.gold, 0, 1.555, -0.265, 0.2, 0.03, 0.07, -0.25, 0, 0);
+  m.box(HS.lea2, 0, 1.43, 0.2, 0.28, 0.12, 0.06, 0.25, 0, 0).box(HS.gold, 0, 1.49, 0.215, 0.24, 0.025, 0.06, 0.25, 0, 0);
+  for (const s of [-1, 1]) { m.box(HS.lea2, s * 0.2, 1.12, -0.04, 0.02, 0.4, 0.035, 0, 0, s * 0.32); m.geo(G.ring, HS.iron, s * 0.27, 0.9, -0.04, 0.055, 0.055, 0.12, 0, PI / 2, 0); m.box(HS.iron, s * 0.27, 0.85, -0.04, 0.035, 0.015, 0.09); }
+  m.geo(G.ring, HS.lea2, 0, 1.0, -0.3, 0.285, 0.325, 0.4);
+  // breast collar with gold plates and a red horsetail tassel; the crupper strap to the tail
+  m.geo(G.ring, HS.red, 0, 1.06, -0.66, 0.26, 0.22, 0.4, 0.55, 0, 0);
+  for (const x of [-0.16, 0, 0.16]) m.sph(HS.gold, x, 0.96 + Math.abs(x) * 0.5, -0.88 + Math.abs(x) * 0.5, 0.035, 0.035, 0.02);
+  m.cyl(6, HS.red2, 0, 0.84, -0.88, 0.035, 0.18).sph(HS.gold, 0, 0.94, -0.88, 0.03, 0.03, 0.03);
+  m.box(HS.lea2, 0, 1.4, 0.55, 0.04, 0.025, 0.66, -0.12, 0, 0);
+}
+function hsNeck(m) {   // from the chest up and forward to the poll; the mane falls to the right
+  for (let k = 0; k <= 5; k++) { const t = k / 5; m.sph(HS.coat, 0, t * 0.48, -t * 0.34, 0.13 - t * 0.04, 0.2 - t * 0.06, 0.2 - t * 0.07); }
+  m.sph(HS.coat2, 0, 0.1, -0.12, 0.1, 0.14, 0.12);
+  for (let k = 0; k < 10; k++) { const t = k / 9; m.box(k & 1 ? HS.mane : HS.mane2, 0.05, 0.16 + t * 0.44, 0.13 - t * 0.38, 0.05, 0.22 - t * 0.06, 0.09, 0.62, 0, -0.32); }
+}
+function hsHead(m) {   // the long head angled down: forehead, round cheek, the face bridge, a soft dark muzzle; ears, forelock, a red bridle with gold
+  m.sph(HS.coat, 0, 0.0, -0.06, 0.115, 0.12, 0.14).sph(HS.coat, 0, -0.08, 0.0, 0.11, 0.14, 0.12);
+  m.sphR(HS.coat, 0, -0.17, -0.2, 0.085, 0.095, 0.24, -0.71, 0, 0);
+  m.sphR(HS.muzzle, 0, -0.29, -0.36, 0.08, 0.085, 0.11, -0.71, 0, 0);
+  for (const s of [-1, 1]) {
+    m.sph(0x1a1412, s * 0.042, -0.31, -0.45, 0.018, 0.024, 0.012);                               // nostril
+    m.sph(HS.eye, s * 0.1, -0.03, -0.12, 0.024, 0.03, 0.034).sph(0xf0ece0, s * 0.112, -0.02, -0.135, 0.006, 0.008, 0.008);
+    m.cone(6, HS.coat, s * 0.05, 0.13, 0.02, 0.035, 0.15, -0.25, 0, s * 0.22).cone(6, HS.coat3, s * 0.05, 0.12, 0.0, 0.02, 0.1, -0.25, 0, s * 0.22);   // ear
+    m.box(HS.red, s * 0.105, -0.12, -0.15, 0.02, 0.2, 0.025, -0.62, 0, 0);                        // cheek piece
+    m.sph(HS.gold, s * 0.115, -0.03, -0.1, 0.014, 0.028, 0.028);                                   // rosette
+    m.geo(G.ring, HS.iron, s * 0.08, -0.33, -0.34, 0.028, 0.028, 0.06, 0, PI / 2, 0);              // bit ring
+  }
+  m.box(HS.mane, 0, 0.05, -0.14, 0.07, 0.13, 0.03, -0.55, 0, 0.1);                                 // forelock
+  m.box(HS.red, 0, 0.04, -0.11, 0.24, 0.025, 0.03, -0.2, 0, 0);                                    // brow band
+  m.geo(G.ring, HS.red, 0, -0.23, -0.29, 0.1, 0.105, 0.3, 0.86, 0, 0);                             // nose band
+  m.box(HS.dap, 0, -0.1, -0.2, 0.03, 0.16, 0.012, -0.71, 0, 0);                                    // a pale stripe down the face
+}
+function hsLegU(m, front) {
+  if (front) m.sph(HS.coat, 0, -0.04, 0, 0.1, 0.17, 0.13).cyl(8, HS.coat, 0, -0.22, 0, 0.072, 0.38).sph(HS.coat2, 0, -0.42, 0, 0.058, 0.06, 0.06);
+  else m.sph(HS.coat, 0, -0.06, 0.02, 0.12, 0.22, 0.16).cyl(8, HS.coat, 0, -0.27, 0.03, 0.066, 0.32).sph(HS.coat2, 0, -0.44, 0.04, 0.052, 0.06, 0.07);
+}
+function hsLegL(m) {   // cannon, fetlock with a little feathering, pastern, hoof
+  m.cyl(6, HS.leg, 0, -0.18, 0, 0.043, 0.36).sph(HS.leg, 0, -0.37, 0.01, 0.05, 0.05, 0.055).box(HS.mane2, 0, -0.39, 0.045, 0.05, 0.06, 0.03);
+  m.cyl(6, HS.leg, 0, -0.43, -0.012, 0.038, 0.08).cyl(8, HS.hoof, 0, -0.475, -0.025, 0.056, 0.06);
+}
+function hsTail(m) { m.cyl(6, HS.coat, 0, -0.05, 0.05, 0.05, 0.16, -0.6, 0, 0); for (let k = 0; k < 7; k++) m.box(k & 1 ? HS.mane : HS.mane2, (k - 3) * 0.024, -0.4, 0.15 + Math.abs(k - 3) * 0.01, 0.05, 0.62, 0.05, 0.22, 0, (k - 3) * 0.04); }
+function horseBuild() {
+  const root = new THREE.Group(), R = { root }, J = (p, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
+  R.sc = J(root, 0, 0, 0); R.sc.scale.setScalar(HSC);
+  R.body = J(R.sc, 0, 0, 0); R.body.add(hsPart('body', hsBody));
+  R.neck = J(R.body, 0, 1.18, -0.72); R.neck.add(hsPart('neck', hsNeck));
+  R.head = J(R.neck, 0, 0.5, -0.38); R.head.add(hsPart('head', hsHead));
+  R.tail = J(R.body, 0, 1.22, 0.9); R.tail.add(hsPart('tail', hsTail));
+  R.legs = [];
+  for (const [n, x, y, z, front] of [['lf', -0.13, 0.94, -0.6, 1], ['rf', 0.13, 0.94, -0.6, 1], ['lh', -0.14, 0.96, 0.6, 0], ['rh', 0.14, 0.96, 0.6, 0]]) {
+    const u = J(R.body, x, y, z); u.add(hsPart(front ? 'legF' : 'legH', (m) => hsLegU(m, front)));
+    const l = J(u, 0, front ? -0.42 : -0.44, front ? 0 : 0.04); l.add(hsPart('legL', hsLegL));
+    R[n] = u; u.userData.low = l; u.userData.front = front; R.legs.push(u);
+  }
+  root.visible = false; scene.add(root);
+  return R;
+}
+// the gallop: each leg has a stance (hoof on the ground, sweeping back) and a swing (lifted, folded, carried forward); in the air the
+// forelegs fold under and the hind legs stretch back
+const HS_OFF = { lf: 0.1, rf: 0.0, lh: 0.6, rh: 0.5 };
+function horsePose(R, ph, air, rear) {
+  for (const n of ['lf', 'rf', 'lh', 'rh']) {
+    const L = R[n], front = L.userData.front, u = ((ph + HS_OFF[n]) % 1 + 1) % 1;
+    let up, low;
+    if (u < 0.42) { const v = u / 0.42; up = lerp(0.55, -0.55, v); low = front ? 0 : -0.15; }
+    else { const v = (u - 0.42) / 0.58, f = Math.sin(v * PI); up = lerp(-0.55, 0.55, smooth(v)); low = front ? -1.5 * f : 0.9 * f - 0.15; }
+    if (air > 0) { up = lerp(up, front ? 0.9 : -0.75, air); low = lerp(low, front ? -1.7 : 0.3, air); }
+    if (rear > 0) { up = lerp(up, front ? 1.0 : -0.2, rear); low = lerp(low, front ? -1.4 : 0.2, rear); }
+    L.rotation.x = up; L.userData.low.rotation.x = low;
+  }
+}
+
+/* ---------- the planner: hooked in front of the creatures' (an event owns its stretch of road, nothing else spawns there) ---------- */
+function bigPlan(z0, nb) {
+  if (CR.on || TG.on) return false;
+  if (z0 < BIG.lastZ - 60) { BIG.ankaW = BIG.horseW = -1; }   // a new run
+  BIG.lastZ = z0;
+  const w = Math.floor(z0 / WORLD_LEN), off = z0 - w * WORLD_LEN;
+  if (BIG.ankaW < w && ANKA.ph === 'off' && off >= (w === 0 ? 420 : 260) && off < 760 && ankaPlan(z0, nb)) { BIG.ankaW = w; return true; }
+  if (BIG.horseW < w && HORSE.ph === 'off' && off >= 2330 && off < 2720 && horsePlan(z0, nb)) { BIG.horseW = w; return true; }
+  return false;
+}
+function ankaPlan(z0, nb) {
+  const U = Math.max(15, speed || 14), zG = z0 + 2.6 * U, z1 = zG + ANKA_DUR * U;
+  if (z1 + 60 > nb - 40) return false;
+  for (let z = z0 + 6; z < zG - 6; z += 1.6) addCoin(0, z, 0.7 + Math.max(0, (z - (zG - 30)) / 30) * 1.4);   // a coin trail that rises into her path
+  Object.assign(ANKA, { ph: 'wait', zG, z1, U, side: chance(0.5) ? -1 : 1, t: 0, cry: false });
+  SP.cursor = zG + 10;   // the ground below the flight keeps its usual patterns
+  return true;
+}
+function ankaZone(z) { return ANKA.ph !== 'off' && z > ANKA.zG - 4 && z < ANKA.z1 + 6; }
+function ankaCoins(zA, zB) {   // a road of gold in the sky: runs that change lane, and now and then a sweep across all three lanes
+  let lane = PL.lane, k = 0;
+  for (let z = zA; z < zB; z += 2, k++) {
+    if (k % 30 === 22) for (const l of [-1, 0, 1]) if (l !== lane) for (let j = 0; j < 4; j++) addCoin(l, z + j * 2, JET_H + 0.8);
+    if (k % 8 === 0 && k > 0) lane = clamp(lane + (lane === 0 ? pick([-1, 1]) : chance(0.7) ? -Math.sign(lane) : 0), -1, 1);
+    addCoin(lane, z, JET_H + 0.8);
+  }
+}
+function horsePlan(z0, nb) {
+  const U = Math.max(15, speed || 14), RR = ROW * rowScale(), tier = tierFor(z0);
+  const zM = z0 + 2.2 * U, zR = zM + 1.2 * U, room = nb - 70 - zR;
+  const n = Math.floor(Math.min(13 * U, room) / RR);
+  if (n * RR < 8 * U) return false;
+  const rows = horseRows(n, tier);
+  if (conflicts(rows, zR, false)) return false;
+  for (let z = z0 + 6; z < zR - 4; z += 1.6) addCoin(0, z, 0.7);
+  placePattern(rows, zR, false);
+  const zE = zR + rows.length * RR + 0.4 * U;
+  Object.assign(HORSE, { ph: 'wait', zM, zE, U, side: chance(0.5) ? -1 : 1, t: 0, thrown: false });
+  SP.cursor = zE + 0.6 * U; SP.rhyEnd = null; SP.rhyAt = null;
+  return true;
+}
+// a ride: fence lines across the road (jump), two fences with a gap (jump or take the gap), wagons in one or two lanes (change lanes);
+// a beat every ~1.1–1.3 s, the coins lead through
+function horseRows(n, tier) {
+  const rows = [], row = (f) => rows.push([0, 1, 2].map(f).join(''));
+  let lane = rndi(0, 2), last = '';
+  while (rows.length < n - 7) {
+    const r = Math.random(), b = r < 0.3 && last !== 'F' ? 'F' : r < 0.62 ? 'G' : 'W';
+    if (b === 'F') row(() => 'J');
+    else if (b === 'G') { const free = pick([0, 1, 2].filter((i) => Math.abs(i - lane) <= 1)); row((i) => (i === free ? 'c' : 'L')); lane = free; }
+    else {
+      const free = pick([0, 1, 2].filter((i) => Math.abs(i - lane) <= 1)), two = tier >= 1 && chance(0.55);
+      const blk = two ? [0, 1, 2].filter((i) => i !== free) : [pick([0, 1, 2].filter((i) => i !== free))];
+      for (let j = 0; j < 4; j++) row((i) => (blk.includes(i) ? 'B' : i === free ? 'c' : '.'));
+      lane = free;
+    }
+    last = b;
+    const gap = (b === 'W' ? 3 : 5) + (tier >= 2 ? 0 : 1);
+    for (let j = 0; j < gap; j++) row((i) => (i === lane && j > 0 ? 'c' : '.'));
+  }
+  return rows;
+}
+
+/* ---------- update (game logic: runs with the simulation) ---------- */
+function ankaTick(dt) {
+  if (ANKA.ph === 'off') return;
+  const U = ANKA.U;
+  if (ANKA.ph === 'wait' && dist >= ANKA.zG - 2.6 * U) {
+    if (PL.dead) { ANKA.ph = 'off'; return; }
+    ANKA.ph = 'in'; ANKA.t = 0; if (!ANKA.R) ANKA.R = ankaBuild();
+    bigText('ZÜMRÜDÜANKA!', 1.6); sfx('anka'); addShake(2);
+  }
+  if (ANKA.ph === 'in' && dist >= ANKA.zG) {
+    if (PL.dead) { ANKA.ph = 'out'; ANKA.t = 0; return; }
+    ANKA.ph = 'carry'; ANKA.t = 0; RIDE.on = 'anka'; RIDE.hopT = 0.35;
+    ACTIVE.jetpack = Math.max(ACTIVE.jetpack || 0, ANKA_DUR); PU_DUR.jetpack = ANKA_DUR;
+    if (!SPR.puIcon.anka) { SPR.puIcon.anka = hudIcon('anka'); SPR.puIcon.dove = SPR.puIcon.jetpack; }
+    PL.roll = 0; PL.vy = 0; PL.rollQ = false; PL.flip = 0; PL.sideT = -1; GL.t = 0;
+    ankaCoins(dist + 14, dist + (ANKA_DUR - 1.0) * Math.max(15, speed || U));
+    SPR.puIcon.jetpack = SPR.puIcon.anka; sfx('power'); sfx('whoosh'); buzz([30, 40, 30]);
+    bigText("ANKA'NIN SIRTINDA", 1.4);
+  }
+  if (ANKA.ph === 'carry' && (!hasPU('jetpack') || PL.dead)) {
+    ANKA.ph = 'out'; ANKA.t = 0; if (RIDE.on === 'anka') RIDE.on = null;
+    SPR.puIcon.jetpack = SPR.puIcon.dove; applyUpgrades();
+    if (!PL.dead) { const pts = 1500 * mult(); score += pts; floatText('+' + pts, W / 2, H * 0.38, 1.1, 1.4); bigText("ANKA'NIN ARMAĞANI", 1.4); sfx('anka'); }
+  }
+  ANKA.t += dt;
+  if (ANKA.ph === 'out' && ANKA.t > 3) { ANKA.ph = 'off'; if (ANKA.R) ANKA.R.root.visible = false; }
+}
+function horseTick(dt) {
+  if (HORSE.ph === 'off') return;
+  const U = HORSE.U;
+  if (HORSE.ph === 'wait' && dist >= HORSE.zM - 2 * U) {
+    if (PL.dead) { HORSE.ph = 'off'; return; }
+    HORSE.ph = 'come'; HORSE.t = 0; if (!HORSE.R) HORSE.R = horseBuild();
+    bigText('KIRAT GELİYOR!', 1.4); sfx('neigh');
+  }
+  if (HORSE.ph === 'come' && dist >= HORSE.zM) {
+    if (PL.dead || hasPU('jetpack')) { horseLeave(false); return; }
+    HORSE.ph = 'ride'; HORSE.t = 0; RIDE.on = 'horse'; RIDE.hopT = 0.35;
+    PL.roll = 0; PL.rollQ = false; PL.flip = 0; PL.sideT = -1;
+    sfx('jump'); sfx('neigh'); buzz(30);
+    bigText('AT SIRTINDA!', 1.3); floatText('BİR ÇARPMAYI KARŞILAR', W / 2, H * 0.36, 1, 1.6);
+  }
+  if (HORSE.ph === 'ride') {
+    if (PL.dead) { horseLeave(true); return; }
+    if (hasPU('jetpack')) { horseLeave(false); return; }   // the doves (or the bird) take him up
+    if (dist >= HORSE.zE) { horseLeave(false); const pts = 800 * mult(); score += pts; floatText('+' + pts, W / 2, H * 0.38, 1.1, 1.2); }
+  }
+  HORSE.t += dt;
+  if (HORSE.ph === 'leave' && HORSE.t > 2.6) { HORSE.ph = 'off'; if (HORSE.R) HORSE.R.root.visible = false; }
+}
+function horseLeave(thrown) {
+  if (HORSE.ph === 'ride' && !thrown) sfx('jump');
+  HORSE.ph = 'leave'; HORSE.t = 0; HORSE.thrown = thrown; if (RIDE.on === 'horse') { RIDE.on = null; RIDE.hopT = thrown ? 0 : 0.35; }
+  HORSE.side = PL.x > 0.1 ? 1 : PL.x < -0.1 ? -1 : HORSE.side;
+}
+// a crash on horseback throws the rider instead of ending the run (the shield, if he has one, is used first)
+function horseSave(hit) {
+  if (HORSE.ph !== 'ride' || PL.dead) return false;
+  horseLeave(true); sfx('neigh'); sfx('stumble'); buzz(80); addShake(7);
+  PL.inv = Math.max(PL.inv, 1.5); GL.t = 0;
+  if (hit === 'fall') { PL.vy = 11; PL.air = true; }
+  bigText('KIRAT DÜŞÜRDÜ!', 1.2);
+  return true;
+}
+const rideLift = () => (HORSE.ph === 'ride' ? 0.45 : 0) + (ANKA.ph === 'carry' ? 0.7 : 0);
+const rideBow = () => RIDE.k > 0.6 && ((RIDE.on === 'horse' && RIDE.v === 2) || (RIDE.on === 'anka' && FLY.v === 3));
+const rideLamp = () => (RIDE.on ? RIDE.k : 0);   // the night lamp moves ahead of the mount's head, or it would burn it white
+
+/* ---------- the rider: a seat for the legs, a few things to do with the arms (shuffled, blended like the flight's poses) ---------- */
+function rideNext() {
+  if (!RIDE.bag.length) { RIDE.bag = [0, 0, 1, 2, 3, 4].sort(() => Math.random() - 0.5); if (RIDE.bag[0] === RIDE.v) RIDE.bag.push(RIDE.bag.shift()); }
+  RIDE.pv = RIDE.v; RIDE.v = RIDE.bag.shift(); RIDE.t = 0; RIDE.dur = rnd(1.6, 2.6); RIDE.arrowT = 99;
+}
+function rideArms(v, t) {   // horseback: 0 reins, 1 a raised fist / blade and a war cry, 2 the horse archer's draw, 3 up in the stirrups, 4 a look back and a wave
+  const s = Math.sin(t * 2.6);
+  switch (v) {
+    case 1: return { sL: 0.55, sR: 2.75, eL: 1.05, eR: 0.35 + Math.sin(t * 9) * 0.2, sLz: 0.12, sRz: -0.3, torsoX: -0.05, torsoY: 0, neckX: -0.15, neckY: 0 };
+    case 2: return { sL: 1.5, sR: 1.45, eL: 0.05, eR: 2.3, sLz: 0.08, sRz: -0.35, torsoX: -0.08, torsoY: 0.55, neckX: 0.1, neckY: -0.45 };
+    case 3: return { sL: 1.0, sR: 1.0, eL: 0.6, eR: 0.6, sLz: 0.15, sRz: -0.15, torsoX: -0.6, torsoY: 0, neckX: 0.5, neckY: 0 };
+    case 4: return { sL: 2.4, sR: 0.55, eL: 0.5 + s * 0.3, eR: 1.05, sLz: 0.5 + Math.sin(t * 10) * 0.3, sRz: -0.12, torsoX: -0.1, torsoY: 0.35, neckX: 0.05, neckY: 0.95 };
+    default: return { sL: 0.55, sR: 0.55, eL: 1.05, eR: 1.05, sLz: 0.12, sRz: -0.12, torsoX: -0.22 + s * 0.03, torsoY: 0, neckX: 0.15, neckY: Math.sin(t * 0.9) * 0.25 };
+  }
+}
+function postLayer(P, fTuck, flipping, slideK, rolling) {
+  P = postLayer__v7c(P, fTuck, flipping, slideK, rolling);
+  const live = STATE !== 'menu' && STATE !== 'boot';
+  const tgt = live && RIDE.on && !PL.dead ? 1 : 0, dtt = clamp(time - RIDE.last, 0, 0.05); RIDE.last = time;
+  RIDE.k = lerp(RIDE.k, tgt, damp(tgt ? 12 : 9, dtt));
+  if (RIDE.hopT > 0) RIDE.hopT = Math.max(0, RIDE.hopT - dtt);
+  if (!live) { RIDE.k = 0; RIDE.on = null; }
+  const k = RIDE.k;
+  if (k < 0.002) return P;
+  const T = (n, x) => { P[n] = lerp(P[n], x, k); }, horse = RIDE.on === 'horse' || (HORSE.ph === 'leave' && RIDE.on !== 'anka');
+  // the seat: thighs forward and apart, shins hanging back along the flanks
+  const g = HORSE.gph * PI * 2, post = horse ? Math.sin(g * 2) * 0.05 : 0;
+  T('hL', horse ? 1.2 : 1.35); T('hR', horse ? 1.2 : 1.35); T('kL', horse ? -1.75 : -1.9); T('kR', horse ? -1.75 : -1.9); T('legZ', horse ? 0.42 : 0.5);
+  T('hipsY', SL_HB); T('bodyX', 0); T('hipRY', 0); T('hipRZ', 0);
+  if (horse) {
+    if (RIDE.v < 0 || RIDE.t > RIDE.dur) rideNext();
+    RIDE.t += dtt;
+    const w = smooth(clamp(RIDE.t / 0.35, 0, 1)), A = rideArms(RIDE.pv, time), B = rideArms(RIDE.v, time);
+    for (const n in B) T(n, lerp(A[n], B[n], w) + (n === 'torsoX' ? post : 0));
+    if (RIDE.v === 3) { T('hL', 0.95); T('hR', 0.95); T('kL', -1.3); T('kR', -1.3); }
+    if (RIDE.v === 2 && RIDE.t > 0.9 && RIDE.arrowT > 50) {   // loose an arrow down the road
+      RIDE.arrowT = 0; sfx('whoosh');
+      for (let i = 0; i < 10; i++) addPart(PL.x - 0.2, PL.y + HS_SEAT + 0.55, dist + 0.6 + i * 0.4, 0, 0, 34, 0.35, pick([0xfff0c0, 0xffd23a]), 0.05, 0, true);
+    }
+    T('wind', -0.5); T('flare', 0.35); T('flut', 0.08);
+  } else { T('torsoX', P.torsoX * 0.6 - 0.15); T('bodyX', 0); }
+  // the root rides up onto the saddle (the horse) and hops on and off
+  const hop = RIDE.hopT > 0 ? Math.sin((1 - RIDE.hopT / 0.35) * PI) * 0.4 : 0;
+  RIG.root.position.y += (horse ? HS_SEAT + 0.06 - SL_HB + HORSE.bob : 0) * k + hop;
+  return P;
+}
+// no flips on horseback, no slide (a fast drop in the air still works, but does not turn into a roll)
+function startFlip(T) { if (RIDE.on === 'horse') { PL.flip = 0; PL.flipQ = false; PL.flipW = 0; PL.flipT = 0; return; } startFlip__v7c(T); }
+function doAction(a) {
+  if (RIDE.on === 'horse' && STATE === 'run' && !PL.dead) {
+    if (a === 'down' && !PL.air) return;
+    doAction__v7c(a);
+    PL.sideT = -1; PL.rollQ = false; PL.roll = 0; return;
+  }
+  doAction__v7c(a);
+}
+function updatePowerups(dt) { ankaTick(dt); horseTick(dt); updatePowerups__v7c(dt); }
+function resetSpawner(z0) {
+  resetSpawner__v7c(z0);
+  BIG.ankaW = BIG.horseW = -1; BIG.lastZ = z0;
+  if (ANKA.ph === 'carry') applyUpgrades();
+  ANKA.ph = 'off'; HORSE.ph = 'off'; RIDE.on = null; RIDE.k = 0; RIDE.hopT = 0;
+  if (ANKA.R) ANKA.R.root.visible = false; if (HORSE.R) HORSE.R.root.visible = false;
+  if (SPR.puIcon && SPR.puIcon.dove) SPR.puIcon.jetpack = SPR.puIcon.dove;
+}
+function tgPlan(z0, nb) { if (bigPlan(z0, nb)) return true; return tgPlan__v7c(z0, nb); }
+// nothing is put on the ground under her flight
+function addPU(lane, z, y) { if (ankaZone(z)) { for (let i = -1; i <= 1; i++) addCoin(lane, z + i * 1.4, (y || 0) + 0.7); return; } addPU__v7c(lane, z, y); }
+function puSpotY(l, z) { return ankaZone(z) ? null : puSpotY__v7c(l, z); }
+
+/* ---------- render: place and animate the bird and the horse (after the hero is posed) ---------- */
+const _akv = new THREE.Vector3();
+function dovesStep(dt) {
+  const carry = ANKA.ph === 'carry';
+  if (carry && DOVES.g) { for (const d of DOVES.g) d.visible = false; DOVES.ph = 'off'; }
+  else dovesStep__v7c(dt);
+  ankaDraw(dt); horseDraw(dt);
+}
+function ankaDraw(dt) {
+  const R = ANKA.R; if (!R) return;
+  const ph = ANKA.ph, on = ph === 'in' || ph === 'carry' || ph === 'out';
+  R.root.visible = on && STATE !== 'menu';
+  if (!R.root.visible) return;
+  const U = ANKA.U, s = ANKA.side, sx = PL.x - AK_SEAT[0], sy = PL.y + SL_HB - 0.06 - AK_SEAT[1], sz = -AK_SEAT[2];
+  let x = sx, y = sy, z = sz, yaw = 0, pitch = 0, roll = 0, flap = 0.7, legs = 1.4;
+  if (ph === 'in') {   // from high and far ahead she flies at him, turns in a tight loop beside him and comes in under him
+    const u = clamp((dist - (ANKA.zG - 2.6 * U)) / (2.6 * U), 0, 1), e = u;
+    const p0 = [s * 5, PL.y + 10, -48], p1 = [s * 5, PL.y + 3, 5], q = 1 - e;
+    x = q * q * p0[0] + 2 * q * e * p1[0] + e * e * sx; y = q * q * p0[1] + 2 * q * e * p1[1] + e * e * sy; z = q * q * p0[2] + 2 * q * e * p1[2] + e * e * sz;
+    const dx = 2 * q * (p1[0] - p0[0]) + 2 * e * (sx - p1[0]), dy = 2 * q * (p1[1] - p0[1]) + 2 * e * (sy - p1[1]), dz = 2 * q * (p1[2] - p0[2]) + 2 * e * (sz - p1[2]);
+    yaw = Math.atan2(-dx, -dz); pitch = clamp(Math.atan2(dy, Math.hypot(dx, dz)), -0.7, 0.4);
+    const yr = ANKA.pyaw === undefined ? 0 : (yaw - ANKA.pyaw) / Math.max(dt, 1e-3); ANKA.pyaw = yaw;
+    ANKA.bank = lerp(ANKA.bank || 0, clamp(yr * 0.35, -0.9, 0.9), damp(5, dt)); roll = ANKA.bank * (1 - e * e);
+    flap = 0.4 + 0.6 * e; legs = lerp(0.4, 1.4, smooth(clamp(e * 1.6 - 0.6, 0, 1)));
+    if (u > 0.55 && !ANKA.cry) { ANKA.cry = true; sfx('whoosh'); }
+  } else if (ph === 'carry') {
+    const vx = (PL.x - ANKA.lastX) / Math.max(dt, 1e-3);
+    ANKA.vx = lerp(ANKA.vx, vx, damp(6, dt));
+    roll = clamp(-ANKA.vx * 0.09, -0.55, 0.55); yaw = clamp(-ANKA.vx * 0.03, -0.2, 0.2); pitch = clamp((JET_H - PL.y) * -0.08, -0.1, 0.35) + Math.sin(time * 1.3) * 0.03;
+    y += Math.sin(time * 2.2) * 0.08; flap = ACTIVE.jetpack < 1.2 ? 1.3 : PL.y < JET_H - 0.5 ? 1.2 : 0.55 + 0.25 * Math.max(0, Math.sin(time * 0.7)); legs = 1.4;
+    if (Math.random() < 0.2 * FR) for (const w of [-1, 1]) addPart(PL.x + w * rnd(2.4, 3.4), PL.y + 0.2, dist + rnd(-0.6, 0.6), rnd(-0.3, 0.3), rnd(-0.6, -0.1), rnd(1.5, 3), rnd(0.6, 1.1), pick([AK.gold, AK.em3, AK.flame]), rnd(0.05, 0.09), -0.3, true);
+    if (Math.random() < 0.18 * FR) addPart(PL.x + rnd(-0.3, 0.3), PL.y + 0.1, dist - rnd(1.6, 2.2), rnd(-0.4, 0.4), rnd(-0.2, 0.3), rnd(1, 2), rnd(0.3, 0.6), pick([AK.flame, AK.red, 0xffd060]), rnd(0.05, 0.08), 0, Math.random() < 0.4);
+  } else if (ph === 'out') {   // she lets him go: rolls away to her side and climbs off ahead
+    const u = clamp(ANKA.t / 3, 0, 1);
+    x = sx + s * u * u * 14; y = sy + u * 1.5 + u * u * 10; z = sz - u * 26; roll = s * -0.7 * Math.sin(Math.min(1, u * 3) * PI / 2); pitch = 0.35 * Math.min(1, u * 4); yaw = -s * 0.3 * u; flap = 1.4; legs = 0.4;
+  }
+  if (ph !== 'in') ANKA.pyaw = undefined;
+  ANKA.lastX = PL.x;
+  R.root.position.set(x, y, z);
+  R.root.rotation.set(0, yaw, 0); R.body.rotation.set(-pitch, 0, roll);
+  if (STATE !== 'pause') R.ph += dt * (3.6 + 2.4 * flap) * Math.max(0.3, flap);
+  const f = Math.sin(R.ph) * 0.6 * flap, fl = Math.sin(R.ph - 0.9) * 0.45 * flap;
+  R.wR.rotation.set(0, 0, f + 0.05); R.wL.rotation.set(0, 0, -f - 0.05); R.hR.rotation.set(0, 0, fl); R.hL.rotation.set(0, 0, -fl);
+  if (flap > 0.9 && Math.sin(R.ph) > 0 && (R.lastF || 0) <= 0) sfx('whoosh');
+  R.lastF = Math.sin(R.ph);
+  R.lgL.rotation.x = R.lgR.rotation.x = -legs; R.ftL.rotation.x = R.ftR.rotation.x = -legs * 0.4;
+  R.tail.rotation.set(0.12 * Math.sin(time * 1.9) + pitch * 0.4, 0.1 * Math.sin(time * 1.3), 0.08 * Math.sin(time * 1.1));
+  R.head.rotation.set(0.05 * Math.sin(time * 2.4) + pitch * 0.5, -yaw * 0.6 + 0.12 * Math.sin(time * 0.8), 0);
+}
+function horseDraw(dt) {
+  const R = HORSE.R; if (!R) return;
+  const ph = HORSE.ph, on = ph === 'come' || ph === 'ride' || ph === 'leave';
+  R.root.visible = on && STATE !== 'menu';
+  if (!R.root.visible) return;
+  const U = HORSE.U, s = HORSE.side, run = STATE === 'run' || STATE === 'count';
+  let x = PL.x, y = PL.y + (PL.fallY || 0), z = 0.0, yaw = 0, air = 0, rear = 0;
+  const vx = (PL.x - HORSE.lastX) / Math.max(dt, 1e-3); HORSE.lastX = PL.x; HORSE.vx = lerp(HORSE.vx, vx, damp(8, dt));
+  if (ph === 'come') {   // up from behind on the open side, closing in under him
+    const u = clamp((dist - (HORSE.zM - 2 * U)) / (2 * U), 0, 1), e = smooth(clamp(u * 1.15 - 0.15, 0, 1));
+    x = lerp(s * (ROAD_HALF + 1.4), PL.x, e); z = lerp(3.4, 0, smooth(u)); y = lerp(0, PL.y, e); yaw = -s * 0.35 * Math.sin(e * PI);
+  } else if (ph === 'ride') {
+    air = clamp((PL.y - PL.ground) / 0.6, 0, 1);
+    yaw = -clamp(HORSE.vx * 0.045, -0.4, 0.4);
+  } else {   // off to the side and away ahead; thrown: a rear first
+    const u = HORSE.t;
+    if (HORSE.thrown && u < 0.5) { rear = Math.sin(clamp(u / 0.5, 0, 1) * PI); x = PL.x + s * u * 1.2; }
+    else { const v = HORSE.thrown ? u - 0.5 : u; x = lerp(PL.x, s * (ROAD_HALF + 2.2), smooth(clamp(v / 1.2, 0, 1))); z = -v * v * 4 - v * 3; yaw = -s * 0.45 * Math.sin(clamp(v / 1.2, 0, 1) * PI); }
+    y = HORSE.thrown && u < 0.5 ? PL.ground : 0;
+  }
+  if (run && STATE !== 'pause') {
+    HORSE.gph += dt * (2.5 + (speed || 14) * 0.03) * (air > 0.5 ? 0.3 : 1);
+    const st = Math.floor(HORSE.gph * 2);
+    if (st !== HORSE.lastStep) { HORSE.lastStep = st; if (air < 0.2 && ph !== 'off') { sfx('hoof'); if (Math.random() < 0.8 * FR) for (let i = 0; i < 3; i++) addPart(x + rnd(-0.3, 0.3), (ph === 'ride' ? PL.ground : 0) + 0.05, dist - z + rnd(0.2, 0.8), rnd(-0.8, 0.8), rnd(0.4, 1.2), rnd(2, 4), rnd(0.35, 0.55), rnd(0.55, 0.75), rnd(0.06, 0.1), -2); } }
+  }
+  HORSE.bob = (1 - air) * Math.abs(Math.sin(HORSE.gph * PI * 2)) * 0.06;
+  R.root.position.set(x, y + HORSE.bob, z); R.root.rotation.set(0, yaw, 0);
+  R.body.rotation.set(air > 0 ? clamp(PL.vy * 0.03, -0.3, 0.3) * air : Math.sin(HORSE.gph * PI * 2) * 0.05 + rear * 0.75, 0, -yaw * 0.25);
+  R.neck.rotation.x = 0.12 * Math.sin(HORSE.gph * PI * 2 + 1) - rear * 0.4 - air * 0.15;
+  R.head.rotation.x = 0.08 * Math.sin(HORSE.gph * PI * 2 + 1.6) + rear * 0.3;
+  R.tail.rotation.set(-0.45 - 0.12 * Math.sin(HORSE.gph * PI * 2) - air * 0.3, 0, 0.1 * Math.sin(time * 3));
+  horsePose(R, HORSE.gph, air, rear);
+}
+
+/* ---------- HUD: the bird's icon on the flight bar ---------- */
+PU_ICONS.anka = ['.....rr.....', '....ryyr....', '...5ggg5....', '..5ggogg5.55', '.5gggggg5ggg', '5ggggggggg5.', '.5ggggggg5..', '..55gyyg5...', '....5yyr5...', '...5rr5rr5..', '..5r5..5r5..', '............'];
+PU_MAP.anka = { 5: 8, g: 13, y: 9, r: 12, o: 10 };
 
 /* v3 · obstacle fit: each obstacle model is measured once (raycasts through the band the hero occupies) and its hitbox follows
    what the player sees: low/small = top of that band, high = underside above the lane; no model reaches into the next lane */
