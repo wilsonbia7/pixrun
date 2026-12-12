@@ -40,7 +40,7 @@ git push                      # .github/workflows/uygulama.yml: app/www'yi GitHu
 | `work/index.pre_p6.html` | Derleme zincirinin başladığı taban dosya |
 | `work/index.html` | Derleme çıktısı (temiz, yayınlanan dosya) |
 | `work/index.v010.html`, `index.v011.html`, `index.pre_*.html` | Eski sürümlerin anlık görüntüleri (tarihçe) |
-| `scripts/mk_p6.py … mk_p34.py` | Sırayla uygulanan yamalar: her aşama bir yama |
+| `scripts/mk_p6.py … mk_p39.py` | Sırayla uygulanan yamalar: her aşama bir yama |
 | `scripts/*.js` (builder/pose/v43a–e, v51 vb.) | Yamaların içine enjekte ettiği oyun kodu parçaları |
 | `scripts/build_v2.sh` | Tam derleme: tabandan başlayıp bütün yamaları uygular |
 | `scripts/build_test.py` | Yerel test derlemesi (yerel three.js + `--debug` kancaları) |
@@ -84,13 +84,21 @@ node scripts/kutshot.js build/v5a shots/k          # canlanmada Kut ışığı
 node scripts/skyshot.js build/v5a shots/g          # gökyüzü canlıları: stüdyo + her dünyada uçuşlar
 node scripts/bookshot.js build/v5a shots/b         # Yol Defteri (hikâye kitabı)
 node scripts/v8cshot.js build/v5a shots/c8         # V8-C düşmanlar: patron takvimi, son vuruş, kovalayanlar, küçük düşmanlar
+node scripts/k8shot.js build/v5a shots/k4 4         # V8-D…G bir diyar (4 Kül, 5 Erlik, 6 Ak Buzul, 7 Taklamakan): kayıt, yol, patron, büyük olay, tuzaklar
+START=11950 node scripts/bot.js build/v5a 1 6 15000 # bir diyarın adalet botu (diyar başından 50 m önce başlar)
+node scripts/bot.js build/v5a 1 3 27500             # tam tur: sekiz diyar + karışık ikinci turun başı
+node scripts/runev.js build/v5a shots/ev            # V8-H koşu olayları: zar, bonuslar, gökyüzü, HUD
 node scripts/v7cshot.js build/v5a shots/c both    # Zümrüdüanka uçuşu ve at sırtı
 node scripts/ridesheet.js build/v5a shots/rs      # at ve kuş, binicisiyle, birkaç açıdan
 node scripts/charsheet.js build/v5a shots/ch      # 15 karakterin önden / arkadan / yakın çekimleri
 node scripts/upshot.js build/v5a shots/u          # YETENEKLER sayfası ve satın almalar
 ```
 
-Son durum (V8-C): her dünya patronuyla açılır (kırmızı gözler, KAÇ!, ekran kenarında kırmızı çerçeve); kovalamacanın sonunda **SON VURUŞ**: zaman yavaşlar, patronun zayıf noktası altın bir nişanla yolun kenarına gelir, bir kaydırma ya da dokunuşla kahraman kendi silahıyla vurur (+3000 × çarpan, +25 altın; ıskalamak bir şey kaybettirmez). Kovalayan her dünyada başka (Gölge, Batak İyesi, Çark İyesi, Kristal Sürüsü); bataklıkta zehirli kurbağa, saat kulesinde bronz bekçi, kristalde kristal örümcek. Ayrıntı: `docs/DEVIR_NOTU.md` (V8-C bölümü).
+Son durum (V8-H): koşudan koşuya değişen olaylar: her koşu başında bir zar (ilk üç koşu sakin): **Kızıl Ay** (kan kırmızısı dolunay, gece altın ×2), **Kül Yağmuru** (gri pus, yağan kül, puan ×1,25), **Pus** (koyu sis, puan ×1,5), **Bereket** (altın ışık, altın ×2), **Yıldız Yağmuru** (kayan yıldızlar, gece puan ×1,25) ya da sakin bir gün. Olay KAÇ!'ın ardından duyurulur, HUD'da mesafenin altında durur; yol ve engeller değişmez.
+
+Önceki durum (V8-D…G): kıta sekiz dünyaya çıktı: **Kül Dağı** (bazalt ve lav; Ateş Devi; YANARDAĞ PATLIYOR!), **Erlik'in Yeraltı** (gökyüzü yok, asit çukurları; Erlik'in Elçisi; MAĞARA ÇÖKÜYOR!), **Ak Buzul** (kar, buz, kuzey ışıkları; Buz Canavarı ve buz kurtları; ÇIĞ GELİYOR!), **Taklamakan Çölü** (kum, serap, bataklık kumu; Kum Cini; KUM FIRTINASI!). Her birinin kendi yolu, dekoru, tuzakları, küçük düşmanı ve şarkısı var. 24 km'lik döngü; çölün sonunda Kaf Dağı turu bitirir, sonraki turlarda diyarların sırası her koşuda başka.
+
+Önceki durum (V8-C): her dünya patronuyla açılır (kırmızı gözler, KAÇ!, ekran kenarında kırmızı çerçeve); kovalamacanın sonunda **SON VURUŞ**: zaman yavaşlar, patronun zayıf noktası altın bir nişanla yolun kenarına gelir, bir kaydırma ya da dokunuşla kahraman kendi silahıyla vurur (+3000 × çarpan, +25 altın; ıskalamak bir şey kaybettirmez). Kovalayan her dünyada başka (Gölge, Batak İyesi, Çark İyesi, Kristal Sürüsü); bataklıkta zehirli kurbağa, saat kulesinde bronz bekçi, kristalde kristal örümcek. Ayrıntı: `docs/DEVIR_NOTU.md` (V8-C bölümü).
 
 Önceki durum (V8-B): ana menüde YETENEKLER'in yanında **Yol Defteri**: Sisler Kıtası'nın hikâyesi (başlangıç, Gölge, her dünya için bir bölüm, Zümrüdüanka, Kaf Dağı; dünyaya ilk varışta açılır) ve 15 karakterin kısa hikâyeleri (hepsi baştan açık). V8-A'dan kalanlar da bitti: gece yarasaları daha açık renkli, büyük ve yakın; balıkçıllar daha büyük ve yakın; büyük dünya küreleri ve mantar başlıkları köşeli. Ayrıntı: `docs/DEVIR_NOTU.md` (V8-B bölümü).
 
