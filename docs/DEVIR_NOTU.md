@@ -6,7 +6,9 @@ Bu not, projeyi kendi Claude Code ortamından devralacak kişi için yazıldı. 
 
 Proje sahibi geliştirmeye başka bir bilgisayar ve Claude Code hesabından devam ediyor. Önceki oturumun Claude hafızası oraya taşınmaz; bilinmesi gereken her şey bu notta, `CLAUDE.md`'de ve `docs/V6_NOTES.md`'de.
 
-**Nerede kaldık (V9, 2026-12-12):** planlama listesinin 7. ve 8. maddeleri bitti: günlük görevler, başarımlar, kıyafetler, izler, PAZAR (Kut alma), makamlı müzik, ortam ve adım sesleri (aşağıda "V9" bölümü). Kökteki `index.html` = `work/index.html` = V9; `app/www` aynı sürümün arkadaş kopyası. Sıradaki iş için en üstteki "Planlama listesi"ne bakıp proje sahibine sor.
+**Nerede kaldık (V9-F, 2026-12-12):** V9'dan sonra proje sahibinin bildirdiği para düzeni düzeltildi: atlanan engelin arkasında yerde kalan, tren ve duvar burnuna yapışan paralar artık yok (aşağıda "Para düzeni" bölümü). Kökteki `index.html` = `work/index.html` = V9-F; `app/www` aynı sürümün arkadaş kopyası. Sıradaki iş için en üstteki "Planlama listesi"ne bakıp proje sahibine sor.
+
+**Önceki durum (V9, 2026-12-12):** planlama listesinin 7. ve 8. maddeleri bitti: günlük görevler, başarımlar, kıyafetler, izler, PAZAR (Kut alma), makamlı müzik, ortam ve adım sesleri (aşağıda "V9" bölümü).
 
 **Önceki durum (V8 sonu + ilk arkadaş karakteri, 2026-12-12):** V8'den sonra proje sahibinin başlattığı ilk iş de bitti: bir arkadaşın karakteri **Can (SIR BEKÇİSİ)**, 16. karakter (aşağıda "Arkadaş karakteri: Can" bölümü). V8 serisinin hepsi bitti: V8-A (Kut ışığı, tema düzeltmeleri, gökyüzü canlıları), V8-B (Yol Defteri), V8-C (düşmanlar), V8-D…G (dört yeni diyar: Kül Dağı, Erlik'in Yeraltı, Ak Buzul, Taklamakan Çölü; 8 dünyalık 24 km döngü ve ilk turdan sonra karışan sıra) ve V8-H (koşudan koşuya değişen olaylar). Ayrıntılar aşağıda "V8-H", "V8-D…G", "V8-C", "V8-B" ve "V8-A" bölümlerinde. Kökteki `index.html` = `work/index.html` = V8-H + Can; `app/www` aynı sürümün arkadaş kopyası. Proje sahibi V8'den sonrasına geçmeden önce denemek ve beklemek istedi: sıradaki iş için en üstteki "Planlama listesi"ne bakıp ona sor (arkadaş karakterleri, haftalık meydan okuma, skor tablosu, kostüm/görevler, ses, kayıt aktarma, mağaza).
 
@@ -89,6 +91,34 @@ Teknik olarak oyun tek bir HTML dosyası (Three.js r159), bütün modeller kodla
 5. **Okunabilirlik:** kamera uzağı gösterdiği için tuzaklar iri silüetli ve koyu sahnede seçilecek kadar kontrastlı olmalı. Tehlike işaretleri kırmızı nişangah (amber tamgalar, parlayan gözler de sıcak tonda), yardımcılar doğal ışık ve yükselen zerreler (V6-B'den beri ok yok); ikisi asla birbirine benzememeli. Bilimkurgu yeşili ışıklar kaldırıldı.
 6. **Ani geçiş yok:** dünya değişimleri yumuşak, olaylar önceden haber verilmiş.
 7. **Performans:** üst seviye Android'de akıcı; kalite kademeleri iki yönlü otomatik; arka planda oyun durur; sahne değişimlerinde shader derlemesi takılması olmaz (ön ısıtma var).
+
+## Para düzeni (V9-F, bitti, 2026-12-12)
+
+Proje sahibi V9'u oynarken paraların dizilişinin dağınık olduğunu söyledi: bazıları bariyerlere çok yakın duruyor, bazıları alınamıyordu.
+
+**Sebep.** `addCoin` bir parayı yalnızca kendinden önce konmuş engellere karşı denetliyordu. Desen satırları parayı ve engeli sırayla koyduğu için, sonradan gelen bir engelin burnundaki ya da bir atlayışın iniş yerindeki paralar hiç denetlenmiyordu. Hız arttıkça sorun büyüyor: `speedFor` 2,6 km'de 24 m/sn, 6 km'de ~28,7 m/sn. Zıplama 0,73 sn sürdüğü için bir atlayış 17–20 m yol alıyor. Alçak engelin 5–11 m arkasına dizilmiş yer paraları havada geçiliyor, ancak aşağı kaydırıp yere çakılınca alınabiliyordu. Trenlerin ve blokların burnundan 1–1,5 m önce duran paralar da ya kaçıyor ya da almak için çarpmayı göze almak gerekiyordu.
+
+**Düzeltme (`v9f.js`, yama `mk_p45.py`).** `spawnAll` her çağrıdan sonra `coinTidy()` çalıştırır. Bu geçiş, yolun 45 m ilerisi kurulmuş her parayı bir kez denetler (`c.td`); o an para oyuncunun ~100 m önündedir, görüş alanında hiçbir şey yer değiştirmez.
+- **Atlanan engeller** (alçak, çukur, sandık dışı küçük): şeritte koşu yüksekliğinde (zeminden 0,3–0,95 m) bir para doğal atlayışın içine düşüyorsa, o atlayıştaki bütün paralar kalkar. Yerlerine engelin ortasına oturan tek bir kavis konur. Kavisin yarı genişliği `max(speedFor·0,9·JUMP_V/GRAV, engel yarısı + 1)`, yüksekliği zıplamanın tepesini izler (zemin + 0,7 m'den zemin + 2,56 m'ye).
+- **Tren, karşıdan gelen tren, duvar:** şeritte, tavanın altında kalan paralar burundan 0,25 sn + 0,5 m önce biter. Hareketli trende burnun yeri, oyuncu oraya vardığında olacağı yere göre hesaplanır.
+- **Engelin içinde kalan paralar** kalkar.
+- **Dokunulmayanlar:** yuvarlanan kütük, dikenli kütük ve şerit değiştiren engeller hareket ettiği için tuzak desenine aittir. Sandık yuvarlanınca kırılır, paraları ödüldür. Koşu sırasında oyuncunun yakınına konan paralara da dokunulmaz (yaratık düşürmeleri, atılma). Çatı paraları rampayla alınır, bu bilerek böyle.
+
+**Ölçüm.** `coinlay.js` her parayı ~70 m önden bir kez inceler (tohum 1):
+
+| | V9 (önce) | V9-F (sonra) |
+|---|---|---|
+| 0–12 km para | 3107 (258/km) | 3403 (283/km) |
+| atlayışta yerde kalan (jump) | 193 (%6,2) | 0 |
+| tren/duvar burnunda (nose) | 16 (%0,5) | 0 |
+| engel içinde (in) | 0 | 0 |
+| 12–24 km jump / nose | 191 (%8,4) / 13 (%0,6) | 0 / 0 |
+
+V9'da jump sayısı ormanda 75, bataklıkta 50, saat kulesinde 38, kristalde 30'du.
+
+`coinprobe.js` her paraya ilk 28 m'den ulaşıldığında botla onu almayı dener. Rahat oynayış ayarında (`GRID=6 NODROP=1`: 6 karede bir karar, havada yere çakılma yok) tohum 1, 0–12 km sonucu: V9'da 2687 paradan 101'i (%3,8), V9-F'de 3101 paradan 127'si (%4,1) alınamadı. V9-F'dekilerin 126'sı çatı yüksekliğinde: 117'si çatı parası, 9'u vagon üstündeki engellerin kavisi. Bunlar ölçüm artığıdır, çünkü bot 28 m önden yerde başlar ve o mesafede çatıya çıkamaz. Kalan biri, oyuncu iki şerit uzaktayken basamak bloğunun üstündeki paradır. V9'daki iki gerçek yer parası (blok burnundan 1–1,45 m önce) artık yok. Başka tohumlarda at sırtı paraları da alınamaz görünür; sebebi botun modelinin atın kaldırmasını bilmemesi.
+
+**Testler (build/v9f):** adalet botu 1–6 × 12 500 m her tohumda hits 0, selfCheck []; `errs` temiz; `smoke` EXIT 0; `revive` 15/15 PASS. `coinshot.js` (`ARC=1`) kavisleri ekranda gösterir: araba, tahta boşluk, kütük, derin gölet, kazıklı çukur.
 
 ## V9: ilerleme, ses ve müzik (bitti, 2026-12-12)
 
@@ -521,7 +551,7 @@ Proje sahibinin isteği: "Tüm kontrolleri yapmanı rica ediyorum. Oyunu iOS ve 
 - Geri bildirime göre ince ayar (ör. `genTrains` payı, yaratık sıklığı, renk dengesi).
 - Sıradaki işler: en üstteki "Planlama listesi" (proje sahibi seçecek). Oradaki 5. ve 6. madde (Zümrüdüanka + at sırtı, burgu yol + âlem) V7'de yapıldı.
 - Arkadaş sürümü hazır (V6-H): her yeni sürümde `python3 scripts/mk_app.py` + push yeter, APK ve site kendiliğinden güncellenir. Mağazalara (Play Store / App Store) çıkmak istenirse: gizli yeni imza anahtarı, AAB, gizlilik politikası; iOS için Apple geliştirici hesabı.
-- Artifact: slug `e822a34b-388e-45d0-a4d5-f3c0e2bfbfa7`, herkese açık (yayınlarken `shared_live: "public"`, `artifact_title: "Pixrun"`); son yayın V9 (sürüm 1797058854-d869, 2026-12-12; ondan önce Can / Sır Bekçisi 1797042099-1d2d, V8-H 1797039132-4e1d). Bu oturumun hesabı artifact'ın sahibi; V8-A…H, Can ve V9 buradan yayınlandı. Başka bir hesaptan yayınlanamaz (bkz. "Yeni ortamda ilk iş").
+- Artifact: slug `e822a34b-388e-45d0-a4d5-f3c0e2bfbfa7`, herkese açık (yayınlarken `shared_live: "public"`, `artifact_title: "Pixrun"`); son yayın V9-F para düzeni (sürüm 1797062803-74a7, 2026-12-12; ondan önce V9 1797058854-d869, Can / Sır Bekçisi 1797042099-1d2d, V8-H 1797039132-4e1d). Bu oturumun hesabı artifact'ın sahibi; V8-A…H, Can, V9 ve V9-F buradan yayınlandı. Başka bir hesaptan yayınlanamaz (bkz. "Yeni ortamda ilk iş").
 
 ## Önceki durum (V5-1)
 

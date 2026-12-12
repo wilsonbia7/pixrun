@@ -227,28 +227,31 @@ window.__botInstall = function () {
     return [res, fl];
   }
   // forced: optional first action {a, f} the plan must start with (window analysis)
-  function search(s0, obs0, allowStumble, forced, horizon) {
+  // goal (coin probe): { z, x, y } - only plans that pass through the coin's pickup box (the game's own test) and live on count
+  function search(s0, obs0, allowStumble, forced, horizon, goal) {
     const H = horizon || HORIZON, t0 = performance.now(); searches++;
     const frames = buildFrames(s0, obs0, H);
     if (forced && !Array.isArray(forced)) forced = [forced];
     const fLast = forced && forced.length ? Math.max(...forced.map((q) => q.f)) : -1;
-    let front = [{ s: Object.assign({}, s0), fl: '.'.repeat(obs0.length), parent: null, a: null, f: -1, nAct: 0 }];
+    let front = [{ s: Object.assign({}, s0), fl: '.'.repeat(obs0.length), parent: null, a: null, f: -1, nAct: 0, got: false }];
+    const gotIt = (s) => goal && Math.abs(goal.z - s.dist) < 1.15 && Math.abs(goal.x - s.x) < 1.2 && goal.y > s.y - 0.4 && goal.y < s.y + (s.roll > 0 ? ROLL_TOP : STAND_TOP) + 0.6;
     let n = 0;
     for (let i = 0; i < H; i++) {
       const next = new Map();
       for (const node of front) {
         let opts;
         if (forced && i <= fLast) { const fa = forced.find((q) => q.f === i); opts = [fa ? fa.a : null]; }
-        else { opts = [null]; if (i % 2 === 0 && i < H - 6) opts.push('L', 'R', 'U', 'D'); }
+        else { opts = [null]; if (i % ((goal && goal.grid) || 2) === 0 && i < H - 6) opts.push('L', 'R', 'U', 'D'); }
         for (const a of opts) {
           const s = Object.assign({}, node.s);
+          if (a === 'D' && goal && goal.noDrop && s.air) continue;   // comfort mode: no slam-down from the air
           if (a && !act(s, a)) continue;
           const st0 = s.stumbles;
           const [r, fl] = stepNode(s, frames[i], frames[i + 1], node.fl); n++;
           if (r === 2) continue;
           if (s.stumbles > st0 && !allowStumble) continue;
-          const nd = { s, fl, parent: node, a, f: i, nAct: node.nAct + (a ? 1 : 0) };
-          const k = keyOf(s) + fl, old = next.get(k);
+          const nd = { s, fl, parent: node, a, f: i, nAct: node.nAct + (a ? 1 : 0), got: node.got || gotIt(s) };
+          const k = keyOf(s) + fl + (nd.got ? 'G' : ''), old = next.get(k);
           if (!old || nd.nAct < old.nAct) next.set(k, nd);
         }
       }
@@ -258,10 +261,11 @@ window.__botInstall = function () {
         const per = Math.floor(CAP / 3), by = { '-1': [], '0': [], '1': [] };
         for (const nd of front) by[nd.s.lane].push(nd);
         front = [];
-        for (const k in by) { const g = by[k]; g.sort((p, q) => p.s.stumbles - q.s.stumbles || p.nAct - q.nAct || (p.s.air - q.s.air) || (p.s.roll > 0) - (q.s.roll > 0)); for (let j = 0; j < Math.min(per, g.length); j++) front.push(g[j]); }
+        for (const k in by) { const g = by[k]; g.sort((p, q) => (q.got - p.got) || p.s.stumbles - q.s.stumbles || p.nAct - q.nAct || (p.s.air - q.s.air) || (p.s.roll > 0) - (q.s.roll > 0)); for (let j = 0; j < Math.min(per, g.length); j++) front.push(g[j]); }
       }
     }
     searchMs += performance.now() - t0;
+    if (goal) front = front.filter((nd) => nd.got);
     if (!front.length) return { plan: null, n };
     const rampAhead = (l) => obs0.some((o) => (o.type === 'ramp' || (o.type === 'block' && o.h < 2)) && o.lane === l && o.z1 > s0.dist && o.z1 < s0.dist + 45);
     const roofBias = window.__ROOF ? { '-1': rampAhead(-1), '0': rampAhead(0), '1': rampAhead(1) } : null;

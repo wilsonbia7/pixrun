@@ -25,7 +25,7 @@ Bu repoda çalışan Claude önce `docs/DEVIR_NOTU.md`'yi okusun: projenin amac�
 
 ## Mimari özeti
 
-- Tek dosya: `work/index.html` (Three.js r159 CDN'den). Kaynak, `work/index.pre_p6.html` tabanına `scripts/mk_p*.py` yamalarının sırayla uygulanmasıyla üretilir; yeni iş yeni bir yama olarak eklenir (son yama `mk_p44.py`; sıradaki `mk_p45.py`). `build_v2.sh` `mk_p1[0-9]` … `mk_p4[0-9]`'u sırayla kendisi bulur; `mk_p50`'ye gelinirse glob'a eklenmeli.
+- Tek dosya: `work/index.html` (Three.js r159 CDN'den). Kaynak, `work/index.pre_p6.html` tabanına `scripts/mk_p*.py` yamalarının sırayla uygulanmasıyla üretilir; yeni iş yeni bir yama olarak eklenir (son yama `mk_p45.py`; sıradaki `mk_p46.py`). `build_v2.sh` `mk_p1[0-9]` … `mk_p4[0-9]`'u sırayla kendisi bulur; `mk_p50`'ye gelinirse glob'a eklenmeli.
 - Yamalar `rep(eski, yeni)` ile tam metin değiştirir ve metnin tam bir kez geçtiğini doğrular; büyük kod parçaları `scripts/*.js` dosyalarından enjekte edilir (ör. V4-3: `v43a.js`…`v43e.js`, V5-1: `v51.js`, hepsi `/* v3 · obstacle fit:` satırının önüne). Kahraman modeli `mk_p18.py` içindeki `buildWarrior()`; eklem adları (RIG.head, RIG.plume, RIG.bow, RIG.lantern = sadak, ROBE etek) animasyonlarca kullanılır, değiştirme.
 - Koordinatlar: şerit `LANE 2.6`, `laneX(l)` (l ∈ −1,0,1), yol yarı genişliği `ROAD_HALF 4.4`, satır `ROW 3` (`RR = ROW·rowScale()`), `zOf(wz) = −(wz − dist)`; model yerel +z kameraya bakar. Kamera (camX, 3.55, 4.15) → (camX·0.5, 1.05, −7.5).
 - Oyuncu: ayakta tepe `STAND_TOP 1.45` (miğfer ucu görsel olarak ~1,58), kayarken `ROLL_TOP 1.0`, zıplama `JUMP_V 10.2`, `GRAV 28` (tepe ≈ 1.86 m). İkinci tökezleme = yakalanma.
@@ -45,6 +45,7 @@ Bu repoda çalışan Claude önce `docs/DEVIR_NOTU.md`'yi okusun: projenin amac�
 - İlerleme (V9-A/B, `v9a.js`, `v9b.js`): günlük üç görev `MIS` (gün tohumlu, `SAVE.dq`), başarımlar `ACH` (ömür boyu sayaçlar `SAVE.st`; karakter başına bir `ch_<id>` başarımı TÖREN kıyafetini açar). Kıyafet = aynı modelin yeniden boyanması: `P()` içindeki `RECOL` rengi role ayırır (`ofRole`) ve `OF_FX[kıyafet][rol]` uygular; ten (`SK`), yüzler ve `OF_KEEP` renkleri dokunulmaz. Yeni bir karakterin renkleri bu rollere düşmeli; `outfitsheet.js` + `outfitsheet.py` 16×4 sayfayı çizer (komutlar aşağıda). İzler `TRAILS` (oyunun parçacıklarıyla), PAZAR `drawShopPage` (izler + 1.000 altına Kut). Yeni kayıt alanı eklersen `pgFix` / `ofFix` gibi bir onarıcı yaz.
 - Müzik (V9-C, `v9c.js`): parçalar `TRACKS.w[tema]` + `TRACKS.menu`, sent cinsinden `MAKAM` dizileri, nota yazımı `mzRow` ('5' derece, "5'" üst oktav, '5,' alt, '-' uzat, '.' sus). Zamanlayıcı `musicTick` (25 ms) → `mzStep`; katmanlar (`mzTargets`: patron, anka, at, altın/gölge âlem) oyun durumundan okunur. Yeni bir dünya parçası eklersen `mzOffline` ile ölç ve `T.g`'yi diğerlerine eşitle (`v9cshot.js` aralığı denetler).
 - Ses (V9-D, `v9d.js`): ana çıkışta kompresör, müzikte ducking (`DUCK`), dünya ortamı `AMB_W` / `AMB_EV`, adımlar `STEPS` + `WORLD_STEP` + `surfaceAt`. Yeni bir `sfx('ad')` çağrısı eklersen `SFX` tablosunda olmalı (`v9dshot.js` oyundaki bütün çağrıları tarar). WebAudio'da filtre frekansını ve kazancı zamanlamadan önce `.value` ile ata, yoksa başlangıçta tıklama olur (V9-D'de `noise()` bu yüzden düzeltildi).
+- Para düzeni (V9-F, `v9f.js`): `addCoin` yalnız kendinden önce konan engellere bakar; desen paraları bu yüzden sonradan gelen bir engelin üstüne, burnuna ya da atlayışın iniş yerine düşebiliyordu. `spawnAll` artık her çağrıdan sonra `coinTidy()` çalıştırır: yolun 45 m ilerisi kurulmuş her parayı (oyuncunun ~100 m önünde) bir kez denetler (`c.td`). Atlanan engelde (alçak, çukur, sandık dışı küçük; yuvarlanan kütük ve şerit değiştirenler hariç) koşu yüksekliğindeki paralar kalkar, yerine doğal atlayışın üstünde tek bir kavis konur (genişlik `speedFor·0,9·JUMP_V/GRAV`); tren, karşıdan gelen tren ve duvarda şeritteki paralar burundan 0,25 sn + 0,5 m önce biter; engelin içindeki paralar kalkar. Yeni bir para kaynağı ya da engel tipi eklersen `node scripts/coinlay.js build/<ad> 1 12000` jump / nose / in sayılarının 0 kaldığını göstermeli.
 - Debug derlemede `window.__px()` iç durumu açar (OBS, PL, update, render, addObs, trap{…}, life{die, stumble, addPU, doRevive, REV} vb.).
 
 ## Komutlar
@@ -70,6 +71,9 @@ node scripts/v9cshot.js build/v5a shots/vc  # V9-C: makamlar, her parçanın çe
 python3 scripts/spectro.py shots/vc shots/vc/spec.png   # parçaların spektrogram sayfası (v9cshot'un spec_*.json'larından)
 node scripts/outfitsheet.js build/v5a shots/o && python3 scripts/outfitsheet.py shots/o shots/o/sheet.png   # 16 karakter × 4 kıyafet
 node scripts/v9dshot.js build/v5a           # V9-D: bütün sesler var ve çiziliyor, ortam ve adım düzeyleri, ducking, canlı akış
+node scripts/coinlay.js build/v5a 1 12000   # para düzeni: atlayışta yerde kalan (jump), tren/duvar burnunda (nose), engel içinde (in) paralar; hepsi 0 olmalı
+GRID=6 NODROP=1 node scripts/coinprobe.js build/v5a 1 12000 out.json   # her parayı botla rahat oynayışta (6 karede bir karar, havada yere çakılma yok) almayı dener
+ARC=1 node scripts/coinshot.js build/v5a shots/p 3   # atlanan engel üstündeki para kavislerinin ekran görüntüleri (ARC'sız: yerde kalan paralar)
 ```
 
 Testler Playwright + Chromium (SwiftShader) kullanır; başsız ortamdaki FPS gerçek değildir, gerçek FPS telefondan gelir.
