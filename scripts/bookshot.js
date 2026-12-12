@@ -37,10 +37,10 @@ const { open, errors } = require('./lib');
   await page.waitForTimeout(150);
   await page.screenshot({ path: out + '/6_char.png' });
   const shots = [];
-  for (let i = 0; i < 15; i++) {
+  for (let i = 0, n = await ev('CHARS.length'); i < n; i++) {
     await ev(`BOOK.pg[1] = ${i}; BOOK.flashT = 0;`);
     await page.waitForTimeout(80);
-    if ([4, 8, 11, 14].includes(i)) { await page.screenshot({ path: out + '/7_char' + i + '.png' }); shots.push(i); }
+    if ([4, 8, 11, 14, 15].includes(i)) { await page.screenshot({ path: out + '/7_char' + i + '.png' }); shots.push(i); }
   }
   // swipe left turns forward
   const before = await ev("BOOK.pg[1]");

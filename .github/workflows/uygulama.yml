@@ -19,11 +19,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle            # keeps Gradle's downloads between runs (Maven Central sometimes answers 429)
       - name: Android SDK parçaları
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;34.0.0" > /dev/null
       - name: APK derle
         working-directory: android
-        run: ./gradlew --no-daemon assembleRelease
+        run: ./gradlew --no-daemon assembleRelease || { echo "retry in 60 s"; sleep 60; ./gradlew --no-daemon assembleRelease; }
       - name: İmzayı doğrula
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk pixrun.apk

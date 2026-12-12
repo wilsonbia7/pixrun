@@ -40,7 +40,7 @@ git push                      # .github/workflows/uygulama.yml: app/www'yi GitHu
 | `work/index.pre_p6.html` | Derleme zincirinin başladığı taban dosya |
 | `work/index.html` | Derleme çıktısı (temiz, yayınlanan dosya) |
 | `work/index.v010.html`, `index.v011.html`, `index.pre_*.html` | Eski sürümlerin anlık görüntüleri (tarihçe) |
-| `scripts/mk_p6.py … mk_p39.py` | Sırayla uygulanan yamalar: her aşama bir yama |
+| `scripts/mk_p6.py … mk_p40.py` | Sırayla uygulanan yamalar: her aşama bir yama |
 | `scripts/*.js` (builder/pose/v43a–e, v51 vb.) | Yamaların içine enjekte ettiği oyun kodu parçaları |
 | `scripts/build_v2.sh` | Tam derleme: tabandan başlayıp bütün yamaları uygular |
 | `scripts/build_test.py` | Yerel test derlemesi (yerel three.js + `--debug` kancaları) |
@@ -90,11 +90,14 @@ node scripts/bot.js build/v5a 1 3 27500             # tam tur: sekiz diyar + kar
 node scripts/runev.js build/v5a shots/ev            # V8-H koşu olayları: zar, bonuslar, gökyüzü, HUD
 node scripts/v7cshot.js build/v5a shots/c both    # Zümrüdüanka uçuşu ve at sırtı
 node scripts/ridesheet.js build/v5a shots/rs      # at ve kuş, binicisiyle, birkaç açıdan
-node scripts/charsheet.js build/v5a shots/ch      # 15 karakterin önden / arkadan / yakın çekimleri
+node scripts/charsheet.js build/v5a shots/ch      # 16 karakterin önden / arkadan / yakın çekimleri (tek karakter: sona ,15)
+node scripts/canshot.js build/v5a shots/can       # Can: tablo, ayna yüzün karıncası ve gözleri, çark halkaları, mühürle son vuruş
 node scripts/upshot.js build/v5a shots/u          # YETENEKLER sayfası ve satın almalar
 ```
 
-Son durum (V8-H): koşudan koşuya değişen olaylar: her koşu başında bir zar (ilk üç koşu sakin): **Kızıl Ay** (kan kırmızısı dolunay, gece altın ×2), **Kül Yağmuru** (gri pus, yağan kül, puan ×1,25), **Pus** (koyu sis, puan ×1,5), **Bereket** (altın ışık, altın ×2), **Yıldız Yağmuru** (kayan yıldızlar, gece puan ×1,25) ya da sakin bir gün. Olay KAÇ!'ın ardından duyurulur, HUD'da mesafenin altında durur; yol ve engeller değişmez.
+Son durum (arkadaş karakteri): 16. karakter **Can, SIR BEKÇİSİ**: Saat Kulesi'nin kilit ve çark ustası bir siber güvenlikçi, ama pirinç ve saat işi düzeyinde (neon yok). Çivit keçe kapüşon, yüzünde pirinç çerçeveli kara bir ayna: üstünde canlı bir karınca ve iki kehribar göz (patron kovalarken kırmızı); sırtında kasa kilidi gibi tıklayarak dönen pirinç bir şifre çarkı; sol kolda kemik tuşlu bileklik, sağ elde mühür çekici, kalçada anahtar halkası. Son vuruşta dönen bir mühür fırlatır, Yol Defteri'nde kendi hikâyesi var. Ayrıntı: `docs/DEVIR_NOTU.md` ("Arkadaş karakteri: Can").
+
+Önceki durum (V8-H): koşudan koşuya değişen olaylar: her koşu başında bir zar (ilk üç koşu sakin): **Kızıl Ay** (kan kırmızısı dolunay, gece altın ×2), **Kül Yağmuru** (gri pus, yağan kül, puan ×1,25), **Pus** (koyu sis, puan ×1,5), **Bereket** (altın ışık, altın ×2), **Yıldız Yağmuru** (kayan yıldızlar, gece puan ×1,25) ya da sakin bir gün. Olay KAÇ!'ın ardından duyurulur, HUD'da mesafenin altında durur; yol ve engeller değişmez.
 
 Önceki durum (V8-D…G): kıta sekiz dünyaya çıktı: **Kül Dağı** (bazalt ve lav; Ateş Devi; YANARDAĞ PATLIYOR!), **Erlik'in Yeraltı** (gökyüzü yok, asit çukurları; Erlik'in Elçisi; MAĞARA ÇÖKÜYOR!), **Ak Buzul** (kar, buz, kuzey ışıkları; Buz Canavarı ve buz kurtları; ÇIĞ GELİYOR!), **Taklamakan Çölü** (kum, serap, bataklık kumu; Kum Cini; KUM FIRTINASI!). Her birinin kendi yolu, dekoru, tuzakları, küçük düşmanı ve şarkısı var. 24 km'lik döngü; çölün sonunda Kaf Dağı turu bitirir, sonraki turlarda diyarların sırası her koşuda başka.
 

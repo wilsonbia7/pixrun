@@ -6,7 +6,7 @@ Bu not, projeyi kendi Claude Code ortamından devralacak kişi için yazıldı. 
 
 Proje sahibi geliştirmeye başka bir bilgisayar ve Claude Code hesabından devam ediyor. Önceki oturumun Claude hafızası oraya taşınmaz; bilinmesi gereken her şey bu notta, `CLAUDE.md`'de ve `docs/V6_NOTES.md`'de.
 
-**Nerede kaldık (V8 sonu, 2026-12-12):** V8 serisinin hepsi bitti: V8-A (Kut ışığı, tema düzeltmeleri, gökyüzü canlıları), V8-B (Yol Defteri), V8-C (düşmanlar), V8-D…G (dört yeni diyar: Kül Dağı, Erlik'in Yeraltı, Ak Buzul, Taklamakan Çölü; 8 dünyalık 24 km döngü ve ilk turdan sonra karışan sıra) ve V8-H (koşudan koşuya değişen olaylar). Ayrıntılar aşağıda "V8-H", "V8-D…G", "V8-C", "V8-B" ve "V8-A" bölümlerinde. Kökteki `index.html` = `work/index.html` = V8-H; `app/www` aynı sürümün arkadaş kopyası. Proje sahibi V8'den sonrasına geçmeden önce denemek ve beklemek istedi: sıradaki iş için en üstteki "Planlama listesi"ne bakıp ona sor (arkadaş karakterleri, haftalık meydan okuma, skor tablosu, kostüm/görevler, ses, kayıt aktarma, mağaza).
+**Nerede kaldık (V8 sonu + ilk arkadaş karakteri, 2026-12-12):** V8'den sonra proje sahibinin başlattığı ilk iş de bitti: bir arkadaşın karakteri **Can (SIR BEKÇİSİ)**, 16. karakter (aşağıda "Arkadaş karakteri: Can" bölümü). V8 serisinin hepsi bitti: V8-A (Kut ışığı, tema düzeltmeleri, gökyüzü canlıları), V8-B (Yol Defteri), V8-C (düşmanlar), V8-D…G (dört yeni diyar: Kül Dağı, Erlik'in Yeraltı, Ak Buzul, Taklamakan Çölü; 8 dünyalık 24 km döngü ve ilk turdan sonra karışan sıra) ve V8-H (koşudan koşuya değişen olaylar). Ayrıntılar aşağıda "V8-H", "V8-D…G", "V8-C", "V8-B" ve "V8-A" bölümlerinde. Kökteki `index.html` = `work/index.html` = V8-H + Can; `app/www` aynı sürümün arkadaş kopyası. Proje sahibi V8'den sonrasına geçmeden önce denemek ve beklemek istedi: sıradaki iş için en üstteki "Planlama listesi"ne bakıp ona sor (arkadaş karakterleri, haftalık meydan okuma, skor tablosu, kostüm/görevler, ses, kayıt aktarma, mağaza).
 
 **V8 planı (2026-12-11, proje sahibiyle birlikte kararlaştırıldı):**
 
@@ -44,7 +44,7 @@ Aşamalar:
 **Planlama listesi (V6-H sonunda proje sahibine sunuldu; V7'de 5 ve 6 yapıldı, 7'den yetenek yükseltme yapıldı):**
 
 1. Arkadaşların telefonlarından geri bildirim topla, ona göre ince ayar (FPS / kalite kademesi, yoğunluk, zorluk, yaratık sıklığı, okunabilirlik).
-2. Arkadaşların karakterleri: proje sahibi arkadaşlarına karakter tasarım istemi yazdırıyor; gelen tasarımlar ana menüdeki karakter seçimine eklenecek (aynı iskelet, `buildWarrior()` ve V6-C'nin karakter sistemi; kurallar: Türk/Orta Asya mitolojisi havası, karanlık fantastik, piksel-art, yüz maskesi/miğfer serbest, siyasi sembol yok).
+2. Arkadaşların karakterleri (ilki, Can, 2026-12-12'de eklendi; sıradakiler aynı yoldan: `char_can.js` örnek): proje sahibi arkadaşlarına karakter tasarım istemi yazdırıyor; gelen tasarımlar ana menüdeki karakter seçimine eklenecek (aynı iskelet, `buildWarrior()` ve V6-C'nin karakter sistemi; kurallar: Türk/Orta Asya mitolojisi havası, karanlık fantastik, piksel-art, yüz maskesi/miğfer serbest, siyasi sembol yok).
 3. Haftalık ortak tohumlu meydan okuma + paylaşılabilir rekor kartı (arka uç gerekmez: herkes aynı yolu koşar, skor görsel olarak paylaşılır).
 4. Çevrimiçi skor tablosu (arka uç gerekir: ör. küçük bir sunucu ya da hazır bir servis; hile önleme düşünülmeli).
 5. ~~Zümrüdüanka uçuşu + at sırtı bölümleri (V4-4).~~ V7-C'de yapıldı.
@@ -87,6 +87,40 @@ Teknik olarak oyun tek bir HTML dosyası (Three.js r159), bütün modeller kodla
 5. **Okunabilirlik:** kamera uzağı gösterdiği için tuzaklar iri silüetli ve koyu sahnede seçilecek kadar kontrastlı olmalı. Tehlike işaretleri kırmızı nişangah (amber tamgalar, parlayan gözler de sıcak tonda), yardımcılar doğal ışık ve yükselen zerreler (V6-B'den beri ok yok); ikisi asla birbirine benzememeli. Bilimkurgu yeşili ışıklar kaldırıldı.
 6. **Ani geçiş yok:** dünya değişimleri yumuşak, olaylar önceden haber verilmiş.
 7. **Performans:** üst seviye Android'de akıcı; kalite kademeleri iki yönlü otomatik; arka planda oyun durur; sahne değişimlerinde shader derlemesi takılması olmaz (ön ısıtma var).
+
+## Arkadaş karakteri: Can, SIR BEKÇİSİ (bitti, 2026-12-12)
+
+Yeni dosyalar: `scripts/char_can.js`, yama `scripts/mk_p40.py`; denetim/çekim betiği `scripts/canshot.js`.
+
+**Nereden geldi.** Proje sahibinin bir arkadaşı kendini oyuna koymak için "Tamgacı" adında bir mistik hacker tasarımı gönderdi. Proje sahibi tasarımı pek beğenmedi ve şu kararı verdi: karakter sıfırdan bir **siber güvenlikçi** olacak, ama çok gelecekçi değil; dünyamıza uyacak, yine de teknolojiden yoksun olmayacak ("hafif teknolojik"). Renkler bana bırakıldı ("havalı olsun"). Yüzün **karıncalı** (televizyon karıncası gibi) olması ilk mesajda istendi. Yüz sorusu ise cevapsız kaldı, o yüzden bu kısım benim yorumum. Oyundaki adı arkadaşın seçtiği **Can**. Arkadaşın takma adı oyunda geçmez.
+
+**Tasarım.** Can, Saat Kulesi'nin son bekçisinin çırağı, kilit ve çark ustası; Erlik'in casuslarının kapılara vurduğu kara damgaları söküp kapıları yeniden mühürler. Teknoloji pirinç ve saat işi düzeyinde kalır: neon yok, bilimkurgu yeşili yok.
+- **Baş:** koyu çivit keçe kapüşon. Ucu sırta yatar, omuzlara kısa bir pelerin iner. Kulak hizasında iki pirinç "dinleyici" disk var; sağdakinden kısa bir alıcı çubuk çıkar, ucunda kehribar bir boncuk.
+- **Yüz:** pirinç çerçeveli, perçinli kara bir **ayna** (kam'ın toli'si). Üstündeki karınca canlıdır: 16×20'lik bir `CanvasTexture` saniyede ~15 kez yeniden çizilir. Karıncanın içinde bir şerit kayar, iki eğik **kehribar göz** durur. Gözler arada kırpışır ve kayar.
+  - Patron kovalarken (`DNG.k`) ya da kahraman tökezlerken gözler **kırmızıya** döner ve karınca hızlanır.
+  - Son vuruşta, bir de 7–12 sn'de bir, aynada Orhun yazısını andıran uydurma bir **rün** belirir. Bu bir boyun tamgası değildir: Tamgacı tasarımındaki kapüşon tamgası Kayı tamgasına benzediği için kullanılmadı (kural 8).
+- **Sırt (oyun kamerasının gördüğü imza):** dişli kenarlı pirinç bir **şifre çarkı**.
+  - Dış halka kemik renginde ve on iki işaretlidir. Kasa kilidi gibi tık tık on ikide bir döner; tehlikede daha hızlı döner.
+  - İç halka çivit renginde ve sekiz kehribar pencerelidir. Ters yöne döner. Ortada anahtar deliği olan bir göbek var.
+  - Uçuşta (`bowHold`) çark sol ele geçer.
+- **Gövde:** kapitone çivit kaftan, deri kenarlı çapraz yaka, pirinç düğmeler. İki küçük asma kilitli deri koşum. Sol göğüste üç sinyal lambalı pirinç levha, dik deri yaka. Sırtta çarkın çapraz kayışları ve sol omza giden iki **bakır kablo**.
+- **Kollar:** sol önkolda kemik tuşlu pirinç bir **bileklik**: 3×4 tuş, üçü yanık. Bu, Tamgacı'nın klavyesine bir selam. Bakır kablo omuzdan bu bilekliğe iner. Sağ elde **mühür çekici**: sapın ucunda enine bir silindir mühür, iki yüzü kehribar parlar.
+- **Bel ve alt:** dişli biçimli pirinç toka, deri kese, bakır tel kangalı. Kalçada sallanan **anahtar halkası** (`hip` yuvası; beş anahtar). Koyu şalvar, pirinç tokalı çizmeler.
+- **Etek:** 0,42 uzunluğunda çivit kaftan. Ön açıklık kömür rengi; etek ucunda kemik ve pirinç karelerden "sıfır-bir" gibi okunan bir şerit.
+- **Palet:** çivit `0x23284a`, koyu çivit `0x151830`, kömür deri `0x2a2228`, pirinç `0xc8963c` / `0x8a6428`, bakır `0xb8683a`, kemik `0xe8e0cc`, kehribar ışık `0xffb347`.
+
+**Son vuruş:** yeni sınıf `seal` (`FIN_CLS.can`). Kılıcın savuruş pozu kullanılır; zayıf noktaya kehribar bir mühür, davulunki gibi dönerek uçar. Vururken aynada rün yanar.
+
+**Teknik.** `CHARS`'a 16. kayıt (indeks 15; kayıtlar hep sona eklenir, çünkü `SAVE.char` indekstir). `canDress` `restyle` ile bütün eklemleri değiştirir. Ayna yüzü `R.head`'e bağlı bir oval `CircleGeometry`'dir ve tek ortak malzemeyi kullanır: `CAN.mat = curveMat(MeshBasicMaterial({ map: CAN.tex }))`, yani yolun kıvrımına ve burguya uyar, ışıktan etkilenmez. Hayalet güçlendirmesinde kahramanın parlak parçaları gibi yerinde kalır.
+- Çarkın iki halkası `R.bow` altındaki iki ayrı gruptadır (`RIG.can.r1` / `r2`).
+- `poseRig` sarmalı (`canTick`) her karede karıncayı, kırpışmayı, rünü ve halkaları günceller. Başka karakterdeyken hiçbir şey yapmaz.
+- Hikâye `CHAR_STORY.can` (Yol Defteri'nde 16/16). Ek bir küçük düzeltme: uzun büyük yazılar (ör. TEPEGÖZ'ÜN GÖZÜNE VURDUN!) beliriş animasyonunda ekranın iki yanından taşıyordu; büyüme artık ekran genişliğiyle sınırlı (`drawBig`).
+
+**Testler (build/can2):**
+- `canshot.js`: 20/20 PASS. Denetlenenler: tablo, hikâye, sınıf, aynanın başa bağlı olması, karıncanın kareden kareye değişmesi, kehribar gözler, tökezlerken kırmızı gözler, çark halkalarının dönmesi, çarkın sırtta durması, Tepegöz'e son vuruş (`seal`, rün, isabet), başka karaktere geçip geri dönme, hata yok.
+- Diğerleri: `bookshot.js` (eksik glif yok, Can'ın sayfası sığıyor; betik artık bütün karakter sayfalarını geziyor), `charsheet.js` / `charmenu.js` çekimleri, `errs` temiz. Ayrıca adalet botu 1–6 × 12 500 m'de her tohumda 0 çarpma (noPlan 0, selfCheck boş), `revive` 15/15, `smoke` ve `death` EXIT 0.
+
+**APK iş akışı:** V8-D…H push'unda `apk` işi kodumuz yüzünden değil, Maven Central'ın 429 "Too Many Requests" cevabı yüzünden düştü (Gradle bağımlılıkları inmedi). `uygulama.yml`'ye `setup-java` için Gradle önbelleği (`cache: gradle`) ve derlemeye bir kez, 60 sn sonra tekrar deneme eklendi.
 
 ## V8-H (bitti, 2026-12-12)
 
