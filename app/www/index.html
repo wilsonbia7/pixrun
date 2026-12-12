@@ -208,7 +208,7 @@ function fmtKm(m) { return (Math.max(0, m) / 1000).toFixed(2).replace('.', ',') 
 /* ===== Save (per browser; may be unavailable) ===== */
 const SAVE_KEY = 'pixrun.save.v1';
 const SAVE = { best: 0, bestDist: 0, coins: 0, runs: 0, music: true, sfx: true, vib: true, tutorial: 0, quality: 'auto', qAuto: 0, fps: false, shards: 0, lit: 0, kut: 0, testRev: false, fpsCap: 120, char: 0 };
-function loadSave() {
+function loadSave__v9a() {
   try {
     const s = localStorage.getItem(SAVE_KEY);
     if (s) { const o = JSON.parse(s); if (o && typeof o === 'object') for (const k in SAVE) if (k in o && typeof o[k] === typeof SAVE[k]) SAVE[k] = o[k]; }
@@ -670,7 +670,9 @@ function setColors(g, c, vary, seed) {
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
 }
 // part: unit geometry → transformed, vertex-coloured (hex). smooth=true keeps smooth normals (cel bands on round shapes)
+let RECOL = null;   // V9-B: while the hero is built, an outfit's colour map
 function P(geo, c, x, y, z, sx, sy, sz, rx, ry, rz, vary, smooth) {
+  if (RECOL) c = RECOL(c);
   let g = geo.clone();
   _e.set(rx || 0, ry || 0, rz || 0); _q.setFromEuler(_e); _v3.set(x || 0, y || 0, z || 0); _s3.set(sx || 1, sy === undefined ? (sx || 1) : sy, sz === undefined ? (sx || 1) : sz);
   _m4.compose(_v3, _q, _s3); g.applyMatrix4(_m4);
@@ -2093,7 +2095,7 @@ function pulseWave(ac, duty) {
   for (let k = 1; k < n; k++) re[k] = (2 / (k * Math.PI)) * Math.sin(k * Math.PI * duty);
   return ac.createPeriodicWave(re, im);
 }
-function audioInit() {
+function audioInit__v9d() {
   if (AU.ac) { if (AU.ac.state === 'suspended' && STATE !== 'pause') AU.ac.resume().catch(() => {}); return; }
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -2137,10 +2139,10 @@ function noise(dur, o) {
   const ac = AU.ac; if (!ac) return;
   const t0 = o.when || ac.currentTime;
   const s = ac.createBufferSource(); s.buffer = AU.noise;
-  const f = ac.createBiquadFilter(); f.type = o.type || 'bandpass'; f.frequency.setValueAtTime(o.freq || 2000, t0);
+  const f = ac.createBiquadFilter(); f.type = o.type || 'bandpass'; f.frequency.value = o.freq || 2000; f.frequency.setValueAtTime(o.freq || 2000, t0);
   if (o.freq2) f.frequency.exponentialRampToValueAtTime(o.freq2, t0 + dur);
   f.Q.value = o.q || 1;
-  const g = ac.createGain(); g.gain.setValueAtTime(o.vol || 0.2, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  const g = ac.createGain(); g.gain.value = 0; g.gain.setValueAtTime(o.vol || 0.2, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
   s.connect(f); f.connect(g); g.connect(o.dest || AU.sfx); s.start(t0, Math.random() * 0.5); s.stop(t0 + dur + 0.03);
 }
 const SFX = {
@@ -2174,7 +2176,7 @@ const SFX = {
   count() { tone(880, 0.08, { wave: AU.p25, vol: 0.1 }); },
   go() { tone(1318, 0.18, { wave: AU.p25, vol: 0.12 }); }
 };
-function sfx(name) { if (!AU.ac || !SAVE.sfx) return; try { SFX[name](); } catch (e) { /* ignore */ } }
+function sfx__v9d(name) { if (!AU.ac || !SAVE.sfx) return; try { SFX[name](); } catch (e) { /* ignore */ } }
 
 /* ---------- music ---------- */
 const NOTE_I = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
@@ -2209,16 +2211,16 @@ function scheduleStep(song, step, t, sd) {
   if (song.style === 'space') { if (s === 0) kick(t); if (s === 8) hat(t, 0.05); if (s === 12) hat(t, 0.03); }
   else { if (s === 0 || s === 8 || (song.style === 'city' && s === 10)) kick(t); if (s === 4 || s === 12) snare(t); if ((s & 1) === 0) hat(t, s % 4 === 2 ? 0.06 : 0.035); }
 }
-function musicTick() {
+function musicTick__v9c() {
   const ac = AU.ac;
   if (!ac || !AU.playing || ac.state !== 'running') return;
   const song = SONGS[AU.song], sd = 60 / song.bpm / 4;
   if (AU.next < ac.currentTime - 0.2) AU.next = ac.currentTime + 0.05;
   while (AU.next < ac.currentTime + 0.12) { scheduleStep(song, AU.step, AU.next, sd); AU.next += sd; AU.step = (AU.step + 1) & 127; }
 }
-function musicStart(i) { if (!AU.ac) return; AU.song = i; AU.step = 0; AU.next = AU.ac.currentTime + 0.06; AU.playing = true; }
-function musicSwitch(i) { if (!AU.ac) return; if (AU.song !== i) { AU.song = i; AU.step = 0; } }
-function musicStop() { AU.playing = false; }
+function musicStart__v9c(i) { if (!AU.ac) return; AU.song = i; AU.step = 0; AU.next = AU.ac.currentTime + 0.06; AU.playing = true; }
+function musicSwitch__v9c(i) { if (!AU.ac) return; if (AU.song !== i) { AU.song = i; AU.step = 0; } }
+function musicStop__v9c() { AU.playing = false; }
 function musicMuffle(on) { if (AU.ac) AU.filt.frequency.setTargetAtTime(on ? 900 : 16000, AU.ac.currentTime, 0.08); }
 function staticLevel(v) { if (AU.ac) AU.stat.gain.setTargetAtTime(SAVE.sfx ? v : 0, AU.ac.currentTime, 0.08); }
 
@@ -3247,7 +3249,7 @@ function collectStuff(dt) {
     if (Math.abs(dz) < 1.0 && Math.abs(laneX(p.lane) - PL.x) < 1.1 && Math.abs((p.y || 0) + 0.95 - pyc) < 1.8) { p.taken = true; activatePU(p.type, p); puBurst(p); }
   }
 }
-function takeCoin(c) {
+function takeCoin__v9a(c) {
   c.taken = true; coinsRun += realmCoinK(); score += 5 * mult() * runEvScoreK(); sfx('coin'); dashCoin();
   const x = c.mag > 0 ? c.x : laneX(c.lane), y = c.mag > 0 ? c.yy : c.y;
   sparks(x, y, c.z, 9, [0xffd23a, 0xffe98a, 0xffffff, 0xffb02a], 3.2, 0.42, 0.075, 1.2);
@@ -4648,7 +4650,7 @@ function updatePlayer(dt) {
 
 /* ---------- stumble / near miss / death ---------- */
 let nearCd = 0, nearT = 0, deathReason = '', dyingT = 0, deathObs = null;
-function stumble() {
+function stumble__v9a() {
   sfx('stumble'); buzz(45); addShake(5); jellyKick(2.5);
   PL.stumbleT = 0.45; PL.slow = 0.6;
   if (GL.t > 0) {
@@ -4659,7 +4661,7 @@ function stumble() {
   GL.t = GLITCH_TIME;
   bigText(chaserName() + ' PEŞİNDE!', 1.0);
 }
-function nearMiss() {
+function nearMiss__v9a() {
   if (runTime < nearCd) return;
   nearCd = runTime + 2.2; nearT = 0.5;
   sparks(PL.x, PL.y + 1.0, dist, 14, [0x7ff6ff, 0xffffff, 0xff8ad8], 4, 0.4, 0.07);
@@ -5287,7 +5289,7 @@ function ambientFx(dt) {
     addPart(x, rnd(0.3, 4.8), wz, rnd(-0.3, 0.3), rnd(-0.15, 0.35), rnd(-0.3, 0.3), rnd(2.2, 4.2), pick(AMB[curTheme] || AMB[0]), rnd(0.035, 0.075), 0.02, true);
   }
 }
-function updateParts(dt) {
+function updateParts__v9b(dt) {
   ambientFx(dt);
   for (let i = PARTS.length - 1; i >= 0; i--) {
     const p = PARTS[i];
@@ -5360,7 +5362,7 @@ function toMenu() {
 }
 function pauseGame() { if (STATE !== 'run' && STATE !== 'count') return; STATE = 'pause'; if (AU.ac) AU.ac.suspend().catch(() => {}); }
 function resumeGame() { if (STATE !== 'pause') return; STATE = 'count'; countdown = 2.4; if (AU.ac) AU.ac.resume().catch(() => {}); sfx('count'); }
-function finishRun() {
+function finishRun__v9a() {
   STATE = 'over'; overT = 0;
   const s = Math.floor(score);
   newRecord = s > SAVE.best && s > 0;
@@ -5372,7 +5374,7 @@ function finishRun() {
   staticLevel(0.015);
   tip = pick(TIPS);
 }
-function milestones() {
+function milestones__v9a() {
   const km = Math.floor(dist / 1000);
   if (km > lastKm) { lastKm = km; score += 100 * mult() * runEvScoreK(); sfx('km'); buzz([30, 50, 30]); fireworks(3); if ((km * 1000) % WORLD_LEN) bigText(km + ' KM!', 1.5); }
   const th = themeAt(dist);
@@ -6749,7 +6751,7 @@ function kutModel() {
   grp.add(new THREE.Mesh(cm.done().glow, MAT.glow));
   grp.userData.spin = spin; return grp;
 }
-function gainKut(p) {
+function gainKut__v9a(p) {
   SAVE.kut = (SAVE.kut || 0) + 1; writeSave();
   sfx('kut'); buzz([20, 40, 20, 40]); bigText('KUT TILSIMI +1', 1.3);
   const x = laneX(p.lane); sparks(x, 1.0 + (p.y || 0), p.z, 26, [0x7ff6ff, 0xffd23a, 0xffffff], 5, 0.7, 0.09, 1);
@@ -6895,7 +6897,7 @@ function bigSlotY(hh) {
   for (const c of [H * 0.2, H * 0.38, H * 0.46, H * 0.54]) { const a = c - hh, b = c + hh; if (!busy.some(([u, v]) => b > u && a < v)) return c; }
   return H * 0.54;
 }
-function drawBig() {
+function drawBig__v9a() {
   if (!BIGQ.length || STATE === 'pause' || STATE === 'revive' || STATE === 'over' || STATE === 'menu') return;
   const b = BIGQ[0];
   const out = b.dur - b.t < 0.22;
@@ -7601,7 +7603,7 @@ Object.defineProperty(JELLY, 'blue', { get: () => (DUSTC[curTheme] || DUSTC[0])[
 Object.defineProperty(JELLY, 'green', { get: () => (DUSTC[curTheme] || DUSTC[0])[1] });
 
 /* ---- the menu: choose the character ---- */
-function drawCharSel() {
+function drawCharSel__v9b() {
   const ch = CHARS[SAVE.char || 0] || CHARS[0];
   const w = Math.min(W - 64, 210), h = 38, x0 = Math.round(W / 2 - w / 2), y0 = Math.round(H - 96);   // under the hero's boots, above the start prompt
   panel(x0, y0, w, h);
@@ -10297,7 +10299,7 @@ Object.assign(SAVE, { upMag: 0, upShd: 0, upJet: 0, upSj: 0 });
 const upLv = (u) => clamp(Math.floor(SAVE[u.key] || 0), 0, UPG_MAX);
 const upDur = (u, lv) => PU_BASE[u.t] + u.step * lv;
 function applyUpgrades() { for (const u of UPG) PU_DUR[u.t] = upDur(u, upLv(u)); }
-function activatePU(t, p) { applyUpgrades(); activatePU__v7(t, p); }
+function activatePU__v9a(t, p) { applyUpgrades(); activatePU__v7(t, p); }
 
 /* ---- placement ---- */
 function addPU__v7c(lane, z, y) {
@@ -10472,7 +10474,7 @@ function heldSword(m, o) {
 }
 
 /* ---- faces: skull, jaw, ears, eyes with lids, nose with nostrils, lips, chin; hair and beard styles ---- */
-function faceParts(m, o) {
+function faceParts__v9b(m, o) {
   const sk = o.skin, skD = o.skinD, lip = o.lip || tint(skD, 0.86), hc = o.hairC != null ? o.hairC : o.beard || o.moust || 0x1a1410, bc = o.beard || o.beardC || hc;
   m.cyl(8, sk, 0, 0.0, 0, 0.058, 0.09).cyl(8, skD, 0, -0.02, 0.0, 0.06, 0.03);
   m.geo(G.sphHi, sk, 0, 0.13, 0, 0.128, 0.148, 0.138, 0, 0, 0, 0, true);
@@ -11124,7 +11126,7 @@ CHARS.push(
 
 /* ---- the Kipchak's new mask; the shared body for all with armour ---- */
 CHARS[0].dress = ((d) => (R) => { d(R); reJoint(R, R.head, kipcakHead); })(CHARS[0].dress);
-function buildHero(ci) {
+function buildHero__v9b(ci) {
   const ch = CHARS[ci] || CHARS[0];
   for (const k in HERO_BASE) HERO[k] = HERO_BASE[k];
   Object.assign(HERO, ch.pal);
@@ -11135,7 +11137,7 @@ function buildHero(ci) {
   R.root.updateMatrixWorld(true);
   return R;
 }
-function robeRepaint() {
+function robeRepaint__v9b() {
   const ch = CHARS[SAVE.char || 0] || CHARS[0];
   ROBE.L = ch.skirt != null ? ch.skirt || 0.34 : 0.34;
   if (ROBE.me) ROBE.me.visible = ch.skirt !== 0;
@@ -12003,7 +12005,7 @@ function kutStep(dt) {
     if (t < 0.3 && Math.random() < 0.9) addPart(PL.x + rnd(-0.6, 0.6), (PL.ground || 0) + rnd(0, 0.3), dist + rnd(-0.5, 0.5), rnd(-1.5, 1.5), rnd(2, 5), rnd(-1.5, 1.5), rnd(0.4, 0.7), pick([KUT_COL, 0xffffff]), rnd(0.05, 0.09), 1, true);
   } else if (KUT.pillar.visible) { KUT.pillar.visible = false; KUT.core.visible = false; }
 }
-function doRevive() {
+function doRevive__v9a() {
   const was = STATE;
   doRevive__v8a();
   if (was === 'revive' && STATE !== 'revive' && !PL.dead) kutPillar();
@@ -12367,11 +12369,11 @@ function drawBookPage() {
   }
   button('GERİ', x + 14, y + h - 32, w - 28, 24, 'bkClose', false);
 }
-function drawMenu() {
+function drawMenu__v9a() {
   if (BOOK.open) { BOOK.flashT = Math.max(0, BOOK.flashT - (frameDt || 1 / 60)); drawBookPage(); return; }
   drawMenu__v8b(); if (!UPUI.open) drawBookBtn();
 }
-function onButton(id) {
+function onButton__v9a(id) {
   if (id === 'bkNone') return;
   if (id === 'bkOpen') { sfx('click'); bookOpen(); return; }
   if (id === 'bkClose') { sfx('click'); BOOK.open = false; return; }
@@ -12517,7 +12519,7 @@ function finMiss() {
   const pts = 1000 * mult(); score += pts; floatText('+' + pts, W / 2, H * 0.38, 1.0, 1.2);
   if (FIN.who === 'tg') sfx('roar'); else CR.D.cry();
 }
-function finImpact() {
+function finImpact__v9a() {
   const wz = dist - FIN.wp.z, cols = [0xffffff, 0xffe080, 0xff6a2a, 0xffd23a];
   sparks(FIN.wp.x, FIN.wp.y, wz, 34, cols, 7, 0.7, 0.11, 1);
   for (let i = 0; i < 14; i++) { const a = (i / 14) * PI * 2; addPart(FIN.wp.x + Math.cos(a) * 0.4, FIN.wp.y + Math.sin(a) * 0.4, wz, Math.cos(a) * 5, Math.sin(a) * 5, 0, 0.35, 0xfff6c8, 0.09, 0, true); }
@@ -12602,7 +12604,7 @@ function tgUpdate(dt) {
   if (FIN.gone && FIN.ph === 'done') { if (FIN.who === 'tg' && TG.obj) TG.obj.visible = false; else if (FIN.who === 'cr' && CR.R) CR.R.root.visible = false; }
   if (FIN.ph === 'done' && !(FIN.who === 'tg' ? TG.on : CR.on)) finAbort();
 }
-function doAction(a) { if (STATE === 'run' && FIN.ph === 'win') finAct(); doAction__v8c(a); }
+function doAction__v9a(a) { if (STATE === 'run' && FIN.ph === 'win') finAct(); doAction__v8c(a); }
 function tap(x, y) {
   if (STATE === 'run' && FIN.ph === 'win' && !BTNS.some((b) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h)) { finAct(); return; }
   tap__v8c(x, y);
@@ -15175,7 +15177,7 @@ function runEvHud() {
 }
 
 function resetRun() { RUNEV.k = ''; RUNEV.E = null; RUNEV.on = 0; resetRun__v8h(); }
-function startRun() { startRun__v8h(); runEvRoll(); }
+function startRun__v9a() { startRun__v8h(); runEvRoll(); }
 function realmCoinK() { return realmCoinK__v8h() * runEvCoinK(); }
 function updatePowerups(dt) { updatePowerups__v8h(dt); runEvStep(dt); }
 function updateLighting() { updateLighting__v8h(); runEvLight(); }
@@ -15400,6 +15402,1327 @@ CHAR_STORY.can = trUp('Saat Kulesi\'nin son bekçisinin çırağıydı. Çarklar
 FIN_CLS.can = 'seal';
 FIN_COL.seal = [0xffb347, 0xfff0c0, 0xffd27a];
 function poseRig(dt) { poseRig__can(dt); canTick(dt); }
+
+/* ===== V9-A · GÖREVLER: three daily missions and the BAŞARIMLAR (achievements) =====
+   Every day (the phone's own calendar day) three missions are drawn from MIS with a seed made of the date, so everybody playing
+   on the same day gets the same three: one easy, one medium, one hard, never the same kind twice. A mission is either about one run
+   ('TEK KOŞUDA …': the best run of the day counts) or about the whole day (summed over the day's runs). A finished mission pays at
+   once (gold and star shards straight into the save, not into the run's coins) and says so with a toast; nothing has to be claimed.
+   Achievements (ACH) look at the lifetime stats in SAVE.st and are checked during the run, at its end and in the menu. Sixteen of
+   them, one per character ("<NAME> İLE TEK KOŞUDA 2 KM"), open that character's third outfit (V9-B); a few open a trail.
+   SAVE.st: lifetime counters and bit masks; SAVE.ach: ids of the earned achievements; SAVE.achSeen: how many the player has seen
+   (the menu button blinks while there are more); SAVE.dq: { day, ids, n, c (character for the 'rx' kind), p (progress), done }.
+   Star shards (until now only from the crystal core) also come from every boss's final strike (+1), missions and achievements.
+   ASSET SLOT (progress): MIS, MIS_RW, ACH, misIcon(), medal() ===== */
+Object.assign(SAVE, { st: {}, ach: [], achSeen: 0, dq: {}, misDone: 0 });
+const ST0 = { runs: 0, dist: 0, coins: 0, jumps: 0, rolls: 0, pu: 0, kut: 0, near: 0, hits: 0, revive: 0, anka: 0, horse: 0,
+  realmG: 0, realmS: 0, boss: 0, worlds: 0, ev: 0, best: 0, bestCoins: 0, clean: 0, chars: 0, outfits: 0, trails: 0 };
+const BOSS_BIT = { tg: 0, evren: 1, albasti: 2, karakus: 3, yelbegen: 4, atesdevi: 5, elci: 6, buzcan: 7, kumcin: 8 };
+const EV_BIT = { kizil: 0, kul: 1, pus: 2, bereket: 3, yildiz: 4 };
+const bitCount = (m) => { let n = 0; while (m) { n += m & 1; m >>>= 1; } return n; };
+function pgFix() {
+  const st = SAVE.st && typeof SAVE.st === 'object' && !Array.isArray(SAVE.st) ? SAVE.st : {};
+  for (const k in ST0) st[k] = Number.isFinite(st[k]) ? st[k] : ST0[k];
+  SAVE.st = st;
+  if (!Array.isArray(SAVE.ach)) SAVE.ach = [];
+  SAVE.ach = SAVE.ach.filter((a) => typeof a === 'string');
+  if (!(SAVE.achSeen >= 0)) SAVE.achSeen = 0;
+  if (!SAVE.dq || typeof SAVE.dq !== 'object' || Array.isArray(SAVE.dq)) SAVE.dq = {};
+  if (!(SAVE.misDone >= 0)) SAVE.misDone = 0;
+  // an old save: what the game already knows counts (runs, best distance, the worlds in the book, the upgrades)
+  if (st.runs < SAVE.runs) st.runs = SAVE.runs;
+  if (st.best < SAVE.bestDist) st.best = SAVE.bestDist;
+  st.worlds |= (SAVE.bk || 0) & 255;
+}
+function loadSave__v9b() { loadSave__v9a(); pgFix(); }
+
+/* ---- the daily missions ---- */
+// v: a key of the run's counters (PG.r) for 'run' missions, of the day's sums for the others; n: the target per tier
+const MIS = [
+  { id: 'rd', tx: 'TEK KOŞUDA {n} METRE KOŞ', run: true, v: 'dist', n: [600, 1500, 3000] },
+  { id: 'dd', tx: 'BUGÜN TOPLAM {n} METRE KOŞ', v: 'dist', n: [2000, 5000, 9000] },
+  { id: 'rc', tx: 'TEK KOŞUDA {n} ALTIN TOPLA', run: true, v: 'coins', n: [120, 300, 600] },
+  { id: 'dc', tx: 'BUGÜN {n} ALTIN TOPLA', v: 'coins', n: [400, 1000, 2000] },
+  { id: 'dj', tx: '{n} KEZ ZIPLA', v: 'jumps', n: [40, 100, 200] },
+  { id: 'dr', tx: '{n} KEZ YERDE KAY', v: 'rolls', n: [25, 60, 120] },
+  { id: 'dp', tx: '{n} GÜÇLENDİRME TOPLA', v: 'pu', n: [3, 6, 10] },
+  { id: 'dh', tx: '{n} PATRONA SON VURUŞU YAP', v: 'hits', n: [1, 2, 4] },
+  { id: 'dn', tx: '{n} KEZ KIL PAYI KAÇ', v: 'near', n: [5, 12, 25] },
+  { id: 'rs', tx: 'TEK KOŞUDA {n} PUAN YAP', run: true, v: 'score', n: [3000, 8000, 16000] },
+  { id: 'rn', tx: 'TÖKEZLEMEDEN {n} METRE KOŞ', run: true, v: 'clean', n: [400, 900, 1800] },
+  { id: 'dk', tx: 'BUGÜN {n} KOŞU YAP', v: 'runs', n: [3, 5, 8] },
+  { id: 'da', tx: 'ZÜMRÜDÜANKA\'NIN SIRTINA {n} KEZ BİN', v: 'anka', n: [1, 1, 2], tiers: [1, 2] },
+  { id: 'rw', tx: 'TEK KOŞUDA {n} DÜNYA GÖR', run: true, v: 'worlds', n: [2, 2, 2], tiers: [2] },
+  { id: 'rx', tx: '{c} İLE TEK KOŞUDA {n} METRE KOŞ', run: true, v: 'cdist', n: [500, 1000, 2000] },
+  { id: 'rz', tx: 'ALTINA DOKUNMADAN {n} METRE KOŞ', run: true, v: 'nocoin', n: [150, 300, 500] }
+];
+const MIS_RW = [{ g: 150, s: 1 }, { g: 300, s: 2 }, { g: 600, s: 4 }];
+function dayKey(d) { d = d || new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+function seedRnd(seed) { let a = seed >>> 0; return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function misRoll(day) {
+  const r = seedRnd(day * 2654435761), ids = [], used = new Set();
+  for (let tier = 0; tier < 3; tier++) {
+    const opts = MIS.filter((m) => !used.has(m.id) && (!m.tiers || m.tiers.includes(tier)) && !(used.has('rd') && m.id === 'dd') && !(used.has('dd') && m.id === 'rd') && !(used.has('rc') && m.id === 'dc') && !(used.has('dc') && m.id === 'rc'));
+    const m = opts[Math.floor(r() * opts.length)]; used.add(m.id); ids.push(m.id);
+  }
+  return { day, ids, c: Math.floor(r() * CHARS.length), p: [0, 0, 0], done: [false, false, false] };
+}
+function misToday() {
+  const d = dayKey(), q = SAVE.dq;
+  if (q.day !== d || !Array.isArray(q.ids) || q.ids.length !== 3 || !q.ids.every((id) => MIS.some((m) => m.id === id))) { SAVE.dq = misRoll(d); writeSave(); }
+  const Q = SAVE.dq;
+  if (!Array.isArray(Q.p) || Q.p.length !== 3) Q.p = [0, 0, 0];
+  if (!Array.isArray(Q.done) || Q.done.length !== 3) Q.done = [false, false, false];
+  if (!(Q.c >= 0 && Q.c < CHARS.length)) Q.c = 0;
+  return Q;
+}
+const misDef = (id) => MIS.find((m) => m.id === id);
+function misText(i) {
+  const Q = misToday(), m = misDef(Q.ids[i]), n = m.n[i];
+  return m.tx.replace('{n}', fmtInt(n)).replace('{c}', (CHARS[Q.c] || CHARS[0]).name);
+}
+function misGoal(i) { const Q = misToday(); return misDef(Q.ids[i]).n[i]; }
+function misPay(i) {
+  const Q = misToday(); if (Q.done[i]) return;
+  const rw = MIS_RW[i];
+  Q.done[i] = true; Q.p[i] = Math.max(Q.p[i], misGoal(i));
+  SAVE.coins += rw.g; SAVE.shards += rw.s; SAVE.misDone++;
+  writeSave();
+  pgToast('GÖREV TAMAM', misText(i), '+' + fmtInt(rw.g) + ' ALTIN  +' + rw.s + ' YILDIZ', 9);
+  sfx('mission'); buzz([20, 30, 20, 30, 40]);
+  achCheck();
+}
+// a day counter grew by n
+function misAddDay(key, n) {
+  const Q = misToday();
+  for (let i = 0; i < 3; i++) { const m = misDef(Q.ids[i]); if (m.run || m.v !== key || Q.done[i]) continue; Q.p[i] += n; if (Q.p[i] >= m.n[i]) misPay(i); }
+}
+// a run's value now (run missions keep the day's best)
+function misRunVal(i, v) {
+  const Q = misToday(); if (Q.done[i]) return;
+  const m = misDef(Q.ids[i]);
+  if (v > Q.p[i]) Q.p[i] = v;
+  if (Q.p[i] >= m.n[i]) misPay(i);
+}
+
+/* ---- the run's counters ---- */
+const PG = { on: false, r: null, t: 0, ankaPh: 'off', horsePh: 'off', realmOn: false, lastD: 0, lastC: 0, menuT: 0 };
+function pgStart() {
+  misToday();
+  PG.on = true; PG.t = 0; PG.lastD = 0; PG.lastC = 0; PG.ankaPh = 'off'; PG.horsePh = 'off'; PG.realmOn = false;
+  PG.r = { dist: 0, coins: 0, score: 0, jumps: 0, rolls: 0, pu: 0, kut: 0, near: 0, hits: 0, anka: 0, horse: 0, realm: 0,
+    worlds: 1, seen: 1 << themeAt(0), cleanFrom: 0, clean: 0, nocoin: 0, coinT: false, cdist: 0, ch: SAVE.char || 0 };
+  pgAdd('runs');
+}
+// one more of something: the lifetime stat, the day's missions
+function pgAdd(key, n) {
+  n = n == null ? 1 : n;
+  if (key in SAVE.st) SAVE.st[key] += n;
+  if (PG.r && key in PG.r) PG.r[key] += n;
+  misAddDay(key, n);
+}
+function pgTick() {
+  if (!PG.on || !PG.r || STATE !== 'run') return;
+  const r = PG.r, st = SAVE.st;
+  // distance and coins in this run (the day missions get the growth)
+  const dd = Math.max(0, dist - PG.lastD), dc = Math.max(0, coinsRun - PG.lastC);
+  PG.lastD = dist; PG.lastC = coinsRun;
+  r.dist = dist; r.coins = coinsRun; r.score = Math.floor(score);
+  if (dd > 0) { st.dist += dd; misAddDay('dist', dd); }
+  if (dc > 0) { st.coins += dc; misAddDay('coins', dc); }
+  r.clean = Math.max(r.clean, dist - r.cleanFrom);
+  if (!r.coinT) r.nocoin = dist;
+  r.cdist = misToday().c === r.ch ? dist : 0;
+  // worlds, big events, the run's sky event
+  const th = curTheme;
+  if (th >= 0 && th < 8 && !(r.seen & (1 << th))) { r.seen |= 1 << th; r.worlds++; }
+  st.worlds |= r.seen & 255;
+  if (ANKA.ph === 'carry' && PG.ankaPh !== 'carry') pgAdd('anka');
+  PG.ankaPh = ANKA.ph;
+  if (HORSE.ph === 'ride' && PG.horsePh !== 'ride') pgAdd('horse');
+  PG.horsePh = HORSE.ph;
+  if (REALM.on && !PG.realmOn) { r.realm++; if (REALM.kind === 'gold') st.realmG++; else st.realmS++; }
+  PG.realmOn = REALM.on;
+  if (RUNEV.k && EV_BIT[RUNEV.k] != null && runEvActive()) st.ev |= 1 << EV_BIT[RUNEV.k];
+  if (dist > st.best) st.best = dist;
+  if (r.clean > st.clean) st.clean = r.clean;
+  if (dist >= 1000) st.chars |= 1 << (r.ch & 31);
+  // run missions
+  const Q = misToday();
+  for (let i = 0; i < 3; i++) { const m = misDef(Q.ids[i]); if (m.run && !Q.done[i]) misRunVal(i, r[m.v] || 0); }
+  PG.t += frameDt || 1 / 60;
+  if (PG.t > 0.5) { PG.t = 0; achCheck(); }
+}
+function pgEnd() {
+  if (!PG.on) return;
+  pgTick();
+  PG.on = false;
+  const r = PG.r;
+  if (r && r.coins > SAVE.st.bestCoins) SAVE.st.bestCoins = r.coins;
+  achCheck(); writeSave();
+}
+
+/* ---- achievements ---- */
+// t: title, d: what to do, f(): progress [have, need], rw: { g gold, s shards, trail, outfit [character id, index] }
+const S_ = () => SAVE.st;
+const ACH = [
+  { id: 'first', t: 'İLK ADIM', d: 'İLK KOŞUNA ÇIK', f: () => [S_().runs, 1], rw: { g: 100 } },
+  { id: 'km1', t: 'YOLA ÇIKAN', d: 'TEK KOŞUDA 1 KM KOŞ', f: () => [S_().best, 1000], rw: { g: 200 } },
+  { id: 'km3', t: 'İKİNCİ DİYAR', d: 'TEK KOŞUDA 3 KM KOŞ', f: () => [S_().best, 3000], rw: { g: 500, s: 2 } },
+  { id: 'km6', t: 'DERİNLERE', d: 'TEK KOŞUDA 6 KM KOŞ', f: () => [S_().best, 6000], rw: { g: 1000, s: 4 } },
+  { id: 'km12', t: 'YARI YOL', d: 'TEK KOŞUDA 12 KM KOŞ', f: () => [S_().best, 12000], rw: { g: 2500, s: 8 } },
+  { id: 'km24', t: 'KAF DAĞI', d: 'TEK KOŞUDA 24 KM KOŞ', f: () => [S_().best, 24000], rw: { g: 5000, s: 15, trail: 'kaf' } },
+  { id: 'tot10', t: 'YOLCU', d: 'TOPLAM 10 KM KOŞ', f: () => [S_().dist, 10000], rw: { g: 300 } },
+  { id: 'tot50', t: 'GEZGİN', d: 'TOPLAM 50 KM KOŞ', f: () => [S_().dist, 50000], rw: { g: 1000, s: 3 } },
+  { id: 'tot200', t: 'AKINCI', d: 'TOPLAM 200 KM KOŞ', f: () => [S_().dist, 200000], rw: { g: 3000, s: 8 } },
+  { id: 'coin1', t: 'KESE', d: 'TOPLAM 1.000 ALTIN TOPLA', f: () => [S_().coins, 1000], rw: { g: 150 } },
+  { id: 'coin10', t: 'HAZİNE', d: 'TOPLAM 10.000 ALTIN TOPLA', f: () => [S_().coins, 10000], rw: { g: 1000 } },
+  { id: 'coin50', t: 'HAN HAZİNESİ', d: 'TOPLAM 50.000 ALTIN TOPLA', f: () => [S_().coins, 50000], rw: { g: 3000, s: 5 } },
+  { id: 'rich', t: 'BEREKETLİ', d: 'TEK KOŞUDA 1.000 ALTIN TOPLA', f: () => [S_().bestCoins, 1000], rw: { g: 800, s: 2 } },
+  { id: 'run10', t: 'ALIŞKANLIK', d: '10 KOŞU YAP', f: () => [S_().runs, 10], rw: { g: 200 } },
+  { id: 'run50', t: 'SİSİN DOSTU', d: '50 KOŞU YAP', f: () => [S_().runs, 50], rw: { g: 800, s: 2 } },
+  { id: 'run200', t: 'SİSİN EFENDİSİ', d: '200 KOŞU YAP', f: () => [S_().runs, 200], rw: { g: 2500, s: 6 } },
+  { id: 'tg', t: 'TEK GÖZ', d: 'TEPEGÖZ\'E SON VURUŞU YAP', f: () => [S_().boss & 1, 1], rw: { g: 300, s: 1 } },
+  { id: 'boss4', t: 'DEV AVCISI', d: '4 FARKLI PATRONA SON VURUŞ YAP', f: () => [bitCount(S_().boss), 4], rw: { g: 1000, s: 3 } },
+  { id: 'boss9', t: 'DESTAN', d: 'DOKUZ PATRONUN HEPSİNE SON VURUŞ', f: () => [bitCount(S_().boss), 9], rw: { g: 3000, s: 8, trail: 'altin' } },
+  { id: 'hits25', t: 'SON SÖZ', d: '25 KEZ SON VURUŞU YAP', f: () => [S_().hits, 25], rw: { g: 1500, s: 4 } },
+  { id: 'anka', t: 'GÖK YOLCUSU', d: 'ZÜMRÜDÜANKA\'NIN SIRTINA BİN', f: () => [S_().anka, 1], rw: { g: 300 } },
+  { id: 'anka10', t: 'ANKA\'NIN DOSTU', d: 'ZÜMRÜDÜANKA\'YA 10 KEZ BİN', f: () => [S_().anka, 10], rw: { g: 1000, s: 3, trail: 'anka' } },
+  { id: 'horse', t: 'KIRAT', d: 'KIRAT\'IN SIRTINA BİN', f: () => [S_().horse, 1], rw: { g: 300 } },
+  { id: 'realmG', t: 'ALTIN ALEM', d: 'ALTIN ALEME GİR', f: () => [S_().realmG, 1], rw: { g: 300, s: 1 } },
+  { id: 'realmS', t: 'GÖLGE ALEMİ', d: 'GÖLGE ALEMİNE GİR', f: () => [S_().realmS, 1], rw: { g: 300, s: 1 } },
+  { id: 'world4', t: 'DÖRT DİYAR', d: '4 FARKLI DÜNYA GÖR', f: () => [bitCount(S_().worlds & 255), 4], rw: { g: 800, s: 2 } },
+  { id: 'world8', t: 'SİSLER KITASI', d: 'SEKİZ DÜNYANIN HEPSİNİ GÖR', f: () => [bitCount(S_().worlds & 255), 8], rw: { g: 3000, s: 6 } },
+  { id: 'ev5', t: 'GÖĞÜN HALLERİ', d: 'BEŞ KOŞU OLAYININ HEPSİNİ YAŞA', f: () => [bitCount(S_().ev), 5], rw: { g: 1000, s: 3 } },
+  { id: 'kut10', t: 'KUT SAHİBİ', d: '10 KUT TILSIMI TOPLA', f: () => [S_().kut, 10], rw: { g: 800, s: 2 } },
+  { id: 'revive', t: 'YENİDEN DOĞUŞ', d: 'KUT IŞIĞIYLA CANLAN', f: () => [S_().revive, 1], rw: { g: 200 } },
+  { id: 'near100', t: 'KIL PAYI', d: '100 KEZ KIL PAYI KAÇ', f: () => [S_().near, 100], rw: { g: 800, s: 2 } },
+  { id: 'pu100', t: 'GÜÇ TOPLAYAN', d: '100 GÜÇLENDİRME TOPLA', f: () => [S_().pu, 100], rw: { g: 800, s: 2 } },
+  { id: 'clean', t: 'TEMİZ YOL', d: 'TÖKEZLEMEDEN 2 KM KOŞ', f: () => [S_().clean, 2000], rw: { g: 1000, s: 3, trail: 'golge' } },
+  { id: 'upOne', t: 'USTA', d: 'BİR YETENEĞİ SONUNA KADAR GELİŞTİR', f: () => [Math.max(...UPG.map(upLv)), UPG_MAX], rw: { g: 1000 } },
+  { id: 'upAll', t: 'ER', d: 'BÜTÜN YETENEKLERİ SONUNA KADAR GELİŞTİR', f: () => [UPG.reduce((a, u) => a + upLv(u), 0), UPG_MAX * UPG.length], rw: { g: 5000, s: 10 } },
+  { id: 'mis10', t: 'GÖREV ADAMI', d: '10 GÜNLÜK GÖREV TAMAMLA', f: () => [SAVE.misDone, 10], rw: { g: 500, s: 2 } },
+  { id: 'mis50', t: 'SÖZÜNÜN ERİ', d: '50 GÜNLÜK GÖREV TAMAMLA', f: () => [SAVE.misDone, 50], rw: { g: 2500, s: 6, trail: 'kut' } },
+  { id: 'outfit', t: 'YENİ KAFTAN', d: 'İLK KIYAFETİNİ AL', f: () => [S_().outfits, 1], rw: { g: 200 } },
+  { id: 'trail', t: 'İZ BIRAKAN', d: 'İLK İZİNİ AL', f: () => [S_().trails, 1], rw: { s: 2 } },
+  { id: 'chars8', t: 'YOLDAŞLAR', d: '8 KARAKTERLE 1 KM KOŞ', f: () => [bitCount(S_().chars), 8], rw: { g: 1500, s: 4 } }
+];
+// one per character: 2 km in one run with that character opens its third outfit
+const ACH_CH_KM = 2000;
+for (const ch of CHARS) ACH.push({ id: 'ch_' + ch.id, t: ch.name, d: ch.name + ' İLE TEK KOŞUDA 2 KM', ch: ch.id,
+  f: () => [PG.r && STATE === 'run' && (CHARS[PG.r.ch] || {}).id === ch.id ? Math.max(PG.r.dist, (S_()['c_' + ch.id] || 0)) : (S_()['c_' + ch.id] || 0), ACH_CH_KM],
+  rw: { g: 300, outfit: [ch.id, 3] } });
+const achHas = (id) => SAVE.ach.includes(id);
+const ACH_TOAST = [];
+function achCheck() {
+  if (PG.r && STATE === 'run') { const id = (CHARS[PG.r.ch] || CHARS[0]).id, k = 'c_' + id; if (!(SAVE.st[k] >= PG.r.dist)) SAVE.st[k] = Math.floor(PG.r.dist); }
+  let got = false;
+  for (const a of ACH) {
+    if (achHas(a.id)) continue;
+    const [h, n] = a.f(); if (h < n) continue;
+    SAVE.ach.push(a.id); got = true;
+    const rw = a.rw || {};
+    if (rw.g) SAVE.coins += rw.g;
+    if (rw.s) SAVE.shards += rw.s;
+    if (rw.outfit) ofGive(rw.outfit[0], rw.outfit[1]);
+    if (rw.trail) trGive(rw.trail);
+    const bits = [rw.g ? '+' + fmtInt(rw.g) + ' ALTIN' : '', rw.s ? '+' + rw.s + ' YILDIZ' : '', rw.outfit ? 'YENİ KIYAFET' : '', rw.trail ? 'YENİ İZ' : ''].filter(Boolean).join('  ');
+    pgToast('BAŞARIM', a.t, bits, 15);
+  }
+  if (got) { writeSave(); sfx('ach'); buzz([20, 30, 60]); }
+}
+
+/* ---- hooks into the game ---- */
+function startRun__v9b() { startRun__v9a(); pgStart(); }
+function finishRun() { pgEnd(); finishRun__v9a(); }
+function milestones__v9d() { milestones__v9a(); pgTick(); }
+function doAction(a) {
+  const vy = PL.vy, roll = PL.roll;
+  doAction__v9a(a);
+  if (STATE !== 'run' || !PG.on) return;
+  if (a === 'up' && PL.vy !== vy && PL.vy >= JUMP_V - 0.01) pgAdd('jumps');
+  if (a === 'down' && roll <= 0 && PL.roll > 0) pgAdd('rolls');
+}
+function activatePU(t, p) { activatePU__v9a(t, p); if (p && PG.on && t !== 'kut') pgAdd('pu'); }
+function gainKut(p) { gainKut__v9a(p); if (PG.on) pgAdd('kut'); }
+function nearMiss() { const c = nearCd; nearMiss__v9a(); if (nearCd !== c && PG.on) pgAdd('near'); }
+function finImpact() {
+  finImpact__v9a();
+  if (!PG.on) return;
+  pgAdd('hits');
+  const b = BOSS_BIT[FIN.kind]; if (b != null) SAVE.st.boss |= 1 << b;
+  NEB.shardsRun += 1; floatText('+1 YILDIZ', W / 2, H * 0.5, 0.9, 1.4);
+}
+function stumble() { stumble__v9a(); if (PG.r) PG.r.cleanFrom = dist; }
+function doRevive() { doRevive__v9a(); if (PG.on) pgAdd('revive'); }
+function takeCoin(c) { takeCoin__v9a(c); if (PG.r) PG.r.coinT = true; }
+
+/* ---- toasts: one at a time, under the HUD's top row ---- */
+const PGT = [];
+function pgToast(l0, l1, l2, tone) { PGT.push({ l0, l1, l2, tone, t: 0, D: 2.8 }); if (PGT.length > 6) PGT.splice(1, 1); }
+function pgDrawToast() {
+  if (!PGT.length || STATE === 'pause') return;
+  const T = PGT[0]; T.t += frameDt || 1 / 60;
+  if (T.t > T.D) { PGT.shift(); return; }
+  const a = clamp(Math.min(T.t / 0.25, (T.D - T.t) / 0.35), 0, 1), sl = Math.round((1 - a) * -26);
+  const l1 = T.l1.length > 34 ? T.l1.slice(0, 33) + '.' : T.l1;
+  const w = Math.min(W - 16, Math.max(150, textW(l1, 1) + 44, textW(T.l2 || '', 1) + 44)), h = T.l2 ? 40 : 30;
+  const x = Math.round(W / 2 - w / 2), y = Math.round((STATE === 'menu' ? 8 : 62) + sl);
+  ctx.globalAlpha = a;
+  R(ctx, x + 2, y + 2, w, h, 8); R(ctx, x, y, w, h, 8); R(ctx, x + 1, y + 1, w - 2, h - 2, 14); R(ctx, x + 1, y + 1, w - 2, 1, T.tone);
+  if (T.l0 === 'BAŞARIM') medal(x + 6, y + 7, true); else misIcon(x + 6, y + 7, true);
+  drawText(T.l0, x + 26, y + 5, T.tone, 1, 'left');
+  drawText(l1, x + 26, y + 15, 15, 1, 'left');
+  if (T.l2) drawText(T.l2, x + 26, y + 26, 9, 1, 'left');
+  ctx.globalAlpha = 1;
+}
+function drawBig() { drawBig__v9a(); pgDrawToast(); }
+
+/* ---- small pixel icons ---- */
+// a gold medal on a red ribbon (dark when not yet earned)
+function medal(x, y, on) {
+  const g = on ? 9 : 4, gD = on ? 19 : 5, rb = on ? 12 : 5;
+  R(ctx, x + 3, y, 3, 6, rb); R(ctx, x + 9, y, 3, 6, rb); R(ctx, x + 5, y + 3, 5, 3, on ? 17 : 6);
+  R(ctx, x + 3, y + 5, 9, 9, 8); R(ctx, x + 2, y + 6, 11, 7, 8); R(ctx, x + 4, y + 6, 7, 7, g); R(ctx, x + 3, y + 7, 9, 5, g);
+  R(ctx, x + 6, y + 8, 3, 3, gD); R(ctx, x + 7, y + 7, 1, 5, gD); R(ctx, x + 5, y + 9, 5, 1, gD);
+}
+// a rolled scroll with a red seal (the daily missions)
+function misIcon(x, y, on) {
+  R(ctx, x + 1, y + 1, 13, 12, 8); R(ctx, x + 2, y + 2, 11, 10, on ? 15 : 4);
+  R(ctx, x, y, 15, 3, 8); R(ctx, x + 1, y + 1, 13, 1, on ? 19 : 5); R(ctx, x, y + 11, 15, 3, 8); R(ctx, x + 1, y + 12, 13, 1, on ? 19 : 5);
+  for (let k = 0; k < 3; k++) R(ctx, x + 4, y + 4 + k * 2, 7 - (k === 2 ? 3 : 0), 1, on ? 5 : 6);
+  R(ctx, x + 9, y + 8, 4, 4, 8); R(ctx, x + 10, y + 9, 2, 2, on ? 12 : 5);
+}
+function tick(x, y, t) { for (let i = 0; i < 3; i++) R(ctx, x + i, y + 3 + i, 1, 2, t); for (let i = 0; i < 5; i++) R(ctx, x + 3 + i, y + 4 - i, 1, 2, t); }
+
+/* ---- the GÖREVLER page ---- */
+const PGUI = { open: false, tab: 0, pg: 0, flashT: 0 };
+const ACH_PER = 6;
+function misNews() { return SAVE.ach.length > SAVE.achSeen; }
+function drawMisBtn() {
+  const w = 104, h = 22, x = Math.round(W / 2 - w - 3), y = Math.round(H * 0.07) + 146;
+  R(ctx, x + 2, y + 2, w, h, 8); R(ctx, x, y, w, h, 8); R(ctx, x + 1, y + 1, w - 2, h - 2, 14); R(ctx, x + 1, y + h - 3, w - 2, 2, 18);
+  misIcon(x + 4, y + 4, true);
+  const Q = misToday(), nd = Q.done.filter(Boolean).length;
+  drawText('GÖREVLER', x + 22, y + 8, 9, 1, 'left');
+  drawText(nd + '/3', x + w - 6, y + 8, nd === 3 ? 13 : 15, 1, 'right');
+  if (misNews() && Math.floor(time * 2) % 2 === 0) R(ctx, x + w - 7, y - 2, 4, 4, 9);
+  BTNS.push({ x, y, w, h, id: 'pgOpen' });
+}
+function untilMidnight() {
+  const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), s = Math.max(0, Math.floor((m - n) / 1000));
+  const hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60);
+  return (hh ? hh + ' SA ' : '') + mm + ' DK';
+}
+function drawPgPage() {
+  dim();
+  BTNS.push({ x: 0, y: 0, w: W, h: H, id: 'pgNone' });
+  const w = Math.min(W - 12, 300), h = Math.min(H - 16, 400), x = Math.round(W / 2 - w / 2), y = Math.max(8, Math.round(H / 2 - h / 2));
+  panel(x, y, w, h);
+  misIcon(x + 10, y + 8, true);
+  drawText('GÖREVLER', W / 2, y + 8, 9, 2, 'center', 8);
+  const tw = Math.floor((w - 24) / 2), na = SAVE.ach.length;
+  chip(x + 10, y + 30, tw, 20, 'pgTab0', 'GÜNLÜK', '', PGUI.tab === 0, 9);
+  chip(x + 14 + tw, y + 30, tw, 20, 'pgTab1', 'BAŞARIMLAR ' + na + '/' + ACH.length, '', PGUI.tab === 1, 9);
+  const top = y + 58, bot = y + h - 40;
+  if (PGUI.tab === 0) drawMisTab(x, top, w, bot); else drawAchTab(x, top, w, bot);
+  button('GERİ', x + 14, y + h - 32, w - 28, 24, 'pgClose', false);
+}
+function pgBar(x, y, w, h, k, t) { R(ctx, x, y, w, h, 8); R(ctx, x + 1, y + 1, w - 2, h - 2, 18); const f = Math.round((w - 2) * clamp(k, 0, 1)); if (f > 0) R(ctx, x + 1, y + 1, f, h - 2, t); }
+function drawMisTab(x, top, w, bot) {
+  const Q = misToday(), rh = 58;
+  drawText('HER GÜN ÜÇ YENİ GÖREV', W / 2, top, 15, 1, 'center');
+  for (let i = 0; i < 3; i++) {
+    const ry = top + 14 + i * (rh + 6), m = misDef(Q.ids[i]), n = m.n[i], p = Math.min(Q.p[i], n), done = Q.done[i], rw = MIS_RW[i];
+    R(ctx, x + 6, ry, w - 12, rh, done ? 19 : 18); R(ctx, x + 7, ry + 1, w - 14, rh - 2, 14);
+    R(ctx, x + 7, ry + 1, 3, rh - 2, [13, 9, 12][i]);
+    drawText(['KOLAY', 'ORTA', 'ZOR'][i], x + 16, ry + 5, [13, 9, 12][i], 1, 'left');
+    const L = wrapText(misText(i), w - 34, 1);
+    L.slice(0, 2).forEach((l, k) => drawText(l, x + 16, ry + 16 + k * 10, done ? 4 : 15, 1, 'left'));
+    const by = ry + rh - 15;
+    if (done) { tick(x + 16, by - 1, 13); drawText('TAMAM', x + 28, by, 13, 1, 'left'); }
+    else {
+      pgBar(x + 16, by - 1, w - 132, 9, p / n, 9);
+      const pv = m.v === 'dist' || m.v === 'clean' || m.v === 'nocoin' || m.v === 'cdist' ? fmtInt(p) + ' M' : fmtInt(p);
+      drawText(pv + ' / ' + fmtInt(n), x + 16 + (w - 132) / 2, by + 1, 15, 1, 'center', 8);
+    }
+    const rx = x + w - 12;
+    ctx.drawImage(SPR.coin[0], rx - 106, by); drawText('+' + fmtInt(rw.g), rx - 94, by + 1, done ? 4 : 9, 1, 'left');
+    shardIco(rx - 40, by - 1); drawText('+' + rw.s, rx - 30, by + 1, done ? 4 : 16, 1, 'left');
+  }
+  drawText('YENİLERİ ' + untilMidnight() + ' SONRA', W / 2, bot - 14, 4, 1, 'center');
+}
+function shardIco(x, y) { R(ctx, x + 2, y, 4, 1, 8); R(ctx, x + 1, y + 1, 6, 5, 8); R(ctx, x + 2, y + 6, 4, 1, 8); R(ctx, x + 3, y + 7, 2, 1, 8); R(ctx, x + 2, y + 1, 4, 5, 16); R(ctx, x + 3, y + 2, 1, 3, 11); R(ctx, x + 3, y + 6, 2, 1, 16); }
+function achOrder() {   // earned last; among the rest, the closest first
+  return ACH.map((a, i) => { const [h, n] = a.f(), d = achHas(a.id); return { a, i, d, k: d ? 2 + i * 1e-4 : 1 - clamp(h / n, 0, 1) + i * 1e-4 }; }).sort((p, q) => p.k - q.k);
+}
+function drawAchTab(x, top, w, bot) {
+  const L = achOrder(), pages = Math.ceil(L.length / ACH_PER);
+  PGUI.pg = clamp(PGUI.pg, 0, pages - 1);
+  const rh = Math.floor((bot - top - 36) / ACH_PER);
+  for (let k = 0; k < ACH_PER; k++) {
+    const e = L[PGUI.pg * ACH_PER + k]; if (!e) break;
+    const a = e.a, ry = top + k * rh, [h, n] = a.f(), d = e.d;
+    R(ctx, x + 6, ry, w - 12, rh - 4, d ? 19 : 18); R(ctx, x + 7, ry + 1, w - 14, rh - 6, 14);
+    medal(x + 11, ry + Math.round((rh - 4) / 2) - 7, d);
+    drawText(a.t.length > 30 ? a.t.slice(0, 29) + '.' : a.t, x + 32, ry + 5, d ? 9 : 15, 1, 'left');
+    drawText(a.d.length > 38 ? a.d.slice(0, 37) + '.' : a.d, x + 32, ry + 15, d ? 4 : 11, 1, 'left');
+    const rw = a.rw || {}, parts = [rw.g ? fmtInt(rw.g) + ' ALTIN' : '', rw.s ? rw.s + ' YILDIZ' : '', rw.outfit ? 'KIYAFET' : '', rw.trail ? 'İZ' : ''].filter(Boolean).join(' + ');
+    if (d) { tick(x + 32, ry + 24, 13); drawText('KAZANILDI', x + 44, ry + 25, 13, 1, 'left'); }
+    else if (n > 1) { pgBar(x + 32, ry + 24, 70, 8, h / n, 9); drawText(parts, x + w - 12, ry + 25, 9, 1, 'right'); }
+    else drawText(parts, x + 32, ry + 25, 9, 1, 'left');
+  }
+  const ny = bot - 28;
+  for (const [dd, xa] of [[-1, x + 12], [1, x + w - 12 - 30]]) {
+    R(ctx, xa, ny, 30, 24, 8); R(ctx, xa + 1, ny + 1, 28, 22, 18);
+    for (let i = 0; i < 7; i++) R(ctx, dd < 0 ? xa + 11 + i : xa + 18 - i, ny + 12 - i, 1, 2 * i + 1, 9);
+    BTNS.push({ x: xa, y: ny, w: 30, h: 24, id: dd < 0 ? 'pgPrev' : 'pgNext' });
+  }
+  drawText((PGUI.pg + 1) + ' / ' + pages, W / 2, ny + 9, 15, 1, 'center');
+}
+function pgOpen() { PGUI.open = true; PGUI.pg = 0; misToday(); if (SAVE.ach.length > SAVE.achSeen) { PGUI.tab = PGUI.tab || (misToday().done.every(Boolean) ? 1 : 0); } }
+function pgClose() { PGUI.open = false; if (PGUI.tab === 1 || SAVE.achSeen < SAVE.ach.length) { SAVE.achSeen = SAVE.ach.length; writeSave(); } }
+function pgFlip(d) { const n = Math.ceil(ACH.length / ACH_PER); PGUI.pg = (PGUI.pg + d + n) % n; sfx('click'); }
+function drawMenu__v9b() {
+  if (PGUI.open) { drawPgPage(); return; }
+  drawMenu__v9a();
+  if (!UPUI.open && !BOOK.open) drawMisBtn();
+  PG.menuT += frameDt || 1 / 60;
+  if (PG.menuT > 1) { PG.menuT = 0; achCheck(); }
+}
+function onButton__v9b(id) {
+  if (id === 'pgNone') return;
+  if (id === 'pgOpen') { sfx('click'); pgOpen(); return; }
+  if (id === 'pgClose') { sfx('click'); pgClose(); return; }
+  if (id === 'pgTab0' || id === 'pgTab1') { const t = +id[5]; if (PGUI.tab !== t) { PGUI.tab = t; PGUI.pg = 0; sfx('tab'); if (t === 1) { SAVE.achSeen = SAVE.ach.length; writeSave(); } } return; }
+  if (id === 'pgPrev' || id === 'pgNext') { pgFlip(id === 'pgPrev' ? -1 : 1); return; }
+  onButton__v9a(id);
+}
+const menuBack__v9a = window.__pxMenuBack;
+window.__pxMenuBack = () => { if (PGUI.open) { pgClose(); return true; } return menuBack__v9a(); };
+window.addEventListener('keydown', (e) => {
+  if (STATE !== 'menu' || !PGUI.open) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  if (e.repeat) return;
+  const k = e.key;
+  if (k === 'Escape' || k === 'Backspace') pgClose();
+  else if (k === 'ArrowLeft' || k === 'a' || k === 'A') { if (PGUI.tab === 1) pgFlip(-1); }
+  else if (k === 'ArrowRight' || k === 'd' || k === 'D') { if (PGUI.tab === 1) pgFlip(1); }
+  else if (k === 'ArrowUp' || k === 'ArrowDown' || k === 'Tab') { PGUI.tab = 1 - PGUI.tab; PGUI.pg = 0; sfx('tab'); }
+}, true);
+{   // a sideways swipe on the achievements turns the page
+  let sw = null;
+  cvs.addEventListener('pointerdown', (e) => { sw = STATE === 'menu' && PGUI.open && PGUI.tab === 1 ? { id: e.pointerId, x: e.clientX, y: e.clientY, done: false } : null; });
+  cvs.addEventListener('pointermove', (e) => {
+    if (!sw || sw.done || e.pointerId !== sw.id || !PGUI.open) return;
+    const dx = e.clientX - sw.x, dy = e.clientY - sw.y, r = cvs.getBoundingClientRect();
+    if (Math.abs(dx) > r.width * 0.12 && Math.abs(dx) > Math.abs(dy) * 1.4) { sw.done = true; pgFlip(dx < 0 ? 1 : -1); }
+  });
+  cvs.addEventListener('pointerup', () => { sw = null; });
+}
+
+/* ===== V9-B · KIYAFETLER, İZLER and the PAZAR =====
+   Outfits: every character has four: ASIL (its own colours), KIŞ and KÜL (bought with gold) and TÖREN (earned: 2 km in one run with
+   that character, the achievement in V9-A). An outfit is a recolouring of the very same model: while the hero is built every part's
+   colour goes through RECOL (patched into P()), which sorts it into a role by hue/saturation/lightness (cloth, dark leather, white
+   cloth, metal, gold trim, near-black) and gives it the outfit's colour for that role; skin (the SK table and the faces' own skins),
+   the faces themselves (faceParts is built with RECOL off) and near-black stay as they are. The kaftan skirt's vertex colours get
+   the same treatment. In the menu the row over the character's name pages through the four; a locked one is shown on the hero
+   (a preview) with its price or the achievement that opens it, and the run always starts in the equipped one.
+   Trails: thirteen, worn by every character, emitted as the game's own particles at the hero's feet/body (they stay in the world
+   and fall behind while running; in the menu they drift towards the camera). Eight are bought with star shards, five come from
+   achievements. PAZAR (menu, beside GÖREVLER): two tabs, İZLER and KUT TILSIMI (a Kut for a fixed 1.000 gold, no limit).
+   SAVE.outfit { charId: index }, SAVE.owned ['charId:index'], SAVE.trail (key or ''), SAVE.trails [keys].
+   ASSET SLOT (outfits, trails, shop): OUTFITS, OF_FX, TRAILS (emit), trIcon(), drawShopPage() ===== */
+Object.assign(SAVE, { outfit: {}, owned: [], trail: '', trails: [] });
+const OUTFITS = [
+  { k: 'asil', name: 'ASIL' },
+  { k: 'kis', name: 'KIŞ', cost: 1000 },
+  { k: 'kul', name: 'KÜL', cost: 2500 },
+  { k: 'toren', name: 'TÖREN', ach: true }
+];
+const KUT_PRICE = 1000;
+function ofFix() {
+  if (!SAVE.outfit || typeof SAVE.outfit !== 'object' || Array.isArray(SAVE.outfit)) SAVE.outfit = {};
+  if (!Array.isArray(SAVE.owned)) SAVE.owned = [];
+  SAVE.owned = SAVE.owned.filter((s) => typeof s === 'string');
+  if (!Array.isArray(SAVE.trails)) SAVE.trails = [];
+  SAVE.trails = SAVE.trails.filter((k) => TRAILS.some((t) => t.k === k));
+  if (typeof SAVE.trail !== 'string' || (SAVE.trail && !SAVE.trails.includes(SAVE.trail))) SAVE.trail = '';
+  // an achievement earned before this version still opens its outfit / trail
+  for (const id of SAVE.ach) { const a = ACH.find((x) => x.id === id), rw = a && a.rw; if (!rw) continue; if (rw.outfit) ofGive(rw.outfit[0], rw.outfit[1], true); if (rw.trail) trGive(rw.trail, true); }
+}
+function loadSave() { loadSave__v9b(); ofFix(); }
+
+/* ---- the recolouring ---- */
+const OF = { view: {}, msg: '', msgT: 0, flashT: 0 };
+const OF_KEEP = new Set([0xf2ece0, 0x7a5440, 0x5a3c2c, 0xb88664, 0x966648, 0xc8906a, 0xa87050, 0xd8a27c, 0xb8805c]);
+for (const k in SK) for (const c of SK[k]) OF_KEEP.add(c);
+for (const k of ['skin', 'skinD', 'wrap', 'wrapD']) OF_KEEP.add(HERO_BASE[k]);
+const _ofc = new THREE.Color(), _ofh = { h: 0, s: 0, l: 0 };
+function ofRole(h, s, l) {
+  if (l < 0.1) return 'dark';
+  if (s < 0.16) return l > 0.8 ? 'white' : 'metal';
+  if (h >= 0.083 && h <= 0.16 && s > 0.45 && l > 0.38) return 'trim';
+  return l < 0.24 ? 'leather' : 'cloth';
+}
+const wrap1 = (h) => ((h % 1) + 1) % 1;
+// per outfit, per role: (h, s, l) -> [h, s, l]; the original hue nudges the new one a little so two-colour clothes stay two colours
+const OF_FX = {
+  kis: {
+    cloth: (h, s, l) => [0.575 + (h - 0.5) * 0.06, 0.2 + 0.22 * s, 0.46 + 0.46 * l],
+    leather: (h, s, l) => [0.6, 0.16, 0.12 + l * 0.9],
+    white: (h, s, l) => [0.56, 0.32, Math.min(0.9, l + 0.02)],
+    metal: (h, s, l) => [0.58, 0.16, Math.min(0.88, 0.22 + l * 0.95)],
+    trim: () => [0.56, 0.18, 0.8]
+  },
+  kul: {
+    cloth: (h, s, l) => [0.06 + (h - 0.5) * 0.03, 0.06 + 0.08 * s, 0.13 + 0.34 * l],
+    leather: (h, s, l) => [0.04, 0.1, l * 0.75],
+    white: (h, s, l) => [0.08, 0.04, 0.44 + (l - 0.8) * 0.5],
+    metal: (h, s, l) => [0.62, 0.05, 0.1 + 0.34 * l],
+    trim: (h, s, l) => [0.055, 0.62, 0.36 + (l - 0.5) * 0.3]   // burnt copper: a big gold surface (a headdress, a cuirass) must not glow
+  },
+  toren: {
+    cloth: (h, s, l) => [wrap1(0.985 + (h - 0.5) * 0.04), 0.66, 0.2 + 0.42 * l],
+    leather: (h, s, l) => [0.99, 0.42, 0.1 + l * 0.6],
+    white: (h, s, l) => [0.12, 0.5, Math.min(0.84, l)],
+    metal: (h, s, l) => [0.115, 0.6, 0.3 + 0.42 * l],
+    trim: (h, s, l) => [0.13, 0.92, 0.62]
+  }
+};
+function ofRecol(fx) {
+  const memo = new Map();
+  return (c) => {
+    if (OF_KEEP.has(c)) return c;
+    let o = memo.get(c); if (o !== undefined) return o;
+    _ofc.setHex(c); _ofc.getHSL(_ofh);
+    const r = ofRole(_ofh.h, _ofh.s, _ofh.l), f = fx[r];
+    if (!f) o = c; else { const [h, s, l] = f(_ofh.h, _ofh.s, _ofh.l); _ofc.setHSL(wrap1(h), clamp(s, 0, 1), clamp(l, 0, 1)); o = _ofc.getHex(); }
+    memo.set(c, o); return o;
+  };
+}
+function ofOwned(id, k) { return k === 0 || SAVE.owned.includes(id + ':' + k); }
+function ofEquipped(id) { const k = SAVE.outfit[id] | 0; return k > 0 && k < OUTFITS.length && ofOwned(id, k) ? k : 0; }
+function ofShown(id) { const v = OF.view[id]; return v != null && STATE === 'menu' ? v : ofEquipped(id); }
+function ofGive(id, k, quiet) { const s = id + ':' + k; if (!SAVE.owned.includes(s)) { SAVE.owned.push(s); if (!quiet) writeSave(); } }
+function buildHero(ci) {
+  const ch = CHARS[ci] || CHARS[0], k = ofShown(ch.id), fx = k ? OF_FX[OUTFITS[k].k] : null;
+  OF.fn = fx ? ofRecol(fx) : null;
+  RECOL = OF.fn;
+  try { return buildHero__v9b(ci); } finally { RECOL = null; }
+}
+function faceParts(m, o) { const r = RECOL; RECOL = null; try { faceParts__v9b(m, o); } finally { RECOL = r; } }
+function robeRepaint() {
+  robeRepaint__v9b();
+  const f = OF.fn; if (!f || !ROBE.g) return;
+  const col = ROBE.g.attributes.color, a = col.array;
+  for (let i = 0; i < a.length; i += 3) { _ofc.setRGB(a[i], a[i + 1], a[i + 2]); _ofc.setHex(f(_ofc.getHex())); a[i] = _ofc.r; a[i + 1] = _ofc.g; a[i + 2] = _ofc.b; }
+  col.needsUpdate = true;
+}
+function ofView(d) {
+  const id = (CHARS[SAVE.char || 0] || CHARS[0]).id, n = OUTFITS.length, k = (ofShown(id) + d + n) % n;
+  OF.view[id] = k; OF.msgT = 0;
+  const own = ofOwned(id, k); if (own) { SAVE.outfit[id] = k; writeSave(); }
+  rebuildHero(); sfx(own ? 'equip' : 'click');
+}
+function rebuildHero() {
+  const c = SAVE.char || 0;
+  // switchChar rebuilds the rig (and says so with sparks); the hero keeps standing where it was
+  switchChar(c);
+}
+function ofBuy() {
+  const id = (CHARS[SAVE.char || 0] || CHARS[0]).id, k = ofShown(id), O = OUTFITS[k];
+  if (ofOwned(id, k) || !O.cost) return;
+  if (SAVE.coins < O.cost) { OF.msg = 'ALTIN YETMİYOR: ' + fmtInt(O.cost - SAVE.coins) + ' DAHA'; OF.msgT = 1.8; sfx('deny'); buzz(30); return; }
+  SAVE.coins -= O.cost; ofGive(id, k); SAVE.outfit[id] = k; SAVE.st.outfits++; writeSave();
+  OF.flashT = 0.4; OF.msg = O.name + ' KIYAFETİ SENİN'; OF.msgT = 1.6;
+  sfx('buy'); buzz([20, 30, 20]); achCheck();
+}
+// the run always starts in the equipped outfit
+function startRun() {
+  const id = (CHARS[SAVE.char || 0] || CHARS[0]).id, v = OF.view[id];
+  OF.view = {};
+  if (v != null && v !== ofEquipped(id)) rebuildHero();
+  startRun__v9b();
+}
+
+/* ---- the outfit row over the character's name ---- */
+function drawCharSel() {
+  drawCharSel__v9b();
+  const ch = CHARS[SAVE.char || 0] || CHARS[0], id = ch.id, k = ofShown(id), O = OUTFITS[k], own = ofOwned(id, k), eq = ofEquipped(id) === k;
+  const w = Math.min(W - 64, 210), h = 22, x0 = Math.round(W / 2 - w / 2), y0 = Math.round(H - 96) - h - 8;
+  R(ctx, x0 + 2, y0 + 2, w, h, 8); R(ctx, x0, y0, w, h, 8); R(ctx, x0 + 1, y0 + 1, w - 2, h - 2, OF.flashT > 0 ? 19 : 14);
+  if (OF.flashT > 0) OF.flashT -= frameDt || 1 / 60;
+  for (let i = 0; i < OUTFITS.length; i++) R(ctx, x0 + 6 + i * 6, y0 + h - 5, 4, 2, i === k ? 9 : ofOwned(id, i) ? 15 : 5);
+  drawText('KIYAFET', x0 + 6, y0 + 4, 4, 1, 'left');
+  drawText(O.name, x0 + 52, y0 + 8, own ? 9 : 15, 1, 'left', 8);
+  BTNS.push({ x: x0, y: y0, w, h, id: 'ofNext' });
+  const bw = 80, bx = x0 + w - bw - 2, by = y0 + 2, bh = h - 4;
+  if (own) {
+    drawText(eq ? 'GİYİLİ' : 'GİY', bx + bw - 6, y0 + 8, eq ? 13 : 15, 1, 'right');
+  } else if (O.cost) {
+    const ok = SAVE.coins >= O.cost;
+    R(ctx, bx, by, bw, bh, 8); R(ctx, bx + 1, by + 1, bw - 2, bh - 2, ok ? 10 : 18); R(ctx, bx + 1, by + bh - 3, bw - 2, 2, ok ? 17 : 14);
+    drawText('AL', bx + 6, by + 6, ok ? 7 : 4, 1, 'left');
+    ctx.drawImage(SPR.coin[0], bx + 22, by + 5); drawText(fmtInt(O.cost), bx + 34, by + 6, ok ? 7 : 4, 1, 'left', ok ? 8 : -1);
+    BTNS.push({ x: bx, y: by, w: bw, h: bh, id: 'ofBuy' });
+  } else {
+    lockIco(bx + 4, by + 3);
+    drawText('2 KM KOŞ', bx + 16, by + 6, 15, 1, 'left');
+  }
+  for (const [d, xa] of [[-1, x0 - 24], [1, x0 + w + 4]]) {
+    R(ctx, xa, y0, 20, h, 8); R(ctx, xa + 1, y0 + 1, 18, h - 2, 14);
+    for (let i = 0; i < 5; i++) R(ctx, d < 0 ? xa + 7 + i : xa + 12 - i, y0 + 11 - i, 1, 2 * i + 1, 15);
+    BTNS.push({ x: xa, y: y0, w: 20, h, id: d < 0 ? 'ofPrev' : 'ofNext' });
+  }
+  if (OF.msgT > 0) { OF.msgT -= frameDt || 1 / 60; drawText(OF.msg, W / 2, y0 - 12, /YETMİYOR/.test(OF.msg) ? 12 : 9, 1, 'center', 8); }
+  else if (!own && !O.cost) drawText(ch.name.length > 18 ? 'BU KARAKTERLE TEK KOŞUDA 2 KM' : ch.name + ' İLE TEK KOŞUDA 2 KM', W / 2, y0 - 12, 15, 1, 'center', 8);
+}
+function lockIco(x, y) { R(ctx, x + 2, y, 6, 2, 15); R(ctx, x + 1, y + 1, 2, 5, 15); R(ctx, x + 7, y + 1, 2, 5, 15); R(ctx, x, y + 5, 10, 8, 15); R(ctx, x + 4, y + 7, 2, 4, 8); }
+
+/* ---- trails ---- */
+// emit(p, A): p = the feet's world point { x, y, wz, menu }, A = addPart with the menu's drift folded in
+const TRAILS = [
+  { k: 'kivilcim', name: 'KIVILCIM', cost: 6, d: 'AYAKLARINDAN KIVILCIM SAÇILIR', cols: [0xffb040, 0xffe070, 0xff6a20], rate: 26,
+    emit: (p, A) => A(p.x + rnd(-0.2, 0.2), p.y + 0.1, p.wz + rnd(-0.2, 0.2), rnd(-0.6, 0.6), rnd(1.5, 3), rnd(-0.5, 0.5), rnd(0.35, 0.6), pick([0xffb040, 0xffe070, 0xff6a20]), rnd(0.045, 0.07), -3, true) },
+  { k: 'yaprak', name: 'YAPRAK', cost: 6, d: 'OMUZLARINDAN YAPRAK DÖKÜLÜR', cols: [0x6a8a3a, 0x8aa040, 0xc08a30, 0xa05a28], rate: 10,
+    emit: (p, A) => A(p.x + rnd(-0.3, 0.3), p.y + rnd(0.9, 1.3), p.wz + rnd(-0.2, 0.2), rnd(-1, 1), rnd(-0.2, 0.4), rnd(-0.5, 0.5), rnd(0.9, 1.3), pick([0x6a8a3a, 0x8aa040, 0xc08a30, 0xa05a28]), rnd(0.06, 0.08), -1.2, false) },
+  { k: 'kum', name: 'KUM', cost: 6, d: 'ADIMLARINDA KUM TOZU KALKAR', cols: [0xd8b070, 0xc09858, 0xe8c888], rate: 22, ground: true,
+    emit: (p, A) => A(p.x + rnd(-0.25, 0.25), p.y + 0.06, p.wz + rnd(-0.1, 0.3), rnd(-1.2, 1.2), rnd(0.3, 1), rnd(-0.4, 0.6), rnd(0.3, 0.5), pick([0xd8b070, 0xc09858, 0xe8c888]), rnd(0.08, 0.12), -2, false) },
+  { k: 'kar', name: 'KAR', cost: 8, d: 'ÇEVRENDE KAR TANELERİ UÇUŞUR', cols: [0xffffff, 0xe8f4ff, 0xcfe6ff], rate: 18,
+    emit: (p, A) => A(p.x + rnd(-0.5, 0.5), p.y + rnd(0.3, 1.7), p.wz + rnd(-0.4, 0.4), rnd(-0.4, 0.4), rnd(-0.6, -0.1), rnd(-0.3, 0.3), rnd(0.8, 1.2), pick([0xffffff, 0xe8f4ff, 0xcfe6ff]), rnd(0.035, 0.055), -0.5, Math.random() < 0.3) },
+  { k: 'kul', name: 'KÜL', cost: 8, d: 'ARDINDA KÜL VE KOR KALIR', cols: [0x6a6a6a, 0x8a8580, 0xff5a20], rate: 18,
+    emit: (p, A) => { const e = Math.random() < 0.25; A(p.x + rnd(-0.3, 0.3), p.y + rnd(0.1, 1.2), p.wz + rnd(-0.2, 0.2), rnd(-0.5, 0.5), rnd(0.2, 0.9), rnd(-0.3, 0.3), rnd(0.6, 1.0), e ? pick([0xff5a20, 0xff8a30]) : pick([0x6a6a6a, 0x8a8580, 0x4a4846]), e ? rnd(0.035, 0.05) : rnd(0.05, 0.08), e ? 0.4 : -0.4, e); } },
+  { k: 'atesbocegi', name: 'ATEŞBÖCEĞİ', cost: 10, d: 'ÇEVRENDE ATEŞBÖCEKLERİ DOLAŞIR', cols: [0xffe070, 0xfff0a0, 0xffc850], rate: 8,
+    emit: (p, A) => { const a = rnd(0, PI * 2), r = rnd(0.35, 0.7); A(p.x + Math.cos(a) * r, p.y + rnd(0.3, 1.6), p.wz + Math.sin(a) * r, rnd(-0.4, 0.4), rnd(-0.1, 0.4), rnd(-0.4, 0.4), rnd(1.1, 1.6), pick([0xffe070, 0xfff0a0, 0xffc850]), rnd(0.04, 0.055), 0.2, true); } },
+  { k: 'gul', name: 'GÜL', cost: 10, d: 'ARDINDAN GÜL YAPRAKLARI SAVRULUR', cols: [0xc8242c, 0xe0405a, 0x9a1a24], rate: 12,
+    emit: (p, A) => A(p.x + rnd(-0.3, 0.3), p.y + rnd(0.6, 1.4), p.wz + rnd(-0.2, 0.2), rnd(-1.1, 1.1), rnd(0, 0.6), rnd(-0.4, 0.6), rnd(1.0, 1.4), pick([0xc8242c, 0xe0405a, 0x9a1a24]), rnd(0.05, 0.07), -1, false) },
+  { k: 'kristal', name: 'KRİSTAL', cost: 12, d: 'KRİSTAL KIRINTILARI PARLAR', cols: [0x7ff0ff, 0xb8a0ff, 0xffffff], rate: 14,
+    emit: (p, A) => A(p.x + rnd(-0.35, 0.35), p.y + rnd(0.1, 1.4), p.wz + rnd(-0.2, 0.2), rnd(-0.8, 0.8), rnd(0.2, 1.4), rnd(-0.5, 0.5), rnd(0.45, 0.7), pick([0x7ff0ff, 0xb8a0ff, 0xffffff]), rnd(0.05, 0.08), -2, true) },
+  { k: 'golge', name: 'GÖLGE', ach: 'clean', d: 'ARDINDA KARA BİR DUMAN SÜZÜLÜR', cols: [0x2a1a3a, 0x1a1024, 0x4a2a5a], rate: 20,
+    emit: (p, A) => A(p.x + rnd(-0.3, 0.3), p.y + rnd(0.2, 1.3), p.wz + rnd(-0.1, 0.3), rnd(-0.3, 0.3), rnd(0.2, 0.8), rnd(-0.2, 0.3), rnd(0.5, 0.8), pick([0x2a1a3a, 0x1a1024, 0x0c0810, 0x4a2a5a]), rnd(0.1, 0.15), 0.5, false) },
+  { k: 'anka', name: 'ANKA TÜYÜ', ach: 'anka10', d: 'ZÜMRÜDÜANKA\'NIN TÜYLERİ SENİ İZLER', cols: [0x2e8a5a, 0xd8a83a, 0x1e6a44], rate: 10,
+    emit: (p, A) => A(p.x + rnd(-0.4, 0.4), p.y + rnd(0.8, 1.6), p.wz + rnd(-0.2, 0.2), Math.sin(time * 5) * 1.2, rnd(-0.1, 0.5), rnd(-0.4, 0.5), rnd(1.1, 1.5), pick([0x2e8a5a, 0x3aa070, 0xd8a83a, 0x1e6a44]), rnd(0.07, 0.09), -0.8, Math.random() < 0.2) },
+  { k: 'altin', name: 'ALTIN IŞIK', ach: 'boss9', d: 'DOKUZ DEVİ YENENİN ALTIN IŞIĞI', cols: [0xffd23a, 0xfff0a0, 0xffb02a], rate: 24,
+    emit: (p, A) => A(p.x + rnd(-0.3, 0.3), p.y + rnd(0.1, 1.5), p.wz + rnd(-0.2, 0.2), rnd(-0.4, 0.4), rnd(0.6, 1.6), rnd(-0.3, 0.3), rnd(0.5, 0.8), pick([0xffd23a, 0xfff0a0, 0xffb02a]), rnd(0.04, 0.07), -1, true) },
+  { k: 'kut', name: 'KUT IŞIĞI', ach: 'mis50', d: 'GÖK TANRI\'NIN KUTU ÇEVRENDE DÖNER', cols: [0x7ff6ff, 0xffffff, 0xffd23a], rate: 20,
+    emit: (p, A) => { const a = time * 7 + rnd(0, 0.4); A(p.x + Math.cos(a) * 0.45, p.y + 0.15 + ((time * 1.3) % 1.5), p.wz + Math.sin(a) * 0.45, 0, 1.4, 0, rnd(0.45, 0.65), pick([0x7ff6ff, 0xffffff, 0xffd23a]), rnd(0.04, 0.06), 0, true); } },
+  { k: 'kaf', name: 'KAF YILDIZLARI', ach: 'km24', d: 'KAF DAĞI\'NIN GECESİ ARDINDAN GELİR', cols: [0x1a2a6a, 0x22347a, 0xffffff], rate: 16,
+    emit: (p, A) => { const st = Math.random() < 0.35; A(p.x + rnd(-0.4, 0.4), p.y + rnd(0.2, 1.6), p.wz + rnd(-0.2, 0.3), rnd(-0.3, 0.3), rnd(-0.1, 0.3), rnd(-0.2, 0.3), rnd(0.7, 1.1), st ? 0xffffff : pick([0x1a2a6a, 0x22347a, 0x2a1a5a]), st ? rnd(0.03, 0.05) : rnd(0.08, 0.12), 0, st); } }
+];
+const trDef = (k) => TRAILS.find((t) => t.k === k);
+function trGive(k, quiet) { if (!trDef(k) || SAVE.trails.includes(k)) return; SAVE.trails.push(k); if (!quiet) writeSave(); }
+const TR = { acc: 0, prev: '', show: null };
+const _trv = new THREE.Vector3();
+function trStep(dt) {
+  const k = TR.show || SAVE.trail, T = k && trDef(k);
+  if (!T || !RIG || !RIG.root) return;
+  const menu = STATE === 'menu';
+  if (!menu && STATE !== 'run' && STATE !== 'count') return;
+  if (PL.dead || (STATE === 'run' && timeScale() < 0.5)) return;
+  if (T.ground && !menu && (PL.air || PL.y > PL.ground + 0.1) && !RIDE.on) return;
+  RIG.root.getWorldPosition(_trv);
+  const p = { x: _trv.x, y: _trv.y - (RIDE.on ? 0 : 0.02), wz: dist - _trv.z, menu };
+  const drift = menu ? -3.2 : 0;   // in the menu the hero stands still: the trail drifts back to the camera
+  const A = (x, y, wz, vx, vy, vz, life, c, size, grav, glow) => addPart(x, y, wz, vx, vy, vz + drift, life, c, size, grav, glow);
+  TR.acc += dt * T.rate * (menu ? 0.8 : 1);
+  let n = 0;
+  while (TR.acc > 1 && n < 6) { TR.acc -= 1; n++; T.emit(p, A); }
+  if (TR.acc > 1) TR.acc = 0;
+}
+function updateParts(dt) { if (STATE !== 'pause') trStep(dt); updateParts__v9b(dt); }
+
+/* ---- the PAZAR page ---- */
+const SHOP = { open: false, tab: 0, sel: 0, msg: '', msgT: 0, flashT: 0 };
+function drawShopBtn() {
+  const w = 104, h = 22, x = Math.round(W / 2 + 3), y = Math.round(H * 0.07) + 146;
+  R(ctx, x + 2, y + 2, w, h, 8); R(ctx, x, y, w, h, 8); R(ctx, x + 1, y + 1, w - 2, h - 2, 14); R(ctx, x + 1, y + h - 3, w - 2, 2, 18);
+  shardIco(x + 6, y + 6); ctx.drawImage(SPR.coin[0], x + 12, y + 7);
+  drawText('PAZAR', x + 26, y + 8, 9, 1, 'left');
+  drawText(fmtInt(SAVE.shards), x + w - 6, y + 8, 16, 1, 'right');
+  BTNS.push({ x, y, w, h, id: 'shOpen' });
+}
+function hexCss(c) { return '#' + c.toString(16).padStart(6, '0'); }
+// a small moving picture of a trail: its colours drifting the way it moves
+function trIcon(T, x, y, w, h, on) {
+  R(ctx, x, y, w, h, 8); R(ctx, x + 1, y + 1, w - 2, h - 2, on ? 6 : 14);
+  if (!T) { for (let i = 0; i < 5; i++) { R(ctx, x + 4 + i, y + 4 + i, 1, 1, 5); R(ctx, x + w - 5 - i, y + 4 + i, 1, 1, 5); } return; }
+  const n = 7, up = /kivilcim|kul|altin|kut|golge|kristal/.test(T.k);
+  for (let i = 0; i < n; i++) {
+    const ph = (time * (0.6 + (i % 3) * 0.2) + i / n) % 1, px = x + 2 + ((i * 37) % (w - 6)) + Math.round(Math.sin(time * 3 + i) * 1.5), py = up ? y + h - 3 - ph * (h - 5) : y + 2 + ph * (h - 5);
+    ctx.fillStyle = hexCss(T.cols[i % T.cols.length]); const s = T.k === 'golge' || T.k === 'kum' ? 3 : 2; ctx.fillRect(Math.round(px), Math.round(py), s, s);
+  }
+}
+function trState(T) {
+  if (!T) return { own: true };
+  const own = SAVE.trails.includes(T.k), a = T.ach ? ACH.find((x) => x.id === T.ach) : null;
+  return { own, a, cost: T.cost };
+}
+function drawShopPage() {
+  dim();
+  BTNS.push({ x: 0, y: 0, w: W, h: H, id: 'shNone' });
+  const w = Math.min(W - 12, 300), h = Math.min(H - 16, 470), x = Math.round(W / 2 - w / 2), y = Math.max(8, Math.round(H / 2 - h / 2));
+  panel(x, y, w, h);
+  drawText('PAZAR', W / 2, y + 8, 9, 2, 'center', 8);
+  ctx.drawImage(SPR.coin[0], x + 10, y + 10); drawText(fmtInt(SAVE.coins), x + 22, y + 11, 9, 1, 'left');
+  shardIco(x + w - 12 - textW(fmtInt(SAVE.shards), 1) - 12, y + 9); drawText(fmtInt(SAVE.shards), x + w - 12, y + 11, 16, 1, 'right');
+  const tw = Math.floor((w - 24) / 2);
+  chip(x + 10, y + 30, tw, 20, 'shTab0', 'İZLER', '', SHOP.tab === 0, 9);
+  chip(x + 14 + tw, y + 30, tw, 20, 'shTab1', 'KUT TILSIMI', '', SHOP.tab === 1, 9);
+  if (SHOP.tab === 0) drawTrailTab(x, y + 58, w, y + h - 40); else drawKutTab(x, y + 58, w, y + h - 40);
+  button('GERİ', x + 14, y + h - 32, w - 28, 24, 'shClose', false);
+  if (SHOP.msgT > 0) { SHOP.msgT -= frameDt || 1 / 60; drawText(SHOP.msg, W / 2, y + h + 8, /YETMİYOR/.test(SHOP.msg) ? 12 : 9, 1, 'center', 8); }
+}
+function drawTrailTab(x, top, w, bot) {
+  const L = [null, ...TRAILS], cols = 3, gap = 4, tw = Math.floor((w - 16 - gap * (cols - 1)) / cols), th = 40;
+  SHOP.sel = clamp(SHOP.sel, 0, L.length - 1);
+  for (let i = 0; i < L.length; i++) {
+    const T = L[i], cx = x + 8 + (i % cols) * (tw + gap), cy = top + Math.floor(i / cols) * (th + gap), S = trState(T), worn = T ? SAVE.trail === T.k : !SAVE.trail, sel = SHOP.sel === i;
+    R(ctx, cx, cy, tw, th, sel ? 9 : 8); R(ctx, cx + 1, cy + 1, tw - 2, th - 2, worn ? 19 : 18); R(ctx, cx + 2, cy + 2, tw - 4, th - 4, 14);
+    trIcon(T, cx + 4, cy + 4, 18, 18, worn);
+    const nm = T ? T.name : 'İZ YOK';
+    const nl = textW(nm, 1) <= tw - 28 ? [nm] : nm.split(' ');
+    nl.slice(0, 2).forEach((l, j) => drawText(l, cx + 25, cy + 5 + j * 9, S.own ? 15 : 4, 1, 'left'));
+    const sy = cy + th - 12;
+    if (worn) { tick(cx + 5, sy - 1, 13); drawText('TAKILI', cx + 16, sy, 13, 1, 'left'); }
+    else if (S.own) drawText(T ? 'SENİN' : '', cx + 5, sy, 15, 1, 'left');
+    else if (S.cost) { shardIco(cx + 5, sy - 1); drawText(String(S.cost), cx + 15, sy, SAVE.shards >= S.cost ? 16 : 4, 1, 'left'); }
+    else { lockIco(cx + 4, sy - 3); drawText('BAŞARIM', cx + 17, sy, 4, 1, 'left'); }
+    BTNS.push({ x: cx, y: cy, w: tw, h: th, id: 'shSel' + i });
+  }
+  // the chosen one: what it is, and what can be done
+  const T = L[SHOP.sel], S = trState(T), dy = top + Math.ceil(L.length / cols) * (th + gap) + 4, dh = bot - dy - 4;
+  if (dh < 40) return;
+  R(ctx, x + 8, dy, w - 16, dh, 8); R(ctx, x + 9, dy + 1, w - 18, dh - 2, 18);
+  drawText(T ? T.name : 'İZ YOK', x + 16, dy + 6, 9, 1, 'left');
+  const desc = T ? T.d : 'KARAKTERİN İZ BIRAKMADAN KOŞAR';
+  wrapText(desc, w - 32, 1).slice(0, 2).forEach((l, j) => drawText(l, x + 16, dy + 17 + j * 10, 15, 1, 'left'));
+  const bw = 112, bh = 22, bx = x + w - 16 - bw, by = dy + dh - bh - 6;
+  const worn = T ? SAVE.trail === T.k : !SAVE.trail;
+  if (S.own) { if (!worn) button(T ? 'TAK' : 'ÇIKAR', bx, by, bw, bh, 'shWear', true); else drawText('TAKILI', bx + bw / 2, by + 7, 13, 1, 'center'); }
+  else if (S.cost) {
+    const ok = SAVE.shards >= S.cost;
+    R(ctx, bx + 2, by + 2, bw, bh, 8); R(ctx, bx, by, bw, bh, 8); R(ctx, bx + 1, by + 1, bw - 2, bh - 2, ok ? 16 : 18); R(ctx, bx + 1, by + bh - 3, bw - 2, 2, ok ? 14 : 14);
+    drawText('AL', bx + 10, by + 7, ok ? 7 : 4, 1, 'left'); shardIco(bx + 30, by + 6); drawText(S.cost + ' YILDIZ', bx + 42, by + 7, ok ? 7 : 4, 1, 'left');
+    BTNS.push({ x: bx, y: by, w: bw, h: bh, id: 'shBuy' });
+  } else if (S.a) {
+    lockIco(x + 16, by + 4);
+    const [hv, n] = S.a.f();
+    drawText(S.a.t, x + 30, by + 1, 11, 1, 'left'); drawText(S.a.d.length > 36 ? S.a.d.slice(0, 35) + '.' : S.a.d, x + 30, by + 11, 4, 1, 'left');
+  }
+}
+function drawKutTab(x, top, w, bot) {
+  const s = 4, bob = Math.round(Math.sin(time * 4) * 2);
+  drawKut(Math.round(W / 2 - 3.5 * s), top + 10 + bob, s);
+  drawText('ELİNDEKİ KUT: ' + (SAVE.kut || 0), W / 2, top + 54, 11, 1, 'center', 8);
+  const lines = ['HER CANLANMA BİR KUT TILSIMI İSTER.', 'KOŞUDA DA BULUNUR, BURADAN DA ALINIR.'];
+  lines.forEach((l, j) => drawText(l, W / 2, top + 74 + j * 11, 15, 1, 'center'));
+  const ok = SAVE.coins >= KUT_PRICE, bw = Math.min(w - 40, 200), bh = 30, bx = Math.round(W / 2 - bw / 2), by = top + 110;
+  R(ctx, bx + 2, by + 2, bw, bh, 8); R(ctx, bx, by, bw, bh, 8); R(ctx, bx + 1, by + 1, bw - 2, bh - 2, ok ? 10 : 18); R(ctx, bx + 1, by + bh - 4, bw - 2, 3, ok ? 17 : 14);
+  drawText('1 KUT AL', bx + 12, by + 11, ok ? 7 : 4, 1, 'left', ok ? 8 : -1);
+  ctx.drawImage(SPR.coin[0], bx + bw - 14 - textW(fmtInt(KUT_PRICE), 1) - 12, by + 10); drawText(fmtInt(KUT_PRICE), bx + bw - 12, by + 11, ok ? 7 : 4, 1, 'right', ok ? 8 : -1);
+  BTNS.push({ x: bx, y: by, w: bw, h: bh, id: 'shKut' });
+  if (SHOP.flashT > 0) { SHOP.flashT -= frameDt || 1 / 60; ctx.globalAlpha = clamp(SHOP.flashT / 0.4, 0, 1) * 0.6; drawKut(Math.round(W / 2 - 3.5 * s), top + 10 + bob, s); ctx.globalAlpha = 1; }
+  if (SAVE.testRev) drawText('GELİŞTİRME SÜRÜMÜ: CANLANMA SINIRSIZ', W / 2, by + bh + 14, 4, 1, 'center');
+}
+function shopSel(i) {
+  const L = [null, ...TRAILS];
+  if (SHOP.sel === i) { const T = L[i], S = trState(T); if (S.own) shopWear(); }   // a second tap on an owned one wears it
+  SHOP.sel = i; TR.show = L[i] ? L[i].k : null; sfx('click');
+}
+function shopWear() {
+  const L = [null, ...TRAILS], T = L[SHOP.sel], S = trState(T); if (!S.own) return;
+  SAVE.trail = T ? T.k : ''; writeSave(); sfx('equip'); buzz(20);
+}
+function shopBuy() {
+  const L = [null, ...TRAILS], T = L[SHOP.sel]; if (!T || !T.cost || SAVE.trails.includes(T.k)) return;
+  if (SAVE.shards < T.cost) { SHOP.msg = 'YILDIZ YETMİYOR: ' + (T.cost - SAVE.shards) + ' DAHA'; SHOP.msgT = 1.8; sfx('deny'); buzz(30); return; }
+  SAVE.shards -= T.cost; trGive(T.k); SAVE.trail = T.k; SAVE.st.trails++; writeSave();
+  SHOP.msg = T.name + ' İZİ SENİN'; SHOP.msgT = 1.6; sfx('buy'); buzz([20, 30, 20]); achCheck();
+}
+function shopKut() {
+  if (SAVE.coins < KUT_PRICE) { SHOP.msg = 'ALTIN YETMİYOR: ' + fmtInt(KUT_PRICE - SAVE.coins) + ' DAHA'; SHOP.msgT = 1.8; sfx('deny'); buzz(30); return; }
+  SAVE.coins -= KUT_PRICE; SAVE.kut = (SAVE.kut || 0) + 1; writeSave();
+  SHOP.flashT = 0.4; SHOP.msg = 'KUT TILSIMI +1'; SHOP.msgT = 1.4; sfx('kut'); buzz([20, 40, 20]);
+}
+function shopOpen() { SHOP.open = true; SHOP.msgT = 0; const i = SAVE.trail ? TRAILS.findIndex((t) => t.k === SAVE.trail) + 1 : 0; SHOP.sel = Math.max(0, i); TR.show = null; }
+function shopClose() { SHOP.open = false; TR.show = null; }
+function drawMenu() {
+  if (SHOP.open) { drawShopPage(); return; }
+  drawMenu__v9b();
+  if (!UPUI.open && !BOOK.open && !PGUI.open) drawShopBtn();
+}
+function onButton(id) {
+  if (id === 'shNone') return;
+  if (id === 'shOpen') { sfx('click'); shopOpen(); return; }
+  if (id === 'shClose') { sfx('click'); shopClose(); return; }
+  if (id === 'shTab0' || id === 'shTab1') { const t = +id[5]; if (SHOP.tab !== t) { SHOP.tab = t; sfx('tab'); } return; }
+  if (id.startsWith('shSel')) { shopSel(+id.slice(5)); return; }
+  if (id === 'shWear') { shopWear(); return; }
+  if (id === 'shBuy') { shopBuy(); return; }
+  if (id === 'shKut') { shopKut(); return; }
+  if (id === 'ofPrev' || id === 'ofNext') { if (STATE === 'menu') ofView(id === 'ofPrev' ? -1 : 1); return; }
+  if (id === 'ofBuy') { if (STATE === 'menu') ofBuy(); return; }
+  onButton__v9b(id);
+}
+const menuBack__v9b = window.__pxMenuBack;
+window.__pxMenuBack = () => { if (SHOP.open) { shopClose(); return true; } return menuBack__v9b(); };
+window.addEventListener('keydown', (e) => {
+  if (STATE !== 'menu' || !SHOP.open) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  if (e.repeat) return;
+  const k = e.key, n = TRAILS.length + 1;
+  if (k === 'Escape' || k === 'Backspace') shopClose();
+  else if (k === 'Tab' || k === 'ArrowUp' && SHOP.tab === 1 || k === 'ArrowDown' && SHOP.tab === 1) { SHOP.tab = 1 - SHOP.tab; sfx('tab'); }
+  else if (SHOP.tab === 0 && (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowDown')) { const d = k === 'ArrowLeft' ? -1 : k === 'ArrowRight' ? 1 : k === 'ArrowUp' ? -3 : 3; shopSel(clamp(SHOP.sel + d, 0, n - 1)); }
+  else if (k === 'Enter' || k === ' ') { if (SHOP.tab === 1) shopKut(); else { const T = [null, ...TRAILS][SHOP.sel]; if (trState(T).own) shopWear(); else shopBuy(); } }
+}, true);
+
+/* ===== V9-C · MAKAM MÜZİĞİ: dünya başına makamlı chiptune, patron/olay katmanları, kısa nağmeler =====
+   The 8-bit voice stays (pulse leads, triangle bass, chip arpeggios) but the melodies walk the makams: pitches are cents from
+   the tonic (the koma-flat Segâh, Hicaz's augmented second, Saba's lowered fourth), so they cannot come from the twelve notes.
+   Instruments: a zurna-like pulse lead (vibrato, legato slides, grace notes), a ney (breathy triangle), a dombra/kopuz pluck
+   (Karplus-Strong, rendered once per pitch into a small buffer), bells, a throat-singing drone (a buzzing saw through a vowel
+   formant and a narrow whistle formant that walks the harmonics), davul, darbuka, kös.
+   One track per world (8) and one for the menu, 32 bars each: A, B, A again with the second voice, B again with harmony.
+   Layers follow the run (each fades in and out): BOSS (a chase or a land's big event: kös, double davul, a low Hicaz ostinato),
+   ANKA (flight: lighter drums, a high ney, bells), HORSE (a dombra gallop), GOLD realm (bell arpeggios), SHADOW realm (the drone
+   rises, the lead sinks). Nağmeler: a new world (kös and a run up the new makam, the track changes at the bar line), game over
+   (a Saba fall), a record (a Hicaz fanfare), the revive (a kös roll).
+   ASSET SLOT (music): MAKAM, TRACKS (melodies, usul, bass, ostinato), the mz* instruments, mzSting() ===== */
+const MAKAM = {
+  huseyni: [0, 165, 294, 498, 702, 906, 1065],
+  ussak: [0, 165, 294, 498, 702, 906, 996],
+  saba: [0, 165, 294, 400, 702, 792, 996],      // the fourth sits low: Saba's sorrow
+  kurdi: [0, 90, 294, 498, 702, 792, 996],
+  nihavend: [0, 204, 294, 498, 702, 792, 1088],
+  hicaz: [0, 113, 385, 498, 702, 883, 996],      // the augmented second between the 2nd and the 3rd
+  penta: [0, 316, 498, 702, 1018]                // anhemitonic, as in the Altai and the steppe
+};
+const HOLD = -999;
+function mzCents(sc, d) { const n = sc.length, o = Math.floor(d / n); return sc[d - o * n] + 1200 * o; }
+function mzF(T, d, oct) { return T.root * Math.pow(2, (mzCents(T.sc, d) + 1200 * (oct || 0)) / 1200); }
+// '5' degree 5 (0-based 4), "5'" an octave up, '5,' an octave down, '-' hold, '.' rest; degrees past the scale climb octaves
+function mzTok(t, n) {
+  if (t === '-') return HOLD; if (t === '.') return null;
+  const m = /^(\d+)([',]*)$/.exec(t); if (!m) return null;
+  let d = +m[1] - 1; for (const c of m[2]) d += c === "'" ? n : -n;
+  return d;
+}
+function mzBar(s, n, len) { const a = s.trim().split(/\s+/).map((t) => mzTok(t, n)); while (a.length < len) a.push(null); return a.slice(0, len); }
+function mzRow(s, len) { const a = s.trim().split(/\s+/); while (a.length < len) a.push('.'); return a.slice(0, len); }
+
+/* ---- the tracks ---- */
+// root: the lead's tonic (Hz); n: steps in a bar; sub: steps in a beat; bass: one degree per bar (A then B);
+// bassR: the bass rhythm ('x' root, 'o' octave up, '5' the fifth); pl: the dombra ostinato (degree offsets from the bar's bass);
+// usul: percussion rows (D davul düm, d darbuka düm, T tek, K ka, B kös, t/k clock tick/tock, h hat, x chip kick, s chip snare)
+const TRACKS = { w: [], menu: null };
+function mzMake(T) {
+  const n = T.sc.length;
+  T.sd = 60 / T.bpm / T.sub; T.fifth = T.sc.indexOf(702); T.dro = T.root >= 400 ? -3 : -2;
+  T.M = [...T.A, ...T.B].map((s) => mzBar(s, n, T.n));
+  T.BS = T.bass.map((s) => mzTok(s, n));
+  T.BR = mzRow(T.bassR, T.n); T.PL = mzRow(T.pl, T.n);
+  T.U = T.usul.map((s) => mzRow(s, T.n));
+  return T;
+}
+const SC = MAKAM;
+TRACKS.w[0] = mzMake({ k: 'orman', name: 'HÜSEYNİ', sc: SC.huseyni, root: 440, bpm: 128, n: 16, sub: 4, lead: 'zurna', lead2: 'pluck', harm: -2, drone: 0.25, arp: 0.02,
+  A: ['5 - - 6 5 - 4 - 5 - - . 6 7 8 -', '7 - 6 - 5 - - . 4 5 6 - 5 - - .', '5 - 6 7 8 - 7 6 5 - 4 - 3 - 4 -', '5 - - - . . 4 3 2 - 3 - 1 - - .',
+    '1 - 2 3 4 - 5 - 4 3 2 - 3 - 4 -', '5 - 4 - 3 4 5 6 5 - - . 4 - 3 -', '4 - 3 - 2 - 3 4 3 - 2 - 1 - 2 -', '1 - - - - - - . 5, - 7, - 1 - - .'],
+  B: ['8 - 8 7 8 - 9 - 8 - 7 - 6 - 5 -', '6 - 7 - 8 - 7 6 5 - - . 5 6 5 4', '5 - 5 4 5 - 6 - 7 - 6 5 4 - 5 -', '3 - 4 5 4 - 3 2 3 - - . . . . .',
+    "8 - - 7 6 - 7 - 8 - 9 - 10 - 9 8", '7 - 6 - 5 - 6 7 6 - 5 - 4 - 5 -', '4 - 5 - 4 3 2 - 3 - 4 - 3 2 1 -', '2 - 1 - - - 7, - 1 - - - . . . .'],
+  bass: ['1', '5,', '1', '1', '1', '4,', '7,', '1', '1', '4,', '1', '3,', '1', '5,', '4,', '1'],
+  bassR: 'x . . . . . o . x . . . . . o .', pl: '0 . 4 . 7 . 4 . 0 . 4 . 7 4 4 .',
+  usul: ['D . T . . K T . D . K . T . K .', 'D . T . . K T . D . D . T . K h'] });
+TRACKS.w[1] = mzMake({ k: 'bataklik', name: 'SABA', sc: SC.saba, root: 293.66, bpm: 112, n: 16, sub: 4, lead: 'ney', lead2: 'zurna', harm: -3, drone: 0.45, arp: 0,
+  A: ['3 - - - 4 - 3 - 2 - - - 3 - - .', '4 - - 3 2 - - - 1 - - - - - . .', '3 - 4 - 5 - - - 6 - 5 - 4 - 3 -', '4 - - - 3 - 2 - 3 - - - . . . .',
+    '5 - - - 6 - 5 4 3 - - - 4 - - -', '3 - 2 - 3 - 4 - 3 - - - 2 - - -', '1 - 2 - 3 - - - 4 - 3 - 2 - - -', '1 - - - - - - - - - - - . . . .'],
+  B: ['5 - - - 6 - 7 - 8 - - - 7 - 6 -', '5 - - - 6 - 5 - 4 - - - 3 - - -', '8 - - - 7 - 6 - 5 - 6 - 7 - - -', '6 - 5 - 4 - - - 3 - - - . . . .',
+    '3 - 4 - 3 - 2 - 3 - 4 - 5 - - -', '4 - - - 3 - 2 - 1 - - - 2 - - -', '3 - - - 4 - - - 3 - 2 - 2 - 1 -', '1 - - - - - - - . . . . . . . .'],
+  bass: ['1', '1', '3', '1', '5,', '3', '1', '1', '5,', '5,', '6,', '3', '3', '1', '4,', '1'],
+  bassR: 'x . . . . . . . x . . . . . . .', pl: '0 . . . 4 . . . 2 . . . 4 . . .',
+  usul: ['d . . . . . . . T . . . K . . .', 'd . . . . . K . T . . . K . K .'] });
+TRACKS.w[2] = mzMake({ k: 'saat', name: 'KÜRDİ', sc: SC.kurdi, root: 329.63, bpm: 132, n: 16, sub: 4, lead: 'pulse', lead2: 'pluck', harm: 2, drone: 0, arp: 0.03, clock: true,
+  A: ['1 . 2 . 3 . 2 . 1 . 2 . 3 . 4 .', '5 . 4 . 3 . 2 . 3 - - . . . . .', '1 . 2 . 3 . 4 . 5 . 4 . 5 . 6 .', '5 . 4 . 3 . 4 . 2 - - . . . . .',
+    '8 . 7 . 6 . 5 . 6 . 5 . 4 . 3 .', '4 . 3 . 2 . 3 . 4 - - . 5 - - .', '3 . 2 . 1 . 2 . 3 . 2 . 1 . 7, .', '1 - - . 5, - - . 1 - - . . . . .'],
+  B: ['5 - . 5 - . 6 - 5 - . 4 - . 3 -', '4 - . 3 - . 2 - 3 - - - . . . .', '8 - . 8 - . 9 - 8 - . 7 - . 6 -', '7 - . 6 - . 5 - 6 - - - . . . .',
+    '5 . 6 . 5 . 4 . 5 . 6 . 7 . 8 .', '9 . 8 . 7 . 6 . 5 - - - 4 - - -', '3 . 4 . 3 . 2 . 1 . 2 . 3 . 2 .', '1 - - - - - . . 1, . . . . . . .'],
+  bass: ['1', '5,', '1', '2', '6,', '4,', '3', '1', '5,', '2', '6,', '5,', '5,', '6,', '3', '1'],
+  bassR: 'x . x . . . x . x . x . . . x .', pl: '0 . . 4 . . 7 . 0 . . 4 . . 7 .',
+  usul: ['x . t . k . t . s . t . k . t .', 'x . t . k . t x s . t . k . t t'] });
+TRACKS.w[3] = mzMake({ k: 'kristal', name: 'NİHAVEND', sc: SC.nihavend, root: 523.25, bpm: 120, n: 16, sub: 4, lead: 'bell', lead2: 'ney', harm: 2, drone: 0, arp: 0.035,
+  A: ['1 - - 3 5 - - - 4 - 3 - 2 - - -', '3 - - 2 1 - - - 7, - 1 - 2 - - -', '3 - - 4 5 - - - 6 - 5 - 4 - 3 -', '2 - - - 5, - - - 7, - - - . . . .',
+    '1 - - 3 5 - - - 8 - 7 - 6 - - -', '5 - - 6 7 - - - 8 - - - 7 - 6 -', '5 - 4 - 3 - 2 - 3 - 4 - 7, - - -', '1 - - - - - - - . . . . . . . .'],
+  B: ['8 - - 7 8 - 9 - 10 - - - 9 - 8 -', '7 - - 6 5 - - - 6 - 7 - 8 - - -', '6 - - 5 4 - - - 5 - 6 - 7 - - -', '5 - - - 4 - 3 - 2 - - - . . . .',
+    '3 - - 4 5 - 8 - 7 - 6 - 5 - - -', '4 - - 5 6 - 9 - 8 - 7 - 6 - - -', '5 - 4 - 3 - 2 - 7, - 1 - 2 - - -', '1 - - - - - - - . . . . . . . .'],
+  bass: ['1', '6,', '4,', '5,', '1', '3', '5,', '1', '1', '5,', '4,', '5,', '1', '4,', '5,', '1'],
+  bassR: 'x . . . . . . . x . . . o . . .', pl: '0 . 2 . 4 . 2 . 0 . 2 . 4 . 7 .',
+  usul: ['d . h . h . h . K . h . h . h .', 'd . h . h . h d K . h . h . K .'] });
+TRACKS.w[4] = mzMake({ k: 'kul', name: 'HİCAZ', sc: SC.hicaz, root: 293.66, bpm: 140, n: 16, sub: 4, lead: 'zurna', lead2: 'zurna', harm: -3, drone: 0.2, arp: 0.02, drive: true,
+  A: ['5 - 4 - 3 - 2 - 3 - - - 2 - 1 -', '2 - 3 - 4 - 5 - 4 - 3 - 2 - - -', '5 - 6 - 7 - 8 - 7 - 6 - 5 - 4 -', '3 - 4 - 3 - 2 - 1 - - - . . . .',
+    '1 2 3 - 1 2 3 - 4 - 5 - 4 3 2 -', '3 - 2 - 3 4 5 - 4 - 3 - 2 - 3 -', '4 - 3 - 2 - 1 - 2 - 3 - 2 1 7, -', '1 - - - - - . . 5, - 7, - 1 - - .'],
+  B: ['8 - - - 7 - 8 - 9 - 8 - 7 - 6 -', '5 - 6 - 7 - 6 5 4 - 5 - 3 - - -', '8 - 9 - 10 - 9 8 7 - 8 - 6 - - -', '5 - 6 5 4 3 2 - 3 - - - . . . .',
+    '5 . 5 . 6 5 4 - 5 . 5 . 6 5 4 -', '3 - 4 - 5 - 6 - 7 - 6 - 5 - 4 -', '3 - 2 - 3 - 4 3 2 - 1 - 2 - 7, -', '1 - - - - - - - 1 - 1 - 1 - - .'],
+  bass: ['1', '1', '5,', '1', '1', '4,', '7,', '1', '1', '5,', '1', '5,', '5,', '4,', '1', '1'],
+  bassR: 'x . x . o . x . x . x . o . x .', pl: '0 0 4 0 0 4 0 4 0 0 4 0 7 4 1 0',
+  usul: ['B . T . D K T . D . D . T . K .', 'D . T . D K T . D . D . T K T K'] });
+TRACKS.w[5] = mzMake({ k: 'erlik', name: 'SABA', sc: SC.saba, root: 220, bpm: 104, n: 16, sub: 4, lead: 'ney', lead2: 'pluck', harm: -4, drone: 0.85, arp: 0,
+  A: ['1 - - - - - - - 2 - - - 3 - - -', '4 - - - - - 3 - 2 - - - - - - -', '3 - - - 4 - - - 5 - - - 4 - - -', '3 - - - 2 - - - 1 - - - - - - -',
+    '5 - - - 6 - - - 5 - 4 - 3 - - -', '4 - - - - - - - 3 - 2 - - - - -', '2 - 3 - 4 - - - 3 - 2 - 1 - - -', '. . . . . . . . . . . . . . . .'],
+  B: ['8 - - - 7 - - - 6 - - - 5 - - -', '6 - - - 5 - - - 4 - - - - - - -', '3 - 4 - 5 - - - 6 - 5 - 4 - - -', '3 - - - 2 - - - 1 - - - - - - -',
+    '5, - - - 7, - - - 1 - - - 2 - - -', '3 - - - 4 - - - 3 - - - 2 - - -', '1 - - - 2 - 1 - 7, - - - 1 - - -', '. . . . . . . . . . . . . . . .'],
+  bass: ['1', '1', '1', '1', '1', '4,', '1', '1', '1', '1', '1', '1', '5,', '4,', '1', '1'],
+  bassR: 'x . . . . . . . . . . . . . . .', pl: '0 . . . . . . . 1 . . . . . . .',
+  usul: ['B . . . . . . . D . . . . . K .', 'B . . . . . . . D . . . D . . .'] });
+TRACKS.w[6] = mzMake({ k: 'buzul', name: 'BEŞ SES', sc: SC.penta, root: 329.63, bpm: 124, n: 16, sub: 4, lead: 'ney', lead2: 'pluck', harm: 2, drone: 0.6, arp: 0, whistle: [8, 8, 12, 12, 8, 6, 8, 8],
+  A: ['1 - - 2 3 - - - 4 - 3 - 2 - - -', '3 - - 2 1 - - - 5, - - - 1 - - -', '3 - - 4 5 - - - 6 - 5 - 4 - - -', '5 - 4 - 3 - 2 - 3 - - - . . . .',
+    '6 - - 7 6 - 5 - 4 - 5 - 6 - - -', '5 - - 4 3 - - - 4 - 3 - 2 - - -', '1 - 2 - 3 - 2 - 1 - 5, - 4, - - -', '5, - - - - - - - 1 - - - - - - -'],
+  B: ['6 . 6 7 6 . 5 . 6 . 6 7 6 . 5 .', '4 . 5 . 6 . 5 . 4 . 3 . 2 - - -', '3 . 3 4 3 . 2 . 3 . 3 4 5 . 4 .', '3 . 2 . 1 . 2 . 1 - - - . . . .',
+    '6 . 7 . 8 . 7 . 6 . 5 . 6 - - -', '5 . 4 . 5 . 6 . 5 . 4 . 3 - - -', '2 . 3 . 4 . 3 . 2 . 1 . 5, - - -', '1 - - - - - - - . . . . . . . .'],
+  bass: ['1', '1', '1', '4,', '1', '4,', '1', '1', '1', '4,', '1', '1', '1', '4,', '1', '1'],
+  bassR: 'x . . . . . . . x . . . . . . .', pl: '0 . 0 3 0 . 0 3 0 . 0 3 0 . 3 5',
+  usul: ['d . . . h . . . d . . . h . K .', 'd . . . h . . . d . d . h . K .'] });
+TRACKS.w[7] = mzMake({ k: 'taklamakan', name: 'HİCAZ AKSAK', sc: SC.hicaz, root: 440, bpm: 150, n: 9, sub: 2, lead: 'zurna', lead2: 'pluck', harm: -3, drone: 0.3, arp: 0,
+  A: ['5 - 4 - 3 - 2 3 4', '5 - - - 4 3 2 - -', '3 - 4 - 5 - 6 5 4', '3 - 2 - 1 - - - .', '1 2 3 - 4 - 5 - -', '6 5 4 - 5 - 3 - -', '4 3 2 - 3 - 2 1 7,', '1 - - - - - . . .'],
+  B: ['8 - 7 - 6 - 7 8 9', '8 - - - 7 6 5 - -', '6 - 7 - 8 - 7 6 5', '4 - 3 - 2 - 3 - -', '5 . 5 . 6 5 4 3 2', '3 - 4 - 5 - - - .', '4 3 2 - 3 - 2 - 7,', '1 - - - - - 1 . 1'],
+  bass: ['1', '1', '1', '1', '1', '4,', '5,', '1', '1', '5,', '4,', '5,', '1', '1', '5,', '1'],
+  bassR: 'x . . . x . x . .', pl: '0 . 4 . 0 . 4 . 7',
+  usul: ['d . T . d . T . K', 'd . T . d . T K K'] });
+TRACKS.menu = mzMake({ k: 'menu', name: 'UŞŞAK', sc: SC.ussak, root: 220, bpm: 92, n: 16, sub: 4, lead: 'pluck', lead2: 'ney', harm: 0, drone: 0.3, arp: 0, quiet: true,
+  A: ['1 - - - 2 - 3 - 4 - - - 3 - 2 -', '3 - - - 2 - - - 1 - - - - - - -', '4 - - - 5 - - - 6 - 5 - 4 - - -', '5 - - - 4 - 3 - 2 - - - - - - -',
+    '5 - - - 6 - 7 - 8 - - - 7 - 6 -', '5 - - - 4 - - - 3 - - - - - - -', '4 - 3 - 2 - - - 3 - 2 - 1 - - -', '1 - - - - - - - . . . . . . . .'],
+  B: ['5 - - - 6 - 5 - 4 - - - 3 - - -', '4 - - - 3 - 2 - 3 - - - - - - -', '5 - - - 6 - 7 - 8 - - - - - - -', '7 - 6 - 5 - - - 4 - - - - - - -',
+    '3 - 4 - 5 - - - 4 - 3 - 2 - - -', '3 - - - 2 - - - 1 - - - - - - -', '7, - 1 - 2 - - - 3 - 2 - 1 - - -', '1 - - - - - - - . . . . . . . .'],
+  bass: ['1', '1', '4,', '5,', '5,', '4,', '1', '1', '5,', '4,', '5,', '5,', '1', '1', '7,', '1'],
+  bassR: 'x . . . . . . . . . . . . . . .', pl: '. . . . . . . . . . . . . . . .',
+  usul: ['. . . . . . . . . . . . . . . .'] });
+
+// loudness above 200 Hz matched to about 0.0095 (the old songs: 0.006-0.0096), the menu softer (0.0065); measured with mzOffline
+[0.8, 0.78, 1.16, 0.7, 0.625, 0.66, 0.65, 1.07].forEach((g, i) => { TRACKS.w[i].g = g; }); TRACKS.menu.g = 0.89;
+
+/* ---- instruments ---- */
+const MZ = { T: null, key: null, bar: 0, s: 0, next: 0, prevF: 0, prevEnd: 0, pend: null, fill: 0, lv: { boss: 0, anka: 0, horse: 0, gold: 0, shadow: 0 }, ks: new Map(), rnd: mulberry32(9) };
+// every track plays through its own gain (TRACKS' g: the tracks are matched by loudness above 200 Hz, what a phone plays)
+const mzOut = () => AU._mzb || (AU._mzb = (() => { const g = AU.ac.createGain(); g.gain.value = 1; g.connect(AU.music); return g; })());
+function mzEnv(g, t, v, a, dur) {
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a);
+  g.gain.setValueAtTime(v, t + Math.max(a + 0.01, dur - 0.05)); g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(a + 0.02, dur) + 0.04);
+}
+// the zurna: a narrow pulse with a wide vibrato that comes in late, sliding from the last note when it is legato
+function mzZurna(f, dur, t, v, dest, from) {
+  const ac = AU.ac, o = ac.createOscillator(); o.setPeriodicWave(AU.p12);
+  if (from) { o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.04); } else o.frequency.setValueAtTime(f, t);
+  const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 6.2;
+  lg.gain.setValueAtTime(0, t); lg.gain.setValueAtTime(0, t + 0.1); lg.gain.linearRampToValueAtTime(f * 0.011, t + 0.1 + Math.min(0.3, dur * 0.5));
+  lfo.connect(lg); lg.connect(o.frequency);
+  const g = ac.createGain(); mzEnv(g, t, v, 0.012, dur);
+  o.connect(g); g.connect(dest || mzOut()); const e = t + dur + 0.1; o.start(t); lfo.start(t); o.stop(e); lfo.stop(e);
+}
+function mzPulse(f, dur, t, v, dest) { tone(f, dur * 0.9, { wave: AU.p25, vol: v, dest: dest || mzOut(), when: t }); }
+// the ney: a triangle with a slow vibrato and a breath at the start
+function mzNey(f, dur, t, v, dest) {
+  const ac = AU.ac, o = ac.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(f, t);
+  const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 4.6;
+  lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * 0.009, t + Math.min(0.5, dur));
+  lfo.connect(lg); lg.connect(o.frequency);
+  const g = ac.createGain(); mzEnv(g, t, v, 0.07, dur);
+  o.connect(g); g.connect(dest || mzOut()); const e = t + dur + 0.1; o.start(t); lfo.start(t); o.stop(e); lfo.stop(e);
+  noise(Math.min(0.22, dur), { type: 'bandpass', freq: Math.min(6000, f * 2.3), q: 2.5, vol: v * 0.45, when: t, dest: dest || mzOut() });
+}
+function mzBell(f, dur, t, v, dest) {
+  for (const [m, a, k] of [[1, 1, 1], [2.76, 0.32, 0.45], [5.4, 0.14, 0.22]]) tone(f * m, Math.max(0.08, dur * k), { type: 'sine', vol: v * a, when: t, dest: dest || mzOut(), attack: 0.002 });
+}
+// the dombra/kopuz: Karplus-Strong, one buffer per pitch (22 kHz, 0.7 s), kept
+function mzKS(f) {
+  const key = Math.round(f * 8); let b = MZ.ks.get(key); if (b) return b;
+  const sr = 22050, len = Math.floor(sr * 0.75), d = new Float32Array(len), P = sr / f - 0.5, Pi = Math.max(2, Math.floor(P)), fr = P - Pi;
+  const g = Math.pow(0.005, 1 / (f * 0.8)), r = MZ.rnd;
+  let prev = 0; for (let i = 0; i < Pi + 2 && i < len; i++) { const x = r() * 2 - 1; d[i] = (x + prev) * 0.5; prev = x; }   // a soft pick
+  for (let n = Pi + 2; n < len; n++) { const y1 = d[n - Pi] * (1 - fr) + d[n - Pi - 1] * fr, y2 = d[n - Pi - 1] * (1 - fr) + d[n - Pi - 2] * fr; d[n] = g * 0.5 * (y1 + y2); }
+  let pk = 0; for (let i = 0; i < len; i++) pk = Math.max(pk, Math.abs(d[i]));
+  const k = pk > 0 ? 0.9 / pk : 1; for (let i = 0; i < len; i++) d[i] *= k;
+  b = AU.ac.createBuffer(1, len, sr); b.getChannelData(0).set(d);
+  if (MZ.ks.size > 160) MZ.ks.clear();
+  MZ.ks.set(key, b); return b;
+}
+function mzPluck(f, t, v, dest, dur) {
+  const ac = AU.ac, s = ac.createBufferSource(); s.buffer = mzKS(f);
+  const g = ac.createGain(), D = Math.min(0.75, dur || 0.75);
+  g.gain.setValueAtTime(v, t); if (D < 0.72) { g.gain.setValueAtTime(v, t + D - 0.03); g.gain.linearRampToValueAtTime(0.0001, t + D); }
+  s.connect(g); g.connect(dest || mzOut()); s.start(t); s.stop(t + D + 0.02);
+}
+function mzThump(t, f0, f1, dur, v, dest) {
+  const ac = AU.ac, o = ac.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.8);
+  const g = ac.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(dest || mzOut()); o.start(t); o.stop(t + dur + 0.02);
+}
+function mzDrum(c, t, v, dest) {
+  const D = dest || mzOut();
+  if (c === 'D') { mzThump(t, 118, 52, 0.24, 0.42 * v, D); noise(0.09, { type: 'lowpass', freq: 500, vol: 0.12 * v, when: t, dest: D }); }
+  else if (c === 'd') { mzThump(t, 170, 92, 0.16, 0.3 * v, D); }
+  else if (c === 'T') { noise(0.05, { type: 'bandpass', freq: 3200, q: 1.4, vol: 0.2 * v, when: t, dest: D }); tone(560, 0.03, { type: 'triangle', vol: 0.05 * v, when: t, dest: D }); }
+  else if (c === 'K') noise(0.035, { type: 'bandpass', freq: 4400, q: 2, vol: 0.11 * v, when: t, dest: D });
+  else if (c === 'B') { mzThump(t, 82, 34, 0.95, 0.62 * v, D); noise(0.6, { type: 'lowpass', freq: 280, freq2: 70, vol: 0.22 * v, when: t, dest: D }); }
+  else if (c === 't') { tone(2600, 0.02, { type: 'sine', vol: 0.11 * v, when: t, dest: D }); noise(0.015, { type: 'highpass', freq: 6000, vol: 0.06 * v, when: t, dest: D }); }
+  else if (c === 'k') tone(1550, 0.03, { type: 'sine', vol: 0.1 * v, when: t, dest: D });
+  else if (c === 'h') noise(0.03, { type: 'highpass', freq: 7000, vol: 0.045 * v, when: t, dest: D });
+  else if (c === 'x') { mzThump(t, 150, 40, 0.14, 0.4 * v, D); }
+  else if (c === 's') { noise(0.12, { freq: 1800, q: 0.8, vol: 0.18 * v, when: t, dest: D }); tone(190, 0.06, { type: 'triangle', vol: 0.09 * v, when: t, dest: D }); }
+}
+// the throat-singing drone: a buzzing saw (and a sub-octave for the low growl) through a vowel and a whistle that walks the harmonics
+function mzDrone() {
+  if (AU._dr) return AU._dr;
+  const ac = AU.ac, o = ac.createOscillator(), o2 = ac.createOscillator(); o.type = 'sawtooth'; o2.type = 'square'; o.frequency.value = 55; o2.frequency.value = 27.5;
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1500;
+  const f1 = ac.createBiquadFilter(); f1.type = 'bandpass'; f1.frequency.value = 520; f1.Q.value = 3;
+  const f2 = ac.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 440; f2.Q.value = 28;
+  const g1 = ac.createGain(), g2 = ac.createGain(), sub = ac.createGain(), out = ac.createGain();
+  g1.gain.value = 0.9; g2.gain.value = 0; sub.gain.value = 0.22; out.gain.value = 0;
+  o.connect(lp); o2.connect(sub); sub.connect(lp); lp.connect(f1); lp.connect(f2); f1.connect(g1); f2.connect(g2); g1.connect(out); g2.connect(out); out.connect(mzOut());
+  o.start(); o2.start();
+  return (AU._dr = { o, o2, f1, f2, g2, out });
+}
+function mzDroneSet(t, f, lvl, wh) {
+  if (!(lvl > 0) && !AU._dr) return;
+  const D = mzDrone();
+  D.o.frequency.setTargetAtTime(f, t, 0.08); D.o2.frequency.setTargetAtTime(f / 2, t, 0.08);
+  D.f1.frequency.setTargetAtTime(f * 8 > 900 ? f * 6 : f * 8, t, 0.3);
+  D.out.gain.setTargetAtTime(Math.max(0, lvl) * 0.16, t, 0.35);
+  D.g2.gain.setTargetAtTime(wh ? 5 : 0, t, 0.2); if (wh) D.f2.frequency.setTargetAtTime(f * wh, t, 0.06);
+}
+
+/* ---- the scheduler ---- */
+function mzLead(kind, f, dur, t, v, from, dest) {
+  if (kind === 'zurna') mzZurna(f, dur, t, v, dest, from);
+  else if (kind === 'ney') mzNey(f, dur, t, v * 1.5, dest);
+  else if (kind === 'bell') mzBell(f, Math.max(0.5, dur * 1.4), t, v * 1.1, dest);
+  else if (kind === 'pluck') mzPluck(f / (f > 700 ? 2 : 1), t, v * 2.1, dest);
+  else mzPulse(f, dur, t, v, dest);
+}
+function mzStep(T, bar, s, t) {
+  const sd = T.sd, half = bar & 15, pass = (bar >> 4) & 1, L = MZ.lv, m = T.M[half], x = m[s], bd = T.BS[half] || 0;
+  const quiet = T.quiet ? 0.7 : 1, fill = MZ.fill > 0;
+  // the melody (not while a stinger is playing over the end of the old track)
+  if (!fill && x != null && x !== HOLD) {
+    let len = 1; while (s + len < T.n && m[s + len] === HOLD) len++;
+    const f = mzF(T, x, 0), dur = len * sd, kind = pass ? T.lead2 : T.lead, v = 0.08 * quiet * (1 - 0.45 * L.shadow);
+    const legato = MZ.prevEnd > t - sd * 0.6 && MZ.prevF > 0, grace = kind === 'zurna' && len >= 3 && MZ.rnd() < 0.35;
+    // a grace note from the step above on the long zurna notes; the note itself slides in from it
+    if (grace) mzZurna(mzF(T, x + 1, 0), 0.06, t, v * 0.8, null, 0);
+    mzLead(kind, f, dur - (grace ? 0.055 : 0), grace ? t + 0.055 : t, v, kind === 'zurna' ? (grace ? mzF(T, x + 1, 0) : legato ? MZ.prevF : 0) : 0);
+    if (pass && T.harm) mzLead(T.lead === 'bell' ? 'bell' : 'pulse', mzF(T, x + T.harm, 0), dur, t, v * 0.45);
+    if (L.boss > 0.05) mzPulse(mzF(T, x, 1), dur, t, 0.028 * L.boss);        // the chase doubles the tune an octave up
+    if (L.anka > 0.05 && len >= 2) mzNey(mzF(T, x, 1), dur, t, 0.05 * L.anka);
+    MZ.prevF = f; MZ.prevEnd = t + dur;
+  }
+  // bass, dombra ostinato, chip arpeggio
+  const br = T.BR[s];
+  if (!fill && br !== '.') tone(mzF(T, bd + (br === '5' ? T.fifth : 0), br === 'o' ? -1 : -2), sd * (T.drive ? 1.6 : 3.2), { type: 'triangle', vol: 0.2 * quiet, dest: mzOut(), when: t });
+  const pl = T.PL[s];
+  if (!fill && pl !== '.' && !(L.horse > 0.5)) mzPluck(mzF(T, bd + (+pl || 0), -1), t, 0.13 * quiet, null, sd * 3);
+  if (!fill && T.arp && (s & 1) === 0) { const c = [0, 2, 4][(s >> 1) % 3]; tone(mzF(T, bd + c, 1), sd * 0.8, { wave: AU.p12, vol: T.arp, dest: mzOut(), when: t }); }
+  // percussion: the usul, lighter in flight
+  const pc = T.U[bar % T.U.length][s];
+  if (pc !== '.') mzDrum(pc, t, (pc === 'D' || pc === 'd' || pc === 'B' || pc === 'x' ? 1 - 0.7 * L.anka : 1) * (T.quiet ? 0.6 : 1));
+  if (T.clock && (s & 1) === 1 && pc === '.') mzDrum((s & 2) ? 'k' : 't', t, 0.6);
+  // the layers
+  if (L.boss > 0.05) {
+    if (s === 0 || (T.n === 16 && s === 8)) mzDrum('B', t, 0.9 * L.boss);
+    else if ((s & 1) === 0) mzDrum('D', t, 0.45 * L.boss);
+    mzPluck(mzF(T, s & 1 ? 1 : 0, -1), t, 0.07 * L.boss, null, sd * 1.2);   // a low ostinato on the makam's first two degrees under the chase
+  }
+  if (L.horse > 0.05 && (T.n === 9 ? s % 3 !== 1 : (s & 3) !== 1)) { mzPluck(mzF(T, bd + ((s & 3) === 0 ? 0 : T.fifth), -1), t, 0.2 * L.horse, null, sd * 1.5); mzDrum((s & 3) === 0 ? 'd' : 'K', t, 0.7 * L.horse); }
+  if (L.anka > 0.05 && (s & 3) === 2) mzBell(mzF(T, [4, 7, 9, 11][(bar + s) & 3], 0), 0.6, t, 0.05 * L.anka);
+  if (L.gold > 0.05 && (s & 1) === 0) mzBell(mzF(T, [0, 2, 4, 7][(s >> 1) & 3], 1), 0.45, t, 0.075 * L.gold);
+  if (L.shadow > 0.05 && s === 0 && (bar & 1) === 0) mzDrum('B', t, 0.5 * L.shadow);
+  // the drone, set on the bar line
+  if (s === 0) {
+    const wh = T.whistle ? T.whistle[half & 7] : 0;
+    mzDroneSet(t, mzF(T, 0, T.dro), T.drone * quiet + 0.55 * L.shadow + 0.2 * L.boss * (T.drone > 0 ? 1 : 0), wh);
+  }
+}
+function mzTargets() {
+  const run = STATE === 'run' || STATE === 'count';
+  const big = run && BIO.on && dist > BIO.zA - 12 && dist < BIO.zB;
+  return {
+    boss: run && (bossHunting() || big) ? 1 : 0,
+    anka: run && ANKA.ph === 'carry' ? 1 : 0,
+    horse: run && HORSE.ph === 'ride' ? 1 : 0,
+    gold: run && REALM.on && REALM.kind === 'gold' ? 1 : 0,
+    shadow: run && REALM.on && REALM.kind !== 'gold' ? 1 : 0
+  };
+}
+function mzLayers(dt) {
+  const tg = mzTargets();
+  for (const k in MZ.lv) { const a = MZ.lv[k], b = tg[k]; MZ.lv[k] = b > a ? Math.min(b, a + dt / 1.2) : Math.max(b, a - dt / 2.2); }
+}
+function mzStartTrack(key, t) {
+  MZ.key = key; MZ.T = key === 'menu' ? TRACKS.menu : TRACKS.w[key] || TRACKS.w[0];
+  mzOut().gain.setValueAtTime(MZ.T.g || 1, Math.max(t, AU.ac.currentTime));
+  MZ.bar = 0; MZ.s = 0; MZ.next = t; MZ.prevF = 0; MZ.prevEnd = 0; MZ.fill = 0;
+}
+function musicTick__v9d() {
+  const ac = AU.ac;
+  if (!ac || ac.state !== 'running') return;
+  if (!AU.playing && STATE === 'menu' && SAVE.music) musicStart('menu');
+  if (!AU.playing || !MZ.T) return;
+  mzLayers(0.025);
+  if (MZ.next < ac.currentTime - 0.2) MZ.next = ac.currentTime + 0.05;
+  let guard = 0;
+  while (MZ.next < ac.currentTime + 0.12 && guard++ < 64) {
+    if (MZ.s === 0 && MZ.pend != null) { const k = MZ.pend; MZ.pend = null; mzStartTrack(k, MZ.next); mzDrum('B', MZ.next, 0.8); }
+    mzStep(MZ.T, MZ.bar, MZ.s, MZ.next);
+    MZ.next += MZ.T.sd;
+    if (++MZ.s >= MZ.T.n) { MZ.s = 0; MZ.bar = (MZ.bar + 1) & 31; if (MZ.fill > 0) MZ.fill--; }
+  }
+}
+function musicStart(i) {
+  if (!AU.ac) return;
+  const t = AU.ac.currentTime + 0.06, rev = STATE === 'revive', key = i === 'menu' ? 'menu' : (STATE === 'run' || STATE === 'count' || rev) ? curTheme : i;
+  AU.song = key === 'menu' ? 0 : key; AU.playing = true; MZ.pend = null;
+  mzStartTrack(key, t + (key === 'menu' ? 0 : 0.12));
+  if (key !== 'menu') { mzDrum('B', t, 0.7); if (rev) { mzDrum('B', t + 0.14, 0.5); mzDrum('D', t + 0.21, 0.5); mzDrum('D', t + 0.28, 0.6); } }
+}
+function musicSwitch(i) {
+  if (!AU.ac) return;
+  AU.song = i;
+  if (!AU.playing || MZ.key === i) return;
+  MZ.pend = i; MZ.fill = 1;
+  mzSting('world', TRACKS.w[i] || TRACKS.w[0]);
+}
+function musicStop() { AU.playing = false; MZ.pend = null; if (AU.ac && AU._dr) AU._dr.out.gain.setTargetAtTime(0, AU.ac.currentTime, 0.15); }
+
+/* ---- nağmeler: short phrases for the big moments ---- */
+function mzSting(kind, T, dest) {
+  if (!AU.ac) return;
+  const t = AU.ac.currentTime + 0.02, D = dest || mzOut();
+  if (kind === 'world') {
+    mzDrum('B', t, 0.9, D);
+    [0, 1, 2, 3, 4].forEach((d, i) => mzZurna(mzF(T, d, 0), i === 4 ? 0.55 : 0.08, t + 0.06 + i * 0.075, 0.075, D, i ? mzF(T, d - 1, 0) : 0));
+    mzPluck(mzF(T, 0, -1), t + 0.36, 0.2, D); mzPluck(mzF(T, 4, -1), t + 0.36, 0.14, D);
+  } else if (kind === 'over') {
+    const S = { sc: SC.saba, root: 293.66 };
+    [4, 3, 2, 1, 0].forEach((d, i) => mzPluck(mzF(S, d, 0), t + i * 0.17, 0.22, D, i === 4 ? 0.75 : 0.3));
+    mzNey(mzF(S, 0, -1), 0.9, t + 0.68, 0.09, D); mzDrum('B', t + 0.68, 0.7, D);
+  } else if (kind === 'record') {
+    const S = { sc: SC.hicaz, root: 440 };
+    mzDrum('B', t, 0.7, D); mzDrum('D', t + 0.24, 0.6, D);
+    [0, 2, 3, 4, 7].forEach((d, i) => mzZurna(mzF(S, d, 0), i === 4 ? 0.6 : 0.1, t + i * 0.09, 0.09, D, i ? mzF(S, [0, 2, 3, 4, 7][i - 1], 0) : 0));
+    mzBell(mzF(S, 7, 0), 0.9, t + 0.36, 0.07, D); mzDrum('B', t + 0.36, 0.8, D);
+  }
+}
+SFX.over = () => mzSting('over', null, AU.sfx);
+SFX.record = () => mzSting('record', null, AU.sfx);
+
+/* ---- offline rendering, for the tests (a track or a stinger into an OfflineAudioContext, then the samples' measures) ---- */
+async function mzOffline(key, bars, lv, sting) {
+  const sr = 22050, T = key === 'menu' ? TRACKS.menu : TRACKS.w[key];
+  const secs = sting ? 2.5 : bars * T.n * T.sd + 1.2;
+  const oc = new OfflineAudioContext(1, Math.ceil(sr * secs), sr);
+  const keep = { ac: AU.ac, music: AU.music, sfx: AU.sfx, p25: AU.p25, p12: AU.p12, dr: AU._dr, mzb: AU._mzb, noise: AU.noise, lv: { ...MZ.lv }, prevF: MZ.prevF, prevEnd: MZ.prevEnd, fill: MZ.fill };
+  try {
+    AU.ac = oc; AU.music = oc.createGain(); AU.music.gain.value = 0.3; AU.music.connect(oc.destination); AU.sfx = AU.music; AU._dr = null; AU._mzb = null; mzOut().gain.value = sting ? 1 : T.g || 1;
+    if (!AU.noise) { const b = oc.createBuffer(1, sr, sr), d = b.getChannelData(0); for (let i = 0; i < sr; i++) d[i] = Math.random() * 2 - 1; AU.noise = b; }
+    AU.p25 = pulseWave(oc, 0.25); AU.p12 = pulseWave(oc, 0.125);
+    Object.assign(MZ.lv, { boss: 0, anka: 0, horse: 0, gold: 0, shadow: 0 }, lv || {}); MZ.prevF = 0; MZ.prevEnd = 0; MZ.fill = 0;
+    if (sting) mzSting(sting, T, AU.music);
+    else { let t = 0.05; for (let b = 0; b < bars; b++) for (let s = 0; s < T.n; s++) { mzStep(T, b, s, t); t += T.sd; } }
+  } finally { Object.assign(AU, { ac: keep.ac, music: keep.music, sfx: keep.sfx, p25: keep.p25, p12: keep.p12, _dr: keep.dr, _mzb: keep.mzb, noise: keep.noise }); Object.assign(MZ.lv, keep.lv); MZ.prevF = keep.prevF; MZ.prevEnd = keep.prevEnd; MZ.fill = keep.fill; }
+  const buf = await oc.startRendering(), d = buf.getChannelData(0);
+  let pk = 0, ss = 0, sh = 0, nan = 0, lp = 0; const a = Math.exp((-2 * Math.PI * 200) / sr);
+  for (let i = 0; i < d.length; i++) { const x = d[i]; if (x !== x) { nan++; continue; } pk = Math.max(pk, Math.abs(x)); ss += x * x; lp = a * lp + (1 - a) * x; sh += (x - lp) * (x - lp); }
+  return { peak: pk, rms: Math.sqrt(ss / d.length), hp: Math.sqrt(sh / d.length), nan, secs, data: d, sr };
+}
+
+/* ===== V9-D · SES: dünya ortamları, adım sesleri, eksik efektler, arayüz sesleri, karışım =====
+   Ambience: every world has a bed (looped noise through its own filter, breathing with a slow LFO; the crystal core adds a low hum)
+   and its own random events (forest birds and leaves, swamp frogs and bubbles, distant tower bells and ratchets, crystal chimes,
+   embers and lava, cave drips and chains, glacier gusts and ice, desert sand gusts and a camel bell). Two beds crossfade when the
+   world changes; the menu hears the forest softly; a realm halves it; death fades it out.
+   Footsteps follow the hero's stride (PL.anim: a foot lands every half turn) and the ground under it: the forest's stone road,
+   boardwalk and ford, the swamp's mud, the tower's brass-studded stone, crystal, ash, the underworld's rock, snow, sand, and the
+   hollow sound of a roof or a platform. A landing is a louder step.
+   Mixing: the music goes through a ducking gain (the big sounds push it down for a moment) and the whole mix through a soft
+   compressor, so piled-up sounds do not clip. New sounds: crystalspikes (was called, never made), buy, deny, equip, tab,
+   mission, ach.
+   ASSET SLOT (sound): AMB_W (beds), AMB_EV (events), STEPS (footsteps), DUCK (what ducks the music) ===== */
+
+/* ---- the mix: a ducking gain on the music, a compressor on everything ---- */
+function audioInit() {
+  const had = !!AU.ac;
+  audioInit__v9d();
+  if (had || !AU.ac || AU._duck) return;
+  try {
+    const ac = AU.ac, d = ac.createGain();
+    AU.music.disconnect(); AU.music.connect(d); d.connect(AU.filt); AU._duck = d;
+    const c = ac.createDynamicsCompressor();
+    c.threshold.value = -12; c.knee.value = 8; c.ratio.value = 4; c.attack.value = 0.004; c.release.value = 0.22;
+    AU.master.disconnect(); AU.master.connect(c); c.connect(ac.destination); AU._comp = c;
+  } catch (e) { /* the plain mix still plays */ }
+}
+const DUCK = { crash: [0.6, 0.7], km: [0.35, 0.6], revive: [0.4, 0.8], roar: [0.35, 0.6], boom: [0.35, 0.5], rumble: [0.25, 0.6], howl: [0.3, 0.9],
+  kut: [0.3, 0.5], power: [0.2, 0.3], record: [0.45, 1.0], mission: [0.35, 0.7], ach: [0.35, 0.7], portal: [0.3, 0.6], buy: [0.25, 0.4] };
+function sfxDuck(depth, hold) {
+  const g = AU._duck && AU._duck.gain; if (!g) return;
+  const t = AU.ac.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
+  g.setTargetAtTime(1 - depth, t, 0.02); g.setTargetAtTime(1, t + hold, 0.25);
+}
+function sfx(name) { sfx__v9d(name); const d = DUCK[name]; if (d && AU.ac && SAVE.sfx) sfxDuck(d[0], d[1]); }
+
+/* ---- a swelling noise (wind, gusts): noise() only decays ---- */
+function swell(dur, o) {
+  const ac = AU.ac; if (!ac) return;
+  const t0 = o.when || ac.currentTime, s = ac.createBufferSource(); s.buffer = AU.noise; s.loop = true;
+  const f = ac.createBiquadFilter(); f.type = o.type || 'bandpass'; f.frequency.value = o.freq || 800; f.frequency.setValueAtTime(o.freq || 800, t0); if (o.freq2) f.frequency.linearRampToValueAtTime(o.freq2, t0 + dur); f.Q.value = o.q || 1;
+  const g = ac.createGain(), v = o.vol || 0.05;
+  g.gain.value = 0; g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(v, t0 + dur * (o.peak || 0.4)); g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+  s.connect(f); f.connect(g); g.connect(o.dest || AU.sfx); s.start(t0, Math.random() * 0.5); s.stop(t0 + dur + 0.05);
+}
+
+/* ---- ambience ---- */
+// bed: filter type/frequency/Q, level, LFO rate (Hz) and depth (share of the level), hum (Hz, the crystal core); ge: the events' level.
+// Measured with ambOffline: every bed about 0.0017 above 200 Hz, the events about 0.001 on average (the music: 0.0095)
+const AMB_W = [
+  { type: 'bandpass', f: 650, q: 0.6, v: 0.0157, ge: 0.62, lfo: 0.13, dep: 0.45, ev: [['bird', 1.8], ['leaves', 6]] },
+  { type: 'lowpass', f: 420, q: 0.7, v: 0.0296, ge: 1.25, lfo: 0.09, dep: 0.3, ev: [['frog', 1.3], ['bubble', 2.2], ['buzz', 7]] },
+  { type: 'bandpass', f: 900, q: 0.8, v: 0.0151, ge: 1.0, lfo: 0.1, dep: 0.6, ev: [['toll', 11], ['ratchet', 3.5]] },
+  { type: 'bandpass', f: 2600, q: 3, v: 0.0123, ge: 0.15, lfo: 0.2, dep: 0.4, hum: 55, ev: [['chime', 1.5]] },
+  { type: 'lowpass', f: 200, q: 0.9, v: 0.0486, ge: 1.25, lfo: 0.07, dep: 0.4, ev: [['crackle', 0.8], ['lavab', 2.6]] },
+  { type: 'lowpass', f: 280, q: 1.2, v: 0.0292, ge: 1.25, lfo: 0.05, dep: 0.5, ev: [['drip', 1.6], ['chain', 8], ['moan', 12]] },
+  { type: 'bandpass', f: 700, q: 2.2, v: 0.0258, ge: 0.9, lfo: 0.11, dep: 0.75, sweep: true, ev: [['gust', 4.5], ['icecreak', 7]] },
+  { type: 'highpass', f: 2400, q: 0.6, v: 0.005, ge: 0.45, lfo: 0.15, dep: 0.7, ev: [['sandgust', 3.8], ['camelbell', 13]] }
+];
+// events: (t, v, dest)
+const AMB_EV = {
+  bird(t, v, D) { const f = rnd(2400, 3400), n = 2 + rndi(0, 3); for (let i = 0; i < n; i++) tone(f * rnd(0.95, 1.08), 0.06, { type: 'sine', vol: 0.03 * v, slide: f * 1.3, when: t + i * rnd(0.09, 0.14), dest: D }); },
+  leaves(t, v, D) { swell(0.6, { type: 'bandpass', freq: 3200, freq2: 2400, q: 1, vol: 0.03 * v, when: t, dest: D }); },
+  frog(t, v, D) { const f = rnd(95, 140); for (let i = 0; i < 2 + rndi(0, 2); i++) tone(f, 0.07, { type: 'square', vol: 0.025 * v, slide: f * 0.8, when: t + i * 0.13, dest: D }); },
+  bubble(t, v, D) { tone(rnd(260, 380), 0.08, { type: 'sine', vol: 0.03 * v, slide: rnd(800, 1100), when: t, dest: D }); },
+  buzz(t, v, D) { const f = rnd(380, 460); tone(f, 0.9, { type: 'sawtooth', vol: 0.006 * v, slide: f * 1.06, attack: 0.3, when: t, dest: D }); },
+  toll(t, v, D) { const f = pick([147, 165, 196]); mzBell(f, 3, t, 0.06 * v, D); mzBell(f * 2, 2, t, 0.02 * v, D); },
+  ratchet(t, v, D) { for (let i = 0; i < 6; i++) noise(0.012, { type: 'highpass', freq: 3200, vol: 0.04 * v, when: t + i * 0.045, dest: D }); },
+  chime(t, v, D) { const f = 523.25 * Math.pow(2, pick([0, 316, 498, 702, 1018, 1200]) / 1200) * pick([1, 2]); mzBell(f, 1.3, t, 0.025 * v, D); },
+  crackle(t, v, D) { for (let i = 0; i < 3 + rndi(0, 4); i++) noise(0.008, { type: 'highpass', freq: 2200, vol: 0.05 * v, when: t + rnd(0, 0.25), dest: D }); },
+  lavab(t, v, D) { tone(rnd(70, 90), 0.14, { type: 'sine', vol: 0.06 * v, slide: rnd(150, 190), when: t, dest: D }); noise(0.12, { type: 'lowpass', freq: 400, vol: 0.03 * v, when: t + 0.04, dest: D }); },
+  drip(t, v, D) { const f = rnd(1100, 1500); tone(f, 0.05, { type: 'sine', vol: 0.04 * v, slide: f * 0.6, when: t, dest: D }); tone(f, 0.05, { type: 'sine', vol: 0.012 * v, slide: f * 0.6, when: t + 0.27, dest: D }); },
+  chain(t, v, D) { for (let i = 0; i < 3; i++) { tone(rnd(2200, 2800), 0.035, { type: 'triangle', vol: 0.015 * v, when: t + i * 0.09, dest: D }); noise(0.02, { type: 'highpass', freq: 4000, vol: 0.02 * v, when: t + i * 0.09, dest: D }); } },
+  moan(t, v, D) { swell(2.2, { type: 'bandpass', freq: 220, freq2: 330, q: 6, vol: 0.05 * v, when: t, dest: D }); },
+  gust(t, v, D) { swell(1.6, { type: 'bandpass', freq: 450, freq2: 1300, q: 3, vol: 0.06 * v, peak: 0.5, when: t, dest: D }); },
+  icecreak(t, v, D) { swell(0.5, { type: 'bandpass', freq: 380, freq2: 240, q: 9, vol: 0.05 * v, peak: 0.2, when: t, dest: D }); tone(62, 0.4, { type: 'triangle', vol: 0.03 * v, slide: 50, when: t, dest: D }); },
+  sandgust(t, v, D) { swell(1.4, { type: 'highpass', freq: 3000, freq2: 4500, q: 0.7, vol: 0.04 * v, peak: 0.45, when: t, dest: D }); },
+  camelbell(t, v, D) { for (let i = 0; i < 2; i++) mzBell(pick([880, 988, 1175]), 0.7, t + i * 0.32, 0.018 * v, D); }
+};
+const AMS = { A: null, B: null, out: null, cur: -1, lvl: -1, sw: 0 };
+function ambChain() {
+  const ac = AU.ac, src = ac.createBufferSource(); src.buffer = AU.noise; src.loop = true;
+  const f = ac.createBiquadFilter(), g = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain(), hum = ac.createOscillator(), hg = ac.createGain(), hum2 = ac.createOscillator();
+  g.gain.value = 0; lg.gain.value = 0; lfo.frequency.value = 0.1; hum.type = 'sine'; hum2.type = 'sine'; hum.frequency.value = 55; hum2.frequency.value = 110.6; hg.gain.value = 0;
+  src.connect(f); f.connect(g); lfo.connect(lg); lg.connect(g.gain); hum.connect(hg); hum2.connect(hg); hg.connect(AMS.out); g.connect(AMS.out);
+  src.start(); lfo.start(); hum.start(); hum2.start();
+  return { f, g, lg, lfo, hum, hum2, hg, W: null };
+}
+function ambSet(C, W, lvl, t, retype) {
+  if (retype) { C.f.type = W.type; C.f.frequency.setValueAtTime(W.f, t); C.f.Q.setValueAtTime(W.q, t); C.lfo.frequency.setValueAtTime(W.lfo, t); C.W = W; }
+  C.g.gain.setTargetAtTime(W.v * lvl, t, 0.7); C.lg.gain.setTargetAtTime(W.v * lvl * W.dep, t, 0.7);
+  if (W.hum) { C.hum.frequency.setValueAtTime(W.hum, t); C.hum2.frequency.setValueAtTime(W.hum * 2.01, t); }
+  C.hg.gain.setTargetAtTime(W.hum ? 0.008 * lvl : 0, t, 0.7);
+}
+function ambOff(C, t) { if (!C) return; C.g.gain.setTargetAtTime(0, t, 0.6); C.lg.gain.setTargetAtTime(0, t, 0.6); C.hg.gain.setTargetAtTime(0, t, 0.6); }
+function ambWant() {
+  if (!SAVE.sfx) return 0;
+  const run = STATE === 'run' || STATE === 'count';
+  return (run ? 1 : STATE === 'menu' ? 0.55 : 0) * (run && REALM.on ? 0.45 : 1);
+}
+function ambTick(dt) {
+  const ac = AU.ac; if (!ac || ac.state !== 'running' || !AU.noise) return;
+  const want = ambWant(), th = STATE === 'menu' ? 0 : clamp(curTheme | 0, 0, AMB_W.length - 1), t = ac.currentTime;
+  if (!AMS.A) { if (!want) return; AMS.out = ac.createGain(); AMS.out.gain.value = 1; AMS.out.connect(AU.sfx); AMS.A = ambChain(); AMS.B = ambChain(); }
+  if (th !== AMS.cur) { const o = AMS.A; AMS.A = AMS.B; AMS.B = o; ambOff(AMS.B, t); ambSet(AMS.A, AMB_W[th], want, t, true); AMS.cur = th; AMS.lvl = want; }
+  else if (want !== AMS.lvl) { ambSet(AMS.A, AMB_W[th], want, t, false); AMS.lvl = want; }
+  const W = AMB_W[th];
+  if (W.sweep && want > 0) { AMS.sw += dt; AMS.A.f.frequency.setTargetAtTime(W.f * (1 + 0.6 * Math.sin(AMS.sw * 0.31) + 0.25 * Math.sin(AMS.sw * 0.83)), t, 0.4); }
+  if (want > 0.05) for (const [k, mean] of W.ev) if (Math.random() < dt / mean) AMB_EV[k](t + 0.03, want * W.ge, AMS.out);
+}
+function musicTick() { musicTick__v9d(); ambTick(0.025); }
+
+/* ---- footsteps ---- */
+const STEPS = {
+  stone(t, v) { noise(0.035, { type: 'bandpass', freq: 1500, q: 1.5, vol: 0.07 * v, when: t }); mzThump(t, 150, 70, 0.05, 0.06 * v, AU.sfx); },
+  wood(t, v) { tone(220, 0.07, { type: 'triangle', vol: 0.07 * v, slide: 150, when: t }); noise(0.04, { type: 'bandpass', freq: 900, q: 2, vol: 0.05 * v, when: t }); },
+  water(t, v) { noise(0.13, { type: 'bandpass', freq: 2300, freq2: 900, q: 1.2, vol: 0.07 * v, when: t }); },
+  mud(t, v) { noise(0.11, { type: 'lowpass', freq: 650, freq2: 150, q: 1.5, vol: 0.09 * v, when: t }); tone(95, 0.08, { type: 'sine', vol: 0.04 * v, slide: 60, when: t }); },
+  brass(t, v) { STEPS.stone(t, v); if (Math.random() < 0.3) tone(3200, 0.025, { type: 'triangle', vol: 0.012 * v, when: t }); },
+  crystal(t, v) { noise(0.03, { type: 'bandpass', freq: 2400, q: 2, vol: 0.08 * v, when: t }); tone(rnd(2500, 2900), 0.06, { type: 'sine', vol: 0.022 * v, when: t }); },
+  ash(t, v) { noise(0.05, { type: 'highpass', freq: 1900, vol: 0.05 * v, when: t }); noise(0.045, { type: 'bandpass', freq: 600, q: 1, vol: 0.05 * v, when: t + 0.01 }); },
+  rock(t, v) { noise(0.05, { type: 'lowpass', freq: 900, vol: 0.08 * v, when: t }); mzThump(t, 120, 60, 0.06, 0.06 * v, AU.sfx); },
+  snow(t, v) { for (let i = 0; i < 3; i++) noise(0.03, { type: 'bandpass', freq: 1800 + i * 300, q: 0.7, vol: 0.06 * v, when: t + i * 0.022 }); },
+  sand(t, v) { noise(0.08, { type: 'bandpass', freq: 3600, q: 0.8, vol: 0.04 * v, when: t }); noise(0.05, { type: 'lowpass', freq: 500, vol: 0.03 * v, when: t }); },
+  roof(t, v) { tone(170, 0.08, { type: 'triangle', vol: 0.07 * v, slide: 120, when: t }); noise(0.05, { type: 'lowpass', freq: 1200, vol: 0.05 * v, when: t }); }
+};
+const WORLD_STEP = ['stone', 'mud', 'brass', 'crystal', 'ash', 'rock', 'snow', 'sand'];
+function surfaceAt() {
+  if (PL.ground > 0.3) return 'roof';
+  if (REALM.on) return REALM.kind === 'gold' ? 'stone' : 'rock';
+  const th = curTheme | 0;
+  if (th === 0) { const z = zoneAt(dist); return z === Z_BRIDGE ? 'wood' : z === Z_FORD ? 'water' : 'stone'; }
+  return WORLD_STEP[th] || 'stone';
+}
+function footstep(kind, v) { if (!AU.ac || !SAVE.sfx) return; try { (STEPS[kind] || STEPS.stone)(AU.ac.currentTime, v); } catch (e) { /* ignore */ } }
+const STEP = { i: null, t: 0, n: 0, last: '' };
+function stepTick() {
+  if (STATE !== 'run') { STEP.i = null; return; }
+  const i = Math.floor((PL.anim - PI / 2 + 0.35) / PI);
+  if (STEP.i == null || Math.abs(i - STEP.i) > 4) { STEP.i = i; return; }
+  if (i === STEP.i) return;
+  STEP.i = i;
+  if (PL.air || RIDE.on || PL.roll > 0 || PL.dead || PL.y > PL.ground + 0.08 || time - STEP.t < 0.12) return;
+  STEP.t = time; STEP.n++; STEP.last = surfaceAt(); footstep(STEP.last, 1);
+}
+function milestones() { milestones__v9d(); stepTick(); }
+const land__v9d = SFX.land;
+SFX.land = () => { land__v9d(); if (STATE === 'run' && !RIDE.on) footstep(surfaceAt(), 1.5); };
+
+/* ---- the missing one and the interface ---- */
+Object.assign(SFX, {
+  // crystal spikes bursting out of the ground: a crack, a rising shard of glassy pings, a hiss
+  crystalspikes() { const t = AU.ac.currentTime; noise(0.12, { type: 'highpass', freq: 2800, vol: 0.22 }); swell(0.5, { type: 'bandpass', freq: 900, freq2: 3200, q: 2, vol: 0.12, peak: 0.25 });
+    [1800, 2400, 3100, 3900].forEach((f, i) => tone(f, 0.25, { type: 'sine', vol: 0.06, when: t + 0.03 + i * 0.035 })); tone(110, 0.3, { type: 'triangle', vol: 0.12, slide: 60 }); },
+  buy() { const t = AU.ac.currentTime; [1975, 1568, 1318, 1975].forEach((f, i) => tone(f, 0.07, { wave: AU.p25, vol: 0.08, when: t + i * 0.055 })); mzThump(t + 0.22, 160, 80, 0.12, 0.12, AU.sfx); tone(2637, 0.18, { type: 'sine', vol: 0.05, when: t + 0.24 }); },
+  deny() { const t = AU.ac.currentTime; tone(185, 0.07, { type: 'square', vol: 0.05, when: t }); tone(165, 0.1, { type: 'square', vol: 0.05, when: t + 0.09 }); },
+  equip() { const t = AU.ac.currentTime; swell(0.18, { type: 'bandpass', freq: 600, freq2: 2600, q: 1.5, vol: 0.1, peak: 0.6 }); mzBell(1318.5, 0.5, t + 0.12, 0.05, AU.sfx); },
+  tab() { tone(940, 0.02, { type: 'triangle', vol: 0.06 }); },
+  // a daily mission done: a dombra flourish in Uşşak and a bell
+  mission() { const t = AU.ac.currentTime, S = { sc: MAKAM.ussak, root: 440 };
+    [0, 2, 4, 7].forEach((d, i) => mzPluck(mzF(S, d, -1), t + i * 0.08, 0.2, AU.sfx, i === 3 ? 0.75 : 0.3)); mzBell(mzF(S, 7, 0), 1, t + 0.24, 0.06, AU.sfx); },
+  // an achievement: a short Hicaz call on the zurna over a kös
+  ach() { const t = AU.ac.currentTime, S = { sc: MAKAM.hicaz, root: 587.33 };
+    mzDrum('B', t, 0.6, AU.sfx); [0, 1, 2, 3, 4].forEach((d, i) => mzZurna(mzF(S, d, 0), i === 4 ? 0.45 : 0.07, t + i * 0.065, 0.07, AU.sfx, i ? mzF(S, d - 1, 0) : 0)); mzBell(mzF(S, 4, 0), 0.9, t + 0.27, 0.05, AU.sfx); }
+});
+
+/* ---- offline rendering for the tests: a world's ambience (bed and events) or footsteps, then the samples' measures ---- */
+async function auOffline(secs, fn) {
+  const sr = 22050, oc = new OfflineAudioContext(1, Math.ceil(sr * secs), sr);
+  const keep = { ac: AU.ac, sfx: AU.sfx, music: AU.music, noise: AU.noise, p25: AU.p25, p12: AU.p12, mzb: AU._mzb, A: AMS.A, B: AMS.B, out: AMS.out, cur: AMS.cur, lvl: AMS.lvl };
+  try {
+    AU.ac = oc; AU.sfx = oc.createGain(); AU.sfx.gain.value = 0.55; AU.sfx.connect(oc.destination); AU.music = AU.sfx; AU._mzb = null;
+    if (!AU.noise) { const b = oc.createBuffer(1, sr, sr), d = b.getChannelData(0); for (let i = 0; i < sr; i++) d[i] = Math.random() * 2 - 1; AU.noise = b; }
+    AU.p25 = pulseWave(oc, 0.25); AU.p12 = pulseWave(oc, 0.125);
+    fn(oc);
+  } finally { Object.assign(AU, { ac: keep.ac, sfx: keep.sfx, music: keep.music, noise: keep.noise, p25: keep.p25, p12: keep.p12, _mzb: keep.mzb }); Object.assign(AMS, { A: keep.A, B: keep.B, out: keep.out, cur: keep.cur, lvl: keep.lvl }); }
+  const d = (await oc.startRendering()).getChannelData(0);
+  let pk = 0, ss = 0, sh = 0, lp = 0, nan = 0; const a = Math.exp((-2 * Math.PI * 200) / sr);
+  for (let i = 0; i < d.length; i++) { const x = d[i]; if (x !== x) { nan++; continue; } pk = Math.max(pk, Math.abs(x)); ss += x * x; lp = a * lp + (1 - a) * x; sh += (x - lp) * (x - lp); }
+  return { peak: pk, rms: Math.sqrt(ss / d.length), hp: Math.sqrt(sh / d.length), nan };
+}
+function ambOffline(th, secs, noEvents) {
+  return auOffline(secs, () => {
+    AMS.out = AU.ac.createGain(); AMS.out.connect(AU.sfx); AMS.A = ambChain(); AMS.B = null; ambSet(AMS.A, AMB_W[th], 1, 0, true);
+    if (!noEvents) for (let t = 0.2; t < secs - 1; t += 0.025) for (const [k, mean] of AMB_W[th].ev) if (Math.random() < 0.025 / mean) AMB_EV[k](t, AMB_W[th].ge, AMS.out);
+  });
+}
+function stepOffline(kind, n) { return auOffline(n * 0.3 + 0.5, () => { for (let i = 0; i < n; i++) STEPS[kind](0.1 + i * 0.3, 1); }); }
 
 /* v3 · obstacle fit: each obstacle model is measured once (raycasts through the band the hero occupies) and its hitbox follows
    what the player sees: low/small = top of that band, high = underside above the lane; no model reaches into the next lane */

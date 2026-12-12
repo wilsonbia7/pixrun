@@ -6,7 +6,9 @@ Bu not, projeyi kendi Claude Code ortamından devralacak kişi için yazıldı. 
 
 Proje sahibi geliştirmeye başka bir bilgisayar ve Claude Code hesabından devam ediyor. Önceki oturumun Claude hafızası oraya taşınmaz; bilinmesi gereken her şey bu notta, `CLAUDE.md`'de ve `docs/V6_NOTES.md`'de.
 
-**Nerede kaldık (V8 sonu + ilk arkadaş karakteri, 2026-12-12):** V8'den sonra proje sahibinin başlattığı ilk iş de bitti: bir arkadaşın karakteri **Can (SIR BEKÇİSİ)**, 16. karakter (aşağıda "Arkadaş karakteri: Can" bölümü). V8 serisinin hepsi bitti: V8-A (Kut ışığı, tema düzeltmeleri, gökyüzü canlıları), V8-B (Yol Defteri), V8-C (düşmanlar), V8-D…G (dört yeni diyar: Kül Dağı, Erlik'in Yeraltı, Ak Buzul, Taklamakan Çölü; 8 dünyalık 24 km döngü ve ilk turdan sonra karışan sıra) ve V8-H (koşudan koşuya değişen olaylar). Ayrıntılar aşağıda "V8-H", "V8-D…G", "V8-C", "V8-B" ve "V8-A" bölümlerinde. Kökteki `index.html` = `work/index.html` = V8-H + Can; `app/www` aynı sürümün arkadaş kopyası. Proje sahibi V8'den sonrasına geçmeden önce denemek ve beklemek istedi: sıradaki iş için en üstteki "Planlama listesi"ne bakıp ona sor (arkadaş karakterleri, haftalık meydan okuma, skor tablosu, kostüm/görevler, ses, kayıt aktarma, mağaza).
+**Nerede kaldık (V9, 2026-12-12):** planlama listesinin 7. ve 8. maddeleri bitti: günlük görevler, başarımlar, kıyafetler, izler, PAZAR (Kut alma), makamlı müzik, ortam ve adım sesleri (aşağıda "V9" bölümü). Kökteki `index.html` = `work/index.html` = V9; `app/www` aynı sürümün arkadaş kopyası. Sıradaki iş için en üstteki "Planlama listesi"ne bakıp proje sahibine sor.
+
+**Önceki durum (V8 sonu + ilk arkadaş karakteri, 2026-12-12):** V8'den sonra proje sahibinin başlattığı ilk iş de bitti: bir arkadaşın karakteri **Can (SIR BEKÇİSİ)**, 16. karakter (aşağıda "Arkadaş karakteri: Can" bölümü). V8 serisinin hepsi bitti: V8-A (Kut ışığı, tema düzeltmeleri, gökyüzü canlıları), V8-B (Yol Defteri), V8-C (düşmanlar), V8-D…G (dört yeni diyar: Kül Dağı, Erlik'in Yeraltı, Ak Buzul, Taklamakan Çölü; 8 dünyalık 24 km döngü ve ilk turdan sonra karışan sıra) ve V8-H (koşudan koşuya değişen olaylar). Ayrıntılar aşağıda "V8-H", "V8-D…G", "V8-C", "V8-B" ve "V8-A" bölümlerinde. Kökteki `index.html` = `work/index.html` = V8-H + Can; `app/www` aynı sürümün arkadaş kopyası. Proje sahibi V8'den sonrasına geçmeden önce denemek ve beklemek istedi: sıradaki iş için en üstteki "Planlama listesi"ne bakıp ona sor (arkadaş karakterleri, haftalık meydan okuma, skor tablosu, kostüm/görevler, ses, kayıt aktarma, mağaza).
 
 **V8 planı (2026-12-11, proje sahibiyle birlikte kararlaştırıldı):**
 
@@ -41,7 +43,7 @@ Aşamalar:
 
 **Açık kalan tek hata kaydı:** v6g3'te tohum 9'da bir kez görülen orman çarpması (aşağıda V6-H, "Bulunan 2"), yeniden üretilemedi. Bot bir gün yine çarpma verirse `node scripts/botdump.js` dökümüyle desen yakalanır.
 
-**Planlama listesi (V6-H sonunda proje sahibine sunuldu; V7'de 5 ve 6 yapıldı, 7'den yetenek yükseltme yapıldı):**
+**Planlama listesi (V6-H sonunda proje sahibine sunuldu; V7'de 5 ve 6, V9'da 7 ve 8 yapıldı; 2'nin ilki Can):**
 
 1. Arkadaşların telefonlarından geri bildirim topla, ona göre ince ayar (FPS / kalite kademesi, yoğunluk, zorluk, yaratık sıklığı, okunabilirlik).
 2. Arkadaşların karakterleri (ilki, Can, 2026-12-12'de eklendi; sıradakiler aynı yoldan: `char_can.js` örnek): proje sahibi arkadaşlarına karakter tasarım istemi yazdırıyor; gelen tasarımlar ana menüdeki karakter seçimine eklenecek (aynı iskelet, `buildWarrior()` ve V6-C'nin karakter sistemi; kurallar: Türk/Orta Asya mitolojisi havası, karanlık fantastik, piksel-art, yüz maskesi/miğfer serbest, siyasi sembol yok).
@@ -49,8 +51,8 @@ Aşamalar:
 4. Çevrimiçi skor tablosu (arka uç gerekir: ör. küçük bir sunucu ya da hazır bir servis; hile önleme düşünülmeli).
 5. ~~Zümrüdüanka uçuşu + at sırtı bölümleri (V4-4).~~ V7-C'de yapıldı.
 6. ~~360° burgu yol + anlık dünya değişimi (V4-5).~~ V7-D'de yapıldı.
-7. İlerleme: ~~altınla güçlendirme yükseltme~~ (V7-A'da yapıldı: YETENEKLER); kalanlar: altınla alınan kostümler, günlük görevler, başarımlar, belki altınla Kut alma.
-8. Ses ve müzik: dünyaya ve yaratığa özel.
+7. ~~İlerleme: altınla güçlendirme yükseltme (V7-A), kostümler, günlük görevler, başarımlar, altınla Kut alma.~~ V9-A/B'de yapıldı.
+8. ~~Ses ve müzik: dünyaya ve yaratığa özel.~~ V9-C/D'de yapıldı.
 9. Kayıt dışa aktarma (kodla taşıma; telefon değişince ilerleme kaybolmasın).
 10. İleride Play Store / TestFlight.
 
@@ -87,6 +89,154 @@ Teknik olarak oyun tek bir HTML dosyası (Three.js r159), bütün modeller kodla
 5. **Okunabilirlik:** kamera uzağı gösterdiği için tuzaklar iri silüetli ve koyu sahnede seçilecek kadar kontrastlı olmalı. Tehlike işaretleri kırmızı nişangah (amber tamgalar, parlayan gözler de sıcak tonda), yardımcılar doğal ışık ve yükselen zerreler (V6-B'den beri ok yok); ikisi asla birbirine benzememeli. Bilimkurgu yeşili ışıklar kaldırıldı.
 6. **Ani geçiş yok:** dünya değişimleri yumuşak, olaylar önceden haber verilmiş.
 7. **Performans:** üst seviye Android'de akıcı; kalite kademeleri iki yönlü otomatik; arka planda oyun durur; sahne değişimlerinde shader derlemesi takılması olmaz (ön ısıtma var).
+
+## V9: ilerleme, ses ve müzik (bitti, 2026-12-12)
+
+Proje sahibi planlama listesinin 7. ve 8. maddelerini "eksiksiz" istedi. Soru-cevapla verilen kararlar şunlar. Kostümde **ikisi birden**: her karakterin üç kıyafet çeşidi olacak, ayrıca bütün karakterlerin giyebildiği izler; izler yıldız kırıntısıyla alınacak, birkaçı yalnız başarımla açılacak. Görevde **yalnız günlük 3 görev**: ödül altın ve yıldız kırıntısı, giriş serisi yok. Kut'ta **sabit fiyat, sınırsız**. Müzikte **makamlı chiptune**: 8-bit ses kalır; ezgiler Hicaz, Uşşak, Kürdi ve pentatonik dizilerde; dombra/kopuz çekişleri, kös ve gırtlak (hoomei) dem sesi var. Her dünyanın kendi parçası var; patron ve büyük olaylarda üstüne katmanlar biner.
+
+Yeni dosyalar şunlar:
+- Kaynak: `scripts/v9a.js`, `v9b.js`, `v9c.js`, `v9d.js`.
+- Yamalar: `mk_p41.py` (V9-A), `mk_p42.py` (V9-B), `mk_p43.py` (V9-C), `mk_p44.py` (V9-D).
+- Denetim betikleri: `scripts/v9ashot.js`, `v9bshot.js`, `v9cshot.js`, `v9dshot.js`.
+- Görsel kontrol: `scripts/spectro.py` (müzik spektrogramları) ve `outfitsheet.js` / `outfitsheet.py` (16 karakter × 4 kıyafet sayfası).
+
+### V9-A: günlük görevler ve başarımlar (`v9a.js`)
+- **Günlük görevler:** telefonun takvim gününden tohumlanan üç görev gelir; aynı gün oynayan herkes aynı üçünü alır. Biri kolay, biri orta, biri zordur ve aynı türden iki görev çıkmaz. Görev havuzu `MIS`'te 16 tür:
+  - koşu ve gün mesafesi, altın;
+  - zıplama, kayma, güçlendirme, son vuruş, kıl payı;
+  - puan, tökezlemeden koşmak, koşu sayısı;
+  - Anka'ya binmek, iki dünya görmek;
+  - "<günün karakteri> ile koşmak", altına dokunmadan koşmak.
+
+  "TEK KOŞUDA" görevlerinde günün en iyi koşusu sayılır, öbürleri gün boyu toplanır. Biten görev hemen öder (`MIS_RW`: 150/300/600 altın ve 1/2/4 yıldız kırıntısı), hiçbir şeyin "alınması" gerekmez. Ödülü bir bildirim ve kendi sesi duyurur.
+- **Başarımlar (`ACH`):** 40 genel başarım var. Bunlara karakter başına birer tane eklenir: "<AD> İLE TEK KOŞUDA 2 KM", bu da o karakterin TÖREN kıyafetini açar. Ömür boyu sayaçlar `SAVE.st`'de tutulur. Eski kayıtlar yükleme sırasında tamamlanır: koşu sayısı, en iyi mesafe ve defterde açık dünyalar sayılır. Başarımlar koşuda, koşu sonunda ve menüde denetlenir. Görülmemiş başarım varken menü düğmesi yanıp söner (`SAVE.achSeen`).
+- **Yıldız kırıntısı:** önceden yalnızca Kristal Çekirdek'te çıkıyordu. Artık her patrona son vuruş +1 verir; görevler ve başarımlar da kırıntı verir.
+- **GÖREVLER sayfası** menüde yer alır. İki sekmesi var: GÜNLÜK ve BAŞARIMLAR (kaydırmalı). Klavyede ←/→ sekme değiştirir, Esc kapatır.
+
+### V9-B: kıyafetler, izler ve PAZAR (`v9b.js`)
+- **Kıyafetler:** her karakterin dört kıyafeti var.
+  - ASIL: karakterin kendi renkleri.
+  - **KIŞ:** 1.000 altın.
+  - **KÜL:** 2.500 altın.
+  - **TÖREN:** başarımla açılır (o karakterle tek koşuda 2 km).
+
+  Kıyafet, aynı modelin yeniden boyanmasıdır. Kahraman kurulurken her parçanın rengi `RECOL`'den geçer (`P()` içine yamalı). Renk, ton, doygunluk ve açıklığına göre bir role ayrılır: kumaş, koyu deri, beyaz kumaş, metal, altın süs ya da neredeyse siyah. Sonra kıyafetin o roldeki rengini alır. Ten (`SK` tablosu ve yüzlerin kendi tenleri), yüzler (`faceParts` RECOL kapalıyken kurulur) ve neredeyse siyah parçalar olduğu gibi kalır. Kaftan eteğinin köşe renkleri de aynı işlemden geçer.
+
+  Menüde karakter adının üstündeki satır dört kıyafeti gezer. Kilitli bir kıyafet kahramanın üstünde önizlenir, yanında fiyatı ya da onu açan başarım yazar. Koşu her zaman giyili kıyafetle başlar.
+
+  KÜL kıyafetinin süs rengi **yanık bakır**dır: ilk sürümde büyük altın yüzeyler (başlık, zırh) parlak turuncu yanıyordu.
+- **İzler (`TRAILS`, 13 tane):** bütün karakterler giyer. Oyunun kendi parçacıklarıyla ayaktan ya da gövdeden saçılırlar: koşarken dünyada kalıp geride düşerler, menüde kameraya doğru süzülürler.
+  - Sekizi yıldız kırıntısıyla alınır (6–12 kırıntı): KIVILCIM, YAPRAK, KUM, KAR, KÜL, ATEŞBÖCEĞİ, GÜL, KRİSTAL.
+  - Beşi başarımla açılır: GÖLGE (TEMİZ YOL), ANKA TÜYÜ (ANKA'NIN DOSTU), ALTIN IŞIK (DESTAN: dokuz patron), KUT IŞIĞI (SÖZÜNÜN ERİ: 50 görev), KAF YILDIZLARI (KAF DAĞI: tek koşuda 24 km).
+- **PAZAR** menüde GÖREVLER'in yanındadır ve iki sekmesi var:
+  - İZLER: al, giy, çıkar ("İZ YOK").
+  - KUT TILSIMI: **1.000 altına 1 Kut**; fiyat hep aynı, sınır yok.
+
+  Yetmeyen altın ya da kırıntı kırmızı uyarı verir, başarılı alım altın renkli yazıyla bildirilir.
+- **Kayıt:** `SAVE.outfit` ({karakter: indeks}), `SAVE.owned` (['karakter:indeks']), `SAVE.trail`, `SAVE.trails`. Bozuk kayıt onarılır. Bu sürümden önce kazanılmış başarımlar ödüllerini yine verir.
+
+### V9-C: makamlı müzik motoru (`v9c.js`)
+- **Diziler (`MAKAM`, sent cinsinden):**
+
+  | Makam | Sentler |
+  |---|---|
+  | Hüseyni | 0 165 294 498 702 906 1065 |
+  | Uşşak | 0 165 294 498 702 906 996 |
+  | Saba | 0 165 294 400 702 792 996 |
+  | Kürdi | 0 90 294 498 702 792 996 |
+  | Nihavend | 0 204 294 498 702 792 1088 |
+  | Hicaz | 0 113 385 498 702 883 996 |
+  | Pentatonik | 0 316 498 702 1018 |
+
+  Koma aralıkları (165, 1065 vb.) gerçek frekansla çalınır, Batı perdesine yuvarlanmaz.
+- **Parçalar (`TRACKS.w[0..7]` + `TRACKS.menu`):** her biri 16 ölçüdür (A+B) ve 32 ölçü boyunca çalar. İkinci geçişte ezgiyi başka bir çalgı alır, üstüne ikinci ses biner.
+
+  | Dünya | Makam, durak, tempo | Çalgı | Özellik |
+  |---|---|---|---|
+  | Harabe Ormanı | Hüseyni, la, 128 | zurna → kopuz | düyek usulü |
+  | Zehirli Bataklık | Saba, re, 112 | ney → zurna | — |
+  | Saat Kulesi | Kürdi, mi, 132 | 8-bit pulse → kopuz | saat tıkırtısı |
+  | Kristal Çekirdek | Nihavend, do, 120 | çan → ney | — |
+  | Kül Dağı | Hicaz, re, 140 | zurna | kös, sert davul |
+  | Erlik'in Yeraltı | Saba, la (pes), 104 | ney → kopuz | ağır dem, kös |
+  | Ak Buzul | pentatonik, mi, 124 | ney → kopuz | gırtlak demi, ıslıklı harmonikler |
+  | Taklamakan | Hicaz, la, 150 | zurna → kopuz | **9/8 aksak** |
+  | Menü | Uşşak, la (pes), 92 | kopuz → ney | sakin |
+
+  Ses düzeyleri parça başına bir otobüs kazancıyla eşitlendi (`T.g`). Ölçü, 200 Hz üstündeki enerji: dünyalar ≈ 0,0095, menü daha kısık.
+- **Çalgılar:**
+  - zurna: 12,5 % darbe dalgası, geç gelen vibrato, legato kayış;
+  - pulse;
+  - ney: üçgen dalga ve nefes gürültüsü;
+  - çan: 1 / 2,76 / 5,4 kısmileri;
+  - kopuz/dombra: Karplus-Strong çekiş, önbellekli (`mzKS`);
+  - davul ve kös: `mzDrum`, karakterler D d T K B t k h x s;
+  - gırtlak demi (`mzDrone`): sürekli testere ve alt kare dalga → alçak geçiren → ünlü bant filtresi → Q 28'lik ıslık filtresi.
+- **Katmanlar:** oyunun durumuna göre yumuşakça (1,2 sn'de) girer, 2,2 sn'de çıkar.
+  - Patron kovalamacası ve SON VURUŞ (`bossHunting()`): oktav ikizi, ilk vuruşta kös, sekizlik davul, pes ostinato.
+  - Anka uçuşu: tiz ney ve çanlar; büyük davul hafifler.
+  - At sırtı: dörtnal kopuz ve dörtnal davulu.
+  - Altın âlem: çan arpejleri.
+  - Gölge âlemi: ezgi %45 kısılır, dem yükselir, kös girer.
+- **Geçişler:** dünya değişince yeni parça bir sonraki ölçü çizgisinde girer. Araya kös ve yeni makamda yükselen bir zurna geçişi (`mzSting('world')`) girer. Ölüm ezgisi Saba'da inen bir kopuz, ney ve kös; rekor ezgisi bir Hicaz fanfarıdır. Canlanma kendi tremolosuyla parçayı yeniden başlatır. Menünün artık kendi müziği var. Müzik kapatılınca her şey susar.
+- Test yardımcısı `mzOffline(key, bars, katmanlar, ezgi)`: bir parçayı `OfflineAudioContext`'te çizer; tepe, RMS, 200 Hz üstü RMS ve NaN değerlerini döndürür.
+
+### V9-D: efektler, ortam, adım sesleri, karışım (`v9d.js`)
+- **Karışım:** müzik bir ducking kazancından geçer (`AU._duck`). Ana çıkışta bir kompresör var: −12 dB, oran 4, atak 4 ms. Büyük sesler müziği kısa süre kısar (`DUCK` tablosu): çarpma, kilometre, canlanma, kükreme, patlama, gümbürtü, uluma, Kut, güçlendirme, rekor, görev, başarım, kapı, alım.
+- **Ortam sesleri (`AMB_W`, `AMB_EV`):** her dünyanın kendi zemin uğultusu ve ara sıra gelen olayları var.
+
+  | Dünya | Ortam olayları |
+  |---|---|
+  | Orman | kuş, yaprak hışırtısı |
+  | Bataklık | kurbağa, kabarcık, sinek vızıltısı |
+  | Saat Kulesi | uzak çan, cırcır, zil |
+  | Kristal | uğultu ve çınlama |
+  | Kül Dağı | çatırtı, lav fokurtusu |
+  | Erlik | damla, zincir, inilti |
+  | Ak Buzul | rüzgâr süpürmesi, buz çatırtısı |
+  | Taklamakan | kum savruntusu, deve çanı |
+
+  İki zincir arasında geçişli çalınırlar. Koşuda tam, menüde %55, âlemde %45 düzeyde çalarlar. Efektler kapalıyken susarlar. Düzeyleri ölçülerek ayarlandı: her dünyada 200 Hz üstü 0,0015–0,0035 aralığında (son ölçüm 0,0017–0,0022), yani müziğin kabaca beşte biri.
+- **Adım sesleri (`STEPS`):** 11 zemin var: taş, tahta, su, çamur, pirinç, kristal, kül, kaya, kar, kum, çatı. Zemin dünyaya göre seçilir (`WORLD_STEP`). Ormanda zemin bölgesi belirler: taş yol, köprü, dere, harabe. Çatıda ve âlemde kendi sesleri var.
+
+  Adımlar koşu döngüsünün ayak basma anına bağlıdır (`stepTick`: `PL.anim` her π'de bir). Havada, binekte ve ölüyken adım sesi çıkmaz. İnişte adım sesi 1,5 kat güçlü çalar.
+- **Yeni sesler:** kristal dikenleri, alım, ret, giyme, sekme. Görev sesi bir Uşşak dombra süslemesi ve çandır; başarım sesi bir Hicaz zurna çağrısı, kös ve çandır. Oyunun çağırdığı 70 sesin hepsi var ve hepsi çiziliyor (`v9dshot.js` denetler).
+- **Temel oyunda bulunan bir hata düzeltildi (`noise()`):** filtre frekansı patlamanın başında varsayılan 350 Hz'ten sıçrıyordu. Kazanç da başlangıçtan önceki alt örnekte 1'di. Bu yüzden bazı kısa gürültü seslerinde istenenin ~20 katı tıklama oluyordu: 0,04'lük bir patlamadan 0,42 tepe. Artık `f.frequency.value` ve `g.gain.value = 0` zamanlamadan önce atanıyor (`mk_p44.py`; `swell()` de aynı biçimde).
+
+### Testler (build/v9)
+Ölçümler build/v9 üzerinde, son sürümle alındı.
+
+| Test | Sonuç |
+|---|---|
+| Adalet botu (1–6 × 12 500 m) | her tohumda hits 0, selfCheck [] |
+| `errs` | temiz |
+| `revive` | iki koşuda da 15/15 PASS |
+| `smoke`, `death` | EXIT 0 |
+| `bookshot` | eksik glif yok, hata yok |
+| `canshot` | 20/20 |
+| `v8cshot` | 59/59 ALL PASS |
+| `runev` | 21/21 |
+| `v9ashot` | 36/36 |
+| `v9bshot` | 42/42 |
+| `v9cshot` | 56/56 |
+| `v9dshot` | 39/39 |
+
+Ayrıntılar:
+- `v9ashot`: görev zarı (aynı gün aynı görevler), ilerleme, ödeme, başarımlar, sayfa, kayıt onarımı, yeni gün.
+- `v9bshot`: kıyafet satırı, önizleme, yetersiz altın, alım, TÖREN'in başarımla açılması, koşunun giyili kıyafetle başlaması, izler, PAZAR, Kut alma, kayıt.
+- `v9cshot`, parça ölçümleri:
+  - her dünya parçası 200 Hz üstünde 0,0095–0,0096, menü 0,0065;
+  - saniyede 8–123 ses düğümü;
+  - katmanlar: patron 0,0096 → 0,0152, at 0,0119, altın 0,0107; Anka'da RMS düşer; gölgede dem öne çıkar;
+  - üç katman birden tepe 0,32.
+- `v9cshot`, canlı akış: menü parçası, orman, Kül Dağı'na geçiş, Anka ve patron katmanları, canlanma, menüye dönüş, müziği kapatma.
+- `v9dshot`:
+  - oyunun çağırdığı 70 sesin hepsi var ve 74 sesin hepsi çiziliyor (NaN, kırpılma ya da sessizlik yok);
+  - ortam düzeyleri; adım düzeyleri; saniyede 4,4 adım;
+  - ormanda zemin bölgesi, Ak Buzul'da kar, çatı, âlem, havada adım yok;
+  - çarpmada müziğin 0,40'a inip geri gelmesi, ölümde solma, efektler kapalıyken sessizlik.
+
+Başsız Chromium'da ses donanımı yok: sesler `OfflineAudioContext` ile çizilip sayılarla ölçüldü. Gerçek kulak testi proje sahibinin telefonunda.
 
 ## Arkadaş karakteri: Can, SIR BEKÇİSİ (bitti, 2026-12-12)
 
@@ -371,7 +521,7 @@ Proje sahibinin isteği: "Tüm kontrolleri yapmanı rica ediyorum. Oyunu iOS ve 
 - Geri bildirime göre ince ayar (ör. `genTrains` payı, yaratık sıklığı, renk dengesi).
 - Sıradaki işler: en üstteki "Planlama listesi" (proje sahibi seçecek). Oradaki 5. ve 6. madde (Zümrüdüanka + at sırtı, burgu yol + âlem) V7'de yapıldı.
 - Arkadaş sürümü hazır (V6-H): her yeni sürümde `python3 scripts/mk_app.py` + push yeter, APK ve site kendiliğinden güncellenir. Mağazalara (Play Store / App Store) çıkmak istenirse: gizli yeni imza anahtarı, AAB, gizlilik politikası; iOS için Apple geliştirici hesabı.
-- Artifact: slug `e822a34b-388e-45d0-a4d5-f3c0e2bfbfa7`, herkese açık (yayınlarken `shared_live: "public"`, `artifact_title: "Pixrun"`); son yayın Can / Sır Bekçisi (sürüm 1797042099-1d2d, 2026-12-12; ondan önce V8-H 1797039132-4e1d). Bu oturumun hesabı artifact'ın sahibi; V8-A…H buradan yayınlandı. Başka bir hesaptan yayınlanamaz (bkz. "Yeni ortamda ilk iş").
+- Artifact: slug `e822a34b-388e-45d0-a4d5-f3c0e2bfbfa7`, herkese açık (yayınlarken `shared_live: "public"`, `artifact_title: "Pixrun"`); son yayın V9 (sürüm 1797058854-d869, 2026-12-12; ondan önce Can / Sır Bekçisi 1797042099-1d2d, V8-H 1797039132-4e1d). Bu oturumun hesabı artifact'ın sahibi; V8-A…H, Can ve V9 buradan yayınlandı. Başka bir hesaptan yayınlanamaz (bkz. "Yeni ortamda ilk iş").
 
 ## Önceki durum (V5-1)
 

@@ -1,6 +1,6 @@
 # Pixrun
 
-Telefonda dikey oynanan, 3D piksel-art bir sonsuz koşu oyunu. Ana menüden 15 savaşçıdan biri seçilir (maskeli Kıpçak savaşçısı, Hun okçusu, Kaan, Viking, Agojie, firavun…); karanlık fantastik dünyalarda koşuyor, tuzaklardan ve yaratıklardan kaçıyor, Zümrüdüanka'nın sırtında uçuyor, Kırat'la dörtnala gidiyor, bir halkadan geçip altın ya da gölge âleme düşüyor ve yolun kendi etrafında döndüğü burgudan geçiyor. Toplanan altınla güçlendirmeler YETENEKLER sayfasından 5 seviyeye kadar uzatılıyor. Tek dosya HTML + Three.js r159; bütün modeller kodla yapılıyor (GLB yok).
+Telefonda dikey oynanan, 3D piksel-art bir sonsuz koşu oyunu. Ana menüden 16 karakterden biri seçilir (maskeli Kıpçak savaşçısı, Hun okçusu, Kaan, Viking, Agojie, firavun…); karanlık fantastik dünyalarda koşuyor, tuzaklardan ve yaratıklardan kaçıyor, Zümrüdüanka'nın sırtında uçuyor, Kırat'la dörtnala gidiyor, bir halkadan geçip altın ya da gölge âleme düşüyor ve yolun kendi etrafında döndüğü burgudan geçiyor. Toplanan altınla güçlendirmeler YETENEKLER sayfasından 5 seviyeye kadar uzatılıyor; her gün üç yeni görev, 56 başarım, karakter başına üç kıyafet, PAZAR'da izler ve Kut tılsımı var. Her dünyanın kendi makamında bir chiptune parçası (Hüseyni, Saba, Kürdi, Nihavend, Hicaz, pentatonik, 9/8 aksak), kendi ortam sesleri ve zemine göre adım sesleri var. Tek dosya HTML + Three.js r159; bütün modeller kodla yapılıyor (GLB yok).
 
 ![Kıpçak savaşçısı](docs/ekran/kahraman.png)
 ![Orman tuzakları](docs/ekran/final_traps.png)
@@ -93,9 +93,15 @@ node scripts/ridesheet.js build/v5a shots/rs      # at ve kuş, binicisiyle, bir
 node scripts/charsheet.js build/v5a shots/ch      # 16 karakterin önden / arkadan / yakın çekimleri (tek karakter: sona ,15)
 node scripts/canshot.js build/v5a shots/can       # Can: tablo, ayna yüzün karıncası ve gözleri, çark halkaları, mühürle son vuruş
 node scripts/upshot.js build/v5a shots/u          # YETENEKLER sayfası ve satın almalar
+node scripts/v9ashot.js build/v5a shots/a         # V9-A günlük görevler, başarımlar, GÖREVLER sayfası
+node scripts/v9bshot.js build/v5a shots/vb        # V9-B kıyafetler, izler, PAZAR, Kut alma
+node scripts/v9cshot.js build/v5a shots/vc        # V9-C müzik: makamlar, parçaların ses düzeyi, katmanlar, canlı akış
+node scripts/v9dshot.js build/v5a                 # V9-D sesler: hepsi var mı, ortam/adım düzeyleri, ducking
 ```
 
-Son durum (arkadaş karakteri): 16. karakter **Can, SIR BEKÇİSİ**: Saat Kulesi'nin kilit ve çark ustası bir siber güvenlikçi, ama pirinç ve saat işi düzeyinde (neon yok). Çivit keçe kapüşon, yüzünde pirinç çerçeveli kara bir ayna: üstünde canlı bir karınca ve iki kehribar göz (patron kovalarken kırmızı); sırtında kasa kilidi gibi tıklayarak dönen pirinç bir şifre çarkı; sol kolda kemik tuşlu bileklik, sağ elde mühür çekici, kalçada anahtar halkası. Son vuruşta dönen bir mühür fırlatır, Yol Defteri'nde kendi hikâyesi var. Ayrıntı: `docs/DEVIR_NOTU.md` ("Arkadaş karakteri: Can").
+Son durum (V9, ilerleme ve ses): menüde **GÖREVLER** (günün üç görevi, herkese aynı; altın ve yıldız kırıntısı öder) ve **BAŞARIMLAR** (40 genel + karakter başına bir). Karakter adının üstünden **kıyafet** seçilir: ASIL, KIŞ (1.000 altın), KÜL (2.500 altın), TÖREN (o karakterle tek koşuda 2 km). **PAZAR**'da 13 iz (sekizi yıldız kırıntısıyla, beşi başarımla) ve 1.000 altına **Kut tılsımı**. Müzik baştan yazıldı: her dünyanın kendi makamı, çalgısı ve usulü; patron kovalamacasında, Anka uçuşunda, at sırtında ve âlemlerde üstüne katmanlar biner, dünya değişince parça ölçü başında kösle geçer. Her dünyanın ortam sesleri, zemine göre adım sesleri, büyük seslerde müziğin kısılması ve bir kompresör eklendi. Ayrıntı: `docs/DEVIR_NOTU.md` ("V9").
+
+Önceki durum (arkadaş karakteri): 16. karakter **Can, SIR BEKÇİSİ**: Saat Kulesi'nin kilit ve çark ustası bir siber güvenlikçi, ama pirinç ve saat işi düzeyinde (neon yok). Çivit keçe kapüşon, yüzünde pirinç çerçeveli kara bir ayna: üstünde canlı bir karınca ve iki kehribar göz (patron kovalarken kırmızı); sırtında kasa kilidi gibi tıklayarak dönen pirinç bir şifre çarkı; sol kolda kemik tuşlu bileklik, sağ elde mühür çekici, kalçada anahtar halkası. Son vuruşta dönen bir mühür fırlatır, Yol Defteri'nde kendi hikâyesi var. Ayrıntı: `docs/DEVIR_NOTU.md` ("Arkadaş karakteri: Can").
 
 Önceki durum (V8-H): koşudan koşuya değişen olaylar: her koşu başında bir zar (ilk üç koşu sakin): **Kızıl Ay** (kan kırmızısı dolunay, gece altın ×2), **Kül Yağmuru** (gri pus, yağan kül, puan ×1,25), **Pus** (koyu sis, puan ×1,5), **Bereket** (altın ışık, altın ×2), **Yıldız Yağmuru** (kayan yıldızlar, gece puan ×1,25) ya da sakin bir gün. Olay KAÇ!'ın ardından duyurulur, HUD'da mesafenin altında durur; yol ve engeller değişmez.
 
