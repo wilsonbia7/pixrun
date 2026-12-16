@@ -86,7 +86,7 @@ function stShowBoss(dt) {
   if (k === 'tg') {
     tgEnsure();
     const R = TG.R, b = Math.sin(STORY.it * 1.6);
-    TG.obj.visible = true; TG.obj.position.set(6.4, 0, zOf(dist + 26)); R.root.rotation.set(0, PI + 0.45, 0);
+    TG.obj.visible = true; TG.obj.position.set(5.6, 0, zOf(dist + 27)); R.root.rotation.set(0, -0.4, 0);
     R.hips.position.y = 3.45 + b * 0.04; R.hips.rotation.set(0, 0, 0);
     R.torso.rotation.set(0.12 + b * 0.03, -0.15, 0); R.head.rotation.set(-0.1, -0.35 + Math.sin(STORY.it * 0.7) * 0.2, 0);
     R.hpL.rotation.set(0, 0, 0.05); R.hpR.rotation.set(0, 0, -0.05); R.knL.rotation.set(0, 0, 0); R.knR.rotation.set(0, 0, 0);
@@ -99,6 +99,7 @@ function stShowBoss(dt) {
   const R = crEnsure(k);
   CR.U = 18; CR.side = 1; CR.atk = [];
   try { D.update(R, dt, 6 * CR.U + STORY.it * 6); } catch (e) { /* a model that needs a live encounter just stands */ }
+  R.root.position.x *= 0.78; R.root.position.z = zOf(dist + 28);   // a little inside the frame and further off, so it is seen whole
   R.root.visible = true;
 }
 function stHideBoss() {
@@ -107,6 +108,7 @@ function stHideBoss() {
 }
 function storyIntroUpdate(dt) {
   STORY.it += dt; STORY.typed += dt * 55;
+  camX = lerp(camX, 1.4, damp(1.5, dt));   // the view turns a little toward the boss
   updateEvents(dt, false, true);
   stShowBoss(dt);
 }
@@ -183,7 +185,7 @@ function drawStoryBtn() {
 }
 function stNodes(x0, y0, w, h) {
   const XS = [-0.15, 0.55, -0.6, 0.45, -0.5, 0.6, -0.45, 0.35, 0];
-  const top = y0 + 74, bot = y0 + h - 140, out = [];
+  const top = y0 + 128, bot = y0 + h - 140, out = [];
   for (let i = 0; i < ST_N; i++) out.push([Math.round(W / 2 + XS[i] * (w * 0.33)), Math.round(bot - (i / (ST_N - 1)) * (bot - top))]);
   return out;
 }
