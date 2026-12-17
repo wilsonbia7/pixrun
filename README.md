@@ -71,6 +71,7 @@ node scripts/errs.js build/v5a                    # sayfa hataları (boş çıkt
 node scripts/smoke.js build/v5a shots/smoke       # bütün dünyalarda duman testi + ekran görüntüleri
 node scripts/death.js build/v5a shots/smoke       # tökezleme / ölüm / canlanma teklifi / yeniden başlama döngüsü
 node scripts/hptest.js build/v11a 7               # can barı, eşik saldırıları, karşı vuruş, saldırılarda bot
+node scripts/stktest.js build/v11b                # dokunuşla vuruş, KUSURSUZ, menzil, kırılmayanlar, darbe efektleri
 node scripts/revive.js build/v5a shots/r          # canlanma ve Kut tılsımı akışı: hepsi PASS
 node scripts/bot.js build/v5a 1 6 12500           # adalet botu: 6 tohum, 12,5 km; beklenen: hits 0
 node scripts/trapshots.js build/v5a shots/t1      # tuzak, Tepegöz ve ped sahneleri
