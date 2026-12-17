@@ -6,7 +6,7 @@ Bu not, projeyi kendi Claude Code ortamından devralacak kişi için yazıldı. 
 
 Proje sahibi geliştirmeye başka bir bilgisayar ve Claude Code hesabından devam ediyor. Önceki oturumun Claude hafızası oraya taşınmaz; bilinmesi gereken her şey bu notta, `CLAUDE.md`'de ve `docs/V6_NOTES.md`'de.
 
-**Nerede kaldık (V10-A, 2026-12-17):** proje sahibi 44 maddelik büyük bir istek listesi verdi; temize çekilmiş liste, kararlar ve V10–V16 aşama planı `docs/PLAN_V10.md`'de. V9-G'de (2026-12-16) hikâye modunun iskeleti eklendi. V10-A ve V10-B bitti: geniş kamera, geliştirme sürümünde HER ŞEY AÇIK (`allOpen()`), uzaktan seçilen güçlendirmeler ve zıplatıcılar. Artifact sürümü 1797542616-e2b2. Sıradaki: V10-C yol kenarı detayı, sonra V11 (çarpma ve bariyer efektleri can barıyla birlikte orada ele alınır).
+**Nerede kaldık (V11-A, 2026-12-17):** proje sahibi 44 maddelik büyük bir istek listesi verdi; temize çekilmiş liste, kararlar ve V10–V16 aşama planı `docs/PLAN_V10.md`'de. V9-G'de (2026-12-16) hikâye modunun iskeleti eklendi. V10-A ve V10-B bitti (geniş kamera, HER ŞEY AÇIK, uzaktan seçilen güçlendirmeler); V10-C (yol kenarı şeritleri) denendi, yayınlanmadı, V15'e kaldı. V11-A bitti: can barı ve kovalayanın eşik saldırıları, karşı vuruş. Artifact sürümü 1797546917-0a22. Sıradaki: V11-B (koşarken vuruş, savuşturma, çarpma ve bariyer efektleri), sonra V11-C (patron kesme).
 
 **Önceki durum (V9-F, 2026-12-12):** V9'dan sonra proje sahibinin bildirdiği para düzeni düzeltildi: atlanan engelin arkasında yerde kalan, tren ve duvar burnuna yapışan paralar artık yok (aşağıda "Para düzeni" bölümü). Kökteki `index.html` = `work/index.html` = V9-F; `app/www` aynı sürümün arkadaş kopyası.
 

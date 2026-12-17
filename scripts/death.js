@@ -30,7 +30,7 @@ function serve(root) {
     await page.evaluate(() => { window.PIXRUN.god(false); window.PIXRUN.stumble(); });
     await page.waitForTimeout(400);
     const s1 = await page.evaluate(() => window.PIXRUN.state());
-    await page.evaluate(() => window.PIXRUN.stumble());
+    await page.evaluate(() => { if (window.__ev) window.__ev('HP.v = 8'); window.PIXRUN.stumble(); });   // v11: a scrape catches only with the health almost gone
     await page.waitForTimeout(3500);
     const s2 = await page.evaluate(() => window.PIXRUN.state());
     console.log('cycle', cycle, 'after 1st stumble:', s1, 'after 2nd:', s2);

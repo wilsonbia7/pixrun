@@ -24,8 +24,8 @@ const path = require('path');
   await step(95); s = await st(); ok(s.s === 'revive', 'fall → revive offer'); await page.evaluate(() => PIXRUN.revive()); s = await st();
   ok(s.fallY === 0 && s.y === 0 && !s.dead, 'fall revive puts him back on the road ' + JSON.stringify(s));
   await step(170);
-  // 3 · caught by the shadow (two stumbles)
-  await page.evaluate(() => { PL.inv = 0; stumble(); }); await step(10); await page.evaluate(() => { PL.inv = 0; stumble(); });
+  // 3 · caught by the shadow (a scrape with the health almost gone)
+  await page.evaluate(() => { PL.inv = 0; window.__ev('HP.v = 6'); stumble(); });
   await step(95); s = await st(); ok(s.s === 'revive', 'caught → revive offer ' + JSON.stringify(s));
   await page.evaluate(() => PIXRUN.revive()); await step(150); s = await st(); ok(s.s === 'run' && s.gl === 0, 'caught revive: running, shadow gone ' + JSON.stringify(s));
   // 4 · Kut mode: one talisman, one revive, then the run ends
