@@ -1,0 +1,137 @@
+# Pixrun büyük istek listesi ve plan (2026-12-17)
+
+Proje sahibi 44 maddelik bir istek listesi verdi. Bu belge listeyi temize çeker (tekrarları birleştirir, oyunda zaten olanı ayırır), sonra aşamalı bir plan kurar. Her aşama kendi içinde biter: derle, test et (adalet botu 0 çarpma dahil), artifact'a yayınla, telefonda dene, geri bildirim al.
+
+## 1. Temize çekilmiş liste
+
+Maddeler konularına göre toplandı; parantez içindeki sayılar proje sahibinin listesindeki madde numaraları.
+
+**A. Görünüm ve his**
+- A1. Daha geniş açılı, ferah, akıcı kamera (33).
+- A2. Yolların ve yol çevresinin daha detaylı olması (34).
+- A3. Güçlendirmelerin, zıplatıcıların, bariyerlerin ve toplama efektlerinin çok daha belirgin olması; gerekirse yeniden tasarlanması (35).
+- A4. Daha çok animasyon (23): koşu, saldırı, patron, yoldaş, menü.
+
+**B. Yol ve hareket çeşitliliği**
+- B1. Yeraltına giren tüneller (1).
+- B2. Gökyüzünde sarmaşık, örümcek ağı, halat gibi yollar: tutunup kayma, sallanma (1).
+- B3. 360° dönen yollar (2). *Var:* V7-D'de âlemde burgu yol. Yeni iş: normal parkurda da, farklı biçimlerde.
+
+**C. Savaş ve can**
+- C1. Koşarken can barı (41). Çarptıkça can düşer; %10, %15… gibi eşiklerde arkadaki canavar her seferinde başka animasyon ve taktikle saldırır; koşarak, vurarak, kaçarak atlatılır.
+- C2. Daha fazla savaş mekaniği (20): koşarken vuruş, savuşturma, menzilli atış, silaha göre hareket seti.
+- C3. Patronları ekranı kesercesine çizerek kesmek (3). *Var:* SON VURUŞ (tek dokunuş). Yeni iş: çizgi çizerek kesme, birden çok zayıf nokta.
+- C4. Bir anda ortaya çıkan kötü bir "ben": oyuncunun kendi görünüşünün karanlık kopyası, onu öldürmeye çalışan patron (4).
+
+**D. Eşyalar ve güç**
+- D1. Silah türleri (5): kılıç, hançer, çift kılıç, yay/ok, arbalet, mızrak, topuz, balta, çift balta, balyoz; ek olarak kalkan, kamçı, gürz, tırpan, sapan, bumerang, zincirli gülle, asa.
+- D2. Zırh parçaları (5): miğfer, zırh, bot (+ eldiven, pelerin, tılsım).
+- D3. Efsunlar (7): yakma, zehirleme, direnç, çarpma (sersemletme), dondurma, kan çekme; ek olarak yıldırım zinciri, geri itme, hız, altın bulma.
+- D4. Nadirlik kademeleri (7): sıradan, nadir, efsanevi, ilahi. Her kademeden en az 10 eşya (en az 40 eşya).
+- D5. Toplanan eşyalarla karakterin güçlenmesi (6, 21).
+- D6. Detaylı, temaya uygun eşya tasarımları (12): kodla yapılan modeller, Türk/Orta Asya karanlık fantastik çizgisi.
+- D7. Sandık açma (26); her eşya ailesine özel sandık (31); olasılık sıradandan ilahiye azalarak (31).
+- D8. Eşyalara uygun görünüşler / skinler, satın alınabilir (19).
+- D9. Para kazanma (32). *Var:* altın ve yıldız kırıntısı. Yeni iş: altının eşya ekonomisine bağlanması (soru 3'e bakın).
+
+**E. Karakter**
+- E1. Kendi karakterini oluşturma (17), Terraria gibi detaylı özelleştirme (18): ten, yüz, saç, sakal, göz, boy, renkler, aksesuar.
+- E2. İsim koyma (24).
+- E3. Karakter gelişimi önemli olsun (21): seviye, yetenek ağacı, eşya gücü.
+- E4. Oyuncu profili (16): yarış sayısı, kaçıncı bitirdiği, kupalar, istatistikler.
+- E5. Daha çok alınabilen karakter (44).
+
+**F. Yoldaşlar ve evcil hayvanlar**
+- F1. Evcil hayvan ve hikâyeyle bağlantılı yoldaş karakterler çıkarma (27).
+- F2. Her birinin farklı bir güç vermesi (28).
+- F3. Adları, hikâyeleri ve detaylı tasarımları (29).
+- F4. Yoldaşların da eşya giyebilmesi (30).
+
+**G. Dünya ve hikâye**
+- G1. Hikâye modu (10). *Var:* V9-G iskeleti (9 duraklı harita, patron giriş sahnesi, bölüm akışı). Yeni iş: bölümlerin içeriği, sinematikler, seçimler.
+- G2. Eşsiz ve güçlü patronlar (10), çok daha fazla çeşit (36); her birinin hikâyesi ve kısa animasyonu (11, 36).
+- G3. Hikâyede bir noktadan sonra iyi ya da kötü taraf seçimi; oyuncu hikâyeyi yönlendirir (25).
+- G4. Tarih bölümü ve eski, antik görünüşlü bir kıta haritası (37); bölgeler, krallıklar, kahramanlar, canavarlar haritada (44).
+- G5. Her biyomun hikâyesi (38). *Kısmen var:* Yol Defteri'nde biyom başına bir sayfa. Yeni iş: daha derin anlatı, haritaya bağlama.
+- G6. Daha çok ve gerçekten özgün dünya / biyom (22, 40).
+
+**H. Arkadaşlarla yarış**
+- H1. Arkadaşlarla yarış modu (13).
+- H2. Yarışa özel, daha güçlü patronlar: bir süre giderek artan güçte saldırıp kendiliğinden çekilir (14).
+- H3. Yolda toplanan yarış güçleri (14): büyü, ateş topu, hızlanma, kalkan, bataklık oluşturma, sarmaşık çıkarma.
+- H4. Kupa kasma / kazanma (15).
+- H5. Profilde çevrimiçi yarış istatistikleri (16).
+
+**İlkeler (her aşamada geçerli)**
+- İ1. Eklenen her şey test için açık olsun (9): geliştirme sürümünde "HER ŞEY AÇIK" anahtarı. Arkadaş sürümünde ilerlemeyle açılır.
+- İ2. Çeşitlilik en önemli şey. Yalnız görüntü değil mekanik ve oynanış da tekrar etmemeli, kalite asla düşmemeli (42).
+- İ3. Oyuncu oyunla bağ kurmalı: kişiselleştirme, hayatta kalma, açık dünya hissi (43).
+- İ4. Örnek alınacak oyunlar: Dead Cells (eşya, efsun, nadirlik, savaş akışı), Terraria (karakter oluşturma), League of Legends'ın evren kurgusu (bölge, krallık, kahraman anlatısı) (8, 18, 39). Bunlardan yalnızca yaklaşım alınır; ad, karakter, görsel ya da hikâye kopyalanmaz.
+
+## 2. Teknik gerçekler (planı etkileyenler)
+
+- Oyun tek bir HTML dosyası. GitHub Pages yalnız durağan dosya sunar, sunucu yok. **Gerçek zamanlı çevrimiçi yarış, kupalar ve çevrimiçi profil bir arka uç ister** (ör. Firebase ya da Supabase'in ücretsiz katmanı). Bunun hesabını proje sahibinin açması gerekir. Sunucusuz seçenek: **hayalet yarışı**. Arkadaşının kayıtlı koşusuna karşı aynı tohumda koşarsın; kayıt bir kod ya da bağlantıyla paylaşılır.
+- Can barı, şimdiki "ikinci tökezleme = yakalanma" kuralının yerini alır. Adalet botu, canlanma ve Kut akışı buna göre yeniden yazılır.
+- Model sayısı büyük (40+ eşya, yoldaşlar, patronlar). Hepsi kodla yapılır; dosya boyutu (şimdi ~1,4 MB) ve telefondaki ilk yükleme izlenir.
+- Kayıt (`SAVE`) büyür. Her yeni alan için bir onarıcı yazılır. Kayıt dışa aktarma (eski listedeki 9. madde) bu yüzden önem kazanır.
+
+## 3. Aşamalı plan
+
+Her aşamanın sonunda: tam test, belgeler, artifact, push, APK. Sıra, proje sahibinin cevaplarına göre değişebilir.
+
+**V10 · Görünüm ve test anahtarı** (A1, A2, A3, A4'ün başı, İ1)
+- Geniş kamera: görüş açısı ve yükseklik yeniden ayarlanır. Okunabilirlik ölçülür: 30 m'deki tuzaklar ekranda yeterince büyük kalmalı.
+- Yol kenarı detayı: her dünyada kenar taşları, çit ve korkuluk kalıntıları, yer bitkileri, işaret taşları, ışık kaynakları.
+- Güçlendirme, zıplatıcı ve bariyer dili baştan: her birinin kendi silüeti, rengi ve sesi; toplama anında büyük efekt, aktifken ekranda belirgin iz.
+- Geliştirme sürümünde "HER ŞEY AÇIK" anahtarı.
+
+**V11 · Can ve savaş çekirdeği** (C1, C2, C3)
+- Can barı ve kalkan; çarpınca can düşer.
+- Arkadaki kovalayanın kademeli saldırıları: her eşikte farklı bir saldırı seti, telgraflanmış ve kaçılabilir.
+- Koşarken vuruş (dokunuş ya da kaydırma), savuşturma, menzilli atış.
+- Patron kesme: ekrana çizilen çizgiyle zayıf noktaları kesme, çok aşamalı son vuruş.
+
+**V12 · Eşyalar, efsunlar, sandıklar** (D1–D9, E3'ün eşya kısmı)
+- 13+ silah ailesi, her birinin kendi hareket seti ve animasyonu.
+- Zırh parçaları.
+- 4 nadirlik, her kademede en az 10 eşya, efsunlar.
+- Eşya modelleri ve ekipman ekranı.
+- Aileye özel sandıklar, açılış animasyonu, olasılık tablosu.
+- Skinler; altın ekonomisi dengesi.
+
+**V13 · Karakter oluşturucu ve gelişim** (E1–E5)
+- Oluşturucu: ten, yüz, göz, saç, sakal, boy, kilo, renk paletleri, dövme ve yüz boyası, aksesuar.
+- İsim koyma; seviye ve yetenek ağacı; profil sayfası; yeni hazır karakterler.
+
+**V14 · Yoldaşlar ve evcil hayvanlar** (F1–F4)
+- 10+ evcil hayvan ve yoldaş: kurt yavrusu, şahin, kar parsı, ruh tilkisi, savaşçı bir yoldaş, şaman bir yoldaş vb.
+- Her birinin adı, hikâyesi, gücü ve eşya yuvası; koşuda yanında koşan ya da uçan modeller.
+
+**V15 · Dünya, harita ve hikâye** (G1–G6, B1–B3, C4)
+- Antik harita ve tarih / kodeks: bölgeler, krallıklar, kahramanlar, canavarlar.
+- Her biyomun derin hikâyesi.
+- Hikâye bölümlerinin içeriği, iyi/kötü seçimi ve dallanan sonlar.
+- Yeni patronlar ve sinematikleri; kötü "ben".
+- Tüneller, gök yolları (sarmaşık, ağ, halat), parkurda 360° yollar.
+- Yeni biyomlar: her birinin kendi zemin kuralı, mekaniği ve patronu.
+
+**V16 · Arkadaşlarla yarış** (H1–H5)
+- Soru 2'nin cevabına göre: hayalet yarışı ve/veya gerçek zamanlı çevrimiçi yarış.
+- Yarış patronları, yarış güçleri, kupalar, profil istatistikleri.
+
+## 4. Proje sahibine sorulan kararlar
+
+1. Can barı şimdiki tökezleme kuralının yerini alsın mı?
+2. Arkadaşlarla yarış nasıl olsun: hayalet yarışı (sunucusuz) mı, gerçek zamanlı çevrimiçi (arka uç hesabı) mı, önce biri sonra öteki mi?
+3. "Para kazanma" oyun içi altın ekonomisi mi, gerçek para mı?
+4. Aşamalar hangi sırayla?
+
+Cevaplar ve sonraki kararlar bu bölümün altına eklenir.
+
+**Cevaplar (2026-12-17):**
+1. **Can barı** gelir: tökezleme kuralı kalkar; can, kalkan ve kademeli canavar saldırıları. Kut canlanması kalır.
+2. **Önce hayalet yarışı, sonra canlı yarış:** önce sunucusuz hayalet yarışı (aynı tohum, kodla paylaşılan kayıt); proje sahibi bir arka uç hesabı (Firebase / Supabase) açınca gerçek zamanlı yarış eklenir.
+3. **Oyun içi altın:** gerçek para yok; altın koşudan, görevden, patrondan kazanılır; sandık, skin ve eşya altınla alınır.
+4. **Plandaki sıra:** V10 → V11 → V12 → V13 → V14 → V15 → V16.
+
+Not: hikâye modunun iskeleti V9-G'de (2026-12-16, `v9g.js`, `mk_p46.py`) eklendi; V15 onun üstüne kurulur. Sıradaki yama `mk_p47.py`.
