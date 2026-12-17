@@ -135,3 +135,5 @@ Cevaplar ve sonraki kararlar bu bölümün altına eklenir.
 4. **Plandaki sıra:** V10 → V11 → V12 → V13 → V14 → V15 → V16.
 
 Not: hikâye modunun iskeleti V9-G'de (2026-12-16, `v9g.js`, `mk_p46.py`) eklendi; V15 onun üstüne kurulur. Sıradaki yama `mk_p47.py`.
+
+**V10 sonucu (2026-12-17):** V10-A (geniş kamera, HER ŞEY AÇIK) ve V10-B (güçlendirmeler ve zıplatıcılar uzaktan seçiliyor) yayında. V10-C (yol kenarına dünya başına küçük detay şeritleri) denendi ve **yayınlanmadı**. Yol kenarı çoğu dünyada zaten duvar, korkuluk ya da su ile çevrili olduğu için şeritler ekranda neredeyse görünmedi, ama çizim çağrılarını ~%11 artırdı. Yol ve çevresi detayı (madde 34) V15'teki dünya geçişinde dünya dünya, yol kenarının kendi yapısıyla (kaldırım, korkuluk, ışıklar) birlikte yeniden ele alınacak. Denemenin kaynağı repoda değil; görsel karşılaştırma betiği `scripts/edgeshot.js` (`OFF=<metre>`) kaldı. Çarpma ve bariyer efektleri (madde 35'in kalanı) V11'de can barıyla birlikte yapılacak.
