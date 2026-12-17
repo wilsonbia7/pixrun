@@ -6,7 +6,9 @@ Bu not, projeyi kendi Claude Code ortamından devralacak kişi için yazıldı. 
 
 Proje sahibi geliştirmeye başka bir bilgisayar ve Claude Code hesabından devam ediyor. Önceki oturumun Claude hafızası oraya taşınmaz; bilinmesi gereken her şey bu notta, `CLAUDE.md`'de ve `docs/V6_NOTES.md`'de.
 
-**Nerede kaldık (V9-F, 2026-12-12):** V9'dan sonra proje sahibinin bildirdiği para düzeni düzeltildi: atlanan engelin arkasında yerde kalan, tren ve duvar burnuna yapışan paralar artık yok (aşağıda "Para düzeni" bölümü). Kökteki `index.html` = `work/index.html` = V9-F; `app/www` aynı sürümün arkadaş kopyası. Sıradaki iş için en üstteki "Planlama listesi"ne bakıp proje sahibine sor.
+**Nerede kaldık (V10-A, 2026-12-17):** proje sahibi 44 maddelik büyük bir istek listesi verdi; temize çekilmiş liste, kararlar ve V10–V16 aşama planı `docs/PLAN_V10.md`'de. V9-G'de (2026-12-16) hikâye modunun iskeleti eklendi. V10-A bitti: geniş kamera ve geliştirme sürümünde HER ŞEY AÇIK (`allOpen()`). Artifact sürümü 1797540870-28e7. Sıradaki: V10'un kalanı (yol kenarı detayı, güçlendirme / zıplatıcı / bariyer dilinin belirginleşmesi), sonra V11.
+
+**Önceki durum (V9-F, 2026-12-12):** V9'dan sonra proje sahibinin bildirdiği para düzeni düzeltildi: atlanan engelin arkasında yerde kalan, tren ve duvar burnuna yapışan paralar artık yok (aşağıda "Para düzeni" bölümü). Kökteki `index.html` = `work/index.html` = V9-F; `app/www` aynı sürümün arkadaş kopyası.
 
 **Önceki durum (V9, 2026-12-12):** planlama listesinin 7. ve 8. maddeleri bitti: günlük görevler, başarımlar, kıyafetler, izler, PAZAR (Kut alma), makamlı müzik, ortam ve adım sesleri (aşağıda "V9" bölümü).
 

@@ -2270,14 +2270,14 @@ function shadowAll(o, cast) { o.traverse((c) => { if (c.isMesh && c.material ===
 /* ---------- camera & resize ---------- */
 // base field of view keeps the horizontal view constant on every phone shape (all three lanes fit); dash / turbo add a kick on top of it
 let BASE_FOV = 80;
-function onResized() {
+function onResized__v10a() {
   onResizedGL();
   BASE_FOV = clamp((2 * Math.atan(0.41 / (W / H)) * 180) / Math.PI, 55, 86);
   camera.fov = BASE_FOV;
   camera.updateProjectionMatrix();
 }
 const _look = new THREE.Vector3(), _fwd = new THREE.Vector3();
-function updateCamera(dt) {
+function updateCamera__v10a(dt) {
   const k = smooth(clamp(menuK, 0, 1));
   if (camKick > 0) camKick = Math.max(0, camKick - dt * 1.5);
   const rx = camX, ry = 3.55 + camLift + camKick * 0.8, rz = 4.15;
@@ -15904,7 +15904,7 @@ function ofRecol(fx) {
     memo.set(c, o); return o;
   };
 }
-function ofOwned(id, k) { return k === 0 || SAVE.owned.includes(id + ':' + k); }
+function ofOwned__v10(id, k) { return k === 0 || SAVE.owned.includes(id + ':' + k); }
 function ofEquipped(id) { const k = SAVE.outfit[id] | 0; return k > 0 && k < OUTFITS.length && ofOwned(id, k) ? k : 0; }
 function ofShown(id) { const v = OF.view[id]; return v != null && STATE === 'menu' ? v : ofEquipped(id); }
 function ofGive(id, k, quiet) { const s = id + ':' + k; if (!SAVE.owned.includes(s)) { SAVE.owned.push(s); if (!quiet) writeSave(); } }
@@ -16056,7 +16056,7 @@ function trIcon(T, x, y, w, h, on) {
     ctx.fillStyle = hexCss(T.cols[i % T.cols.length]); const s = T.k === 'golge' || T.k === 'kum' ? 3 : 2; ctx.fillRect(Math.round(px), Math.round(py), s, s);
   }
 }
-function trState(T) {
+function trState__v10(T) {
   if (!T) return { own: true };
   const own = SAVE.trails.includes(T.k), a = T.ach ? ACH.find((x) => x.id === T.ach) : null;
   return { own, a, cost: T.cost };
@@ -16126,7 +16126,7 @@ function drawKutTab(x, top, w, bot) {
   ctx.drawImage(SPR.coin[0], bx + bw - 14 - textW(fmtInt(KUT_PRICE), 1) - 12, by + 10); drawText(fmtInt(KUT_PRICE), bx + bw - 12, by + 11, ok ? 7 : 4, 1, 'right', ok ? 8 : -1);
   BTNS.push({ x: bx, y: by, w: bw, h: bh, id: 'shKut' });
   if (SHOP.flashT > 0) { SHOP.flashT -= frameDt || 1 / 60; ctx.globalAlpha = clamp(SHOP.flashT / 0.4, 0, 1) * 0.6; drawKut(Math.round(W / 2 - 3.5 * s), top + 10 + bob, s); ctx.globalAlpha = 1; }
-  if (SAVE.testRev) drawText('GELİŞTİRME SÜRÜMÜ: CANLANMA SINIRSIZ', W / 2, by + bh + 14, 4, 1, 'center');
+  if (SAVE.testRev) drawText('GELİŞTİRME SÜRÜMÜ: HER ŞEY AÇIK, CANLANMA SINIRSIZ', W / 2, by + bh + 14, 4, 1, 'center');
 }
 function shopSel(i) {
   const L = [null, ...TRAILS];
@@ -17087,6 +17087,39 @@ window.addEventListener('keydown', (e) => {
   else if (k === 'ArrowDown' || k === 'ArrowLeft') { STMAP.sel = Math.max(0, STMAP.sel - 1); sfx('tab'); }
   else if ((k === 'Enter' || k === ' ') && STMAP.sel < ST_PLAY) storyBegin(STMAP.sel);
 }, true);
+
+/* ===== V10-A · GENİŞ KAMERA: a wider, airier view. The horizontal half-view grows (0.41 -> CAMV.half at the hero's depth), the
+   camera sits a little higher and further back and looks further down the road, so more of the road and its sides is in view
+   while the three lanes still fill the screen. Dash / turbo FOV kicks, camLift, shake and the menu camera are kept. ===== */
+var CAMV;   // var + camv(): onResized can run before this line
+function camv() { return CAMV || (CAMV = { half: 0.5, y: 3.9, z: 4.9, ly: 1.15, lz: -9.5, min: 58, max: 92 }); }
+function onResized() {
+  onResizedGL();
+  const C = camv();
+  BASE_FOV = clamp((2 * Math.atan(C.half / (W / H)) * 180) / Math.PI, C.min, C.max);
+  camera.fov = BASE_FOV;
+  camera.updateProjectionMatrix();
+}
+function updateCamera(dt) {
+  const k = smooth(clamp(menuK, 0, 1)), C = camv();
+  if (camKick > 0) camKick = Math.max(0, camKick - dt * 1.5);
+  const rx = camX, ry = C.y + camLift + camKick * 0.8, rz = C.z;
+  const lx = camX * 0.5, ly = C.ly + camLift * 0.8 + camKick * 0.5, lz = C.lz;
+  const sw = Math.sin(time * 0.25) * 0.4;
+  const mx = 1.45 + sw, my = 1.0, mz = -2.95, mlx = 0.12, mly = 0.84, mlz = 0;
+  camera.position.set(lerp(rx, mx, k) + shakeX * 0.03, lerp(ry, my, k) + shakeY * 0.03, lerp(rz, mz, k));
+  _look.set(lerp(lx, mlx, k), lerp(ly, mly, k), lerp(lz, mlz, k));
+  camera.lookAt(_look);
+  if (k < 0.5) camera.rotation.z += -curve * 120 - (PL.x - camX) * 0.004;
+}
+
+/* ===== V10 · HER ŞEY AÇIK: in the development build (test mode on) everything that is added is open to try: every outfit, every
+   trail; later phases (items, chests, companions, creator parts) ask allOpen() too. The friends build (test mode off) keeps the
+   normal unlocks. ===== */
+function allOpen() { return !!SAVE.testRev; }
+function ofOwned(id, k) { return allOpen() || ofOwned__v10(id, k); }
+function trState(T) { const r = trState__v10(T); if (allOpen() && T) r.own = true; return r; }
+if (allOpen()) for (const T of TRAILS) trGive(T.k, true);
 
 /* v3 · obstacle fit: each obstacle model is measured once (raycasts through the band the hero occupies) and its hitbox follows
    what the player sees: low/small = top of that band, high = underside above the lane; no model reaches into the next lane */

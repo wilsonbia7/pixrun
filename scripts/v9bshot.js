@@ -17,6 +17,8 @@ const path = require('path');
   const tapId = async (id) => { const b = await ev(`(() => { const b = BTNS.find((b) => b.id === '${id}'); return b ? [b.x + b.w / 2, b.y + b.h / 2] : null; })()`); if (!b) return false; await ev(`tap(${b[0]}, ${b[1]})`); return true; };
   // a fingerprint of the hero's colours (material colours and vertex colours)
   const fp = () => ev(`(() => { let s = 0, n = 0; RIG.root.traverse((o) => { if (!o.isMesh) return; const m = o.material; if (m && m.color) { s += m.color.r * 3 + m.color.g * 5 + m.color.b * 7; n++; } const c = o.geometry && o.geometry.attributes.color; if (c) for (let i = 0; i < c.array.length; i += 97) { s += c.array[i] * ((i % 7) + 1); n++; } }); return Math.round(s * 1000) / 1000 + ':' + n; })()`);
+  // V10: the purchase rules are the friends build's; the dev build's HER ŞEY AÇIK (test mode) would open everything
+  await ev('SAVE.testRev = false; SAVE.trails = SAVE.trails.filter((k) => !trDef(k) || !trDef(k).cost && !trDef(k).ach); SAVE.trail = ""');
   const id0 = await ev('CHARS[SAVE.char || 0].id');
 
   // ---- 1. the outfit row
