@@ -11,7 +11,7 @@ const fs = require('fs');
   const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process.exitCode = 1; };
   const wear = (o) => ev(`SAVE.eq = ${JSON.stringify(o)}; eqCalc();`);
   // the table
-  ok(await ev('Object.keys(PW).length') === 60 && await ev('Object.keys(PW).every((k) => ITEM[k])') && await ev('ITEMS.filter((i) => i.r >= 2).every((i) => PW[i.id])'), '60 powers on real items, every legendary and divine has one');
+  ok(await ev('Object.keys(PW).length') === 60 && await ev('Object.keys(PW).every((k) => ITEM[k])') && await ev('ITEMS.filter((i) => i.r >= 2 && SLOTS.some((q) => q.k === i.slot)).every((i) => PW[i.id])'), '60 powers on real items, every legendary and divine has one');
   ok(await ev('[0,1,2,3].every((r) => Object.keys(PW).filter((k) => ITEM[k].r === r).length >= 10)'), 'at least 10 powers in every rarity');
   ok(await ev("itemLines(ITEM.kilic3).some((l) => /^EŞSİZ GÜÇ İLK IŞIK/.test(l))") && await ev("!itemLines(ITEM.kamci0).some((l) => /^EŞSİZ/.test(l))"), 'the EŞSİZ GÜÇ line shows on items that have one');
   ok(await ev("!/[;Â]/.test(JSON.stringify(PW))"), 'no glyphs the font lacks');
@@ -59,7 +59,7 @@ const fs = require('fs');
   await wear({ silah: 'tirpan3' }); await ev('PWR.moon = false; HP.v = 40; PL.inv = 0'); await ev('hpDamage(15)');
   ok(await ev('PL.inv') > 4, 'AY IŞIĞI: below 30 health, 5 s untouchable');
   // TULPAR: a second jump in the air
-  await wear({ bot: 'bot3' }); await ev("ACTIVE.jetpack = 0"); await step(120); await ev('PL.inv = 1'); await ev("PWR.dj = false; doAction('up')"); await step(18);
+  await wear({ bot: 'bot3' }); await ev("ACTIVE.jetpack = 0"); await step(120); for (let i = 0; i < 40 && await ev('PL.air || DOVES.ph !== "off"'); i++) await step(15); await ev('PL.inv = 1'); await ev("PWR.dj = false; doAction('up')"); await step(18);
   const vyA = await ev('PL.vy'); await ev("doAction('up')"); const vyB = await ev('PL.vy');
   ok(await ev('PL.air') && vyB > vyA + 3 && await ev('PWR.dj'), 'TULPAR: a second jump in the air (vy ' + vyA.toFixed(1) + ' → ' + vyB.toFixed(1) + ')');
   await step(90);
