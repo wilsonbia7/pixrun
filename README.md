@@ -76,6 +76,7 @@ node scripts/slctest.js build/v11c                # patron kesme: iki set, PARÇ
 node scripts/eqtest.js build/v12b                 # eşyalar: silah aileleri, zırh, efsunlar, TEÇHİZAT, arkadaş sürümü
 node scripts/chesttest.js build/v12b              # sandıklar: olasılık, aile, seviye atlama, anahtar, görünüş
 node scripts/v13test.js build/v13c                # SENİN KAHRAMANIN, zırhın modelde görünmesi, XP, seviye, yetenek ağacı, sayfalar
+node scripts/v14test.js build/v14c                # yoldaşlar: her birinin gücü, satın alma, başarıyla kazanma, arkadaş sürümü, sayfa
 node scripts/revive.js build/v5a shots/r          # canlanma ve Kut tılsımı akışı: hepsi PASS
 node scripts/bot.js build/v5a 1 6 12500           # adalet botu: 6 tohum, 12,5 km; beklenen: hits 0
 node scripts/trapshots.js build/v5a shots/t1      # tuzak, Tepegöz ve ped sahneleri
@@ -108,7 +109,7 @@ GRID=6 NODROP=1 node scripts/coinprobe.js build/v5a 1 12000 out.json   # bot her
 ARC=1 node scripts/coinshot.js build/v5a shots/p 3  # atlanan engellerin üstündeki para kavisleri
 ```
 
-Son durum (V10–V13, 2026-12-18): geniş kamera ve uzaktan seçilen güçlendirmeler (V10); iki tökezleme kuralı yerine can barı, kovalayanın eşik saldırıları, dokunuşla vuruş, KUSURSUZ savuşturma ve patronu ekrana çizilen çizgiyle kesme (V11); 80 eşya (14 silah ailesi, 6 zırh yuvası, 4 nadirlik), efsunlar, TEÇHİZAT, PAZAR'da sandıklar ve koşuda sandık anahtarı (V12); SENİN KAHRAMANIN oluşturucusu (ad, ten, göz, saç, sakal, boy, yapı, giysi, boya ve dövme, takı; giyilen zırh bu kahramanın modelinde görünür), iki yeni hazır karakter, hesap seviyesi, SAVAŞÇI / KOŞUCU / KAM yetenek ağacı ve PROFİL sayfası (V13). Plan ve kararlar: `docs/PLAN_V10.md`.
+Son durum (V10–V14, 2026-12-18): geniş kamera ve uzaktan seçilen güçlendirmeler (V10); iki tökezleme kuralı yerine can barı, kovalayanın eşik saldırıları, dokunuşla vuruş, KUSURSUZ savuşturma ve patronu ekrana çizilen çizgiyle kesme (V11); 80 eşya (14 silah ailesi, 6 zırh yuvası, 4 nadirlik), efsunlar, TEÇHİZAT, PAZAR'da sandıklar ve koşuda sandık anahtarı (V12); SENİN KAHRAMANIN oluşturucusu (ad, ten, göz, saç, sakal, boy, yapı, giysi, boya ve dövme, takı; giyilen zırh bu kahramanın modelinde görünür), iki yeni hazır karakter, hesap seviyesi, SAVAŞÇI / KOŞUCU / KAM yetenek ağacı ve PROFİL sayfası (V13); yanında koşan ya da uçan, her birinin kendi gücü olan 11 yoldaş: kurt, şahin, ak geyik, tay, tilki, ayı, kuzgun, baykuş, kar parsı, kuğu ve Kut ruhu (V14). Plan ve kararlar: `docs/PLAN_V10.md`.
 
 Önceki durum (V9-F, para düzeni): paralar artık engellere göre dizilir. Atlanan bir engelin (kütük, çukur, araba…) hemen arkasına dizilmiş, ancak yere çakılarak alınabilen paralar kalktı; onların yerine doğal atlayışın üstünde bir kavis var, hızlandıkça uzar. Tren ve duvarların önündeki para dizileri burundan bir tepki mesafesi önce biter; engelin içine düşen para kalmadı. Ayrıntı: `docs/DEVIR_NOTU.md` ("Para düzeni").
 
