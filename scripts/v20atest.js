@@ -3,6 +3,7 @@
 // slide the log) and taps the glowing eye takes no hit and wins in three stages; the slicing duel follows and the run goes on.
 // A passive player is hit. A tap away from the eye does nothing. With PIXRUN.god(true) the arena plays itself (tests, the bot).
 const { open, errors } = require('./lib');
+let window_seen = '';
 const path = require('path');
 (async () => {
   const [root, OUT] = process.argv.slice(2);
@@ -24,12 +25,15 @@ const path = require('path');
   // the dodger: reads the hazards like a player who watches the marks
   const DODGE = `(() => {
     const out = { taps: 0 };
-    if (ARN.open > 0 && ARN.sx >= 0 && (window.__tapT = (window.__tapT || 0) + 1) > 12) { window.__tapT = 0; tap(ARN.sx, ARN.sy); out.taps = 1; }
+    if (ARN.tb && !ARN.tb.fly && ARN.tb.sx >= 0 && ARN.tb.t > 0.5) { tap(ARN.tb.sx, ARN.tb.sy); out.taps = 1; }
+    else if (ARN.open > 0 && ARN.sx >= 0 && (window.__tapT = (window.__tapT || 0) + 1) > 12) { window.__tapT = 0; tap(ARN.sx, ARN.sy); out.taps = 1; }
     if (ARN.open <= 0) window.__tapT = 0;
-    const land = { '-1': 1e9, '0': 1e9, '1': 1e9 };
+    const land = { '-1': 1e9, '0': 1e9, '1': 1e9 }, ln = (x) => Math.max(-1, Math.min(1, Math.round(x / 2.6)));
     for (const h of ARN_HAZ) {
       if (h.k === 'rock' && !h.done && h.t > -0.5) land[h.lane] = Math.min(land[h.lane], h.tw + h.tf - h.t);
-      if (h.k === 'wave' && !h.done && h.t >= h.tw - 0.02) { const tt = h.obj ? (0.3 - h.z) / h.v : (h.tw - h.t) + (0.3 - (ARN_BZ + 2)) / h.v; if (tt < 0.3 && tt > 0.05 && !PL.air) doAction('up'); }
+      if (h.k === 'charge' && !h.done) land[h.lane] = Math.min(land[h.lane], h.tw + h.tf - h.t);
+      if (h.k === 'grab' && !h.done && h.lk) land[ln(h.mx)] = Math.min(land[ln(h.mx)], h.tw + h.tf - h.t);
+      if (h.k === 'wave' && !h.done && h.t >= h.tw - 0.02) { const tt = h.obj ? (0.3 - h.z) / h.v : (h.tw - h.t) + (0.3 - (arnBz() + 2)) / h.v; if (tt < 0.3 && tt > 0.05 && !PL.air) doAction('up'); }
       if (h.k === 'log' && !h.done && h.t > 0) { const tt = h.tw + h.tf - h.t; if (tt < 0.42 && tt > 0.05 && PL.roll <= 0 && !PL.air) doAction('down'); }
     }
     const cur = PL.lane, best = [-1, 0, 1].sort((a, b) => land[b] - land[a] || Math.abs(a - cur) - Math.abs(b - cur))[0];
@@ -37,9 +41,13 @@ const path = require('path');
     return out;
   })()`;
   const fight = (mode) => page.evaluate(([mode, DODGE]) => {
-    const X = window.__px(); let n = 0, shots = [];
+    const X = window.__px(); let n = 0, shots = []; const seen = {};
     for (let i = 0; i < 9000; i++) {
-      if (!window.__ev('ARN.on')) return { frames: i, taken: window.__ev('ARN.taken'), hits: window.__ev('ARN.hits') };
+      for (const h of window.__ev('ARN_HAZ')) seen[h.k] = 1;
+      if (window.__ev('ARN.tb && ARN.tb.fly')) seen.throw = 1;
+      if (window.__ev('ARN.roarT > 0')) seen.roar = 1;
+      if (window.__ev('ARN.walkK > 0.5')) seen.walk = 1;
+      if (!window.__ev('ARN.on')) return { frames: i, taken: window.__ev('ARN.taken'), hits: window.__ev('ARN.hits'), seen: Object.keys(seen).sort().join(',') };
       if (mode === 'dodge') window.__ev(DODGE);
       X.update(1 / 60);
       if (mode === 'dodge' && window.__ev("ARN.ph === 'fin' && FIN.ph === 'win'")) window.__ev('finAct()');
@@ -66,12 +74,17 @@ const path = require('path');
   ok(sawAtk, 'he attacks'); ok(sawOpen, 'he tires: the eye glows and is on the screen');
   const sx = await ev('ARN.sx'), sy = await ev('ARN.sy');
   ok(sx > 30 && sx < 360 && sy > 76 && sy < 844 * 0.75, 'the eye sits well inside the screen (' + Math.round(sx) + ', ' + Math.round(sy) + ')');
-  await ev(`tap(${sx + 120 > 380 ? sx - 120 : sx + 120}, ${sy + 90})`); ok(await ev('ARN.hp') === 100, 'a tap away from the eye misses');
-  await ev(`tap(${sx}, ${sy})`); ok(await ev('ARN.hp') === 83 && await ev('ARN.open <= 0'), 'a tap on the eye wounds him (−17) and he gets up');
+  const hpA = await ev('ARN.hp');
+  await ev(`tap(${sx + 120 > 380 ? sx - 120 : sx + 120}, ${sy + 90})`); await step(14); ok(await ev('ARN.hp') === hpA && await ev('ARN.open > 0'), 'a tap away from the eye misses');
+  await ev(`tap(${sx}, ${sy})`); ok(await ev('ARN.open <= 0 && ARN.bolts.length === 1'), 'a tap on the eye sends the strike flying');
+  await step(14); ok(await ev('ARN.hp') === hpA - 17, 'the strike lands in the eye (−17)');
+  await shot('a20_4_hit');
+  { const a0 = await ev('PL.anim'); await step(60); const a1 = await ev('PL.anim'); ok(a1 - a0 < 2, 'the hero stands in a stance, no stride (' + (a1 - a0).toFixed(2) + ' rad/s)'); }
   // 2 · the rest of the fight by the dodger
   const r = await fight('dodge');
   console.log('dodger', JSON.stringify(r));
   ok(r.frames > 0 && r.taken === 0, 'a careful player wins without a hit (' + (r.frames / 60).toFixed(1) + ' s)');
+  window_seen = r.seen;
   ok(await ev("FIN.ph === 'off' || FIN.ph === 'done' || FIN.ph === 'hit'"), 'the slicing duel was the final blow');
   const d1 = await ev('dist'); await step(120); ok(await ev('dist') > d1 + 10, 'the run goes on after the arena');
   ok(await ev('STORY.beat === true || FIN.hits > 0'), 'the boss counts as beaten');
@@ -82,6 +95,8 @@ const path = require('path');
   // 4 · god mode (tests, the fairness bot): the arena plays itself
   ok(await toArena(false) >= 0, 'third time, test mode');
   const a = await fight('none');
+  const all = new Set((window_seen + ',' + a.seen).split(','));
+  ok(['charge', 'grab', 'throw', 'roar', 'walk'].every((k) => all.has(k)), 'he walks, roars, charges and grabs; a rock was hurled back (' + [...all].sort().join(',') + ')');
   ok(a.frames > 0 && a.frames < 60 * 90, 'with PIXRUN.god the arena resolves by itself (' + (a.frames / 60).toFixed(1) + ' s)');
   const er = errors(logs);
   ok(er.length === 0, 'no page errors' + (er.length ? ': ' + er.slice(0, 3).join(' | ') : ''));

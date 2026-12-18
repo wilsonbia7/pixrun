@@ -16,6 +16,9 @@ for a, b in [
     ("function update(dt) {", "function update__v20a(dt) {"),
     ("function drawHUD() {", "function drawHUD__v20a() {"),
     ("function resetRun() {", "function resetRun__v20a() {"),
+    ("function runPose(a, sf) {", "function runPose__v20a(a, sf) {"),
+    ("function petView(dt) {", "function petView__v20a(dt) {"),
+    ("function tryDash() {", "function tryDash__v20a() {"),
 ]: rep(a, b)
 rep("/* v3 · obstacle fit:", open('scripts/v20a.js').read() + "\n/* v3 · obstacle fit:")
 open(p, 'w').write(s)
