@@ -170,7 +170,7 @@ function arnHurt(n, what) {
 // a revive in the arena: the field is wiped and the hero gets a breath before the next throw
 function doRevive() {
   doRevive__v20a();
-  if (ARN.on && !PL.dead && STATE !== 'revive') { arnClearHaz(); PL.inv = Math.max(PL.inv || 0, 2.2); ARN.stunT = 0; floatText('KALK! SAVAŞ SÜRÜYOR', W / 2, H * 0.4, 1, 1.2); }
+  if (ARN.on && !PL.dead && STATE !== 'revive') { arnClearHaz(); PL.inv = Math.max(PL.inv || 0, 2.2); ARN.stunT = 0; floatText('KALK! SAVAŞ SÜRÜYOR', W / 2, H * 0.4, 1, 1.2); musicMuffle(true); }
 }
 
 function arnHazTick(dt) {
