@@ -51,20 +51,20 @@ const path = require('path');
   ok(await ev('!stDarkCh(4)'), 'chapter 5 on the light road');
   await press('stPath'); ok(await ev('stDarkCh(4)'), 'the map switches chapter 5 to the dark road');
   await step(2); await shot('03_map');
-  await ev('STMAP.sel = 7'); await step(2);
-  ok(await ev("stBoss(7) === 'kumcin'"), 'three dark roads: the last boss is still KUM CİNİ');
+  await ev('STMAP.sel = 8'); await step(2);
+  ok(await ev("stBoss(8) === 'kokboz'"), 'three dark roads: the last boss is still KÖK BOZ AT');
   await ev('stSetPath(6, true)'); await step(2);
-  ok(await ev("stKara() && stBoss(7) === 'golge'"), 'four dark roads: the last boss is the shadow');
+  ok(await ev("stKara() && stBoss(8) === 'golge'"), 'four dark roads: the last boss is the shadow');
   await shot('04_map_kara'); await ev('STMAP.open = false'); await step(2);
 
   // ---- 4. the dark ending
-  await ev('storyBegin(7)'); await step(40);
+  await ev('storyBegin(8)'); await step(40);
   ok(await ev("STORY.boss === 'golge' && CR.M.golge && CR.M.golge.root.visible"), 'the last chapter opens with the shadow beside the road');
   await shot('05_last_intro');
   await ev('storyGo(); countdown = 0; PIXRUN.god(true)'); await step(2);
   const r3 = await play();
   console.log('last chapter dark', JSON.stringify(r3[1]), await ev('Math.round(dist - STORY.z0)'));
-  ok(r3[1].includes('kumcin') && r3[1].includes('golge'), 'KUM CİNİ first, then the shadow');
+  ok(r3[1].includes('kokboz') && r3[1].includes('golge'), 'KÖK BOZ AT first, then the shadow');
   ok(r3[0] >= 0 && await ev('STORY.won && STORY.beat'), 'the shadow beaten, the story done');
   await step(20); await shot('06_last_done');
   ok(!!(await btn('stEnd')) && !(await btn('stAk')), 'SONU GÖR, no road choice after the last chapter');
@@ -77,8 +77,8 @@ const path = require('path');
   await ev('toMenu()'); await step(3);
 
   // ---- 5. the light ending
-  await ev('SAVE.stDark = 0; storyBegin(7); storyGo(); countdown = 0; PIXRUN.god(true)'); await step(2);
-  ok(await ev("STORY.boss === 'kumcin'"), 'light roads: KUM CİNİ is the last boss');
+  await ev('SAVE.stDark = 0; storyBegin(8); storyGo(); countdown = 0; PIXRUN.god(true)'); await step(2);
+  ok(await ev("STORY.boss === 'kokboz'"), 'light roads: KÖK BOZ AT is the last boss');
   const r4 = await play();
   ok(r4[0] >= 0 && await ev('STORY.won'), 'the last chapter won on the light road');
   await step(10); const c1 = await ev('SAVE.coins');
@@ -94,8 +94,8 @@ const path = require('path');
   await shot('09_menu');
   const enc = await J('{ L: SAVE.encL, S: SAVE.encS, B: SAVE.encB, n: encCount() }');
   console.log('enc', JSON.stringify(enc));
-  ok((enc.L & 0b10001010) === 0b10001010 && !(enc.L & 0b01110000), 'the lands run are known, the others not');
-  ok(await ev("encBeat('golge') && encBeat('kumcin') && encBeat('albasti') && !encSeen('buzcan')"), 'the bosses met are known, the others not');
+  ok((enc.L & 0b100001010) === 0b100001010 && !(enc.L & 0b011110000), 'the lands run are known, the others not');
+  ok(await ev("encBeat('golge') && encBeat('kokboz') && encBeat('albasti') && !encSeen('buzcan')"), 'the bosses met are known, the others not');
   await press('encOpen'); ok(await ev('ENC.open'), 'it opens'); await step(2);
   await press('encS1'); await step(2); await shot('10_enc_lands');
   await press('encT1'); await press('encS9'); await step(2); await shot('11_enc_bosses');

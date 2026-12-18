@@ -23,11 +23,11 @@ const path = require('path');
   ok(await ev('STMAP.open') === true, 'the map is open');
   await shot('02_map');
   ok(await press('stSel2'), 'a stop can be chosen'); ok(await ev('STMAP.sel') === 2, 'stop 3 is chosen'); await shot('03_map_sel3');
-  await press('stSel8'); await shot('04_map_locked'); ok(!(await btn('stGo')), 'the ninth stop has no BAŞLA');
+  await press('stSel8'); await shot('04_map_ch9'); ok(!!(await btn('stGo')), 'the ninth stop, YILDIZ VADİSİ, has BAŞLA');
   await ev('__pxMenuBack()'); ok(await ev('STMAP.open') === false, 'back closes the map');
 
   // ---- 2. every chapter's opening scene
-  for (let ch = 0; ch < 8; ch++) {
+  for (let ch = 0; ch < 9; ch++) {
     await ev(`STMAP.open = true; STMAP.sel = ${ch}`); await step(2);
     ok(await press('stGo'), 'BAŞLA chapter ' + (ch + 1));
     await step(40);
@@ -63,7 +63,7 @@ const path = require('path');
   await ev('toMenu()'); await step(4);
 
   // ---- 4. every chapter in fast mode
-  for (let ch = 0; ch < 8; ch++) {
+  for (let ch = 0; ch < 9; ch++) {
     await ev(`storyBegin(${ch}); storyGo(); countdown = 0; PIXRUN.god(true)`); await step(1);
     let enc = [];
     const n = await page.evaluate(() => { const X = window.__px(), seen = []; for (let i = 0; i < 60000; i++) { if (window.__ev("STATE === 'over'")) return [i, seen]; const k = window.__ev("(CR.on ? CR.kind : TG.on ? 'tg' : BIO.on ? 'bio' : '') + '@' + Math.round(dist - STORY.z0)"); if (k[0] !== '@' && (!seen.length || seen[seen.length - 1].split('@')[0] !== k.split('@')[0])) seen.push(k); if (window.__ev("FIN.ph === 'win'")) window.__ev('finAct()'); X.update(1 / 60); } return [-1, seen]; });
@@ -73,7 +73,7 @@ const path = require('path');
     ok(n[0] >= 0 && r.won, 'chapter ' + (ch + 1) + ' completes (' + r.rel + ' m)');
     ok(r.beat, 'chapter ' + (ch + 1) + ': its boss ' + r.boss + ' was met and struck');
     ok(r.th === ch, 'chapter ' + (ch + 1) + ' stayed in its land');
-    if (ch === 7) { await step(20); await shot('30_last_chapter_done'); }
+    if (ch === 8) { await step(20); await shot('30_last_chapter_done'); }
     await ev('toMenu()');
   }
 

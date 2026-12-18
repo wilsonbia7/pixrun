@@ -1,4 +1,4 @@
-# V15-B · GÖLGE İKİZ (v15b.js): the hero's shadow at the end of every 24 km loop
+# V15-B · GÖLGE İKİZ (v15b.js): the hero's shadow at the end of every loop
 p = 'work/index.html'
 s = open(p).read()
 def rep(a, b, n=1):

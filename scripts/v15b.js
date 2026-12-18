@@ -1,4 +1,4 @@
-/* ===== V15-B · GÖLGE İKİZ: at the end of every 24 km loop (in the loop's eighth land, before its cave) the hero's own shadow wakes:
+/* ===== V15-B · GÖLGE İKİZ: at the end of every loop (in the loop's last land, before its cave) the hero's own shadow wakes:
    a darkened copy of the hero being played (the custom hero too, with the armour he wears), twice his height, with red eyes. It chases
    him along the roadside, moving as he moves (its limbs copy his, a beat late), and attacks with his own weapon: it hurls a giant
    dark copy of his blade (or arrow) into a lane (change lanes), cuts a red crescent across the road at head height (slide) and sends a
@@ -127,7 +127,7 @@ const glLoopEnd = (w) => w % NTH === NTH - 1;
 function golgePlan(z0, nb) {
   if (stOn() || CR.on || TG.on || BIO.on || ANKA.ph !== 'off' || HORSE.ph !== 'off' || REALM.ph !== 'off' || ROPE.ph !== 'off') return false;
   const w = Math.floor(z0 / WORLD_LEN), off = z0 - w * WORLD_LEN;
-  if (!glLoopEnd(w) || GLP.done.has(w) || off < 1900 || off > 2450) return false;
+  if (!glLoopEnd(w) || GLP.done.has(w) || off < 1400 || off > 2450) return false;
   const D = CRS.golge, U = Math.max(15, speed || 14), tier = tierFor(z0), sched = D.sched(), last = sched[sched.length - 1][1], fin = (last + 2.5) * U, len = fin + 5 * U;
   if (z0 + len > caveZ0(nb) - 20) return false;
   GLP.done.add(w);
@@ -151,7 +151,7 @@ function golgePlan(z0, nb) {
   return true;
 }
 // the loop's last land keeps its end for the twin
-function crPlan(z0, nb) { const w = Math.floor(z0 / WORLD_LEN), off = z0 - w * WORLD_LEN; if (!stOn() && glLoopEnd(w) && !GLP.done.has(w) && off >= 1500) return false; return crPlan__v15b(z0, nb); }
+function crPlan(z0, nb) { const w = Math.floor(z0 / WORLD_LEN), off = z0 - w * WORLD_LEN; if (!stOn() && glLoopEnd(w) && !GLP.done.has(w) && off >= 1300) return false; return crPlan__v15b(z0, nb); }
 function horsePlan(z0, nb) { const w = Math.floor(z0 / WORLD_LEN); if (!stOn() && glLoopEnd(w) && !GLP.done.has(w)) return false; return horsePlan__v15b(z0, nb); }
 function tgPlan(z0, nb) { if (golgePlan(z0, nb)) return true; return tgPlan__v15b(z0, nb); }
 function resetSpawner(z0) { resetSpawner__v15b(z0); GLP.done.clear(); }
