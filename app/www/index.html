@@ -12281,7 +12281,7 @@ for (const p of BOOK_STORY) { p.t = trUp(p.t); p.s = trUp(p.s); }
 for (const k in CHAR_STORY) CHAR_STORY[k] = trUp(CHAR_STORY[k]);
 const BOOK = { open: false, tab: 0, pg: [0, 0], wrap: new Map(), flashT: 0, noteT: 0 };
 function bookOpenBit(p) { return p.bit < 0 || (SAVE.bk & (1 << p.bit)) !== 0; }
-function bookUnread() { return (SAVE.bk & ~SAVE.bkRead) & 2047; }
+function bookUnread__v26() { return (SAVE.bk & ~SAVE.bkRead) & 2047; }
 function bookUnlock(bit) {
   if (SAVE.bk & (1 << bit)) return false;
   SAVE.bk |= 1 << bit; writeSave(); return true;
@@ -12845,7 +12845,7 @@ function makeK8Prop(name) {
   if (B.sway) { g.userData.neb = true; g.userData.sway = B.sway; }
   return g;
 }
-function makeProp(name) { return name.startsWith('k8_') ? makeK8Prop(name) : makeProp__v8d(name); }
+function makeProp__v25(name) { return name.startsWith('k8_') ? makeK8Prop(name) : makeProp__v8d(name); }
 function v6Trap(ch, lane, zc, th, side) {
   const K = th >= 4 && K8[th];
   if (!K || ch === 'E' || !K.trap) { v6Trap__v8d(ch, lane, zc, th, side); return; }
@@ -19153,9 +19153,9 @@ function spawnAll__v16a() {
 }
 function resetRun__v16a() { resetRun__v15a(); CAVE.placed.clear(); }
 // no roadside props inside the mountain
-function addProp(p, z, side, sc) { if (Math.abs(p.x) < 18 && inCave(z, 4)) return; addProp__v15a(p, z, side, sc); }
+function addProp__v26(p, z, side, sc) { if (Math.abs(p.x) < 18 && inCave(z, 4)) return; addProp__v15a(p, z, side, sc); }
 // the light and the view: from the cave mouth through the gallery
-function tunnelK() {
+function tunnelK__v26() {
   if (STATE === 'menu') return 0;
   const nb = Math.round(dist / WORLD_LEN) * WORLD_LEN; if (nb <= 0) return 0;
   const g = 1 - smooth(clamp((Math.abs(dist - nb) - 15) / 9, 0, 1));
@@ -20325,9 +20325,9 @@ function spawnAll() {
 // never the road's: otherwise the road would change with what this device happens to have built before
 function genFree(fn) { return function () { if (Math.random !== GEN.f) return fn.apply(this, arguments); Math.random = MR0; try { return fn.apply(this, arguments); } finally { Math.random = GEN.f; } }; }
 poolGet = genFree(poolGet); cached = genFree(cached); makeModel = genFree(makeModel);
-function resetSpawner(z0) { const mr = Math.random; Math.random = genSeed(-11); try { resetSpawner__v16a(z0); } finally { Math.random = mr; } }
+function resetSpawner__v25(z0) { const mr = Math.random; Math.random = genSeed(-11); try { resetSpawner__v16a(z0); } finally { Math.random = mr; } }
 // each piece is planned with the speed the runner will have there, not the speed of this frame (which hangs on the frame rate)
-function tgPlan(z0, nb) { if (Math.random === GEN.f) { GEN.r = genSeed(Math.round(z0 * 8)); speed = speedFor(Math.max(0, z0 - 150)); } return tgPlan__v16a(z0, nb); }
+function tgPlan__v25(z0, nb) { if (Math.random === GEN.f) { GEN.r = genSeed(Math.round(z0 * 8)); speed = speedFor(Math.max(0, z0 - 150)); } return tgPlan__v16a(z0, nb); }
 function runEvRoll() {
   const mr = Math.random, f0 = RUNEV.force; Math.random = genSeed(-3);
   if (RACE.on && RACE.g && f0 == null && !stOn()) RUNEV.force = RACE.g.ev;
@@ -21148,7 +21148,7 @@ function keyDrop(why) {
 }
 function finImpact() { finImpact__v17c(); if (pw('tilsim2')) keyDrop__v17c('KUT ANAHTARI'); }
 /* ---- jump and slide ---- */
-function doAction(a) {
+function doAction__v25(a) {
   const vy = PL.vy, air = PL.air, roll = PL.roll || 0;
   if (a === 'up' && air && STATE === 'run' && !PL.dead && pw('bot3') && !PWR.dj && !hasPU('jetpack') && HORSE.ph === 'off' && ANKA.ph === 'off' && PL.vy < JUMP_V * 0.6) {
     PWR.dj = true; PL.vy = JUMP_V; PL.stretch = 1.2; sfx('jump');
@@ -21448,7 +21448,7 @@ function eqCalc() {
   return S;
 }
 function xpGain(n) { const k = n > 0 ? 1 + (4 * peqS('ycin') + (petOn('tilki') ? 25 * (petK() - 1) : 0)) / 100 : 1; xpGain__v18a(k > 1 ? Math.round(n * k) : n); }
-function stkHit(o, perf) {
+function stkHit__v27(o, perf) {
   const g = o.gone; stkHit__v18a(o, perf);
   if (!g && o.gone && STATE === 'run' && petOn('baykus') && petK() > 1 && Math.random() < 2 / 80 * (petK() - 1)) keyDrop('BAYKUŞ');
 }
@@ -23818,7 +23818,7 @@ function arnDownTick(dt) {
   if (ARN.dnT > 0.25) { ARN.dnT = 0; sparks(_arW.x + rnd(-1, 1), _arW.y + rnd(-1, 0.5), dist - _arW.z, 10, [0xffd23a, 0xffffff, 0xff6a2a], 5, 0.4, 0.08, 1); sfx('crack'); }
 }
 
-function update(dt) {
+function update__v25(dt) {
   update__v23(dt);
   const rdt = Math.min(0.05, frameDt || 1 / 60);
   arnDodgeWatch(); arnGhostTick(rdt); arnFx2Tick(rdt); arnStarsTick();
@@ -23987,6 +23987,442 @@ function drawPause() {
   const w = Math.min(W - 24, 300), y = Math.round(H * 0.2) + 266 + 10;
   if (y + 100 < H) yqPanel(Math.round(W / 2 - w / 2), y, w, true);
 }
+
+/* v21e · YOL AYRIMI: once in each land (not in the story) the road is cut in two by a stone ridge for about 150 m. Signs on
+   both banks name the halves: TEHLİKELİ YOL (a corridor of jumps and slides, thick with gold and crates; through it without a
+   scratch it pays a chest key) and GÜVENLİ YOL (a few hurdles, a breather and +30 health). The middle lane runs into the ridge's
+   carved head; once inside, the ridge cannot be crossed (a swipe toward it only bumps). Both halves are laid out ahead of time
+   from the road's own seed, like everything else, so nothing pops in after the choice.
+   ASSET SLOT (split): ayrDivObj (ridge segment), ayrHeadObj (carved head), ayrSign(name) (bank signs) */
+const AYR_LEN = 150, AYR_SEG = 10;
+const AYR = { on: false, zS: 0, zE: 0, ds: 1, choice: null, hp0: 0, hpMin: 0, done: new Set(), bumpT: 0 };
+Object.assign(OBK, {
+  ayr_head: { t: 'wall', h1: 9, d: 3, hw: 1.0, nofit: true },
+  ayr_div: { t: 'wall', h1: 9, d: AYR_SEG, hw: 1.0, nofit: true }
+});
+TRAP_HINT.ayr_head = '← YOL AYRIMI · BİR YAN SEÇ →';
+function ayrRidge(m, L) {
+  // a dry-stone ridge: a long base, a row of capstones, a torch at each end
+  m.box(0x7a6a58, 0, 0.9, 0, 1.6, 1.8, L);
+  m.box(0x948470, 0, 1.95, 0, 1.36, 0.3, L * 0.98);
+  for (let i = 0; i < Math.floor(L / 1.6); i++) {
+    const z = -L / 2 + 0.8 + i * 1.6, j = (i * 37) % 5;
+    m.box(i % 2 ? 0xa89880 : 0x8a7862, (j - 2) * 0.04, 2.2 + (i % 3) * 0.05, z, 1.15, 0.26, 1.3, 0, (j - 2) * 0.05, 0);
+    // the joints on both faces and a tuft of moss here and there
+    for (const sx of [-1, 1]) m.box(0x5a4c3e, sx * 0.81, 0.5 + (i % 2) * 0.8, z + 0.4, 0.02, 0.06, 1.2);
+    if (j === 1) m.box(0x5a7a3a, (i % 2 ? 0.55 : -0.55), 2.36, z, 0.3, 0.1, 0.5);
+  }
+  for (const z of [-L / 2 + 1, L / 2 - 1]) { m.box(0x3a2a20, 0, 2.6, z, 0.12, 1.0, 0.12); m.box(0x2a2420, 0, 3.1, z, 0.3, 0.12, 0.3); m.gsph(0xffb040, 0, 3.32, z, 0.18); m.gsph(0xffe080, 0, 3.4, z, 0.1); }
+}
+TRAP_OBJ.ayr_div = () => makeModel(cached('ob:ayr_div', () => { const m = new MB(); ayrRidge(m, AYR_SEG); return m.done(); }), true, MAT.vcOb);
+TRAP_OBJ.ayr_head = () => makeModel(cached('ob:ayr_head', () => {
+  const m = new MB();
+  ayrRidge(m, 3);
+  // a carved standing stone at the head: a split arrow cut into it, a red band on the danger side is added by the sign
+  m.box(0x7a7064, 0, 2.2, 1.2, 1.1, 4.4, 0.6).box(0x8a8074, 0, 4.5, 1.2, 0.8, 0.3, 0.5);
+  m.box(0xd8c8a8, -0.22, 3.0, 1.52, 0.36, 0.08, 0.04, 0, 0, 0.6).box(0xd8c8a8, 0.22, 3.0, 1.52, 0.36, 0.08, 0.04, 0, 0, -0.6).box(0xd8c8a8, 0, 2.6, 1.52, 0.08, 0.6, 0.04);
+  m.gsph(0xffb040, -0.42, 4.0, 1.5, 0.14).gsph(0xffb040, 0.42, 4.0, 1.5, 0.14);
+  return m.done();
+}), true, MAT.vcOb);
+// the bank signs: TEHLİKELİ YOL with a red lamp, GÜVENLİ YOL with a warm one
+const AYR_MATS = {};
+function ayrSign(name) {
+  const [, ths, k] = name.split(':'), th = +ths, red = k === 'D';
+  const grp = makeModel(cached('prop:' + signPost(th), () => buildProp(signPost(th))));
+  if (!AYR_MATS[name]) { const c = boardCanvas(red ? ['TEHLİKELİ YOL', 'HAZİNE · SANDIK'] : ['GÜVENLİ YOL', 'SOLUK AL'], signStyle(th)); AYR_MATS[name] = { mat: toon({ map: tex(c) }, { NO_AO: '' }), w: c.width, h: c.height }; }
+  const sb = AYR_MATS[name], sc = 0.034;
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(sb.w * sc, sb.h * sc), sb.mat);
+  board.position.set(0, 2.32, 0.07); board.castShadow = true; grp.add(board);
+  grp.add(makeModel(cached('ayrLamp:' + k, () => { const m = new MB(); m.box(0x2a2420, 0, 3.05, 0, 0.05, 0.4, 0.05).box(0x2a2420, 0, 2.86, 0, 0.24, 0.04, 0.24); m.gsph(red ? 0xff4a3a : 0xffc060, 0, 3.0, 0, 0.12); return m.done(); })));
+  return grp;
+}
+function makeProp__v26(name) { return name.startsWith('ayr:') ? ayrSign(name) : makeProp__v25(name); }
+for (let th = 0; th < NTH; th++) for (const k of ['D', 'S']) PROP_NAMES.push('ayr:' + th + ':' + k);
+
+// where: once a land, from a seeded spot 0.35 to 1.25 km in, at the first quiet cursor after it
+function ayrPlan(z0, nb) {
+  if (stOn()) return false;
+  const w = Math.floor(z0 / WORLD_LEN), off = z0 - w * WORLD_LEN;
+  if (AYR.done.has(w) || w < 0) return false;
+  const tgt = 350 + hash(w * 7919 + 13) * 900;
+  if (off < tgt || off > 2850) return false;
+  const len = AYR_LEN + 60;
+  if (rbZone(z0) || evCrossRb(z0, len)) return false;   // a race keeps its boss's stretch
+  if (z0 + len > nb - 90 || CR.on || TG.on || REALM.ph !== 'off' || HORSE.ph !== 'off' || ANKA.ph !== 'off' || ARN.on) return false;
+  if (nebWarpAt(z0, len + 20)) return false;
+  if (![-1, 0, 1].every((l) => laneFree(l, z0))) return false;
+  evClearAhead(z0);   // a chaser's attack laid past the cursor is taken away (deciding on it would make the road depend on the frame rate)
+  AYR.done.add(w);
+  ayrLay(z0);
+  return true;
+}
+function ayrLay(z0) {
+  const th = themeAt(z0 + 60), ds = Math.random() < 0.5 ? -1 : 1, zS = z0 + 34, zE = zS + AYR_LEN, sp = Math.max(14, speedFor(zS));
+  Object.assign(AYR, { on: true, zS, zE, ds, choice: null, hp0: 0, hpMin: 0, th });
+  // the approach: coins draw both outer lanes, the signs stand on the banks
+  for (let z = z0 + 4; z < zS - 4; z += 1.5) { addCoin(-1, z, 0.7); addCoin(1, z, 0.7); }
+  for (const side of [-1, 1]) {
+    const x = side * (ROAD_HALF + 0.7), zz = zS - 3;
+    clearProps(side, zz - 5, zz + 5, 7.5);
+    addProp({ n: 'ayr:' + th + ':' + (side === ds ? 'D' : 'S'), x, ry: -side * 0.3 }, zz, side, 1.55);
+  }
+  // the ridge
+  addObs('ayr_head', 0, zS + 1.5, th);
+  for (let z = zS + 4 + AYR_SEG / 2; z < zE; z += AYR_SEG) addObs('ayr_div', 0, z, th);
+  // the danger corridor: jumps and slides one after the other, gold over every one, two crates on the way
+  const low = OB_KINDS.low[th] || OB_KINDS.low[0], high = OB_KINDS.high[th] || OB_KINDS.high[0];
+  let z = zS + 16, i = 0, lastHigh = false; const crateAt = [zS + AYR_LEN * 0.35, zS + AYR_LEN * 0.7];
+  while (z < zE - 14) {
+    const hi = !lastHigh && Math.random() < 0.45;
+    addObs(pick(hi ? high : low), ds, z, th);
+    if (hi) for (let k = -2; k <= 2; k++) addCoin(ds, z + k * 1.3, 0.55); else coinArc(ds, z, 1);
+    const gap = sp * 0.62 + 5 + Math.random() * 4;
+    for (let d = 4; d < gap - 4; d += 1.5) addCoin(ds, z + d, 0.7);
+    for (const c of crateAt) if (c > z + 4 && c < z + gap - 4) addObs('crate', ds, z + gap / 2, th);
+    lastHigh = hi; z += gap; i++;
+  }
+  // the safe one: three low hurdles far apart, a thin line of gold
+  for (let k = 0; k < 3; k++) { const zc = zS + 30 + k * (AYR_LEN - 50) / 2; addObs(pick(low), -ds, zc, th); coinArc(-ds, zc, 1); }
+  for (let d = zS + 8; d < zE - 6; d += 4.5) addCoin(-ds, d, 0.7);
+  SP.busy = [zE + 4, zE + 4, zE + 4];
+  SP.cursor = zE + 8; SP.minNext = Math.max(SP.minNext || 0, zE + 8);
+}
+// the split goes first once its spot is reached, so the next chase or event waits behind it instead of the other way round
+function tgPlan__v26(z0, nb) {
+  if (Math.random === GEN.f) { const r0 = GEN.r, s0 = speed; GEN.r = genSeed(Math.round(z0 * 8) + 77); speed = speedFor(Math.max(0, z0 - 150)); if (ayrPlan(z0, nb)) return true; GEN.r = r0; speed = s0; return tgPlan__v25(z0, nb); }   // (the stream is put back when nothing is laid: a chaser's attacks draw from it)
+  if (ayrPlan(z0, nb)) return true;
+  return tgPlan__v25(z0, nb);
+}
+function resetSpawner__v26(z0) { resetSpawner__v25(z0); AYR.on = false; AYR.choice = null; AYR.done = new Set(); }
+
+// the choice, the wall that cannot be crossed, the reward
+function ayrTick() {
+  if (!AYR.on || STATE !== 'run' || PL.dead) return;
+  if (!AYR.choice && dist >= AYR.zS + 0.3) {
+    if (PL.lane === 0) { PL.lane = -AYR.ds; floatText('DUVARA ÇARPTIN · GÜVENLİ YOLA SAVRULDUN', W / 2, H * 0.3, 0.9, 1.4); }
+    AYR.choice = PL.lane === AYR.ds ? 'D' : 'S'; AYR.hp0 = HP.v; AYR.hpMin = HP.v;
+    if (AYR.choice === 'D') { bigText('TEHLİKELİ YOL', 1.2); floatText('HASARSIZ ÇIKARSAN SANDIK ANAHTARI', W / 2, H * 0.3, 0.85, 1.8); }
+    else { HP.v = Math.min(HP.max, HP.v + 30); HPFX.g = Math.max(HPFX.g || 0, 0.35); bigText('GÜVENLİ YOL', 1.0); floatText('SOLUK AL · +30 CAN', W / 2, H * 0.3, 0.85, 1.4); }
+  }
+  if (AYR.choice) AYR.hpMin = Math.min(AYR.hpMin, HP.v);
+  if (dist > AYR.zE + 2) {
+    if (AYR.choice === 'D') {
+      if (AYR.hpMin >= AYR.hp0 - 0.5) { keyDrop('TEHLİKELİ YOL'); bigText('YOLU AŞTIN!', 1.2); if (YQ.r) YQ.r.dsplit = (YQ.r.dsplit || 0) + 1; }
+      else floatText('YOL SENİ HIRPALADI · ANAHTAR YOK', W / 2, H * 0.3, 0.85, 1.4);
+    }
+    floatText('YOLLAR BİRLEŞİYOR', W / 2, H * 0.22, 0.8, 1.2);
+    AYR.on = false;
+  }
+}
+function ayrInside() { return AYR.on && dist > AYR.zS - 1 && dist < AYR.zE + 1; }
+function doAction(a) {
+  if ((a === 'left' || a === 'right') && STATE === 'run' && ayrInside() && AYR.choice) {
+    const to = PL.lane + (a === 'left' ? -1 : 1);
+    if (to === 0 || Math.abs(to) > 1) { if (AYR.bumpT <= 0) { sfx('thud'); addShake(2); PL.squash = Math.max(PL.squash || 0, 0.3); sparks(PL.x - Math.sign(PL.x) * 0.9, 1.0, dist + 0.5, 8, [0xd8c8a8, 0x8a7a64], 3, 0.3, 0.07, 1); AYR.bumpT = 0.3; } return; }
+  }
+  doAction__v25(a);
+}
+function update__v26(dt) {
+  update__v25(dt);
+  AYR.bumpT = Math.max(0, AYR.bumpT - Math.min(0.05, frameDt || 1 / 60));
+  ayrTick();
+}
+YQ_POOL.push({ id: 'dsplit', tx: 'TEHLİKELİ YOLU HASARSIZ GEÇ', n: [1, 1, 2] });
+
+function evClearAhead(z0) { for (const o of OBS) if (!o.gone && o.z1 > z0 - 1) { o.gone = true; o.used = true; if (o.obj) o.obj.visible = false; } }
+// an event that would run into a race boss's stretch is skipped in every run, so a race and the run it races keep the same road up to that stretch
+function evCrossRb(z0, len) { return RBOSS_KM.some((k) => z0 < k + RBOSS_ZONE[0] && z0 + len > k + RBOSS_ZONE[0]); }
+
+/* v21f · GİZLİ MAĞARA: in some lands (not in the story; in a race too, so the ghost runs the same road) a cracked stone door stands at the roadside and a gold rune is
+   cut into the road beside it. Most runners pass it by. Jump right over the rune and the door's crack bursts open: a short cave
+   opens on the road ahead (the border caves' own walls and torches, dimmed light), a river of gold runs through it and at its end a
+   hidden chest pays gold, a chest key, a new Yol Defteri page (three secret pages) and a chance at a rare item. The stretch is
+   kept quiet in every run, so whether the door opens or not the road stays fair.
+   ASSET SLOT (secret): gzRuneObj (the rune slab), gzDoor(th) (roadside door), gzChestObj (the hidden chest) */
+const GZ_L = 96, GZ_SEG = 24;
+const GZ = { on: false, open: false, zR: 0, lane: 0, zC0: 0, zC1: 0, th: 0, done: new Set(), paid: false, chest: null };
+OBK.gz_rune = { t: 'small', h0: 0, h1: 0.05, d: 1.6, hw: 0.8, nofit: true };
+OBK.gz_chest = { t: 'small', h0: 0, h1: 0.05, d: 1.2, hw: 0.8, nofit: true };
+TRAP_OBJ.gz_rune = () => makeModel(cached('ob:gz_rune', () => {
+  const m = new MB();
+  m.box(0x4a4038, 0, 0.03, 0, 1.6, 0.06, 1.6);
+  m.glow(G.ring, 0xffc860, 0, 0.08, 0, 0.62, 0.62, 0.62, -PI / 2, 0, 0);
+  m.gbox(0xffe0a0, 0, 0.08, 0, 0.1, 0.02, 0.9).gbox(0xffe0a0, 0, 0.08, 0.1, 0.6, 0.02, 0.08, 0, 0.6, 0).gbox(0xffe0a0, 0, 0.08, -0.15, 0.5, 0.02, 0.08, 0, -0.6, 0);
+  return m.done();
+}), false, MAT.vcOb);
+TRAP_OBJ.gz_chest = () => makeModel(cached('ob:gz_chest', () => {
+  const m = new MB();
+  m.box(0x6a4426, 0, 0.45, 0, 1.4, 0.9, 0.9).box(0x7a5230, 0, 1.05, 0, 1.44, 0.32, 0.94);
+  for (const x of [-0.5, 0, 0.5]) m.box(0xc8902a, x, 0.7, 0.47, 0.12, 1.1, 0.04);
+  m.box(0xc8902a, 0, 0.88, 0.49, 0.28, 0.3, 0.06).gsph(0xffe0a0, 0, 0.88, 0.53, 0.07);
+  m.gsph(0xffcf3a, 0, 1.4, 0, 0.18).gsph(0xfff0c0, 0.4, 1.3, 0.2, 0.08).gsph(0xfff0c0, -0.4, 1.32, -0.2, 0.07);
+  return m.done();
+}), true, MAT.vcOb);
+// the door: a slab of rock in a rough frame, a crack of gold light down its middle
+function gzDoor(th) {
+  const [st, st2] = TUN_STYLE[th] || TUN_STYLE[0];
+  return makeModel(cached('gzDoor:' + th, () => {
+    const m = new MB();
+    m.rock(8100 + th, st, 0, 1.6, 0, 1.4, 1.8, 0.9, true, 0.35);
+    m.rock(8120 + th, st2, -0.9, 1.4, 0.2, 0.7, 1.6, 0.8, true, 0.3).rock(8140 + th, st2, 0.9, 1.5, 0.2, 0.7, 1.7, 0.8, true, 0.3);
+    m.box(st2, 0, 1.4, 0.75, 1.2, 2.6, 0.16).box(st, 0, 2.85, 0.8, 1.6, 0.3, 0.3);
+    m.gbox(0xffd070, 0.02, 1.6, 0.85, 0.06, 0.9, 0.02, 0, 0, 0.12).gbox(0xffd070, -0.04, 0.9, 0.85, 0.05, 0.6, 0.02, 0, 0, -0.2).gbox(0xffe0a0, 0.06, 2.15, 0.85, 0.05, 0.4, 0.02, 0, 0, 0.3);
+    m.gbox(0xffc860, 0, 2.85, 0.96, 0.5, 0.1, 0.02);
+    return m.done();
+  }));
+}
+function makeProp__v27(name) { if (name.startsWith('gz:')) return gzDoor(+name.split(':')[1]); return makeProp__v26(name); }
+for (let th = 0; th < NTH; th++) PROP_NAMES.push('gz:' + th);
+
+// three new Yol Defteri pages, one found in each hidden cave until all three are read
+const GZ_BITS = [11, 12, 13];
+BOOK_STORY.push(
+  { t: trUp('Gizli Mağaralar'), bit: 11, s: trUp('Kıtanın yolları taşın altında da sürer. Eski ustalar kayaya kapı oyup üstüne altın bir işaret kazırmış: kapı yalnız işaretin üstünden atlayanı içeri alır. Duran, eğilen, korkan dışarıda kalır. İçeride yolcuların bıraktığı altınlar birikmiş, çünkü buraya gelen her yolcu bir sonrakine bir şey bırakmayı borç bilir.') },
+  { t: trUp('Taştaki Yazılar'), bit: 12, s: trUp('Mağaraların duvarlarında yüzlerce yolcunun adı kazılı. Bazıları yalnızca bir çizgi, bazıları bir ok, bir at, bir yıldız bırakmış. En eski yazı en derindedir ve hep aynı şeyi söyler: yol seni sınar ama yalnız bırakmaz. Önünden geçenin izi senin feneridir.') },
+  { t: trUp('Bekçinin Sandığı'), bit: 13, s: trUp('Her gizli mağaranın sonunda bir sandık durur. Kimin koyduğunu kimse bilmez. Açanı yarı yolda bırakmaz: içinde altın, bir anahtar ve bazen eski bir ustanın elinden çıkmış bir silah bulunur. Söylenene göre sandığı ilk koyan bir bekçiymiş. Kaf Dağı\'na varamamış ama ardından gelenler varsın diye ömrünü yolda geçirmiş.') }
+);
+function bookUnread() { return (SAVE.bk & ~SAVE.bkRead) & 16383; }
+
+// where: about half the lands, from a seeded spot 1.4 to 2.3 km in, after the split
+function gzPlan(z0, nb) {
+  if (stOn()) return false;
+  const w = Math.floor(z0 / WORLD_LEN), off = z0 - w * WORLD_LEN;
+  if (w < 0 || GZ.done.has(w) || GZ.on || AYR.on) return false;
+  if (hash(w * 4241 + 7) > 0.55) return false;
+  const tgt = 1400 + hash(w * 6151 + 3) * 900;
+  if (off < tgt || off > 2650) return false;
+  const len = 30 + 30 + GZ_L + 12;
+  if (rbZone(z0) || evCrossRb(z0, len)) return false;   // a race keeps its boss's stretch
+  if (z0 + len > nb - 200 || inCave(z0 + len, 10) || CR.on || TG.on || REALM.ph !== 'off' || HORSE.ph !== 'off' || ANKA.ph !== 'off' || ARN.on) return false;
+  if (nebWarpAt(z0, len + 20)) return false;
+  if (![-1, 0, 1].every((l) => laneFree(l, z0))) return false;
+  evClearAhead(z0);   // a chaser's attack laid past the cursor is taken away (deciding on it would make the road depend on the frame rate)
+  GZ.done.add(w);
+  gzLay(z0);
+  return true;
+}
+function gzLay(z0) {
+  const th = themeAt(z0 + 40), lane = pick([-1, 1]), zR = z0 + 30, zC0 = zR + 30, zC1 = zC0 + GZ_L;
+  Object.assign(GZ, { on: true, open: false, zR, lane, zC0, zC1, th, paid: false, chest: null });
+  // the door on the bank beside the rune, the rune cut into the road
+  const side = lane, x = side * (ROAD_HALF + 0.9);
+  clearProps(side, zR - 5, zR + 5, 9);
+  addProp({ n: 'gz:' + th, x, ry: -side * 0.5 }, zR, side, 1.2);
+  addObs('gz_rune', lane, zR, th);
+  // a quiet run-up: a thin line of gold leading to the rune, nothing in the way
+  for (let z = z0 + 6; z < zR - 3; z += 2) addCoin(lane, z, 0.7);
+  // the quiet stretch where the cave may open: a few gold lines, a hurdle or two (stay true for those who don't find it)
+  for (let k = 0; k < 3; k++) { const zc = zC0 + 14 + k * 28, l = [-1, 0, 1][(k + (lane > 0 ? 1 : 0)) % 3]; addObs(pick(OB_KINDS.low[th] || OB_KINDS.low[0]), l, zc, th); coinArc(l, zc, 1); }
+  SP.busy = [zC1 + 6, zC1 + 6, zC1 + 6];
+  SP.cursor = zC1 + 10; SP.minNext = Math.max(SP.minNext || 0, zC1 + 10);
+}
+function tgPlan__v27(z0, nb) {
+  if (Math.random === GEN.f) { const r0 = GEN.r, s0 = speed; GEN.r = genSeed(Math.round(z0 * 8) + 91); speed = speedFor(Math.max(0, z0 - 150)); if (gzPlan(z0, nb)) return true; GEN.r = r0; speed = s0; return tgPlan__v26(z0, nb); }   // (the stream is put back when nothing is laid: a chaser's attacks draw from it)
+  if (gzPlan(z0, nb)) return true;
+  return tgPlan__v26(z0, nb);
+}
+function resetSpawner__v27(z0) { resetSpawner__v26(z0); Object.assign(GZ, { on: false, open: false, done: new Set(), chest: null }); }
+
+// the opening: the cave is built on the road ahead, the hurdles in it crumble, gold fills every lane
+function gzOpen() {
+  GZ.open = true;
+  const th = GZ.th;
+  flash = Math.max(flash, 0.45); addShake(4); buzz([30, 40, 30]); sfx('portal');
+  bigText('GİZLİ MAĞARA', 1.6); floatText('KAPI AÇILDI', W / 2, H * 0.36, 0.9, 1.6);
+  sparks(GZ.lane * 2.2, 1.0, GZ.zR + 1, 26, [0xffcf3a, 0xfff0c0, 0xb8902a], 4, 0.8, 0.09, 1.2);
+  for (const s of [-1, 1]) clearProps(s, GZ.zC0 - 3, GZ.zC1 + 3, 18);
+  GATES.push({ z: GZ.zC0, cave: true, gz: true, obj: poolGet('cavem:' + th, () => makeModel(cached('cavem:' + th, () => buildCaveMouth(th)))) });
+  for (let i = 0; i < GZ_L / GZ_SEG; i++) { const v = i % 3; GATES.push({ z: GZ.zC0 + GZ_SEG / 2 + i * GZ_SEG, cave: true, gz: true, obj: poolGet('cave:' + th + ':' + v, () => makeModel(cached('cave:' + th + ':' + v, () => buildCave(th, v)))) }); }
+  for (let i = OBS.length - 1; i >= 0; i--) { const o = OBS[i]; const oz = (o.z1 + o.z2) / 2; if (oz > GZ.zC0 && oz < GZ.zC1 && o.kind !== 'gz_chest') { if (o.obj) poolPut(o.obj); OBS.splice(i, 1); } }
+  for (let z = GZ.zC0 + 6; z < GZ.zC1 - 14; z += 1.6) for (const l of [-1, 0, 1]) addCoin(l, z, l === 0 ? 0.7 + Math.sin(z * 0.4) * 0.3 : 0.7);
+  addObs('gz_chest', 0, GZ.zC1 - 8, th);
+  GZ.chest = OBS.find((o) => o.kind === 'gz_chest' && Math.abs((o.z1 + o.z2) / 2 - (GZ.zC1 - 8)) < 0.5) || null;
+  if (YQ.r) YQ.r.secret = (YQ.r.secret || 0) + 1;
+}
+// the hidden chest: gold, a key, a page, maybe a rare item
+function gzPay() {
+  GZ.paid = true;
+  const g = 400 + Math.round(hash(GZ.zR | 0) * 400);
+  coinsRun += g; keyDrop('GİZLİ MAĞARA');
+  flash = Math.max(flash, 0.25); sfx('kut'); buzz([20, 30, 20, 30]);
+  sparks(0, 1.2, GZ.zC1 - 7, 30, [0xffcf3a, 0xfff0c0, 0xb8902a], 4, 0.9, 0.1, 1.0);
+  if (GZ.chest && GZ.chest.obj) GZ.chest.obj.visible = false;
+  bigText('BEKÇİNİN SANDIĞI', 1.4);
+  const lines = ['+' + g + ' ALTIN · ANAHTAR'];
+  const bit = GZ_BITS.find((b) => !(SAVE.bk & (1 << b)));
+  if (bit != null && bookUnlock(bit)) { BOOK.noteT = 2.6; lines.push('YOL DEFTERİ: YENİ SAYFA'); }
+  if (Math.random() < 0.3) {
+    const C = CHEST[Math.floor(Math.random() * 5)], it = chestRoll__v17c({ odds: [0, 75, 22, 3], fams: C.fams }), res = chestGive(it);
+    lines.push(RAR[it.r].n + ' · ' + it.n + (res.kind === 'up' ? ' +' + res.lv : ''));
+  }
+  pgToast('GİZLİ MAĞARA', lines[0], lines.slice(1).join(' · '), 6);
+  writeSave();
+}
+function gzTick() {
+  if (!GZ.on || STATE !== 'run' || PL.dead) return;
+  if (!GZ.open && Math.abs(dist - GZ.zR) < 1.3 && PL.lane === GZ.lane && PL.air && PL.y > 0.5) gzOpen();
+  if (GZ.open && !GZ.paid && dist > GZ.zC1 - 8.5) gzPay();
+  if (dist > GZ.zC1 + 4) GZ.on = false;
+  else if (!GZ.open && dist > GZ.zR + 3) GZ.on = false;
+}
+function update__v27(dt) { update__v26(dt); gzTick(); }
+// the light dims inside the hidden cave as in the border ones
+function tunnelK() {
+  const k = tunnelK__v26();
+  if (!GZ.open || STATE === 'menu') return k;
+  return Math.max(k, smooth(clamp((dist - GZ.zC0 + 3) / 10, 0, 1)) * (1 - smooth(clamp((dist - GZ.zC1 + 2) / 6, 0, 1))));
+}
+// the hidden cave keeps the roadside props out while it stands
+function addProp(p, z, side, sc) { if (GZ.open && Math.abs(p.x) < 18 && z > GZ.zC0 - 4 && z < GZ.zC1 + 4) return; addProp__v26(p, z, side, sc); }
+YQ_POOL.push({ id: 'secret', tx: 'GİZLİ BİR MAĞARA BUL', n: [1, 1, 1] });
+
+/* v21g · DÜŞMAN KAMPI: in some lands (not in the story; in a race too, so the ghost runs the same road) a raiders' camp stands in a clearing at the roadside: felt
+   tents, a fire, a rack of spears, a red pennant. As the runner passes, its warriors (the land's own small enemy) come out one
+   after another into the lanes, 3 to 5 of them, each alone in its row so two lanes stay open. Strike every one of them (a tap)
+   and the camp is broken: the loot chest at its end bursts open with gold, a key and a chance at a rare item. Miss some and it
+   pays a little for each one struck; dodge them all and the road simply goes on. Like a mini arena, shorter and gentler than a boss.
+   ASSET SLOT (camp): kmpTent(th), kmpFire(), kmpRack(), kmpSign(th) */
+const KMP = { on: false, zA: 0, zE: 0, side: 1, n: 0, k: 0, objs: [], done: new Set(), paid: false, th: 0, intro: false, chest: null };
+const KMP_FELT = [0x8a6a4a, 0x6a5a3a, 0x7a6248, 0x5a5a4a, 0x7a4a3a, 0x4a4248, 0xb8b0a0, 0xa88a5a, 0x6a5a7a];
+function kmpTent(th) {
+  return makeModel(cached('kmpTent:' + th, () => {
+    const m = new MB(), f = KMP_FELT[th] || KMP_FELT[0];
+    m.cyl(12, f, 0, 0.8, 0, 1.6, 1.6).cone(12, 0xd8c8a8, 0, 2.15, 0, 1.75, 1.1);
+    m.box(0x2a1e16, 0, 0.6, 1.58, 0.7, 1.2, 0.06).box(0xa83a2a, 0, 1.35, 1.6, 0.9, 0.12, 0.04);
+    m.box(0x3a2a1e, 0, 2.9, 0, 0.08, 0.5, 0.08);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; m.box(0x5a3a22, Math.cos(a) * 1.62, 1.55, Math.sin(a) * 1.62, 0.05, 0.05, 0.4, 0, -a, 0); }
+    return m.done();
+  }));
+}
+function kmpFire() {
+  return makeModel(cached('kmpFire', () => {
+    const m = new MB();
+    for (let i = 0; i < 7; i++) { const a = i / 7 * PI * 2; m.box(0x5a5650, Math.cos(a) * 0.6, 0.1, Math.sin(a) * 0.6, 0.3, 0.2, 0.26, 0, -a, 0); }
+    m.box(0x4a3222, 0, 0.2, 0, 0.9, 0.14, 0.14, 0, 0.6, 0).box(0x4a3222, 0, 0.22, 0, 0.9, 0.14, 0.14, 0, -0.7, 0);
+    m.glow(G.cone8, 0xff8a3a, 0, 0.55, 0, 0.32, 0.8, 0.32).glow(G.cone8, 0xffd070, 0, 0.45, 0, 0.18, 0.5, 0.18);
+    for (const s of [-1, 1]) m.box(0x3a2a1e, s * 0.9, 0.7, 0, 0.08, 1.4, 0.08);
+    m.box(0x3a2a1e, 0, 1.38, 0, 1.9, 0.06, 0.06).cyl(8, 0x2a2a2a, 0, 1.0, 0, 0.3, 0.4);
+    return m.done();
+  }));
+}
+function kmpRack() {
+  return makeModel(cached('kmpRack', () => {
+    const m = new MB();
+    for (const s of [-1, 1]) m.box(0x5a3a22, s * 0.8, 0.8, 0, 0.1, 1.6, 0.1);
+    m.box(0x5a3a22, 0, 1.4, 0, 1.8, 0.08, 0.08).box(0x5a3a22, 0, 0.5, 0, 1.8, 0.08, 0.08);
+    for (let i = 0; i < 4; i++) { const x = -0.55 + i * 0.37; m.box(0x6a4a2a, x, 1.0, 0.06, 0.05, 2.0, 0.05, 0.12, 0, 0).box(0x9aa0a8, x, 2.05, 0.18, 0.08, 0.26, 0.03, 0.12, 0, 0); }
+    m.box(0x3a2a1e, 1.3, 1.6, 0, 0.08, 3.2, 0.08).box(0xa83a2a, 1.62, 2.85, 0, 0.6, 0.5, 0.03);
+    return m.done();
+  }));
+}
+const KMP_MATS = {};
+function kmpSign(th) {
+  const grp = makeModel(cached('prop:' + signPost(th), () => buildProp(signPost(th))));
+  if (!KMP_MATS[th]) { const c = boardCanvas(['DÜŞMAN KAMPI', 'HEPSİNİ VUR'], signStyle(th)); KMP_MATS[th] = { mat: toon({ map: tex(c) }, { NO_AO: '' }), w: c.width, h: c.height }; }
+  const sb = KMP_MATS[th], sc = 0.034;
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(sb.w * sc, sb.h * sc), sb.mat);
+  board.position.set(0, 2.32, 0.07); board.castShadow = true; grp.add(board);
+  return grp;
+}
+function makeProp(name) {
+  if (name.startsWith('kmp:')) { const [, ths, k] = name.split(':'), th = +ths; return k === 'tent' ? kmpTent(th) : k === 'fire' ? kmpFire() : k === 'rack' ? kmpRack() : kmpSign(th); }
+  return makeProp__v27(name);
+}
+for (let th = 0; th < NTH; th++) for (const k of ['tent', 'fire', 'rack', 'sign']) PROP_NAMES.push('kmp:' + th + ':' + k);
+
+// which lands have warriors to send: every land with a small enemy of its own
+function kmpHas(th) { return th === 1 || th === 2 || th === 3 || !!(th >= 4 && K8[th] && K8[th].minion); }
+// where: about six lands in ten, 1.0 to 2.3 km in
+function kmpPlan(z0, nb) {
+  if (stOn()) return false;
+  const w = Math.floor(z0 / WORLD_LEN), off = z0 - w * WORLD_LEN;
+  if (w < 0 || KMP.done.has(w) || KMP.on || GZ.on || AYR.on) return false;
+  if (hash(w * 3301 + 29) > 0.62) return false;
+  const tgt = 1000 + hash(w * 5711 + 17) * 1300;
+  if (off < tgt || off > 2600) return false;
+  const th = themeAt(z0 + 60); if (!kmpHas(th) || th !== themeAt(z0)) return false;
+  const len = 200;
+  if (rbZone(z0) || evCrossRb(z0, len)) return false;   // a race keeps its boss's stretch
+  if (z0 + len > nb - 200 || inCave(z0 + len, 10) || CR.on || TG.on || REALM.ph !== 'off' || HORSE.ph !== 'off' || ANKA.ph !== 'off' || ARN.on) return false;
+  if (nebWarpAt(z0, len + 20)) return false;
+  if (![-1, 0, 1].every((l) => laneFree(l, z0))) return false;
+  evClearAhead(z0);   // a chaser's attack laid past the cursor is taken away (deciding on it would make the road depend on the frame rate)
+  KMP.done.add(w);
+  kmpLay(z0, th);
+  return true;
+}
+function kmpLay(z0, th) {
+  const side = pick([-1, 1]), n = 3 + Math.floor(Math.random() * 3), zA = z0 + 40, sp = Math.max(14, speedFor(zA)), gap = sp * 1.25 + 4;
+  const zE = zA + 20 + n * gap + 14;
+  Object.assign(KMP, { on: true, zA, zE, side, n, k: 0, objs: [], paid: false, th, intro: false, chest: null });
+  // the clearing: a sign before it, two tents and a fire, the spear rack with its pennant
+  clearProps(side, zA - 30, zE + 6, 16);
+  addProp({ n: 'kmp:' + th + ':sign', x: side * (ROAD_HALF + 0.7), ry: -side * 0.3 }, zA - 22, side, 1.4);
+  addProp({ n: 'kmp:' + th + ':tent', x: side * (ROAD_HALF + 3.3), ry: side * 0.4 }, zA + 4, side, 1.15);
+  addProp({ n: 'kmp:' + th + ':fire', x: side * (ROAD_HALF + 2.6), ry: 0 }, zA + 16, side);
+  addProp({ n: 'kmp:' + th + ':tent', x: side * (ROAD_HALF + 3.9), ry: -side * 0.3 }, zA + 30, side, 1.3);
+  addProp({ n: 'kmp:' + th + ':rack', x: side * (ROAD_HALF + 2.2), ry: side * PI / 2 }, zA + 44, side);
+  // the warriors, one to a row, each from the camp's side or the far one in turn
+  const lanes = [side, 0, -side, 0, side];
+  for (let i = 0; i < n; i++) {
+    const zc = zA + 20 + i * gap, l = lanes[i];
+    mnAdd(l, zc, th, i % 2 ? -side : side);
+    const o = OBS[OBS.length - 1]; if (o && /^mn_/.test(o.kind)) { o.kmp = true; KMP.objs.push(o); }
+    for (let d = 5; d < gap - 5; d += 1.6) addCoin(-l || side, zc + d, 0.7);
+  }
+  addObs('gz_chest', 0, zE - 4, th);
+  KMP.chest = OBS[OBS.length - 1];
+  SP.busy = [zE + 4, zE + 4, zE + 4];
+  SP.cursor = zE + 8; SP.minNext = Math.max(SP.minNext || 0, zE + 8);
+}
+function tgPlan(z0, nb) {
+  if (Math.random === GEN.f) { const r0 = GEN.r, s0 = speed; GEN.r = genSeed(Math.round(z0 * 8) + 113); speed = speedFor(Math.max(0, z0 - 150)); if (kmpPlan(z0, nb)) return true; GEN.r = r0; speed = s0; return tgPlan__v27(z0, nb); }   // (the stream is put back when nothing is laid: a chaser's attacks draw from it)
+  if (kmpPlan(z0, nb)) return true;
+  return tgPlan__v27(z0, nb);
+}
+function resetSpawner(z0) { resetSpawner__v27(z0); Object.assign(KMP, { on: false, done: new Set(), objs: [], chest: null }); }
+// each warrior struck counts
+function stkHit(o, perf) {
+  const g = o.gone; stkHit__v27(o, perf);
+  if (!g && o.gone && o.kmp && KMP.on) {
+    KMP.k++;
+    floatText('KAMP ' + KMP.k + '/' + KMP.n, W / 2, H * 0.27, 0.9, 1.0);
+    if (KMP.k === KMP.n) { bigText('KAMP DAĞITILDI!', 1.3); sfx('kut'); }
+  }
+}
+function kmpPay() {
+  KMP.paid = true;
+  if (KMP.k >= KMP.n) {
+    const g = 250 + 100 * KMP.n;
+    coinsRun += g; keyDrop('DÜŞMAN KAMPI');
+    flash = Math.max(flash, 0.2); buzz([20, 30, 20]);
+    sparks(0, 1.2, KMP.zE - 3, 26, [0xffcf3a, 0xfff0c0, 0xb8902a], 4, 0.9, 0.1, 1.0);
+    if (KMP.chest && KMP.chest.obj) KMP.chest.obj.visible = false;
+    const lines = ['+' + g + ' ALTIN · ANAHTAR'];
+    if (Math.random() < 0.35) {
+      const C = CHEST[Math.floor(Math.random() * 5)], it = chestRoll__v17c({ odds: [0, 80, 18, 2], fams: C.fams }), res = chestGive(it);
+      lines.push(RAR[it.r].n + ' · ' + it.n + (res.kind === 'up' ? ' +' + res.lv : ''));
+    }
+    pgToast('GANİMET SANDIĞI', lines[0], lines[1] || '', 6);
+    if (YQ.r) YQ.r.camp = (YQ.r.camp || 0) + 1;
+    writeSave();
+  } else if (KMP.k > 0) {
+    const g = 60 * KMP.k; coinsRun += g;
+    floatText('+' + g + ' ALTIN · SANDIK KAPALI KALDI', W / 2, H * 0.3, 0.85, 1.5);
+  } else floatText('KAMP GERİDE KALDI', W / 2, H * 0.3, 0.8, 1.2);
+}
+function kmpTick() {
+  if (!KMP.on || STATE !== 'run' || PL.dead) return;
+  if (!KMP.intro && dist > KMP.zA - 14) {
+    KMP.intro = true; bigText('DÜŞMAN KAMPI!', 1.3); floatText('HEPSİNİ VUR · GANİMET SANDIĞI', W / 2, H * 0.36, 0.85, 1.8); sfx('roar'); addShake(2);
+  }
+  if (!KMP.paid && dist > KMP.zE - 4.5) kmpPay();
+  if (dist > KMP.zE + 4) KMP.on = false;
+}
+// the doves lift the hero and take the controls away: the half second of the rise is untouchable, so an attack laid just ahead cannot catch him on the way up
+let JET0 = false;
+function update(dt) { update__v27(dt); kmpTick(); const j = hasPU('jetpack'); if (j && !JET0 && STATE === 'run' && !PL.dead) PL.inv = Math.max(PL.inv || 0, 0.5); JET0 = j; }
+YQ_POOL.push({ id: 'camp', tx: 'BİR DÜŞMAN KAMPINI DAĞIT', n: [1, 1, 2] });
 
 /* v3 · obstacle fit: each obstacle model is measured once (raycasts through the band the hero occupies) and its hitbox follows
    what the player sees: low/small = top of that band, high = underside above the lane; no model reaches into the next lane */

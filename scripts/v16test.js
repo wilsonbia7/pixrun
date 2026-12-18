@@ -17,7 +17,7 @@ const path = require('path');
   const press = async (id) => { const b = await btn(id); if (!b) return false; await ev(`tap(${b.x + b.w / 2}, ${b.y + b.h / 2})`); await step(2); return true; };
   // run to a distance at a frame rate, noting every piece of road the spawner planned: where it starts and
   // the kinds and lanes of the obstacles it made (moving traps change their metre later, so only kind and lane)
-  await ev("window.__C = []; window.__z = 0; window.__tp = tgPlan__v16a; tgPlan__v16a = function (z0, nb) { const p = window.__z; window.__C.push(Math.round(p * 10) + ':' + OBS.filter((o) => o.z1 >= p - 0.01 && o.z1 < z0 - 0.01).map((o) => o.type + o.lane).sort().join(',')); window.__z = z0; return window.__tp(z0, nb); }");
+  await ev("window.__C = []; window.__z = 0; window.__tp = tgPlan__v16a; tgPlan__v16a = function (z0, nb) { const p = window.__z; window.__C.push(Math.round(p * 10) + ':' + OBS.filter((o) => o.z1 >= p - 0.01 && o.z1 < z0 - 0.01 && o.z1 < 1349).map((o) => o.type + o.lane).sort().join(',')); window.__z = z0; return window.__tp(z0, nb); }");
   const runTo = (d, dt) => page.evaluate(([d, dt]) => {
     const X = window.__px(); window.__ev('window.__C = []');
     for (let i = 0; i < 200000 && window.__ev('dist') < d; i++) X.update(dt);
@@ -64,7 +64,7 @@ const path = require('path');
   await ev('runTime += 1.6');
   const sigB = (await runTo(1800, 1 / 50));
   // (from 1.35 km on a race keeps the stretch of its first race boss, so the road of a race is compared up to there)
-  const inA = (s) => +s.split(':')[0] > 4800 && +s.split(':')[0] < 13000;
+  const inA = (s) => +s.split(':')[0] > 4800 && +s.split(':')[0] < 12000;   // (a piece planned in the last 150 m before the stretch may already differ: the race skips an event that would run into it)
   const ov = overlap(sigA.filter(inA), sigB.filter(inA));
   console.log('same seed at 50 fps: pieces', sigA.length, sigB.length, 'shared', ov.toFixed(3));
   ok(ov === 1, 'the same seed builds the same road at another frame rate (' + (ov * 100).toFixed(1) + '% of its pieces the same)');
