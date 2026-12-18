@@ -55,7 +55,7 @@ const path = require('path');
   ok(await ev("RACE.on && STATE === 'run' && RUN8.seed === " + seedA), 'the race starts on the rival\'s seed');
   await ev('PIXRUN.god(true)');
   await runTo(300, 1 / 50);
-  await ev('runTime += 1.6'); await step(8);   // the ghost a little ahead, to see it
+  await ev('runTime += 1.6; if (typeof RPW !== "undefined") { RACE.pen = 0; RPW.fx = []; }'); await step(8);   // the ghost a little ahead, to see it
   const vis = await J('{ v: !!(RACE.R && RACE.R.root.visible), lead: Math.round(RACE.lead), z: RACE.R ? +RACE.R.root.position.z.toFixed(1) : 0 }');
   console.log('ghost', JSON.stringify(vis));
   ok(vis.v && vis.lead < -5, 'the ghost runs ahead on the road, the HUD shows the gap');
@@ -63,12 +63,15 @@ const path = require('path');
   await ev('runTime -= 3.2'); await step(4); ok(await ev('RACE.lead > 0'), 'ahead of it again'); await shot('06_race_ahead');
   await ev('runTime += 1.6');
   const sigB = (await runTo(1800, 1 / 50));
-  const ov = overlap(sigA.filter((s) => +s.split(':')[0] > 4800), sigB.filter((s) => +s.split(':')[0] > 4800));
+  // (from 1.35 km on a race keeps the stretch of its first race boss, so the road of a race is compared up to there)
+  const inA = (s) => +s.split(':')[0] > 4800 && +s.split(':')[0] < 13000;
+  const ov = overlap(sigA.filter(inA), sigB.filter(inA));
   console.log('same seed at 50 fps: pieces', sigA.length, sigB.length, 'shared', ov.toFixed(3));
   ok(ov === 1, 'the same seed builds the same road at another frame rate (' + (ov * 100).toFixed(1) + '% of its pieces the same)');
   await ev('finishRun()'); await step(20);
   const res = await J('RACE.res'); console.log('result', JSON.stringify(res));
-  ok(res && typeof res.win === 'boolean' && Math.abs(res.him - gA.dist) < 0.01, 'the race has a result');
+  const pen = await ev('RACE.pen || 0');   // (a race stone taken on the way puts the rival back: V18-B)
+  ok(res && typeof res.win === 'boolean' && Math.abs(res.him - (gA.dist - pen)) < 0.01, 'the race has a result (rival less ' + pen.toFixed(1) + ' m)');
   ok(!!(await btn('retry')) && (await ev("BTNS.find((b) => b.id === 'retry') !== undefined")), 'RÖVANŞ offered');
   await shot('07_over_race');
   await press('retry'); ok(await ev("RACE.on && STATE === 'run' && RUN8.seed === " + seedA), 'RÖVANŞ: the same rival again');
