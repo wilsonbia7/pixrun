@@ -5265,7 +5265,7 @@ function drawEventOverlays() { }   // v4: the ambience speaks without speech bub
 const PARTS = [], FTXT = [], BIGQ = [], SLINES = [];
 let BTNS = [], worldFx = 0, lastKm = 0, newRecord = false, recordShown = false, countdown = 0, overT = 0, tutorialT = 0, logoGlitch = 0, frameDt = 0;
 let checker = null;
-const TIPS = ['HAVADA AŞAĞI KAYDIR: HIZLI İNİŞ', 'VAGONLARIN ÜSTÜNDE KOŞABİLİRSİN', 'RAMPALAR SENİ ÇATILARA TAŞIR', 'BLOĞUN KENARINA TUTUNABİLİRSİN', 'CAN BİTERSE GÖLGE YAKALAR', 'DOKUN: ÖNÜNDEKİ KÜTÜĞÜ, KASAYI, KÜÇÜK DÜŞMANI VUR', 'ÇARPMADAN HEMEN ÖNCE VURURSAN KUSURSUZ', 'HAVADAKİ KAYAYA DOKUN: GERİ VURURSUN', 'KALKAN GÖLGEYİ BİR KEZ DURDURUR', 'UÇARKEN YERDEKİ PARALAR SANA GELİR', 'TABELALARDA ESKİ BİR HİKAYE SAKLI', 'ÇUKURLARIN ÜSTÜNDEN ZIPLA', 'GECE ORMANDA RUH IŞIKLARI DOLAŞIR'];
+const TIPS = ['HAVADA AŞAĞI KAYDIR: HIZLI İNİŞ', 'VAGONLARIN ÜSTÜNDE KOŞABİLİRSİN', 'RAMPALAR SENİ ÇATILARA TAŞIR', 'BLOĞUN KENARINA TUTUNABİLİRSİN', 'CAN BİTERSE GÖLGE YAKALAR', 'DOKUN: ÖNÜNDEKİ KÜTÜĞÜ, KASAYI, KÜÇÜK DÜŞMANI VUR', 'ÇARPMADAN HEMEN ÖNCE VURURSAN KUSURSUZ', 'HAVADAKİ KAYAYA DOKUN: GERİ VURURSUN', 'KALKAN GÖLGEYİ BİR KEZ DURDURUR', 'UÇARKEN YERDEKİ PARALAR SANA GELİR', 'TABELALARDA ESKİ BİR HİKÂYE SAKLI', 'ÇUKURLARIN ÜSTÜNDEN ZIPLA', 'GECE ORMANDA RUH IŞIKLARI DOLAŞIR'];
 let tip = TIPS[0];
 
 /* ---------- 3D particles (instanced cubes) ---------- */
@@ -5528,7 +5528,7 @@ function drawHUD__v5() {
     }
   }
 }
-function drawMenu__v5() {
+function drawMenu__v5__v29() {
   const ly = Math.round(H * 0.07);
   drawLogo(W / 2, ly);
   drawText('GÖLGE ÇÖKMEDEN KOŞ', W / 2, ly + 46, 11, 1, 'center', 8);
@@ -5630,7 +5630,7 @@ function fxText(str, x, y, px, alpha, cols, rot) {
 function render(dt) {
   fxg.clearRect(0, 0, fxc.width, fxc.height);
   updateCamera(dt);
-  { const fv = BASE_FOV + (DASH.t > 0 ? 14 : BOOST.t > 0 ? 7 : 0) + camKick * 8 - TUN.k * 7; if (Math.abs(camera.fov - fv) > 0.05) { camera.fov = lerp(camera.fov, fv, damp(5, dt)); camera.updateProjectionMatrix(); } }
+  { const fv = menuFov() + (DASH.t > 0 ? 14 : BOOST.t > 0 ? 7 : 0) + camKick * 8 - TUN.k * 7; if (Math.abs(camera.fov - fv) > 0.05) { camera.fov = lerp(camera.fov, fv, damp(5, dt)); camera.updateProjectionMatrix(); } }
   if (STATE === 'run' || STATE === 'pause') drawDashHud();
   syncTiles(); syncProps(); syncEntities(); puAnim(dt); poseRig(dt); syncGlitch(STATE === 'dying' && deathReason === 'caught' ? 1 : 0); syncParts();
   updateScenery(dt, STATE === 'run' ? speed : 0);
@@ -10361,7 +10361,7 @@ function spawnAll__v9f() {
 /* ---- YETENEKLER: the skills page, opened from the menu ---- */
 const UPUI = { open: false, flash: -1, flashT: 0, msg: '', msgT: 0 };
 function drawUpBtn() {
-  const w = 104, h = 22, x = Math.round(W / 2 - w - 3), y = Math.round(H * 0.07) + 118;
+  const { w, h, x, y } = msl('up');
   R(ctx, x + 2, y + 2, w, h, 8); R(ctx, x, y, w, h, 8); R(ctx, x + 1, y + 1, w - 2, h - 2, 14); R(ctx, x + 1, y + h - 3, w - 2, 2, 18);
   stamp(ctx, PU_ICONS.sjump, x + 5, y + 5, PU_MAP.sjump);
   drawText('YETENEKLER', x + 20, y + 8, 9, 1, 'left');
@@ -12251,10 +12251,10 @@ const BOOK_STORY = [
   { t: 'Gölge', bit: -1, s: 'Kıta her battığında içinde kalanların korkusu sise karışır. Gölge bu korkudan yoğrulmuştur. Yüzü yoktur, sesi yoktur, yalnızca bir ağırlığı vardır: duranın omzuna çöker. Eski yolcular onu yenmenin tek yolunun durmamak olduğunu yazmış. Kut ışığını taşıyanı ise bir kez daha bırakır, çünkü Gök Tanrı\'nın verdiği kut sisin korkusundan eskidir.' },
   { t: 'Harabe Ormanı', bit: 0, s: 'Kıyıdan sonra ilk varılan yer, eski bir şehrin ağaçlara teslim olduğu ormandır. Taş yollar köklerin arasında kaybolur, dev mantarlar yıkık sütunların yerini almıştır. Burada Tepegöz yaşar: Dede Korkut\'un anlattığı tek gözlü dev, yabancının ayak sesini uzaktan duyar. Yolcuların ilk dersi buradadır. Yol hep ileri gider, geri dönmek yoktur.' },
   { t: 'Zehirli Bataklık', bit: 1, s: 'Ormanın ardında toprak yumuşar, su yeşile döner. Bataklığın buharı aklı bulandırır, parlayan mantarlar sahte yollar çizer. Sularında dev yılan Evren dolaşır, sazlıklarda ise Albastı bekler: yorgun yolcunun göğsüne çökmek için. Gündüz balıkçıllar, gece ateşböcekleri yol gösterir. Sağlam taşa basan geçer.' },
-  { t: 'Saat Kulesi Harabeleri', bit: 2, s: 'Bir zamanlar zamanı ölçen bir halk burada yaşadı. Kuleleri yıkıldı ama çarkları hala döner, sanki kıtanın ne zaman batacağını sayıyormuş gibi. Göğünde Karakuş süzülür, pençesindeki çanı yola bırakır. Kırlangıçlar kulelerin arasında oyun oynar. Eski yolcular buraya tek bir söz yazmış: zamanın kalmadığını unutma.' },
+  { t: 'Saat Kulesi Harabeleri', bit: 2, s: 'Bir zamanlar zamanı ölçen bir halk burada yaşadı. Kuleleri yıkıldı ama çarkları hâlâ döner, sanki kıtanın ne zaman batacağını sayıyormuş gibi. Göğünde Karakuş süzülür, pençesindeki çanı yola bırakır. Kırlangıçlar kulelerin arasında oyun oynar. Eski yolcular buraya tek bir söz yazmış: zamanın kalmadığını unutma.' },
   { t: 'Kristal Çekirdek', bit: 3, s: 'Kıtanın kalbi kristaldendir. Yerin altından fışkıran kristaller sisin ışığını toplar, gecede bile yolu aydınlatır. Destanlardaki yedi başlı dev Yelbegen burada uyandı. Bedenini kristal sarmış, her başı ayrı bir yöne bakar. Gece kelebekleri ışığın çevresinde döner. Çatlak kristal ay, kıtanın ne kadar eski olduğunu hatırlatır.' },
   { t: 'Kül Dağı', bit: 4, s: 'Kristallerin ardında toprak ısınır, gök küle bulanır. Kül Dağı uyumaz: zaman zaman patlar, yola ateş topları yağdırır, yarıklardan lav taşar. Burada Temir Han\'ın ateş devleri çalışır, örslerinin sesi dağın gürlemesine karışır. Kızıl işaret düşen yere basma. Taşın kararmış yeri soğumuştur, oradan geç.' },
-  { t: 'Erlik\'in Yeraltı', bit: 5, s: 'Dağın eteğindeki mağaralar Erlik\'in ülkesine iner. Eski Türk inancında yeraltının hanı odur. Işık oraya ancak yolcuların yanında girer. Tavandan yakıcı bir su damlar, düştüğü taşı oyar ve ardında köpüren sarı gölcükler bırakır. Erlik\'in hizmetkarı Kormos ruhları karanlıkta dolaşır. Işığını söndürme, durma.' },
+  { t: 'Erlik\'in Yeraltı', bit: 5, s: 'Dağın eteğindeki mağaralar Erlik\'in ülkesine iner. Eski Türk inancında yeraltının hanı odur. Işık oraya ancak yolcuların yanında girer. Tavandan yakıcı bir su damlar, düştüğü taşı oyar ve ardında köpüren sarı gölcükler bırakır. Erlik\'in hizmetkârı Kormos ruhları karanlıkta dolaşır. Işığını söndürme, durma.' },
   { t: 'Ak Buzul', bit: 6, s: 'Yeraltından çıkan yol kıtanın kuzeyindeki beyaz buzula varır. Buz ayağın altında çatlar, saçaklardan buz sarkıtları kopar, dağın sırtından çığ iner. Kar fırtınası başladığında göz bir kulaç ötesini görmez. Buz kurtları sürü halinde avlanır, ulumalarını duyduğunda hızlan. Soğuk, Gölge\'den bile sabırlıdır.' },
   { t: 'Taklamakan Çölü', bit: 7, s: 'Buzulun ardında kıtanın son toprağı bir kum denizidir. Eski yolcular ona \'giren çıkamaz\' der. Kum fırtınası yolu siler, kaynayan kum yutar, serap insanı yanlış yöne çağırır. Kum cinleri fırtınanın içinde döne döne dans eder. Ama çölün ucunda ufuk yükselir: Kaf Dağı artık görünür.' },
   { t: 'Zümrüdüanka', bit: 8, s: 'Kaf Dağı\'nın tepesinde Zümrüdüanka yaşar. Yolu yürüyenleri uzaktan izler, kimi zaman inip onları sırtına alır ve kıtanın üstünde bir parça taşır, gücüne güç katmak için. Sırtından düşen olmaz. Ama okyanusun öte yanına, eve, yalnızca kıtayı baştan başa geçeni götürür.' },
@@ -12262,7 +12262,7 @@ const BOOK_STORY = [
 ];
 const CHAR_STORY = {
   kipcak: 'Deşt-i Kıpçak\'ın uçsuz bozkırından gelir. Yüzündeki demir maske ağabeyinden kalmadır. Onu takarken söz verdi: yolu yarım bırakmayacak. Kervanını İtil kıyısında bir sis yuttu, gözlerini bu kıyıda açtı. Kılıcı ağırdır, sabrı ondan da ağır.',
-  hun: 'Atının sırtında doğmuş sayılır, yürümeyi okun uçuşundan sonra öğrendi. Bir kış kaybolan sürüyü ararken karla sis birbirine karıştı ve önünde bu kıta belirdi. Atını kıyıda yitirdi, ama gözü hala en uzaktaki hedefi bulur. Kaf Dağı\'nın ardında atının onu beklediğine inanır.',
+  hun: 'Atının sırtında doğmuş sayılır, yürümeyi okun uçuşundan sonra öğrendi. Bir kış kaybolan sürüyü ararken karla sis birbirine karıştı ve önünde bu kıta belirdi. Atını kıyıda yitirdi, ama gözü hâlâ en uzaktaki hedefi bulur. Kaf Dağı\'nın ardında atının onu beklediğine inanır.',
   alpkiz: 'Obasının en iyi okçusudur, at yarışlarında kimseye yol vermez. Bir gece göğe uzanan bir ışık gördü ve peşine düştü. Işık onu Sisler Kıtası\'na getirdi. Sivri börkünün ucundaki tüy ninesinin verdiği uğurdur. Korkuyu tanır ama ona yol vermez.',
   kam: 'Davulunu çalıp göğün katlarına yolculuk eden bir kamdır. Bu kıtaya gemiyle değil, bir ayin sırasında kaybolan bir ruhun izini sürerken düştü. Sisin içinde yolunu şaşırmış ruhların sesini duyar. Gölge\'nin de bir zamanlar yalnızca korku olduğunu bilir.',
   kaan: 'Bozkırın genç hanıdır, boyların arasını bulan ve sözü dinlenen biri. Halkına yeni yurtlar aramak için denize açıldı, gemisi bu kıyıda parçalandı. İki kılıcından biri babasından, öteki kendi ocağından kalmadır. Geri dönmek zorundadır, çünkü obası onu bekliyor.',
@@ -12271,10 +12271,10 @@ const CHAR_STORY = {
   viking: 'Fiyortların arasından ejder başlı bir gemiyle denize açıldı. Yeni topraklar ararken sis gemisini buldu, gemi kıyıya vurup ikiye bölündü. Baltası ağırdır, kahkahası daha gür. Kaf Dağı\'nın öte yanında söylenecek bir destan olmayı umar.',
   hashashi: 'Alamut Kalesi\'nin dar merdivenlerinde büyüdü, sessizliği bir silah gibi kullanmayı öğrendi. Bir haber taşırken dağ yolunda sise karıştı ve kendini bu kıtada buldu. Gölgelerden korkmaz. Burada ilk kez kendisinden daha karanlık bir gölgeyle yarışıyor.',
   korsan: 'Yedi denizin haritasını ezbere bilir, ama bu kıta hiçbir haritada yok. Bir hazine gemisinin peşindeyken pusulası deli gibi dönmeye başladı ve sis güverteyi yuttu. Tabancasında tek kurşun kaldı, onu son ana saklıyor. Kaf Dağı\'nın ardında bir liman olduğuna yemin eder.',
-  cin: 'Dağdaki bir okulda yıllarca tek bir kılıç hareketini çalıştı, ta ki rüzgarı kesebilene dek. Ustasının verdiği son görev, sisin içinden gelen çağrının kaynağını bulmaktı. Jian kılıcı ince ve hafiftir, o da öyle: koşarken toprağa zor değer. Bu kıtada en büyük silahı sabrı ve dengesidir.',
+  cin: 'Dağdaki bir okulda yıllarca tek bir kılıç hareketini çalıştı, ta ki rüzgârı kesebilene dek. Ustasının verdiği son görev, sisin içinden gelen çağrının kaynağını bulmaktı. Jian kılıcı ince ve hafiftir, o da öyle: koşarken toprağa zor değer. Bu kıtada en büyük silahı sabrı ve dengesidir.',
   agojie: 'Dahomey Krallığı\'nın kadın savaşçılarındandır, ülkesinin en güvendiği birliğin bir neferi. Bir deniz yolculuğunda gemisi sisin içinde kayboldu, kıyıya bir tek o ulaştı. Disiplini demir gibidir, cesareti ondan da sağlam. Silah arkadaşlarına geri dönmeye ant içti.',
   firavun: 'Nil kıyısındaki tahtından, ölümden sonraki yolculuğun sırrını aramak için ayrıldı. Sazdan bir kayıkla sise girdi, çıktığında karşısında bambaşka bir kıta duruyordu. Tacı ağırdır, ama yolu kimseye bırakmaz. Kaf Dağı\'nın kitaplarda yazan ebedi ufuk olduğuna inanır.',
-  alman: 'Münih\'te bir bayram çadırında iki koca bardağı aynı anda taşıma rekorunu kırmaya çalışıyordu. Çadırın kapısından çıktı ve kendini sisle kaplı bir kıyıda buldu, bardaklar hala elindeydi. Bir damla dökmeden kıtayı geçmeye karar verdi. Kimse ona bunun olmayacağını söyleyemedi.',
+  alman: 'Münih\'te bir bayram çadırında iki koca bardağı aynı anda taşıma rekorunu kırmaya çalışıyordu. Çadırın kapısından çıktı ve kendini sisle kaplı bir kıyıda buldu, bardaklar hâlâ elindeydi. Bir damla dökmeden kıtayı geçmeye karar verdi. Kimse ona bunun olmayacağını söyleyemedi.',
   mim: 'Paris\'te bir köprünün üstünde her gün görünmez bir kutudan çıkmaya çalışırdı. Bir sabah kutunun kapısını gerçekten açtı ve sisin içine düştü. Hiç konuşmaz, Gölge\'ye bile yalnızca bir selam verir. Bu kıtada da görünmez duvarları vardır, ama bu kez onlardan kaçmak için koşuyor.'
 };
 for (const p of BOOK_STORY) { p.t = trUp(p.t); p.s = trUp(p.s); }
@@ -12301,7 +12301,7 @@ function bookIcon(x, y) {
   R(ctx, x + 5, y + 10, 3, 2, 9);
 }
 function drawBookBtn() {
-  const w = 104, h = 22, x = Math.round(W / 2 + 3), y = Math.round(H * 0.07) + 118;
+  const { w, h, x, y } = msl('bk');
   R(ctx, x + 2, y + 2, w, h, 8); R(ctx, x, y, w, h, 8); R(ctx, x + 1, y + 1, w - 2, h - 2, 14); R(ctx, x + 1, y + h - 3, w - 2, 2, 18);
   bookIcon(x + 5, y + 4);
   drawText('YOL DEFTERİ', x + 22, y + 8, 9, 1, 'left');
@@ -15599,8 +15599,8 @@ const ACH = [
   { id: 'anka', t: 'GÖK YOLCUSU', d: 'ZÜMRÜDÜANKA\'NIN SIRTINA BİN', f: () => [S_().anka, 1], rw: { g: 300 } },
   { id: 'anka10', t: 'ANKA\'NIN DOSTU', d: 'ZÜMRÜDÜANKA\'YA 10 KEZ BİN', f: () => [S_().anka, 10], rw: { g: 1000, s: 3, trail: 'anka' } },
   { id: 'horse', t: 'KIRAT', d: 'KIRAT\'IN SIRTINA BİN', f: () => [S_().horse, 1], rw: { g: 300 } },
-  { id: 'realmG', t: 'ALTIN ALEM', d: 'ALTIN ALEME GİR', f: () => [S_().realmG, 1], rw: { g: 300, s: 1 } },
-  { id: 'realmS', t: 'GÖLGE ALEMİ', d: 'GÖLGE ALEMİNE GİR', f: () => [S_().realmS, 1], rw: { g: 300, s: 1 } },
+  { id: 'realmG', t: 'ALTIN ÂLEM', d: 'ALTIN ÂLEME GİR', f: () => [S_().realmG, 1], rw: { g: 300, s: 1 } },
+  { id: 'realmS', t: 'GÖLGE ÂLEMİ', d: 'GÖLGE ÂLEMİNE GİR', f: () => [S_().realmS, 1], rw: { g: 300, s: 1 } },
   { id: 'world4', t: 'DÖRT DİYAR', d: '4 FARKLI DÜNYA GÖR', f: () => [bitCount(S_().worlds & 255), 4], rw: { g: 800, s: 2 } },
   { id: 'world8', t: 'SİSLER KITASI', d: 'SEKİZ DÜNYANIN HEPSİNİ GÖR', f: () => [bitCount(S_().worlds & 255), 8], rw: { g: 3000, s: 6 } },
   { id: 'ev5', t: 'GÖĞÜN HALLERİ', d: 'BEŞ KOŞU OLAYININ HEPSİNİ YAŞA', f: () => [bitCount(S_().ev), 5], rw: { g: 1000, s: 3 } },
@@ -15710,7 +15710,7 @@ const PGUI = { open: false, tab: 0, pg: 0, flashT: 0 };
 const ACH_PER = 6;
 function misNews() { return SAVE.ach.length > SAVE.achSeen; }
 function drawMisBtn() {
-  const w = 104, h = 22, x = Math.round(W / 2 - w - 3), y = Math.round(H * 0.07) + 146;
+  const { w, h, x, y } = msl('mis');
   R(ctx, x + 2, y + 2, w, h, 8); R(ctx, x, y, w, h, 8); R(ctx, x + 1, y + 1, w - 2, h - 2, 14); R(ctx, x + 1, y + h - 3, w - 2, 2, 18);
   misIcon(x + 4, y + 4, true);
   const Q = misToday(), nd = Q.done.filter(Boolean).length;
@@ -16046,7 +16046,7 @@ function updateParts(dt) { if (STATE !== 'pause') trStep(dt); updateParts__v9b(d
 /* ---- the PAZAR page ---- */
 const SHOP = { open: false, tab: 0, sel: 0, msg: '', msgT: 0, flashT: 0 };
 function drawShopBtn() {
-  const w = 104, h = 22, x = Math.round(W / 2 + 3), y = Math.round(H * 0.07) + 146;
+  const { w, h, x, y } = msl('shop');
   R(ctx, x + 2, y + 2, w, h, 8); R(ctx, x, y, w, h, 8); R(ctx, x + 1, y + 1, w - 2, h - 2, 14); R(ctx, x + 1, y + h - 3, w - 2, 2, 18);
   shardIco(x + 6, y + 6); ctx.drawImage(SPR.coin[0], x + 12, y + 7);
   drawText('PAZAR', x + 26, y + 8, 9, 1, 'left');
@@ -16580,7 +16580,7 @@ function sfxDuck(depth, hold) {
   const t = AU.ac.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
   g.setTargetAtTime(1 - depth, t, 0.02); g.setTargetAtTime(1, t + hold, 0.25);
 }
-function sfx(name) { sfx__v9d(name); const d = DUCK[name]; if (d && AU.ac && SAVE.sfx) sfxDuck(d[0], d[1]); }
+function sfx__v28(name) { sfx__v9d(name); const d = DUCK[name]; if (d && AU.ac && SAVE.sfx) sfxDuck(d[0], d[1]); }
 
 /* ---- a swelling noise (wind, gusts): noise() only decays ---- */
 function swell(dur, o) {
@@ -16993,11 +16993,11 @@ function drawHUD__v10b() {
 }
 
 /* ---- the menu: the HİKAYE button and the map ---- */
-function drawStoryBtn() {
-  const w = 214, h = 24, x = Math.round(W / 2 - w / 2), y = Math.round(H * 0.07) + 174;
+function drawStoryBtn__v29() {
+  const { w, h, x, y } = msl('st');
   R(ctx, x + 2, y + 2, w, h, 8); R(ctx, x, y, w, h, 8); R(ctx, x + 1, y + 1, w - 2, h - 2, 10); R(ctx, x + 1, y + h - 4, w - 2, 3, 17); R(ctx, x + 2, y + 2, w - 4, 1, 9);
   bookIcon(x + 7, y + 5);
-  drawText('HİKAYE', x + 26, y + 5, 7, 2, 'left', 8);
+  drawText('HİKÂYE', x + 26, y + 5, 7, 2, 'left', 8);
   drawText(stCount() + '/' + ST_PLAY, x + w - 8, y + 9, 15, 1, 'right', 8);
   BTNS.push({ x, y, w, h, id: 'stOpen' });
 }
@@ -17013,7 +17013,7 @@ function drawStoryMap__v15c() {
   BTNS.push({ x: 0, y: 0, w: W, h: H, id: 'stNone' });
   panel(x0, y0, w, h);
   drawText('SİSLER KITASI', W / 2, y0 + 12, 9, 2, 'center', 8);
-  drawText('KIYIDAN KAF DAĞINA', W / 2, y0 + 32, 15, 1, 'center', 8);
+  drawText('KIYIDAN KAF DAĞI\'NA', W / 2, y0 + 32, 15, 1, 'center', 8);
   button('X', x0 + w - 30, y0 + 8, 22, 20, 'stClose', false);
   const N = stNodes(x0, y0, w, h);
   // the coast at the bottom, Kaf Dağı behind the last stop
@@ -17624,7 +17624,7 @@ const EFS = {
   sersem: { n: 'SERSEMLETME', d: 'KOVALAYANIN SALDIRISI %40 SERSEMLER' },
   kan: { n: 'KAN ÇEKME', d: 'HER KIRIŞ +2 CAN' },
   yildirim: { n: 'YILDIRIM', d: 'VURUŞ YAN ŞERİTLERE SIÇRAR' },
-  itme: { n: 'GERİ İTME', d: '25 SN DE BİR ÇARPMAYI HASARSIZ SAVAR' },
+  itme: { n: 'GERİ İTME', d: '25 SN\'DE BİR ÇARPMAYI HASARSIZ SAVAR' },
   hiz: { n: 'HIZ', d: 'TOPARLANMA %20 KISA' },
   altin: { n: 'ALTIN BULMA', d: 'ALTIN +%15, KIRILAN PARÇA ALTIN DÜŞÜRÜR' },
   direnc: { n: 'DİRENÇ', d: 'ALINAN HASAR %10 AZ' },
@@ -17915,7 +17915,7 @@ function itemLines__v17c(it) {
 const EQUI = { open: false, slot: 0, sel: 0, scroll: 0, msg: '', msgT: 0 };
 function eqList(slot) { return ITEMS.filter((it) => it.slot === SLOTS[slot].k && invHas(it.id)).sort((a, b) => b.r - a.r || a.fam.localeCompare(b.fam)); }
 function drawEqBtn() {
-  const w = 104, h = 22, x = Math.round(W / 2 - w - 3), y = Math.round(H * 0.07) + 202;
+  const { w, h, x, y } = msl('eq');
   R(ctx, x + 2, y + 2, w, h, 8); R(ctx, x, y, w, h, 8); R(ctx, x + 1, y + 1, w - 2, h - 2, 14); R(ctx, x + 1, y + h - 3, w - 2, 2, 18);
   const wi = eqItem('silah'); if (wi) itemIcon(wi, x + 3, y + 3, 1); else itemIcon(ITEM.kilic0, x + 3, y + 3, 1);
   drawText('TEÇHİZAT', x + 22, y + 8, 9, 1, 'left');
@@ -18261,7 +18261,7 @@ window.addEventListener('keydown', (e) => {
 }, true);
 // the menu: a SANDIKLAR shortcut beside TEÇHİZAT, with the key count
 function drawChestBtn() {
-  const w = 104, h = 22, x = Math.round(W / 2 + 3), y = Math.round(H * 0.07) + 202;
+  const { w, h, x, y } = msl('ch');
   R(ctx, x + 2, y + 2, w, h, 8); R(ctx, x, y, w, h, 8); R(ctx, x + 1, y + 1, w - 2, h - 2, 14); R(ctx, x + 1, y + h - 3, w - 2, 2, 18);
   chestDraw(x + 3, y + 1, 0.75, CHEST[5], 0, 0);
   drawText('SANDIKLAR', x + 24, y + 8, 9, 1, 'left');
@@ -18685,12 +18685,12 @@ function drawProfPage() {
 
 /* ---- the menu row: PROFİL (left), AĞAÇ (right) ---- */
 function drawLvBtns() {
-  const w = 104, h = 22, y = Math.round(H * 0.07) + 230, v = lvOf(SAVE.xp), p = treePts();
-  for (const [x, id] of [[Math.round(W / 2 - w - 3), 'prOpen'], [Math.round(W / 2 + 3), 'trOpen']]) {
+  const { w, h, y } = msl('pr'), v = lvOf(SAVE.xp), p = treePts();
+  for (const [x, id] of [[msl('pr').x, 'prOpen'], [msl('tr').x, 'trOpen']]) {
     R(ctx, x + 2, y + 2, w, h, 8); R(ctx, x, y, w, h, 8); R(ctx, x + 1, y + 1, w - 2, h - 2, 14); R(ctx, x + 1, y + h - 3, w - 2, 2, 18);
     BTNS.push({ x, y, w, h, id });
   }
-  const xl = Math.round(W / 2 - w - 3), xr = Math.round(W / 2 + 3);
+  const xl = msl('pr').x, xr = msl('tr').x;
   lvBadge(xl + 3, y + 3, v.L); drawText('PROFİL', xl + 30, y + 5, 9, 1, 'left'); lvBar(xl + 30, y + 14, w - 36, 4, 9);
   for (let q = 0; q < 3; q++) R(ctx, xr + 5 + q * 5, y + 14 - q * 4, 4, 4 + q * 4, [12, 11, 16][q]);
   drawText('AĞAÇ', xr + 24, y + 8, 9, 1, 'left');
@@ -19017,7 +19017,7 @@ function petBuy(i) {
 }
 function petUse(i) { const p = PETS[i]; if (!petOwn(p.id)) return false; SAVE.pet = SAVE.pet === p.id ? '' : p.id; writeSave(); eqCalc(); ptMsg(SAVE.pet ? p.n + ' YANINDA' : 'YOLDAŞ BIRAKILDI'); sfx('equip'); return true; }
 function drawPetBtn() {
-  const w = 214, h = 22, x = Math.round(W / 2 - w / 2), y = Math.round(H * 0.07) + 258, p = SAVE.pet && PET[SAVE.pet];
+  const { w, h, x, y } = msl('pet'), p = SAVE.pet && PET[SAVE.pet];
   R(ctx, x + 2, y + 2, w, h, 8); R(ctx, x, y, w, h, 8); R(ctx, x + 1, y + 1, w - 2, h - 2, 14); R(ctx, x + 1, y + h - 3, w - 2, 2, 18);
   petIcon(p || PETS[0], x + 4, y + 3, 1);
   drawText('YOLDAŞLAR', x + 24, y + 8, 9, 1, 'left');
@@ -19595,8 +19595,8 @@ function storyFinish(won) {
 /* ---- the chapter's end: the road ahead is chosen here ---- */
 const ENDP = { open: false, k: 0, t: 0 };
 const END_TX = {
-  1: { n: "AK SON · KUT'UN YOLU", tone: 9, s: "KAF DAĞININ ETEĞİNDE SİS ÇEKİLDİ. GÜNDÜZÜN YOLUNU SEÇTİN, YOLDA KİMSEYİ GERİDE BIRAKMADIN. KUT IŞIĞI SENİNLE YÜRÜDÜ VE KITA BU KEZ BATMADI. KIYIDA BEKLEYEN YOLCULAR ARTIK EVLERİNE DÖNEBİLİR. SEN İSE DAĞIN ARDINDAKİ YILDIZLARA BAKTIN, YOL DAHA BİTMEMİŞTİ." },
-  2: { n: 'KARA SON · GÖLGENİN YOLU', tone: 12, s: 'GECEYİ SEÇTİN, PUSUN İÇİNDEN GEÇTİN, ÖFKELİ PATRONLARI TEK TEK DEVİRDİN. KAF DAĞININ ETEĞİNDE SENİ BEKLEYEN KENDİ GÖLGENDİ. ONU YENDİN, AMA ARTIK BİR PARÇASI SENİN İÇİNDE. KITA YİNE BATACAK, YOLCULAR YİNE GELECEK. SEN ARTIK ONLARIN KORKTUĞU SİSİN BEKÇİSİSİN.' }
+  1: { n: "AK SON · KUT'UN YOLU", tone: 9, s: "KAF DAĞI'NIN ETEĞİNDE SİS ÇEKİLDİ. GÜNDÜZÜN YOLUNU SEÇTİN, YOLDA KİMSEYİ GERİDE BIRAKMADIN. KUT IŞIĞI SENİNLE YÜRÜDÜ VE KITA BU KEZ BATMADI. KIYIDA BEKLEYEN YOLCULAR ARTIK EVLERİNE DÖNEBİLİR. SEN İSE DAĞIN ARDINDAKİ YILDIZLARA BAKTIN, YOL DAHA BİTMEMİŞTİ." },
+  2: { n: 'KARA SON · GÖLGENİN YOLU', tone: 12, s: 'GECEYİ SEÇTİN, PUSUN İÇİNDEN GEÇTİN, ÖFKELİ PATRONLARI TEK TEK DEVİRDİN. KAF DAĞI\'NIN ETEĞİNDE SENİ BEKLEYEN KENDİ GÖLGENDİ. ONU YENDİN, AMA ARTIK BİR PARÇASI SENİN İÇİNDE. KITA YİNE BATACAK, YOLCULAR YİNE GELECEK. SEN ARTIK ONLARIN KORKTUĞU SİSİN BEKÇİSİSİN.' }
 };
 function stEndOpen() {
   const k = stKara() ? 2 : 1, first = !((SAVE.stEnd || 0) & k);
@@ -19704,12 +19704,12 @@ const ENC_BOSS_TX = {
   tg: 'DEDE KORKUT ANLATIR: TEK GÖZLÜ DEV, HARABE ORMANININ BEKÇİSİ. KAYA FIRLATIR, YERİ DÖVER. GÖZÜ TEK ZAYIF YERİDİR.',
   evren: 'TOPRAĞIN ALTINDA UYUYAN KOCA YILAN. BATAKLIĞIN ÇAMURUNU KABARTIR, KUYRUĞUYLA YOLU SÜPÜRÜR. BAŞINA VURAN ONU GERİ GÖNDERİR.',
   albasti: 'SİSİN İÇİNDEN GELEN SOLUK YÜZLÜ KADIN. YOLCULARIN NEFESİNİ ÇALAR, DAL GİBİ KOLLARIYLA YOLU KESER.',
-  karakus: 'SAAT KULESİNİN TEPESİNDE YUVA KURAN DEV KUŞ. GÖKTEN TAŞ BIRAKIR, KANATLARIYLA RÜZGAR KALDIRIR.',
-  yelbegen: 'KRİSTAL ÇEKİRDEĞİN DEVİ, YEDİ BAŞLI DİYE ANILIR. ADIMLARI YERİ ÇATLATIR, KRİSTAL PARÇALARI SAÇAR.',
-  atesdevi: 'KÜL DAĞININ KALBİNDE YANAN DEV. ALEV DALGALARI SAVURUR, LAV TAŞLARI ATAR.',
+  karakus: 'SAAT KULESİ\'NİN TEPESİNDE YUVA KURAN DEV KUŞ. GÖKTEN TAŞ BIRAKIR, KANATLARIYLA RÜZGÂR KALDIRIR.',
+  yelbegen: 'KRİSTAL ÇEKİRDEK\'İN DEVİ, YEDİ BAŞLI DİYE ANILIR. ADIMLARI YERİ ÇATLATIR, KRİSTAL PARÇALARI SAÇAR.',
+  atesdevi: 'KÜL DAĞI\'NIN KALBİNDE YANAN DEV. ALEV DALGALARI SAVURUR, LAV TAŞLARI ATAR.',
   elci: "ERLİK'İN YERALTINDAN GÖNDERDİĞİ ELÇİ. KARANLIK ZİNCİRLERİ VE KEMİK MIZRAKLARI VAR.",
-  buzcan: 'AK BUZULUN DONMUŞ CANAVARI. BUZ SÜTUNLARI DİKER, SOĞUK NEFESİYLE YOLU KAPLAR.',
-  kumcin: 'TAKLAMAKANIN KUMLARINDA DOLAŞAN CİN. KUM HORTUMLARI KALDIRIR, SERAP GİBİ BELİRİP KAYBOLUR.',
+  buzcan: 'AK BUZUL\'UN DONMUŞ CANAVARI. BUZ SÜTUNLARI DİKER, SOĞUK NEFESİYLE YOLU KAPLAR.',
+  kumcin: 'TAKLAMAKAN\'IN KUMLARINDA DOLAŞAN CİN. KUM HORTUMLARI KALDIRIR, SERAP GİBİ BELİRİP KAYBOLUR.',
   golge: 'SENİN KARANLIK İKİZİN. HER DÖNGÜNÜN SONUNDA, KARA YOLUN SONUNDA SENİ BEKLER. SİLAHIN NEYSE ONUNKİ DE ODUR, HAREKETİN NEYSE ONUNKİ DE ODUR, BİRAZ GEÇ.'
 };
 const encBit = (k) => 1 << ENC_BOSS.indexOf(k);
@@ -19727,7 +19727,7 @@ function encSeen(k) { return !!((SAVE.encS || 0) & encBit(k)); }
 function encBeat(k) { return !!((SAVE.encB || 0) & encBit(k)); }
 function encCount() { let n = 0; for (let i = 0; i < ST_PLAY; i++) if (encLand(i)) n++; for (const k of ENC_BOSS) if (encSeen(k)) n++; return n; }
 function drawEncBtn() {
-  const w = 214, h = 22, x = Math.round(W / 2 - w / 2), y = Math.round(H * 0.07) + 286;
+  const { w, h, x, y } = msl('enc');
   R(ctx, x + 2, y + 2, w, h, 8); R(ctx, x, y, w, h, 8); R(ctx, x + 1, y + 1, w - 2, h - 2, 14); R(ctx, x + 1, y + h - 3, w - 2, 2, 18);
   bookIcon(x + 5, y + 5);
   drawText('ANSİKLOPEDİ', x + 24, y + 8, 9, 1, 'left');
@@ -19763,7 +19763,7 @@ function drawEncPage() {
     const known = i < ST_PLAY && encLand(i);
     title = known ? ST_SHORT[i] : '???';
     sub = i >= ST_PLAY ? 'YAKINDA' : known ? 'BÖLÜM ' + (i + 1) + '  PATRON: ' + (ST_BOSS_NAME[stBoss__v15c(i)] || '') : 'HENÜZ GÖRMEDİN';
-    tx = known ? stLore(i) : i >= ST_PLAY ? 'GÖKTEN DÜŞEN YILDIZIN VADİSİ. KAF DAĞININ ARDINDA BİR YERDE.' : 'BU DİYARA HENÜZ AYAK BASMADIN. KOŞ VE GÖR.';
+    tx = known ? stLore(i) : i >= ST_PLAY ? 'GÖKTEN DÜŞEN YILDIZIN VADİSİ. KAF DAĞI\'NIN ARDINDA BİR YERDE.' : 'BU DİYARA HENÜZ AYAK BASMADIN. KOŞ VE GÖR.';
   } else {
     const k = ENC_BOSS[i], known = encSeen(k);
     title = known ? ST_BOSS_NAME[k] : '???';
@@ -20547,7 +20547,7 @@ function drawOver() { if (!stOn()) { ghDrawOver(); return; } drawOver__v16a(); }
 /* ---- the menu button and the YARIŞ page ---- */
 function ghFlag(x, y) { R(ctx, x, y, 1, 11, 15); R(ctx, x + 1, y, 7, 5, 9); R(ctx, x + 3, y + 1, 2, 1, 7); R(ctx, x + 1, y + 2, 2, 1, 7); R(ctx, x + 5, y + 3, 2, 1, 7); }
 function drawGhBtn() {
-  const w = 214, h = 22, x = Math.round(W / 2 - w / 2), y = Math.round(H * 0.07) + 312;
+  const { w, h, x, y } = msl('gh');
   R(ctx, x + 2, y + 2, w, h, 8); R(ctx, x, y, w, h, 8); R(ctx, x + 1, y + 1, w - 2, h - 2, 14); R(ctx, x + 1, y + h - 3, w - 2, 2, 18);
   ghFlag(x + 7, y + 5);
   drawText('YARIŞ', x + 24, y + 8, 9, 1, 'left');
@@ -20959,7 +20959,7 @@ const PW = {
   // NADİR
   cift1: { n: 'İKİZ KESİŞ', d: 'VURUŞ BAŞINA +1 PARÇA' },
   mizrak1: { n: 'YILAN DİŞİ', d: 'ZEHİR EFSUNU, KIRILAN KÜÇÜK DÜŞMAN +5 CAN' },
-  balyoz1: { n: 'İNİŞ DALGASI', d: 'YERE İNİNCE ÖNÜNDEKİ 8 M KIRILIR (4 SN DE BİR)' },
+  balyoz1: { n: 'İNİŞ DALGASI', d: 'YERE İNİNCE ÖNÜNDEKİ 8 M KIRILIR (4 SN\'DE BİR)' },
   bot1: { n: 'YEL ADIM', d: 'ZIPLAMA %12 YÜKSEK' },
   zirh1: { n: 'OCAK DEMİRİ', d: 'ATEŞ VE LAV HASARI %30 AZ' },
   balta1: { n: 'DÖNEN TEBER', d: 'HER 3. VURUŞTA TEBER FIRLAR: ÜÇ ŞERİTTE 12 M' },
@@ -20971,7 +20971,7 @@ const PW = {
   kilic2: { n: 'KÜL DALGASI', d: 'HER 5. VURUŞ ŞERİDİNDE 25 M YAKAR' },
   balyoz2: { n: 'BUZ YARIĞI', d: 'HER 4. VURUŞ 1 SN AĞIR ÇEKİM' },
   yay2: { n: 'FIRTINA OKU', d: 'OKLAR YAN ŞERİTLERE DE GİDER' },
-  bot2: { n: 'GÖLGE KAYIŞI', d: 'KAYARKEN 0,7 SN DOKUNULMAZ (5 SN DE BİR)' },
+  bot2: { n: 'GÖLGE KAYIŞI', d: 'KAYARKEN 0,7 SN DOKUNULMAZ (5 SN\'DE BİR)' },
   zirh2: { n: 'DİKEN ÖRGÜ', d: 'ALINAN HASAR %25 AZ' },
   balta2: { n: 'ÖFKE', d: 'CANIN YARIDAN AZSA TOPARLANMA %40 KISA, KIRIŞ +3 CAN' },
   mizrak2: { n: 'ATILIŞ', d: 'HER 6. VURUŞTA İLERİ ATILIR: 12 M KIRAR, KISA KORUMA' },
@@ -20993,19 +20993,19 @@ const PW = {
   cift3: { n: 'GÜN İLE AY', d: 'KUSURSUZ VURUŞ TOPARLANMAYI SIFIRLAR, 1 SN AĞIR ÇEKİM' },
   balyoz3: { n: 'GÖKTAŞI', d: 'HER 8. VURUŞTA GÖKTAŞI: ÜÇ ŞERİT 20 M, KOVALAYANIN SONRAKİ SALDIRISI SERSEMLER' },
   zirh3: { n: 'SONSUZ KANAT', d: 'KOŞUDA BİR KEZ CAN BİTİNCE TAM CANLA GÜVERCİNLERLE UÇAR' },
-  mizrak3: { n: 'BOYUT SÜNGÜSÜ', d: '12 SN DE BİR 1,2 SN DOKUNULMAZ' },
+  mizrak3: { n: 'BOYUT SÜNGÜSÜ', d: '12 SN\'DE BİR 1,2 SN DOKUNULMAZ' },
   balta3: { n: 'KIYAMET', d: 'YAKMA, YILDIRIM, KAN ÇEKME, PATRON KOŞUSUNDA HASAR YARI' },
-  yay3: { n: 'YILDIZ YAĞMURU', d: '15 SN DE BİR ÜÇ ŞERİTTE 40 M YILDIZ YAĞAR' },
+  yay3: { n: 'YILDIZ YAĞMURU', d: '15 SN\'DE BİR ÜÇ ŞERİTTE 40 M YILDIZ YAĞAR' },
   bot3: { n: 'TULPAR', d: 'HAVADA BİR KEZ DAHA ZIPLAR' },
   migfer3: { n: 'HER ŞEYİ GÖREN', d: 'BÜTÜN EFSUNLAR İKİ KAT, ALTIN +%30, ANAHTAR ÇİFT' },
   topuz3: { n: 'YUTAN', d: 'HER KIRIŞ +4 CAN, 10 KIRIŞTA BİR KALKAN' },
   hancer3: { n: 'GÖLGE ADIM', d: 'HER KUSURSUZ VURUŞ 1 SN DOKUNULMAZ' },
   arbalet3: { n: 'GÖK GÜRLEMESİ', d: 'HER 3. ATIŞ ÜÇ ŞERİTTE 30 M ŞİMŞEK' },
   kamci3: { n: 'ŞİMŞEK ZİNCİRİ', d: 'HER 4. VURUŞ EN YAKIN 4 PARÇAYA SIÇRAR' },
-  tirpan3: { n: 'AY IŞIĞI', d: 'CAN 30 UN ALTINA İNİNCE 5 SN DOKUNULMAZ (KOŞUDA BİR KEZ)' },
+  tirpan3: { n: 'AY IŞIĞI', d: 'CAN 30\'UN ALTINA İNİNCE 5 SN DOKUNULMAZ (KOŞUDA BİR KEZ)' },
   sapan3: { n: 'GÖKTAŞI ATIŞI', d: 'HER 6. ATIŞ ÜÇ ŞERİTTE 20 M EZER' },
-  asa3: { n: 'UMAY NEFESİ', d: '20 SN DE BİR +15 CAN, CAN TAMSA KALKAN' },
-  bumerang3: { n: 'GÜNEŞ ÇEMBERİ', d: '10 SN DE BİR ÜÇ ŞERİTTE 25 M KESER' },
+  asa3: { n: 'UMAY NEFESİ', d: '20 SN\'DE BİR +15 CAN, CAN TAMSA KALKAN' },
+  bumerang3: { n: 'GÜNEŞ ÇEMBERİ', d: '10 SN\'DE BİR ÜÇ ŞERİTTE 25 M KESER' },
   eldiven3: { n: 'ŞAHİN GÖZÜ', d: 'MENZİL +%40' },
   pelerin3: { n: 'ANKA TÜYÜ', d: 'UÇUŞ %50 UZUN, UÇARKEN ALTIN İKİ KAT' },
   tilsim3: { n: 'TENGRİ MÜHRÜ', d: 'GÜÇ SÜRESİ +%40, HER GÜÇ +10 CAN' }
@@ -21322,11 +21322,11 @@ PETS.push(
   { id: 'kamana', n: 'KAM ANA', k: 'KAM', kind: 'human', cost: 6000, pw: 'HER 15 SN +12 CAN, CAN TAMSA ŞERİDE ALTIN SAÇAR',
     st: 'DAVULUNU SIRTINDA TAŞIYAN YAŞLI KAM. YARANIN DİLİNİ BİLİR, BİR ŞARKIYLA KAPATIR.',
     m: { body: ME_PAL[4].cloak, belly: ME_PAL[4].trim } },
-  { id: 'toygar', n: 'KALKANCI TOYGAR', k: 'KALKANCI', kind: 'human', cost: 8000, pw: '30 SN DE BİR ÇARPMAYI KALKANIYLA KARŞILAR: HASAR YOK',
+  { id: 'toygar', n: 'KALKANCI TOYGAR', k: 'KALKANCI', kind: 'human', cost: 8000, pw: '30 SN\'DE BİR ÇARPMAYI KALKANIYLA KARŞILAR: HASAR YOK',
     st: 'HANIN KAPISINI YİRMİ YIL TUTAN İRİ KALKANCI. ÖNÜNE NE GELİRSE GELSİN, ÖNCE KALKANINA ÇARPAR.',
     m: { body: ME_PAL[1].cloak, belly: 0xb8902a } },
   { id: 'ceri', n: 'ÇERİ BAŞI KAYA', k: 'MIZRAKÇI', kind: 'human', cost: 0, need: 'bestDist', needN: 15000, needD: 'TEK KOŞUDA 15 KM',
-    pw: 'HER 8 SN ÖNÜNDEKİ 12 M DE KIRILABİLİR NE VARSA MIZRAĞIYLA DELER',
+    pw: 'HER 8 SN ÖNÜNDEKİ 12 M\'DE KIRILABİLİR NE VARSA MIZRAĞIYLA DELER',
     st: 'ÇERİNİN BAŞI, SAVAŞLARIN İÇİNDEN SAĞ ÇIKAN MIZRAKÇI. UZUN YOLU KOŞANA SAYGI DUYAR, ONUNLA YÜRÜR.',
     m: { body: ME_PAL[2].cloak, belly: ME_PAL[2].trim } },
   { id: 'aybike', n: 'İZCİ AYBİKE', k: 'İZCİ', kind: 'human', cost: 0, need: 'boss', needN: 25, needD: '25 PATRONU VUR',
@@ -23055,7 +23055,7 @@ function arnStart(who) {
   ARN.wk = arnWkInfo();
   const W = ARN.wk.W;
   if (W && !ARN.auto) {
-    if (ARN.wk.fam) floatText('SİLAHIN ONUN ZAYIFLIĞI!  VURUŞ ×1.5', W / 2, H * 0.47, 0.9, 2.2);
+    if (ARN.wk.fam) floatText('SİLAHIN ONUN ZAYIFLIĞI!  VURUŞ ×1,5', W / 2, H * 0.47, 0.9, 2.2);
     if (ARN.wk.pet) floatText(arnPetName() + ' ONA KARŞI SAVAŞACAK!', W / 2, H * 0.5, 0.9, 2.2);
     if (!ARN.wk.fam && !ARN.wk.pet) floatText('ZAYIFLIĞI: ' + W.t, W / 2, H * 0.47, 0.8, 2.4);
   }
@@ -23075,7 +23075,7 @@ function arnHitTxt__v24(how) {
   if (how === 'pet') return arnPetName() + ' SALDIRDI!';
   let t = ARN_DEF[ARN.kind].hit;
   if (ARN.critHit) { t = 'CESUR VURUŞ ×2!'; ARN.critHit = false; }
-  else if (ARN.wkHit) { t = 'ZAYIF YERİNE! ×1.5'; ARN.wkHit = false; }
+  else if (ARN.wkHit) { t = 'ZAYIF YERİNE! ×1,5'; ARN.wkHit = false; }
   return t;
 }
 // the companion that the boss fears strikes once in each opening
@@ -24423,6 +24423,69 @@ function kmpTick() {
 let JET0 = false;
 function update(dt) { update__v27(dt); kmpTick(); const j = hasPU('jetpack'); if (j && !JET0 && STATE === 'run' && !PL.dead) PL.inv = Math.max(PL.inv || 0, 0.5); JET0 = j; }
 YQ_POOL.push({ id: 'camp', tx: 'BİR DÜŞMAN KAMPINI DAĞIT', n: [1, 1, 2] });
+
+/* v22a · SES TAKILMASI: the coin sound stuttered in the boss fights. Every coin built two fresh oscillators with a periodic wave;
+   in a fight (boss roars, stomps and the faster music on top) a coin line taken at 20+ m/s made ~30 of them a second and a phone's
+   audio thread fell behind, so the sound broke up. The coin is now one sample rendered once into a buffer (a cheap buffer source per
+   coin), coins closer than 45 ms merge into one, and a run of coins climbs a little in pitch (up to 7 steps, back down after 0.4 s
+   without a coin). Every other effect is merged when the same one was started less than 35 ms before, so a burst of identical
+   sounds in one frame cannot pile up either. */
+const SFXQ = { last: {}, coinBuf: null, coinAc: null, coinT: -1, step: 0 };
+function coinBuf(ac) {
+  if (SFXQ.coinBuf && SFXQ.coinAc === ac) return SFXQ.coinBuf;
+  const sr = ac.sampleRate, len = Math.ceil(sr * 0.16), b = ac.createBuffer(1, len, sr), d = b.getChannelData(0);
+  const note = (f, t0, dur) => {   // a 25% pulse with a fast attack and an exponential fall, like tone() made it
+    const i0 = Math.floor(t0 * sr), n = Math.floor(dur * sr), per = sr / f;
+    for (let i = 0; i < n && i0 + i < len; i++) {
+      const ph = (i % per) / per, v = (ph < 0.25 ? 1 : -1 / 3) * 0.75, a = Math.min(1, i / (0.004 * sr)), e = Math.exp(-i / (dur * sr) * 5.5);
+      d[i0 + i] += v * a * e * 0.1;
+    }
+  };
+  note(1318, 0, 0.05); note(1975, 0.05, 0.09);
+  SFXQ.coinBuf = b; SFXQ.coinAc = ac; return b;
+}
+SFX.coin = function () {
+  const ac = AU.ac, t = ac.currentTime;
+  if (t - SFXQ.coinT < 0.045) return;
+  SFXQ.step = t - SFXQ.coinT < 0.4 ? Math.min(7, SFXQ.step + 1) : 0; SFXQ.coinT = t;
+  const s = ac.createBufferSource(); s.buffer = coinBuf(ac); s.playbackRate.value = Math.pow(2, [0, 2, 4, 5, 7, 9, 11, 12][SFXQ.step] / 24);
+  s.connect(AU.sfx); s.start(t);
+};
+function sfx(name) {
+  if (name !== 'coin' && AU.ac) { const t = AU.ac.currentTime, l = SFXQ.last[name]; if (l != null && t - l >= 0 && t - l < 0.035) return; SFXQ.last[name] = t; }
+  sfx__v28(name);
+}
+
+/* v22b · ANA MENÜ: the twelve menu buttons had grown into one tall stack down the middle of the screen, over the hero, who stood
+   small behind it. The buttons now stand in two columns at the sides (five rows each) and the hero in the middle between them,
+   larger (the menu camera narrows its view), with HİKAYE as the wide main button under him and YARIŞ beside it. A soft dark band
+   behind the columns keeps the text readable over a bright sky, and HİKAYE gets a slow gold glow. */
+const MSL_POS = { eq: [0, 0], ch: [1, 0], up: [0, 1], mis: [1, 1], pr: [0, 2], tr: [1, 2], pet: [0, 3], shop: [1, 3], enc: [0, 4], bk: [1, 4] };
+function mslCols() {
+  const cw = Math.max(120, Math.min(126, Math.floor((W - 20 - 110) / 2)));
+  return { cw, xl: 8, xr: W - 8 - cw, y0: Math.round(H * 0.07) + 118, st: 30, h: 24 };
+}
+function msl(id) {
+  if (id === 'st' || id === 'gh') {
+    const tw = Math.min(W - 24, 330), gw = Math.round(tw * 0.4), sw = tw - gw - 6, x0 = Math.round(W / 2 - tw / 2), y = Math.round(H - 96) - 92;
+    return id === 'st' ? { x: x0, y, w: sw, h: 26 } : { x: x0 + sw + 6, y, w: gw, h: 26 };
+  }
+  const C = mslCols(), [c, r] = MSL_POS[id];
+  return { x: c ? C.xr : C.xl, y: C.y0 + r * C.st, w: C.cw, h: C.h };
+}
+// the menu's narrower view, so the hero fills the middle of the screen
+function menuFov() { const k = smooth(clamp(menuK, 0, 1)); return lerp(BASE_FOV, Math.min(BASE_FOV, 60), k); }
+function menuBands() {   // a soft dark band behind each column
+  const C = mslCols(), y0 = C.y0 - 6, h = C.st * 5 + 6;
+  ctx.globalAlpha = 0.28; R(ctx, C.xl - 4, y0, C.cw + 8, h, 14); R(ctx, C.xr - 4, y0, C.cw + 8, h, 14); ctx.globalAlpha = 1;
+  ctx.globalAlpha = 0.55; for (const x of [C.xl - 4, C.xr - 4]) { R(ctx, x + 6, y0, C.cw - 4, 1, 9); R(ctx, x + 6, y0 + h - 1, C.cw - 4, 1, 9); R(ctx, x, y0 + 3, 2, 2, 9); R(ctx, x + C.cw + 6, y0 + 3, 2, 2, 9); } ctx.globalAlpha = 1;   // thin gold edges
+}
+function drawStoryBtn() {
+  const { x, y, w, h } = msl('st'), k = 0.5 + 0.5 * Math.sin(time * 2.4);
+  ctx.globalAlpha = 0.25 + 0.35 * k; R(ctx, x - 3, y - 3, w + 6, h + 6, 9); ctx.globalAlpha = 1;
+  drawStoryBtn__v29();
+}
+function drawMenu__v5() { menuBands(); drawMenu__v5__v29(); }
 
 /* v3 · obstacle fit: each obstacle model is measured once (raycasts through the band the hero occupies) and its hitbox follows
    what the player sees: low/small = top of that band, high = underside above the lane; no model reaches into the next lane */
