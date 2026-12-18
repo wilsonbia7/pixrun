@@ -121,7 +121,7 @@ CRS.golge = {
   }
 };
 FIN_HIT.golge = 'GÖLGENİ YENDİN!';
-// where it comes: the eighth land of every loop, after 1.9 km, ending before the cave; it outranks that land's second creature and the horse
+// where it comes: the last land of every loop, after 1.4 km, ending before the cave; it outranks that land's second creature and the horse
 const GLP = { done: new Set() };
 const glLoopEnd = (w) => w % NTH === NTH - 1;
 function golgePlan(z0, nb) {
