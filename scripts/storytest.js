@@ -14,6 +14,7 @@ const path = require('path');
   const shot = async (n) => { const t0 = Date.now(); await page.screenshot({ path: path.join(OUT, n + '.png'), timeout: 300000 }); console.log('shot', n, Date.now() - t0); };
   const btn = (id) => ev(`(() => { const b = BTNS.find((b) => b.id === ${JSON.stringify(id)}); return b ? JSON.stringify(b) : null; })()`).then((s) => s && JSON.parse(s));
   const press = async (id) => { const b = await btn(id); if (!b) return false; await ev(`tap(${b.x + b.w / 2}, ${b.y + b.h / 2})`); await step(2); return true; };
+  await ev('SAVE.cheat = Object.assign(SAVE.cheat || {}, { boss: true })'); // V19: a full-HP boss escapes; these checks are about the finisher
   const best0 = await ev('JSON.stringify([SAVE.best, SAVE.bestDist])');
 
   // ---- 1. the menu and the map

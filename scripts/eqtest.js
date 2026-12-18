@@ -69,7 +69,7 @@ const { open, errors } = require('./lib');
   a = await put('mn_toad', 18); await step(40);
   ok(await gone(a), 'zehir: a small enemy ahead falls by itself');
   // ALTIN: more gold per coin
-  await wear({ pelerin: 'pelerin1', bot: 'bot1' }); const k = await ev('realmCoinK()');
+  await wear({ pelerin: 'pelerin1', bot: 'bot1' }); const k = await ev('(COIN_FR = 0, Array.from({ length: 100 }, realmCoinK).reduce((a, b) => a + b, 0) / 100)');   // V19: whole coins, the fraction carried
   ok(k > 1.3, 'altın bulma + cloak: a coin is worth ' + k.toFixed(2));
   // the page
   await ev('toMenu()'); await step(5); await wear({});

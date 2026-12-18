@@ -15,7 +15,7 @@ const path = require('path');
   const btn = (id) => ev(`(() => { const b = BTNS.find((b) => b.id === ${JSON.stringify(id)}); return b ? JSON.stringify(b) : null; })()`).then((s) => s && JSON.parse(s));
   const press = async (id) => { const b = await btn(id); if (!b) return false; await ev(`tap(${b.x + b.w / 2}, ${b.y + b.h / 2})`); await step(2); return true; };
   const play = () => page.evaluate(() => { const X = window.__px(), seen = []; for (let i = 0; i < 60000; i++) { if (window.__ev("STATE === 'over'")) return [i, seen]; const k = window.__ev("(CR.on ? CR.kind : TG.on ? 'tg' : '')"); if (k && seen[seen.length - 1] !== k) seen.push(k); if (window.__ev("FIN.ph === 'win'")) window.__ev('finAct()'); X.update(1 / 60); } return [-1, seen]; });
-  await step(30);
+  await step(30); await ev('SAVE.cheat = Object.assign(SAVE.cheat || {}, { boss: true })');   // V19: a full-HP boss escapes; the finisher is what is tested here
 
   // ---- 1. the dark road into chapter 2
   await ev('SAVE.stDark = 0; SAVE.stEnd = 0; SAVE.encL = 0; SAVE.encS = 0; SAVE.encB = 0; SAVE.keys = 0');
