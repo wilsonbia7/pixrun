@@ -58,8 +58,8 @@ const path = require('path');
   console.log('ch1 end', JSON.stringify(end1));
   ok(end1.won && end1.beat && (end1.done & 1) && (end1.b & 1), 'BÖLÜM TAMAM, Tepegöz beaten and saved');
   await shot('23_chapter_done');
-  ok(!!(await btn('stNext')) && !!(await btn('stMap')), 'SONRAKİ BÖLÜM and HARİTA are offered');
-  await press('stNext'); ok(await ev("STATE === 'story' && STORY.ch === 1"), 'SONRAKİ BÖLÜM opens chapter 2');
+  ok(!!(await btn('stAk')) && !!(await btn('stKara')) && !!(await btn('stMap')), 'AK YOL, KARA YOL and HARİTA are offered');
+  await press('stAk'); ok(await ev("STATE === 'story' && STORY.ch === 1 && !STORY.dark"), 'AK YOL opens chapter 2');
   await ev('toMenu()'); await step(4);
 
   // ---- 4. every chapter in fast mode

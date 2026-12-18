@@ -7,10 +7,11 @@ const seedInit = (seed) => `(() => { let a = ${seed} >>> 0; Math.random = functi
   const root = process.argv[2] || 'build/dbg', s0 = +(process.argv[3] || 1), s1 = +(process.argv[4] || s0), maxD = +(process.argv[5] || 8000);
   const all = [];
   for (let seed = s0; seed <= s1; seed++) {
-    const { page, logs, close } = await open(root, { init: seedInit(seed) + (process.env.COLP ? `window.__colP = ${+process.env.COLP};` : '') + (process.env.START ? `window.__START = ${+process.env.START};` : '') + (process.env.ROOF ? 'window.__ROOF = 1;' : '') });
+    const { page, logs, close } = await open(root, { init: seedInit(seed) + (process.env.COLP ? `window.__colP = ${+process.env.COLP};` : '') + (process.env.START ? `window.__START = ${+process.env.START};` : '') + (process.env.ROOF ? 'window.__ROOF = 1;' : '') + (process.env.STORY ? `window.__STORY = ${+process.env.STORY}; window.__STDARK = ${+(process.env.STDARK || 0)};` : '') });
     await page.evaluate(CORE);
     const self = await page.evaluate(() => {
       window.__noLoop = true; window.__botInstall(); window.PIXRUN.god(true); window.PIXRUN.start(); if (window.__START) { window.PIXRUN.jump(window.__START); window.__px().resetSpawner(window.__START + 70); }
+      if (window.__STORY != null) window.__ev(`SAVE.stDark = ${window.__STDARK}; storyBegin(${window.__STORY}); storyGo(); countdown = 0; PIXRUN.god(true)`);
       const X = window.__px(); for (let i = 0; i < 30; i++) X.update(1 / 60);
       const a = window.__bot.selfCheck(90, { 5: 'L', 30: 'U', 50: 'D', 70: 'R' });
       return a;
