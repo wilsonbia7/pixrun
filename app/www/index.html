@@ -20390,7 +20390,7 @@ function ghDecode(str) {
   return { seed, ev, ch: ch < CHARS.length ? ch : 0, name, dist: D[n - 1], score, D, X, Y, n, code: 'P1' + c };
 }
 // where the ghost is at a time of the run
-function ghAt(g, t) {
+function ghAt__v31(g, t) {
   const f = t / GH_DT, i = Math.floor(f);
   if (i >= g.n - 1) return { d: g.D[g.n - 1], x: g.X[g.n - 1], y: 0, done: true };
   const k = f - i;
@@ -20457,7 +20457,7 @@ function ghTick__v18b(dt) {
 }
 function update__v17a(dt) { update__v16a(dt); ghTick(dt); }
 function startRun__v19a() { startRun__v16a(); if (!stOn() && STATE === 'run') ghBegin(); }
-function finishRun() {
+function finishRun__v30() {
   const rec = !stOn() ? RACE.rec : null;
   finishRun__v16a();
   if (!rec || rec.s.length < 2) { RACE.rec = null; return; }
@@ -20508,7 +20508,7 @@ function ghGo(g) { if (!g) return; RACE.g = g; RACE.on = true; RACE.ui = false; 
 })();
 
 /* ---- the HUD during a race ---- */
-function ghHud() {
+function ghHud__v31() {
   if (!RACE.on || !RACE.g || stOn() || (STATE !== 'run' && STATE !== 'pause' && STATE !== 'count')) return;
   const x = 8, y = 108, w = 116, h = 28, l = Math.round(RACE.lead), a = ghAtP(runTime);
   R(ctx, x + 2, y + 2, w, h, 8); R(ctx, x, y, w, h, 8); R(ctx, x + 1, y + 1, w - 2, h - 2, 14);
@@ -20542,7 +20542,7 @@ function ghDrawOver() {
   }
   drawText(RACE.msgT > 0 ? RACE.msg : tip, W / 2, Math.min(H - 16, ty), RACE.msgT > 0 ? 13 : 15, 1, 'center', 8);
 }
-function drawOver() { if (!stOn()) { ghDrawOver(); return; } drawOver__v16a(); }
+function drawOver__v31() { if (!stOn()) { ghDrawOver(); return; } drawOver__v16a(); }
 
 /* ---- the menu button and the YARIŞ page ---- */
 function ghFlag(x, y) { R(ctx, x, y, 1, 11, 15); R(ctx, x + 1, y, 7, 5, 9); R(ctx, x + 3, y + 1, 2, 1, 7); R(ctx, x + 1, y + 2, 2, 1, 7); R(ctx, x + 5, y + 3, 2, 1, 7); }
@@ -21891,7 +21891,7 @@ function realmCoinK() {
   const k = realmCoinK__v19a() + COIN_FR, n = Math.floor(k + 1e-6);
   COIN_FR = k - n; return n;
 }
-function toMenu() {
+function toMenu__v31() {
   if ((STATE === 'pause' || STATE === 'run' || STATE === 'count' || STATE === 'revive')) {   // story chapters too: quitting keeps what was picked up, as dying does
     const g = Math.floor(coinsRun), sh = NEB.shardsRun | 0;
     if (g > 0 || sh > 0) { SAVE.coins = Math.floor(SAVE.coins) + g; SAVE.shards += sh; writeSave(); }
@@ -21948,9 +21948,9 @@ function chtButton(id) {
   }
   writeSave(); return true;
 }
-function chtBare() { return !RACE.ui && !ENC.open && !CRE.open && !CHO.on && !TRUI.open && !PRUI.open && !EQUI.open && !STMAP.open && !SHOP.open && !UPUI.open && !BOOK.open && !PGUI.open && !PTUI.open; }
-function drawMenu() { drawMenu__v19a(); if (CHT.open) drawCheat(); }
-function onButton(id) { if (/^cht/.test(id) && chtButton(id)) return; onButton__v19a(id); }
+function chtBare__v30() { return !RACE.ui && !ENC.open && !CRE.open && !CHO.on && !TRUI.open && !PRUI.open && !EQUI.open && !STMAP.open && !SHOP.open && !UPUI.open && !BOOK.open && !PGUI.open && !PTUI.open; }
+function drawMenu__v30() { drawMenu__v19a(); if (CHT.open) drawCheat(); }
+function onButton__v30(id) { if (/^cht/.test(id) && chtButton(id)) return; onButton__v19a(id); }
 function tap__v20a(x, y) {
   if (STATE === 'menu') {
     if (CHT.open) { for (let i = BTNS.length - 1; i >= 0; i--) { const b = BTNS[i]; if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) { onButton(b.id); return; } } return; }
@@ -21972,7 +21972,7 @@ function hpDamage(n) {
   return hpDamage__v19a(n);
 }
 function dashMul__v20a() { return dashMul__v19a() * (STATE === 'run' && cht('fast') ? 3 : 1); }
-function startRun() {
+function startRun__v30() {
   startRun__v19a();
   CHT.km = !stOn() && !RACE.on && (chtSave().km || 0) > 0 ? chtSave().km * 1000 : 0;
   COIN_FR = 0;
@@ -22536,7 +22536,7 @@ function arnHurt__v23(n, what) {
   PL.inv = Math.max(PL.inv || 0, 0.5);   // one blow at a time
 }
 // a revive in the arena: the field is wiped and the hero gets a breath before the next throw
-function doRevive() {
+function doRevive__v30() {
   doRevive__v20a();
   if (ARN.on && !PL.dead && STATE !== 'revive') { arnClearHaz(); PL.inv = Math.max(PL.inv || 0, 2.2); ARN.stunT = 0; floatText('KALK! SAVAŞ SÜRÜYOR', W / 2, H * 0.4, 1, 1.2); musicMuffle(true); }
 }
@@ -24421,7 +24421,7 @@ function kmpTick() {
 }
 // the doves lift the hero and take the controls away: the half second of the rise is untouchable, so an attack laid just ahead cannot catch him on the way up
 let JET0 = false;
-function update(dt) { update__v27(dt); kmpTick(); const j = hasPU('jetpack'); if (j && !JET0 && STATE === 'run' && !PL.dead) PL.inv = Math.max(PL.inv || 0, 0.5); JET0 = j; }
+function update__v30(dt) { update__v27(dt); kmpTick(); const j = hasPU('jetpack'); if (j && !JET0 && STATE === 'run' && !PL.dead) PL.inv = Math.max(PL.inv || 0, 0.5); JET0 = j; }
 YQ_POOL.push({ id: 'camp', tx: 'BİR DÜŞMAN KAMPINI DAĞIT', n: [1, 1, 2] });
 
 /* v22a · SES TAKILMASI: the coin sound stuttered in the boss fights. Every coin built two fresh oscillators with a periodic wave;
@@ -24476,7 +24476,7 @@ function msl(id) {
 // the menu's narrower view, so the hero fills the middle of the screen
 function menuFov() { const k = smooth(clamp(menuK, 0, 1)); return lerp(BASE_FOV, Math.min(BASE_FOV, 60), k); }
 function menuBands() {   // a soft dark band behind each column
-  const C = mslCols(), y0 = C.y0 - 6, h = C.st * 5 + 6;
+  const C = mslCols(), y0 = C.y0 - 6, h = C.st * (1 + Math.max(...Object.values(MSL_POS).map((v) => v[1]))) + 6;
   ctx.globalAlpha = 0.28; R(ctx, C.xl - 4, y0, C.cw + 8, h, 14); R(ctx, C.xr - 4, y0, C.cw + 8, h, 14); ctx.globalAlpha = 1;
   ctx.globalAlpha = 0.55; for (const x of [C.xl - 4, C.xr - 4]) { R(ctx, x + 6, y0, C.cw - 4, 1, 9); R(ctx, x + 6, y0 + h - 1, C.cw - 4, 1, 9); R(ctx, x, y0 + 3, 2, 2, 9); R(ctx, x + C.cw + 6, y0 + 3, 2, 2, 9); } ctx.globalAlpha = 1;   // thin gold edges
 }
@@ -24486,6 +24486,719 @@ function drawStoryBtn() {
   drawStoryBtn__v29();
 }
 function drawMenu__v5() { menuBands(); drawMenu__v5__v29(); }
+
+/* ===== v23a · ÇEVRİMİÇİ: the game's first server. A Supabase project keeps the players' profiles and runs; the game talks to it
+   with plain fetch (no library). Every player gets an anonymous account the first time the game goes online (no e-mail, no
+   password: Supabase's anonymous sign-in), kept in SAVE.net (the access token, the refresh token, the account id). The database
+   lets anyone read and each player write only his own rows (row level security; the SQL is in docs/SUPABASE.md).
+   A finished endless run is put in a queue (SAVE.net.q) and sent when the game is online; a run is sent only if it was clean: no
+   cheat-menu power (immortality, endless health, speed, start distance, weak bosses) on at any moment of it, and no test revive.
+   SIRALAMA (a menu page): this week's best (weeks start on Monday, Istanbul time), all time, and KUPALAR (the first three of every
+   finished week: gold, silver, bronze, worked out by the database itself). Tapping a row opens that player's card: his hero,
+   his best, his trophies and the numbers his game sent with his profile (runs, road, bosses, chests, level, races).
+   The publishable key below is public by design (it is in every copy of the game); the secret key is never in the game.
+   ASSET SLOT (trophy cups): netCup() ===== */
+const NET = {
+  url: 'https://xgcowqkxdzjkbgaioval.supabase.co', key: 'sb_publishable_cmVRWp0DmxwBp8ccNLLeEA_OfwuJvPX',
+  busy: 0, err: '', ui: false, tab: 0, data: [null, null, null], at: [0, 0, 0], card: null, cardId: '', msg: '', msgT: 0,
+  profT: 0, flushing: false, runBad: false, runRev: 0, off: false
+};
+// a copy served from this machine (the tests) never talks to the server unless asked with ?net=1
+try { NET.off = /^(127\.|localhost$|$)/.test(location.hostname) && !/[?&]net=1/.test(location.search); } catch (e) { NET.off = true; }
+// the claude.ai preview runs in a frame that may not reach other hosts: say so instead of trying
+try { NET.frame = /claudeusercontent|claude\.ai|claudemcpcontent/.test(location.hostname); if (NET.frame) NET.off = true; } catch (e) { /* keep */ }
+function netOffText() { return NET.frame ? 'ÇEVRİMİÇİ: UYGULAMADA VE SİTEDE' : 'ÇEVRİMDIŞI'; }
+SAVE.net = Object.assign({ uid: '', at: '', rt: '', exp: 0, q: [] }, SAVE.net || {});
+if (!Array.isArray(SAVE.net.q)) SAVE.net.q = [];
+const NET_TABS = ['HAFTA', 'TÜMÜ', 'KUPALAR'];
+
+/* ---- the plumbing: a fetch with a time limit, the anonymous account and its refresh ---- */
+function netFetch(path, opt = {}, ms = 9000) {
+  if (NET.off) return Promise.resolve({ ok: false, status: 0, j: null });
+  const ac = typeof AbortController === 'function' ? new AbortController() : null;
+  const t = setTimeout(() => { if (ac) ac.abort(); }, ms);
+  const h = Object.assign({ apikey: NET.key, 'Content-Type': 'application/json' }, opt.headers || {});
+  return fetch(NET.url + path, Object.assign({}, opt, { headers: h, signal: ac ? ac.signal : undefined }))
+    .then(async (r) => { clearTimeout(t); let j = null; try { const s = await r.text(); j = s ? JSON.parse(s) : null; } catch (e) { j = null; } return { ok: r.ok, status: r.status, j }; },
+      (e) => { clearTimeout(t); return { ok: false, status: 0, j: null }; });
+}
+function netKeep(j) {
+  if (!j || !j.access_token) return false;
+  SAVE.net.at = j.access_token; SAVE.net.rt = j.refresh_token || SAVE.net.rt;
+  SAVE.net.exp = Math.floor(Date.now() / 1000) + (j.expires_in || 3600);
+  if (j.user && j.user.id) SAVE.net.uid = j.user.id;
+  writeSave(); return true;
+}
+let NET_AUTH = null;
+function netAuth() {
+  if (SAVE.net.at && SAVE.net.exp > Date.now() / 1000 + 60) return Promise.resolve(SAVE.net.at);
+  if (NET_AUTH) return NET_AUTH;
+  NET_AUTH = (async () => {
+    if (SAVE.net.rt) {
+      const r = await netFetch('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: SAVE.net.rt }) });
+      if (r.ok && netKeep(r.j)) return SAVE.net.at;
+      if (r.status === 0) return null;   // offline: keep the account for later
+    }
+    const r = await netFetch('/auth/v1/signup', { method: 'POST', body: '{}' });
+    if (r.ok && netKeep(r.j)) { NET.profT = 0; return SAVE.net.at; }
+    return null;
+  })().finally(() => { NET_AUTH = null; });
+  return NET_AUTH;
+}
+async function netReq(path, opt = {}) {
+  const at = await netAuth(); if (!at) return { ok: false, status: 0, j: null };
+  const o = Object.assign({}, opt, { headers: Object.assign({ Authorization: 'Bearer ' + at }, opt.headers || {}) });
+  return netFetch(path, o);
+}
+
+/* ---- my profile: the name, the hero and the numbers, sent at most every two minutes ---- */
+function netName() { return (ghName() || 'YOLCU').slice(0, 16); }
+function netHero() { return (CHARS[SAVE.char || 0] && CHARS[SAVE.char || 0].name) || ''; }
+function netStats() {
+  const st = SAVE.st || {}, v = lvOf(SAVE.xp || 0);
+  return { runs: st.runs || SAVE.runs || 0, road: Math.floor(st.dist || 0), best: Math.floor(SAVE.bestDist || 0), score: SAVE.best || 0,
+    boss: st.boss || 0, chests: SAVE.chests || 0, lv: v.L, ach: (SAVE.ach || []).length, ghW: SAVE.ghW || 0, ghN: SAVE.ghN || 0,
+    lvW: SAVE.lvW || 0, lvN: SAVE.lvN || 0, ch: SAVE.char || 0 };
+}
+async function netProfile(force) {
+  if (!force && Date.now() - NET.profT < 120000) return true;
+  if (!(await netAuth())) return false;
+  const r = await netReq('/rest/v1/profiles?on_conflict=id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify({ id: SAVE.net.uid, name: netName(), hero: netHero(), stats: netStats(), updated_at: new Date().toISOString() }) });
+  if (r.ok) NET.profT = Date.now();
+  return r.ok;
+}
+
+/* ---- the runs: queued at the end of a clean run, sent when there is a connection ---- */
+function netCheatOn() { const c = SAVE.cheat || {}; return !!(c.god || c.inf || c.fast || c.km || c.boss || GOD); }
+function netQueue(mode) {
+  if (NET.runBad || NET.runRev > 0 || dist < 30) return;
+  SAVE.net.q.push({ mode, dist: Math.floor(dist), score: Math.floor(score), hero: netHero(), seed: RUN8.seed >>> 0, t: Date.now() });
+  if (SAVE.net.q.length > 30) SAVE.net.q.splice(0, SAVE.net.q.length - 30);
+  writeSave(); netFlush();
+}
+async function netFlush() {
+  if (NET.flushing || !SAVE.net.q.length) return;
+  NET.flushing = true;
+  try {
+    if (!(await netProfile(false))) return;
+    while (SAVE.net.q.length) {
+      const q = SAVE.net.q[0];
+      const r = await netReq('/rest/v1/runs', { method: 'POST', headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({ mode: q.mode, dist: q.dist, score: q.score, hero: q.hero, seed: q.seed, created_at: new Date(q.t).toISOString() }) });
+      if (!r.ok && r.status === 0) break;   // offline: try again later
+      SAVE.net.q.shift(); writeSave();       // sent, or refused for good (a broken row must not block the queue)
+      if (r.ok) NET.at = [0, 0, 0];          // the boards are stale now
+    }
+  } finally { NET.flushing = false; }
+}
+
+/* ---- the boards ---- */
+function netClean(s) { return String(s || '').toLocaleUpperCase('tr').replace(/[^A-ZÇĞİÖŞÜ0-9 .-]/g, '').trim().slice(0, 14) || 'YOLCU'; }
+async function netLoad(tab, force) {
+  if (!force && NET.data[tab] && Date.now() - NET.at[tab] < 60000) return;
+  NET.busy++; NET.err = '';
+  try {
+    if (!(await netAuth())) { NET.err = NET.off ? netOffText() : 'BAĞLANILAMADI'; return; }
+    netProfile(false); netFlush();
+    if (tab < 2) {
+      const r = await netReq('/rest/v1/' + (tab ? 'lb_all' : 'lb_week') + '?select=user_id,name,hero,best&order=best.desc&limit=50');
+      if (!r.ok || !Array.isArray(r.j)) { NET.err = 'BAĞLANILAMADI'; return; }
+      NET.data[tab] = r.j.map((o) => ({ id: o.user_id, name: netClean(o.name), hero: o.hero || '', v: o.best || 0 }));
+    } else {
+      const r = await netReq('/rest/v1/trophies?select=user_id,gold,silver,bronze&order=gold.desc,silver.desc,bronze.desc&limit=50');
+      if (!r.ok || !Array.isArray(r.j)) { NET.err = 'BAĞLANILAMADI'; return; }
+      const ids = r.j.map((o) => o.user_id), names = {};
+      if (ids.length) {
+        const p = await netReq('/rest/v1/profiles?select=id,name,hero&id=in.(' + ids.join(',') + ')');
+        if (p.ok && Array.isArray(p.j)) for (const o of p.j) names[o.id] = o;
+      }
+      NET.data[2] = r.j.map((o) => ({ id: o.user_id, name: netClean(names[o.user_id] && names[o.user_id].name), hero: (names[o.user_id] && names[o.user_id].hero) || '', g: o.gold || 0, s: o.silver || 0, b: o.bronze || 0 }));
+    }
+    NET.at[tab] = Date.now();
+  } finally { NET.busy--; }
+}
+async function netOpenCard(id) {
+  NET.cardId = id; NET.card = { load: true };
+  const [p, t] = await Promise.all([netReq('/rest/v1/profiles?select=name,hero,stats&id=eq.' + id), netReq('/rest/v1/trophies?select=gold,silver,bronze&user_id=eq.' + id)]);
+  if (NET.cardId !== id) return;
+  if (!p.ok || !Array.isArray(p.j) || !p.j.length) { NET.card = { err: true }; return; }
+  const o = p.j[0], tr = (t.ok && Array.isArray(t.j) && t.j[0]) || {};
+  NET.card = { name: netClean(o.name), hero: o.hero || '', st: o.stats || {}, g: tr.gold || 0, s: tr.silver || 0, b: tr.bronze || 0, me: id === SAVE.net.uid };
+}
+function netOpen() { NET.ui = true; NET.card = null; netLoad(NET.tab, false); }
+
+/* ---- the page ---- */
+function netCup(x, y, c) {   // a small cup: c = 9 gold, 15 silver, 12 bronze
+  const tone = c === 'g' ? 9 : c === 's' ? 15 : 3;
+  R(ctx, x, y, 9, 2, tone); R(ctx, x + 1, y + 2, 7, 3, tone); R(ctx, x + 2, y + 5, 5, 1, tone); R(ctx, x + 4, y + 6, 1, 2, tone); R(ctx, x + 2, y + 8, 5, 2, tone);
+  R(ctx, x - 1, y + 1, 1, 3, tone); R(ctx, x + 9, y + 1, 1, 3, tone); R(ctx, x + 2, y + 1, 1, 2, 7);
+}
+function drawNetPage() {
+  BTNS.push({ x: 0, y: 0, w: W, h: H, id: 'netNone' });
+  dim();
+  const w = Math.min(W - 16, 320), x = Math.round(W / 2 - w / 2), y = Math.round(H * 0.06), h = Math.min(H - y - 16, 560);
+  panel(x, y, w, h);
+  drawText('SIRALAMA', W / 2, y + 12, 9, 2, 'center', 8);
+  const tw = Math.floor((w - 28) / 3);
+  NET_TABS.forEach((t, i) => {
+    const bx = x + 10 + i * (tw + 4), by = y + 36, on = NET.tab === i;
+    R(ctx, bx, by, tw, 22, 8); R(ctx, bx + 1, by + 1, tw - 2, 20, on ? 10 : 18);
+    drawText(t, bx + tw / 2, by + 7, on ? 7 : 15, 1, 'center');
+    BTNS.push({ x: bx, y: by, w: tw, h: 22, id: 'netTab' + i });
+  });
+  const ly = y + 66, lh = h - 66 - 50, rh = 22, rows = NET.data[NET.tab] || [];
+  R(ctx, x + 10, ly, w - 20, lh, 18); R(ctx, x + 11, ly + 1, w - 22, lh - 2, 14);
+  if (NET.card) { drawNetCard(x + 10, ly, w - 20, lh); }
+  else if (!NET.data[NET.tab]) drawText(NET.off ? netOffText() : NET.err || (NET.busy ? 'BAĞLANIYOR...' : ''), W / 2, ly + lh / 2 - 4, NET.err || NET.off ? 12 : 15, 1, 'center');
+  else if (!rows.length) {
+    drawText(NET.tab === 2 ? 'HENÜZ KUPA YOK' : 'HENÜZ KOŞU YOK', W / 2, ly + lh / 2 - 12, 15, 1, 'center');
+    drawText(NET.tab === 2 ? 'HER HAFTANIN İLK ÜÇÜ KUPA ALIR' : 'İLK KOŞAN SEN OL', W / 2, ly + lh / 2 + 2, 15, 1, 'center');
+  } else {
+    const n = Math.min(rows.length, Math.floor((lh - 8) / rh));
+    let mine = -1;
+    for (let i = 0; i < rows.length; i++) if (rows[i].id === SAVE.net.uid) { mine = i; break; }
+    for (let i = 0; i < n; i++) {
+      // the last line shows me if I am further down
+      const k = i === n - 1 && mine >= n ? mine : i, o = rows[k], ry = ly + 4 + i * rh, me = o.id === SAVE.net.uid;
+      if (me) { R(ctx, x + 12, ry, w - 24, rh - 2, 17); }
+      const rk = k + 1, rc = NET.tab < 2 && rk <= 3 ? [9, 15, 3][rk - 1] : 15;
+      drawText(rk + '.', x + 30, ry + 7, rc, 1, 'right');
+      drawText(o.name, x + 36, ry + 3, me ? 7 : 15, 1, 'left');
+      drawText(String(o.hero).slice(0, 18), x + 36, ry + 12, 4, 1, 'left');
+      if (NET.tab < 2) drawText(fmtKm(o.v), x + w - 18, ry + 7, rk <= 3 ? 9 : 11, 1, 'right');
+      else {
+        let cx = x + w - 18;
+        for (const [c, v] of [['b', o.b], ['s', o.s], ['g', o.g]]) { const t = String(v); cx -= textW(t, 1); drawText(t, cx, ry + 7, 15, 1, 'left'); cx -= 13; netCup(cx, ry + 5, c); cx -= 8; }
+      }
+      BTNS.push({ x: x + 12, y: ry, w: w - 24, h: rh - 2, id: 'netRow' + k });
+    }
+  }
+  const by = y + h - 42, bw = Math.floor((w - 30) / 2);
+  if (NET.card) button('LİSTEYE DÖN', x + 10, by, w - 20, 30, 'netCardBack', true);
+  else { button('YENİLE', x + 10, by, bw, 30, 'netReload', false); button('GERİ', x + 20 + bw, by, bw, 30, 'netBack', true); }
+  if (NET.msgT > 0) drawText(NET.msg, W / 2, by - 14, 13, 1, 'center', 8);
+  else if (SAVE.net.q.length) drawText('GÖNDERİLMEYİ BEKLEYEN KOŞU: ' + SAVE.net.q.length, W / 2, by - 14, 4, 1, 'center');
+}
+function drawNetCard(x, y, w, h) {
+  const c = NET.card;
+  if (c.load) { drawText('YÜKLENİYOR...', x + w / 2, y + h / 2 - 4, 15, 1, 'center'); return; }
+  if (c.err) { drawText('PROFİL BULUNAMADI', x + w / 2, y + h / 2 - 4, 12, 1, 'center'); return; }
+  drawText(c.name, x + w / 2, y + 12, c.me ? 9 : 7, 2, 'center', 8);
+  drawText(c.hero, x + w / 2, y + 32, 15, 1, 'center');
+  // the cups
+  let cx = x + w / 2 - 66;
+  for (const [k, v, t] of [['g', c.g, 'ALTIN'], ['s', c.s, 'GÜMÜŞ'], ['b', c.b, 'BRONZ']]) {
+    netCup(cx + 18, y + 50, k); drawText(String(v), cx + 34, y + 51, 7, 1, 'left'); drawText(t, cx + 22, y + 64, 4, 1, 'center'); cx += 48;
+  }
+  const s = c.st || {}, rows = [
+    ['EN UZUN', fmtKm(s.best || 0)], ['EN İYİ PUAN', fmtInt(s.score || 0)], ['TOPLAM YOL', fmtKm(s.road || 0)],
+    ['KOŞU', fmtInt(s.runs || 0)], ['PATRON', fmtInt(s.boss || 0)], ['SANDIK', fmtInt(s.chests || 0)],
+    ['SEVİYE', fmtInt(s.lv || 1)], ['BAŞARIM', fmtInt(s.ach || 0)], ['YARIŞ', fmtInt((s.ghW || 0) + (s.lvW || 0)) + '/' + fmtInt((s.ghN || 0) + (s.lvN || 0))]
+  ];
+  const cw = Math.floor((w - 12) / 3);
+  rows.forEach(([a, b], i) => {
+    const bx = x + 6 + (i % 3) * cw, by = y + 82 + Math.floor(i / 3) * 32;
+    R(ctx, bx + 2, by, cw - 4, 28, 8); R(ctx, bx + 3, by + 1, cw - 6, 26, 18);
+    drawText(a, bx + cw / 2, by + 5, 4, 1, 'center'); drawText(b, bx + cw / 2, by + 15, 9, 1, 'center');
+  });
+  if (c.me) drawText('BU SENSİN', x + w / 2, y + 184, 13, 1, 'center');
+}
+// the menu button (left column, sixth row)
+MSL_POS.lb = [0, 5];
+function drawNetBtn() {
+  const { w, h, x, y } = msl('lb');
+  R(ctx, x + 2, y + 2, w, h, 8); R(ctx, x, y, w, h, 8); R(ctx, x + 1, y + 1, w - 2, h - 2, 14); R(ctx, x + 1, y + h - 3, w - 2, 2, 18);
+  netCup(x + 8, y + 7, 'g');
+  drawText('SIRALAMA', x + 24, y + 8, 9, 1, 'left');
+  if (SAVE.net.q.length) { R(ctx, x + w - 10, y + 5, 4, 4, 12); }
+  BTNS.push({ x, y, w, h, id: 'netOpen' });
+}
+function netButton(id) {
+  if (id === 'netNone') return true;
+  if (id === 'netOpen') { sfx('click'); netOpen(); return true; }
+  if (id === 'netBack') { sfx('click'); NET.ui = false; return true; }
+  if (id === 'netReload') { sfx('click'); NET.data[NET.tab] = null; netLoad(NET.tab, true); return true; }
+  if (id === 'netCardBack') { sfx('click'); NET.card = null; NET.cardId = ''; return true; }
+  if (id.startsWith('netTab')) { sfx('tab'); NET.tab = +id.slice(6); NET.card = null; netLoad(NET.tab, false); return true; }
+  if (id.startsWith('netRow')) { const o = (NET.data[NET.tab] || [])[+id.slice(6)]; if (o) { sfx('click'); netOpenCard(o.id); } return true; }
+  return false;
+}
+function menuPlain() {
+  return !ENC.open && !CRE.open && !CHO.on && !TRUI.open && !PRUI.open && !EQUI.open && !STMAP.open && !SHOP.open && !UPUI.open && !BOOK.open && !PGUI.open && !PTUI.open && !RACE.ui && !NET.ui && !LIVE.ui && !CHT.open && !(typeof DEVI !== 'undefined' && DEVI.open);
+}
+function drawMenu__v31() {
+  if (NET.ui) { drawMenu__v30(); drawNetPage(); return; }
+  drawMenu__v30();
+  if (menuPlain()) drawNetBtn();
+}
+// the cheat menu's five taps on the title must not catch taps on this page (the tabs lie over the title)
+function chtBare() { return chtBare__v30() && !NET.ui && !LIVE.ui; }
+function onButton__v31(id) { if (id.startsWith('net') && netButton(id)) return; onButton__v30(id); }
+{ const mb = window.__pxMenuBack; window.__pxMenuBack = () => { if (NET.ui) { if (NET.card) { NET.card = null; return true; } NET.ui = false; return true; } return mb(); }; }
+
+/* ---- the run's cleanliness and the queue ---- */
+function startRun() { startRun__v30(); NET.runBad = netCheatOn(); NET.runRev = 0; }
+function doRevive() { const s = STATE; doRevive__v30(); if (s !== STATE && SAVE.testRev) NET.runRev++; }
+function finishRun__v31() {
+  const endless = !stOn();
+  if (STATE === 'run' || STATE === 'revive' || STATE === 'dying') { if (netCheatOn()) NET.runBad = true; }
+  finishRun__v30();
+  if (endless) netQueue('run');
+}
+function update__v31(dt) { update__v30(dt); if (STATE === 'run' && !NET.runBad && netCheatOn()) NET.runBad = true; if (NET.msgT > 0) NET.msgT -= dt; }
+// try the queue once at start and whenever the page comes back online
+setTimeout(() => { netFlush(); }, 4000);
+window.addEventListener('online', () => netFlush());
+window.__net = NET;
+
+/* ===== v23b · CANLI YARIŞ: two to four friends run the same road at the same moment. One opens a room (a four-digit code,
+   shared as a link https://wilsonbia7.github.io/pixrun/#canli=<code> or told), the others join it; the one who opened it starts
+   the race. Supabase Realtime carries the messages (a plain WebSocket, the Phoenix protocol, a broadcast channel per room;
+   nothing is stored): 'hi' (who is in the room, every 2 s), 'go' (the seed, the run event, who races, a 3.5 s countdown),
+   'p' (my place three times a second: run time, metres, side, height, score), 'end' (I stopped), 'pen' (how far my rune
+   stones have pushed a rival back) and 'bye'.
+   Everyone runs the road built from the same seed, like the ghost race (V16-A). The rivals run beside you as pale ghosts, at
+   the place they reached at the same moment of their run; when news is late a ghost goes on at its last speed for at most
+   1.5 s. The rune stones (V18-B) aim at the rival in the lead; the metres they cost him are sent to everyone and come off his
+   result. The race boss comes at the same places for all. Whoever stops furthest (less what was taken from him) wins; a
+   rival not heard of for 12 s counts as stopped where he was. A pause does not stop the others.
+   After the race everyone is back in the room with the result, and the host can start the next one.
+   ASSET SLOT (live ghosts): the ghost of V16-A, one per rival ===== */
+const LIVE = {
+  ui: false, st: 'off', ws: null, code: '', me: '', host: '', hostSeen: 0, peers: {}, seed: 0, ev: '', goAt: 0, ref: 0,
+  hbT: 0, sendT: 0, hiT: 0, penT: 0, focusT: 0, focus: '', msg: '', msgT: 0, res: null, myEnd: null, myPens: {}, myPenSeen: 0,
+  joined: false, kp: '', kpOn: false, endN: 0, endT: 0, ids: [], tries: 0, bye: false, final: false
+};
+LIVE.me = (MR0() * 2176782336 | 0).toString(36) + Date.now().toString(36).slice(-3);
+Object.assign(SAVE, { lvW: SAVE.lvW || 0, lvN: SAVE.lvN || 0 });
+const LVR_DT = 0.33, LVR_LOST = 12000, LVR_COUNT = 3500, LVR_MAX = 4;
+function lvUrl() { return NET.url.replace(/^http/, 'ws') + '/realtime/v1/websocket?apikey=' + NET.key + '&vsn=1.0.0'; }
+function lvSay(m) { LIVE.msg = m; LIVE.msgT = 2.8; }
+function lvTopic() { return 'realtime:pxr-' + LIVE.code; }
+function lvRaw(o) { try { if (LIVE.ws && LIVE.ws.readyState === 1) { LIVE.ws.send(JSON.stringify(o)); return true; } } catch (e) { /* closed */ } return false; }
+function lvSend(k, o) {
+  if (!LIVE.joined) return false;
+  return lvRaw({ topic: lvTopic(), event: 'broadcast', payload: { type: 'broadcast', event: 'm', payload: Object.assign({ k, id: LIVE.me }, o || {}) }, ref: String(++LIVE.ref) });
+}
+function lvInRace() { return LIVE.st === 'run' && RACE.on && !stOn(); }
+
+/* ---- the room: connect, join, keep alive, come back after a drop ---- */
+function lvConnect(code, host) {
+  if (NET.off) { lvSay(netOffText()); return; }
+  lvClose();
+  Object.assign(LIVE, { code, st: 'conn', host: host ? LIVE.me : '', hostSeen: performance.now(), peers: {}, res: null, joined: false, bye: false, tries: 0, final: false });
+  lvOpen();
+}
+function lvOpen() {
+  let ws;
+  try { ws = new WebSocket(lvUrl()); } catch (e) { lvSay('BAĞLANILAMADI'); LIVE.st = 'off'; return; }
+  LIVE.ws = ws; LIVE.joined = false;
+  const jref = String(++LIVE.ref);
+  ws.onopen = () => { lvRaw({ topic: lvTopic(), event: 'phx_join', payload: { config: { broadcast: { self: false, ack: false }, presence: { key: '' }, private: false } }, ref: jref }); };
+  ws.onmessage = (e) => {
+    let m; try { m = JSON.parse(e.data); } catch (er) { return; }
+    if (m.event === 'phx_reply' && m.ref === jref) {
+      if (m.payload && m.payload.status === 'ok') { LIVE.joined = true; LIVE.tries = 0; if (LIVE.st === 'conn') LIVE.st = 'lobby'; lvHi(); }
+      else { lvSay('ODAYA GİRİLEMEDİ'); }
+      return;
+    }
+    if (m.event === 'broadcast' && m.payload && m.payload.payload) lvOn(m.payload.payload);
+  };
+  ws.onclose = () => {
+    if (LIVE.ws !== ws) return;
+    LIVE.joined = false; LIVE.ws = null;
+    if (LIVE.bye || LIVE.st === 'off') return;
+    if (++LIVE.tries > 20) { lvSay('BAĞLANTI KOPTU'); LIVE.st = 'off'; return; }
+    lvSay('BAĞLANTI KOPTU, YENİDEN...');
+    setTimeout(() => { if (!LIVE.bye && LIVE.st !== 'off' && !LIVE.ws) lvOpen(); }, 1500);
+  };
+  ws.onerror = () => { /* onclose follows */ };
+}
+function lvClose() {
+  if (LIVE.ws) { const ws = LIVE.ws; LIVE.ws = null; try { ws.close(); } catch (e) { /* gone */ } }
+  LIVE.joined = false;
+  for (const id in LIVE.peers) lvDropGhost(LIVE.peers[id]);
+}
+function lvLeave() {
+  lvSend('bye'); LIVE.bye = true; lvClose();
+  Object.assign(LIVE, { st: 'off', code: '', peers: {}, host: '', res: null, ids: [], final: false });
+}
+function lvHi() {
+  lvSend('hi', { name: ghName(), ch: SAVE.char || 0, hero: netHero(), host: LIVE.host === LIVE.me, busy: STATE !== 'menu' || LIVE.st === 'run' || LIVE.st === 'count' });
+}
+function lvPeer(id) {
+  return LIVE.peers[id] || (LIVE.peers[id] = { id, name: 'RAKİP', ch: 0, hero: '', seen: 0, busy: false, g: null, R: null, pens: {}, myPen: 0, left: false });
+}
+function lvOn(m) {
+  if (!m || !m.id || m.id === LIVE.me || typeof m.k !== 'string') return;
+  const now = performance.now();
+  if (m.k === 'bye') { const p = LIVE.peers[m.id]; if (p) { if (p.g) { p.left = true; p.g.ended = true; p.g.endRt = p.g.lrt; } else { lvDropGhost(p); delete LIVE.peers[m.id]; } } if (LIVE.host === m.id) LIVE.host = ''; return; }
+  const p = lvPeer(m.id); p.seen = now;
+  if (m.k === 'hi') {
+    p.name = netClean(m.name); p.ch = (m.ch | 0) < CHARS.length ? m.ch | 0 : 0; p.hero = String(m.hero || '').slice(0, 24); p.busy = !!m.busy;
+    if (m.host) {
+      // two hosts (both opened the same code): the smaller id keeps it
+      if (LIVE.host === LIVE.me && m.id > LIVE.me) return;
+      LIVE.host = m.id; LIVE.hostSeen = now;
+    }
+    return;
+  }
+  if (m.k === 'go') { if (STATE === 'menu' && (LIVE.st === 'lobby' || LIVE.st === 'done') && Array.isArray(m.ids) && m.ids.indexOf(LIVE.me) >= 0) lvGo(m); return; }
+  if (m.k === 'p') { if (p.g && LIVE.ids.indexOf(m.id) >= 0) lvFeed(p, m); return; }
+  if (m.k === 'end') {
+    if (p.g && LIVE.ids.indexOf(m.id) >= 0 && !p.g.ended) { p.g.ended = true; p.g.dist = Math.max(p.g.dist, +m.d || 0); p.g.endRt = +m.rt || p.g.lrt; p.g.score = +m.s || 0; if (lvInRace()) floatText(p.name + ' DURDU', W / 2, H * 0.36, 0.9, 1.4); }
+    return;
+  }
+  if (m.k === 'pen') {
+    const v = Math.max(0, Math.min(5000, +m.m || 0));
+    if (m.to === LIVE.me) {
+      const old = Object.values(LIVE.myPens).reduce((a, b) => a + b, 0);
+      LIVE.myPens[m.id] = v;
+      const nw = Object.values(LIVE.myPens).reduce((a, b) => a + b, 0);
+      if (nw - LIVE.myPenSeen >= 3 && lvInRace()) { floatText(p.name + ' SENİ GERİ İTTİ  -' + fmtInt(nw - LIVE.myPenSeen) + ' M', W / 2, H * 0.4, 0.9, 1.6); LIVE.myPenSeen = nw; buzz(30); }
+      if (nw < old) LIVE.myPenSeen = nw;
+    } else if (LIVE.peers[m.to]) LIVE.peers[m.to].pens[m.id] = v;
+  }
+}
+function lvIsHost() { return LIVE.host === LIVE.me; }
+function lvRoomPeers() { const now = performance.now(); return Object.values(LIVE.peers).filter((p) => now - p.seen < 6500 && !p.left); }
+
+/* ---- the start: the host draws the seed and the event; everyone counts down from the moment the word arrives ---- */
+function lvPickEv() {
+  let tot = 0; for (const e of RUN_EVENTS) tot += e.w;
+  let r = MR0() * tot; for (const e of RUN_EVENTS) { r -= e.w; if (r <= 0) return e.k || ''; }
+  return '';
+}
+function lvStart() {
+  const ps = lvRoomPeers().filter((p) => !p.busy).slice(0, LVR_MAX - 1);
+  if (!ps.length) { lvSay('EN AZ 2 OYUNCU GEREK'); sfx('deny'); return; }
+  const m = { seed: (MR0() * 4294967296) >>> 0, ev: lvPickEv(), ids: [LIVE.me, ...ps.map((p) => p.id)], delay: LVR_COUNT };
+  lvSend('go', m); lvGo(m);
+}
+function lvGo(m) {
+  LIVE.seed = m.seed >>> 0; LIVE.ev = typeof m.ev === 'string' ? m.ev : ''; LIVE.ids = m.ids.slice(0, LVR_MAX).map(String);
+  LIVE.myPens = {}; LIVE.myPenSeen = 0; LIVE.res = null; LIVE.myEnd = null; LIVE.final = false; LIVE.focus = '';
+  for (const id of LIVE.ids) {
+    if (id === LIVE.me) continue;
+    const p = lvPeer(id);
+    p.g = { live: true, seed: LIVE.seed, ev: LIVE.ev, ch: p.ch, name: p.name, D: [0, 0], X: [0, 0], Y: [0, 0], n: 2, dist: 0, ld: 0, lx: 0, ly: 0, lrt: 0, v: 0, ended: false, endRt: 0, score: 0 };
+    p.pens = {}; p.myPen = 0; p.left = false; p.seen = performance.now();
+  }
+  LIVE.st = 'count'; LIVE.goAt = performance.now() + Math.max(500, Math.min(6000, m.delay | 0)); LIVE.ui = true;
+  sfx('click');
+}
+function lvBegin() {
+  const rivals = LIVE.ids.filter((id) => id !== LIVE.me && LIVE.peers[id] && LIVE.peers[id].g);
+  if (!rivals.length) { LIVE.st = 'lobby'; lvSay('RAKİP KALMADI'); return; }
+  LIVE.st = 'run'; LIVE.ui = false; LIVE.focus = rivals[0];
+  RACE.g = LIVE.peers[rivals[0]].g; RACE.on = true; RACE.ui = false; RACE.res = null;
+  LIVE.sendT = 0; LIVE.endN = 0;
+  startRun();
+  lvHi();
+}
+
+/* ---- the rivals' places: kept in half-second slots like a recorded ghost, so the ghost code can read them ---- */
+function lvFeed(p, m) {
+  const g = p.g, rt = +m.rt || 0, d = +m.d || 0, x = +m.x || 0, y = Math.max(0, +m.y || 0);
+  if (rt < g.lrt) return;   // late news
+  const i = Math.floor(rt / GH_DT);
+  while (g.n <= i && g.n < 20000) {
+    const ts = g.n * GH_DT, k = rt > g.lrt ? clamp((ts - g.lrt) / (rt - g.lrt), 0, 1) : 1;
+    g.D.push(lerp(g.ld, d, k)); g.X.push(lerp(g.lx, x, k)); g.Y.push(lerp(g.ly, y, k)); g.n++;
+  }
+  if (rt - g.lrt > 0.05) g.v = clamp((d - g.ld) / (rt - g.lrt), 0, 80);
+  g.ld = d; g.lx = x; g.ly = y; g.lrt = rt; g.dist = Math.max(g.dist, d); g.score = +m.s || g.score;
+}
+function ghAt(g, t) {
+  if (!g.live) return ghAt__v31(g, t);
+  if (g.ended && t >= g.endRt) return { d: g.dist, x: g.lx, y: 0, done: true };
+  const f = t / GH_DT, i = Math.floor(f);
+  if (i < g.n - 1) { const k = f - i; return { d: lerp(g.D[i], g.D[i + 1], k), x: lerp(g.X[i], g.X[i + 1], k), y: lerp(g.Y[i], g.Y[i + 1], k), done: false }; }
+  const e = Math.min(1.5, Math.max(0, t - g.lrt));
+  return { d: g.ld + g.v * e, x: g.lx, y: e < 0.4 ? g.ly : 0, done: false };
+}
+
+/* ---- the standings: metres reached less what the others' rune stones took ---- */
+function lvPenOn(p) { let s = 0; for (const k in p.pens) s += p.pens[k]; return s + (p.myPen || 0); }
+function lvStand() {
+  const now = performance.now(), rows = [];
+  let mp = 0; for (const k in LIVE.myPens) mp += LIVE.myPens[k];
+  rows.push({ id: LIVE.me, name: ghName(), me: true, end: !!LIVE.myEnd, d: Math.max(0, (LIVE.myEnd ? LIVE.myEnd.d : dist) - mp) });
+  for (const id of LIVE.ids) {
+    if (id === LIVE.me) continue;
+    const p = LIVE.peers[id]; if (!p || !p.g) continue;
+    const lost = now - p.seen > LVR_LOST, end = p.g.ended || lost;
+    rows.push({ id, name: p.name, me: false, end, d: Math.max(0, (p.g.ended ? p.g.dist : p.g.ld) - lvPenOn(p)), left: p.left || lost });
+  }
+  rows.sort((a, b) => b.d - a.d);
+  return rows;
+}
+function lvCheckFinal() {
+  if (LIVE.final || !LIVE.myEnd) return;
+  const rows = lvStand();
+  if (!rows.every((r) => r.end)) return;
+  LIVE.final = true; LIVE.res = rows;
+  SAVE.lvN = (SAVE.lvN || 0) + 1;
+  const win = rows[0] && rows[0].me; if (win) SAVE.lvW = (SAVE.lvW || 0) + 1;
+  writeSave(); sfx(win ? 'record' : 'over');
+  if (STATE === 'over') bigText(win ? 'YARIŞI KAZANDIN!' : rows[0].name + ' KAZANDI', 1.6);
+}
+
+/* ---- every frame ---- */
+function lvTick(dt) {
+  const now = performance.now();
+  if (LIVE.msgT > 0) LIVE.msgT -= dt;
+  if (LIVE.st === 'off') return;
+  if ((LIVE.hiT -= dt) <= 0) { LIVE.hiT = 2; lvHi(); }
+  if ((LIVE.hbT -= dt) <= 0) { LIVE.hbT = 25; lvRaw({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(++LIVE.ref) }); }
+  // the host has gone quiet: the smallest id left takes the room
+  if (LIVE.st === 'lobby' || LIVE.st === 'done') {
+    const hp = LIVE.peers[LIVE.host];
+    if (LIVE.host !== LIVE.me && (!hp || now - hp.seen > 6500) && now - LIVE.hostSeen > 6500) {
+      const ids = [LIVE.me, ...lvRoomPeers().map((p) => p.id)].sort();
+      LIVE.host = ids[0]; LIVE.hostSeen = now;
+    }
+  }
+  if (LIVE.st === 'count' && now >= LIVE.goAt && STATE === 'menu') lvBegin();
+  if (LIVE.st === 'run') {
+    if (!RACE.on && STATE === 'menu') { LIVE.st = 'lobby'; LIVE.ui = true; }
+    if (STATE === 'run' || STATE === 'pause' || STATE === 'revive' || STATE === 'dying' || STATE === 'count') {
+      if ((LIVE.sendT -= dt) <= 0) { LIVE.sendT = LVR_DT; lvSend('p', { rt: +runTime.toFixed(2), d: +dist.toFixed(1), x: +PL.x.toFixed(2), y: +Math.max(0, PL.y).toFixed(2), s: Math.floor(score) }); }
+      lvFocus();
+      if ((LIVE.penT -= dt) <= 0) { LIVE.penT = 1; for (const id of LIVE.ids) { const p = LIVE.peers[id]; if (p && p.myPen > 0.5) lvSend('pen', { to: id, m: Math.round(p.myPen * 10) / 10 }); } }
+    }
+  }
+  if (LIVE.myEnd && LIVE.endN > 0 && (LIVE.endT -= dt) <= 0) { LIVE.endN--; LIVE.endT = 1.5; lvSend('end', LIVE.myEnd); }
+  if (LIVE.st === 'done' || (LIVE.st === 'lobby' && LIVE.myEnd)) lvCheckFinal();
+  lvGhosts();
+}
+// the rune stones aim at the rival in the lead (looked at once a second); his penalty travels with him
+function lvFocus() {
+  const f = LIVE.peers[LIVE.focus]; if (f) f.myPen = RACE.pen || 0;
+  if ((LIVE.focusT -= frameDt || 1 / 60) > 0) return;
+  LIVE.focusT = 1;
+  let best = null, bd = -1;
+  for (const id of LIVE.ids) {
+    const p = LIVE.peers[id]; if (!p || !p.g || p.g.ended) continue;
+    const d = p.g.ld - lvPenOn(p); if (d > bd) { bd = d; best = p; }
+  }
+  if (!best || best.id === LIVE.focus) return;
+  if (f) f.myPen = RACE.pen || 0;
+  LIVE.focus = best.id; RACE.g = best.g; RACE.pen = best.myPen || 0; RACE.side = 0; RACE.passed = false;
+}
+// every rival's ghost on the road (the one ghost of the recorded race is hidden in a live race)
+function lvDropGhost(p) { if (p && p.R) { scene.remove(p.R.root); p.R = null; } }
+function lvGhosts() {
+  const live = lvInRace() && (STATE === 'run' || STATE === 'pause' || STATE === 'count' || STATE === 'dying' || STATE === 'revive');
+  if (live && RACE.R) RACE.R.root.visible = false;
+  for (const id in LIVE.peers) {
+    const p = LIVE.peers[id];
+    if (!live || !p.g || LIVE.ids.indexOf(id) < 0) { if (p.R) p.R.root.visible = false; continue; }
+    if (!p.R || p.R.ci !== p.ch) { lvDropGhost(p); p.R = ghBuild(p.ch); scene.add(p.R.root); }
+    const a = ghAt(p.g, runTime), d = a.d - (id === LIVE.focus ? RACE.pen || 0 : p.myPen || 0), rel = d - dist;
+    p.R.root.visible = rel > -3 && rel < 95;
+    if (!p.R.root.visible) continue;
+    p.R.root.position.set(a.x, a.y, zOf(d));
+    ghPose(p.R, a.y > 0.35);
+  }
+}
+
+/* ---- the run's end, the way back to the room ---- */
+function lvEnd() {
+  if (LIVE.myEnd) return;
+  LIVE.myEnd = { d: Math.floor(dist), rt: +runTime.toFixed(2), s: Math.floor(score) };
+  LIVE.endN = 4; LIVE.endT = 0; lvSend('end', LIVE.myEnd);
+}
+function finishRun() {
+  const live = LIVE.st === 'run' && RACE.on && !stOn();
+  if (live) { RACE.on = false; RACE.g = null; }   // the recorded race's result and count are not for a live race
+  finishRun__v31();
+  if (live) { lvEnd(); LIVE.st = 'done'; lvHi(); }
+}
+function toMenu() {
+  const live = LIVE.st === 'run' || LIVE.st === 'done';
+  if (LIVE.st === 'run' && !LIVE.myEnd) lvEnd();
+  toMenu__v31();
+  if (live) { LIVE.st = 'lobby'; LIVE.ui = true; lvHi(); }
+}
+function update(dt) { update__v31(dt); lvTick(dt); }
+
+/* ---- the HUD: the standings in the corner ---- */
+function ghHud() {
+  if (!lvInRace()) { ghHud__v31(); return; }
+  if (STATE !== 'run' && STATE !== 'pause' && STATE !== 'count') return;
+  const rows = lvStand(), x = 8, y = 108, w = 120, h = 16 + rows.length * 11;
+  R(ctx, x + 2, y + 2, w, h, 8); R(ctx, x, y, w, h, 8); R(ctx, x + 1, y + 1, w - 2, h - 2, 14);
+  drawText('CANLI YARIŞ', x + 6, y + 4, 9, 1, 'left');
+  const md = rows.find((r) => r.me).d;
+  rows.forEach((r, i) => {
+    const ry = y + 15 + i * 11;
+    if (r.me) R(ctx, x + 2, ry - 2, w - 4, 11, 17);
+    drawText((i + 1) + '. ' + (r.me ? 'SEN' : r.name.slice(0, 8)), x + 6, ry, r.me ? 7 : r.end ? 4 : 15, 1, 'left');
+    const gap = Math.round(r.d - md), t = r.me ? fmtInt(r.d) + ' M' : r.end && r.left ? 'GİTTİ' : (gap >= 0 ? '+' : '-') + fmtInt(Math.abs(gap));
+    drawText(t, x + w - 6, ry, r.me ? 7 : gap > 0 ? 12 : 13, 1, 'right');
+  });
+}
+// the end screen: the live standings under the usual panel
+function drawOver() {
+  drawOver__v31();
+  if (stOn() || !(LIVE.st === 'done' && LIVE.ids.length)) return;
+  const rows = LIVE.res || lvStand(), w = Math.min(W - 24, 220), x = Math.round(W / 2 - w / 2);
+  const ex = NEB.shardsRun > 0 ? 20 : 0, by = Math.round(H * 0.17) + 236 + ex + 8, h = 22 + rows.length * 13;
+  panel(x, by, w, h);
+  drawText(LIVE.final ? (rows[0].me ? 'YARIŞI KAZANDIN!' : rows[0].name + ' KAZANDI') : 'DİĞERLERİ KOŞUYOR...', W / 2, by + 7, LIVE.final ? (rows[0].me ? 13 : 12) : 15, 1, 'center', 8);
+  rows.forEach((r, i) => {
+    const ry = by + 21 + i * 13;
+    drawText((i + 1) + '. ' + (r.me ? 'SEN' : r.name), x + 12, ry, r.me ? 9 : 15, 1, 'left');
+    drawText(r.end ? fmtKm(r.d) : 'KOŞUYOR', x + w - 12, ry, r.end ? 11 : 4, 1, 'right');
+  });
+}
+
+/* ---- the menu button (right column, sixth row) and the room page ---- */
+MSL_POS.lv = [1, 5];
+function drawLiveBtn() {
+  const { w, h, x, y } = msl('lv');
+  R(ctx, x + 2, y + 2, w, h, 8); R(ctx, x, y, w, h, 8); R(ctx, x + 1, y + 1, w - 2, h - 2, 14); R(ctx, x + 1, y + h - 3, w - 2, 2, 18);
+  ghFlag(x + 6, y + 6); ghFlag(x + 11, y + 8);
+  drawText('CANLI YARIŞ', x + 24, y + 8, 9, 1, 'left');
+  if (LIVE.st !== 'off') { const k = 0.5 + 0.5 * Math.sin(time * 5); ctx.globalAlpha = 0.5 + 0.5 * k; R(ctx, x + w - 10, y + 9, 5, 5, 12); ctx.globalAlpha = 1; }
+  BTNS.push({ x, y, w, h, id: 'lvOpen' });
+}
+function drawLivePage() {
+  BTNS.push({ x: 0, y: 0, w: W, h: H, id: 'lvNone' });
+  dim();
+  const w = Math.min(W - 16, 310), x = Math.round(W / 2 - w / 2), y = Math.round(H * 0.07), h = Math.min(H - y - 16, 540);
+  panel(x, y, w, h);
+  drawText('CANLI YARIŞ', W / 2, y + 12, 9, 2, 'center', 8);
+  const card = (cy, ch) => { R(ctx, x + 10, cy, w - 20, ch, 18); R(ctx, x + 11, cy + 1, w - 22, ch - 2, 14); };
+  const by = y + h - 42;
+  if (LIVE.st === 'off' && LIVE.kpOn) { drawLiveKeypad(x, y, w, by); return; }
+  if (LIVE.st === 'off') {
+    drawText('ARKADAŞLARINLA AYNI ANDA', W / 2, y + 36, 15, 1, 'center');
+    drawText('AYNI YOLDA KOŞ', W / 2, y + 48, 15, 1, 'center');
+    let cy = y + 70; card(cy, 120);
+    drawText('2-4 OYUNCU', W / 2, cy + 10, 9, 1, 'center');
+    drawText('BİRİ ODA KURAR, KODU VERİR', W / 2, cy + 28, 15, 1, 'center');
+    drawText('YOLDA BİRBİRİNİZİ HAYALET OLARAK GÖRÜRSÜNÜZ', W / 2, cy + 42, 15, 1, 'center');
+    drawText('RÜN TAŞLARI ÖNDEKİNİ GERİ İTER', W / 2, cy + 56, 15, 1, 'center');
+    drawText('EN UZAĞA GİDEN KAZANIR', W / 2, cy + 70, 13, 1, 'center');
+    drawText('KAZANILAN ' + (SAVE.lvW || 0) + ' / ' + (SAVE.lvN || 0), W / 2, cy + 96, 4, 1, 'center');
+    cy += 136;
+    button('ODA KUR', x + 18, cy, w - 36, 40, 'lvNew', true);
+    button('ODAYA GİR', x + 18, cy + 50, w - 36, 34, 'lvJoin', false);
+    if (NET.off) drawText(netOffText(), W / 2, cy + 100, 12, 1, 'center');
+    if (LIVE.msgT > 0) drawText(LIVE.msg, W / 2, by - 16, 13, 1, 'center', 8);
+    button('GERİ', x + 18, by, w - 36, 30, 'lvBack', false);
+    return;
+  }
+  if (LIVE.st === 'conn') {
+    drawText('BAĞLANIYOR...', W / 2, y + h / 2 - 10, 15, 1, 'center');
+    if (LIVE.msgT > 0) drawText(LIVE.msg, W / 2, by - 16, 13, 1, 'center', 8);
+    button('VAZGEÇ', x + 18, by, w - 36, 30, 'lvLeave', false);
+    return;
+  }
+  // the room
+  drawText('ODA', W / 2, y + 34, 15, 1, 'center');
+  drawText(LIVE.code, W / 2, y + 46, 9, 4, 'center', 8);
+  button('KODU PAYLAŞ', x + w / 2 - 60, y + 80, 120, 24, 'lvShare', false);
+  let cy = y + 114;
+  const ps = lvRoomPeers(), n = 1 + ps.length;
+  card(cy, 18 + n * 22);
+  drawText('OYUNCULAR ' + n + '/' + LVR_MAX, x + 18, cy + 6, 9, 1, 'left');
+  const row = (i, name, hero, tag, tc, me) => {
+    const ry = cy + 20 + i * 22;
+    if (me) R(ctx, x + 12, ry - 2, w - 24, 21, 17);
+    drawText(name, x + 18, ry, me ? 7 : 15, 1, 'left'); drawText(String(hero).slice(0, 26), x + 18, ry + 9, me ? 8 : 4, 1, 'left');
+    if (tag) drawText(tag, x + w - 18, ry + 4, tc, 1, 'right');
+  };
+  row(0, ghName(), netHero(), lvIsHost() ? 'KURUCU' : 'SEN', lvIsHost() ? 9 : 13, true);
+  ps.forEach((p, i) => row(i + 1, p.name, p.hero, p.busy ? 'KOŞUYOR' : p.id === LIVE.host ? 'KURUCU' : '', p.busy ? 4 : 9, false));
+  cy += 26 + n * 22;
+  // the last result
+  if (LIVE.myEnd && LIVE.ids.length) {
+    const rows = LIVE.res || lvStand();
+    card(cy, 20 + rows.length * 13);
+    drawText(LIVE.final ? 'SON YARIŞ' : 'YARIŞ SÜRÜYOR', x + 18, cy + 6, 9, 1, 'left');
+    rows.forEach((r, i) => {
+      const ry = cy + 19 + i * 13;
+      drawText((i + 1) + '. ' + (r.me ? 'SEN' : r.name), x + 18, ry, r.me ? 9 : 15, 1, 'left');
+      drawText(r.end ? fmtKm(r.d) : 'KOŞUYOR', x + w - 18, ry, r.end ? 11 : 4, 1, 'right');
+    });
+    cy += 28 + rows.length * 13;
+  }
+  if (LIVE.st === 'count') {
+    const s = Math.max(1, Math.ceil((LIVE.goAt - performance.now()) / 1000));
+    drawText(String(s), W / 2, Math.min(cy + 10, by - 70), 9, 6, 'center', 8);
+  } else if (lvIsHost()) {
+    const ok = ps.some((p) => !p.busy);
+    button(ok ? 'BAŞLAT!' : 'ARKADAŞ BEKLENİYOR', x + 18, by - 50, w - 36, 40, 'lvStart', ok);
+  } else drawText('KURUCU BAŞLATACAK', W / 2, by - 34, 15, 1, 'center');
+  if (LIVE.msgT > 0) drawText(LIVE.msg, W / 2, by - 64, 13, 1, 'center', 8);
+  button('ODADAN ÇIK', x + 18, by, w - 36, 30, 'lvLeave', false);
+}
+function lvShare() {
+  const url = GH_URL + '#canli=' + LIVE.code, text = 'PIXRUN canlı yarış! Oda kodu: ' + LIVE.code;
+  try { if (navigator.share) { navigator.share({ title: 'Pixrun canlı yarış', text, url }).then(() => lvSay('GÖNDERİLDİ'), () => {}); return; } } catch (e) { /* fall through */ }
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text + ' ' + url).then(() => lvSay('KOPYALANDI'), () => lvSay('ODA KODU: ' + LIVE.code)); return; } } catch (e) { /* fall through */ }
+  lvSay('ODA KODU: ' + LIVE.code);
+}
+// the room code is typed on the game's own keypad (a browser's prompt box is refused in some frames and apps)
+function lvJoinAsk() { if (NET.off) { lvSay(netOffText()); sfx('deny'); return; } LIVE.kp = ''; LIVE.kpOn = true; }
+function drawLiveKeypad(x, y, w, by) {
+  drawText('ODA KODUNU YAZ', W / 2, y + 40, 15, 1, 'center');
+  const code = (LIVE.kp || '') + '----'.slice((LIVE.kp || '').length);
+  drawText(code.split('').join(' '), W / 2, y + 58, 9, 4, 'center', 8);
+  const kw = Math.min(72, Math.floor((w - 48) / 3)), kh = 40, x0 = Math.round(W / 2 - (kw * 3 + 12) / 2), y0 = y + 110;
+  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'SİL', '0', 'GİR'];
+  keys.forEach((k, i) => {
+    const kx = x0 + (i % 3) * (kw + 6), ky = y0 + Math.floor(i / 3) * (kh + 6);
+    button(k, kx, ky, kw, kh, 'lvKey' + k, k === 'GİR' && (LIVE.kp || '').length === 4);
+  });
+  if (LIVE.msgT > 0) drawText(LIVE.msg, W / 2, by - 16, 13, 1, 'center', 8);
+  button('VAZGEÇ', x + 18, by, w - 36, 30, 'lvKeyOff', false);
+}
+function lvKey(k) {
+  if (k === 'SİL') { LIVE.kp = (LIVE.kp || '').slice(0, -1); return; }
+  if (k === 'GİR') { if ((LIVE.kp || '').length === 4) { LIVE.kpOn = false; lvConnect(LIVE.kp, false); } else { lvSay('KOD 4 RAKAM'); sfx('deny'); } return; }
+  if ((LIVE.kp || '').length < 4) LIVE.kp = (LIVE.kp || '') + k;
+}
+function lvButton(id) {
+  switch (id) {
+    case 'lvNone': return true;
+    case 'lvOpen': sfx('click'); LIVE.ui = true; return true;
+    case 'lvBack': sfx('click'); LIVE.ui = false; return true;
+    case 'lvNew': sfx('click'); lvConnect(String(1000 + Math.floor(MR0() * 9000)), true); return true;
+    case 'lvJoin': sfx('click'); lvJoinAsk(); return true;
+    case 'lvLeave': sfx('click'); lvLeave(); return true;
+    case 'lvShare': sfx('click'); lvShare(); return true;
+    case 'lvKeyOff': sfx('click'); LIVE.kpOn = false; return true;
+    case 'lvStart': if (lvIsHost() && LIVE.st !== 'count') lvStart(); return true;
+  }
+  if (id.startsWith('lvKey')) { sfx('click'); lvKey(id.slice(5)); return true; }
+  return false;
+}
+function drawMenu() {
+  if (LIVE.ui) { drawMenu__v31(); drawLivePage(); return; }
+  drawMenu__v31();
+  if (menuPlain()) drawLiveBtn();
+}
+function onButton(id) {
+  if (id.startsWith('lv') && lvButton(id)) return;
+  // after a live race TEKRAR goes back to the room
+  if (id === 'retry' && LIVE.st === 'done') { sfx('click'); toMenu(); return; }
+  onButton__v31(id);
+}
+{ const mb = window.__pxMenuBack; window.__pxMenuBack = () => { if (LIVE.ui) { if (LIVE.kpOn) { LIVE.kpOn = false; return true; } if (LIVE.st === 'count') return true; LIVE.ui = false; return true; } return mb(); }; }
+// a link opened with #canli=1234 joins that room
+(function () {
+  try {
+    const m = (location.hash || '').match(/canli=(\d{4})/);
+    if (m) { LIVE.ui = true; setTimeout(() => lvConnect(m[1], false), 300); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* keep */ } }
+  } catch (e) { /* no location */ }
+})();
+window.addEventListener('pagehide', () => { if (LIVE.st !== 'off') lvSend('bye'); });
+window.__live = LIVE;
 
 /* v3 · obstacle fit: each obstacle model is measured once (raycasts through the band the hero occupies) and its hitbox follows
    what the player sees: low/small = top of that band, high = underside above the lane; no model reaches into the next lane */

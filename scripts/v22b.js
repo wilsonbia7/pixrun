@@ -18,7 +18,7 @@ function msl(id) {
 // the menu's narrower view, so the hero fills the middle of the screen
 function menuFov() { const k = smooth(clamp(menuK, 0, 1)); return lerp(BASE_FOV, Math.min(BASE_FOV, 60), k); }
 function menuBands() {   // a soft dark band behind each column
-  const C = mslCols(), y0 = C.y0 - 6, h = C.st * 5 + 6;
+  const C = mslCols(), y0 = C.y0 - 6, h = C.st * (1 + Math.max(...Object.values(MSL_POS).map((v) => v[1]))) + 6;
   ctx.globalAlpha = 0.28; R(ctx, C.xl - 4, y0, C.cw + 8, h, 14); R(ctx, C.xr - 4, y0, C.cw + 8, h, 14); ctx.globalAlpha = 1;
   ctx.globalAlpha = 0.55; for (const x of [C.xl - 4, C.xr - 4]) { R(ctx, x + 6, y0, C.cw - 4, 1, 9); R(ctx, x + 6, y0 + h - 1, C.cw - 4, 1, 9); R(ctx, x, y0 + 3, 2, 2, 9); R(ctx, x + C.cw + 6, y0 + 3, 2, 2, 9); } ctx.globalAlpha = 1;   // thin gold edges
 }
