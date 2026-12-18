@@ -9,7 +9,7 @@ const CAVE = { placed: new Set() };
 // where the cave of the border nb starts and ends (world z)
 const caveZ0 = (nb) => nb - 22 - CAVE_L, caveZ1 = (nb) => nb - 22;
 function inCave(z, pad) { const nb = Math.ceil(z / WORLD_LEN) * WORLD_LEN; if (nb <= 0) return false; pad = pad || 0; return z > caveZ0(nb) - pad && z < caveZ1(nb) + pad; }
-const CAVE_EXTRA = ['roots', 'fungus', 'brass', 'crystal', 'lava', 'bone', 'ice', 'sand'];
+const CAVE_EXTRA = ['roots', 'fungus', 'brass', 'crystal', 'lava', 'bone', 'ice', 'sand', 'star'];
 function buildCave(th, v) {
   const m = new MB(), [st, st2, acc, moss] = TUN_STYLE[th] || TUN_STYLE[0], ex = CAVE_EXTRA[th] || 'roots', r = mulberry32(900 + th * 17 + v * 5), HL = CAVE_SEG / 2;
   for (let z = HL; z > -HL; z -= 4) {
@@ -46,6 +46,20 @@ function buildCave(th, v) {
     } else if (ex === 'lava') {
       for (const s of [-1, 1]) for (let k = 0; k < 3; k++) m.gbox(k === 1 ? 0xffb040 : acc, (CAVE_X - 0.15) * s, 0.6 + k * 2.1 + r(), z - r() * 6, 0.04, 0.5 + r() * 1.2, 0.12, 0.3 * k, 0, 0);
       for (let k = 0; k < 4; k++) m.gbox(acc, (r() - 0.5) * 8, CAVE_SP + CAVE_R - 0.3, z - r() * 6, 1.4, 0.04, 0.12, 0, r() * 3, 0);
+    } else if (ex === 'star') {   // Yıldız Vadisi: balbals in niches, felt hangings, the Yedi Han and the Demir Kazık glowing on the vault
+      const s = ((z / 8) | 0) & 1 ? 1 : -1, bx = (CAVE_X - 0.7) * s;
+      m.box(st2, (CAVE_X - 0.2) * s, 1.4, z - 2, 0.3, 2.8, 1.6).box(0x4a4840, bx, 0.25, z - 2, 0.7, 0.5, 0.8);   // the niche and its plinth
+      m.box(0x8a8478, bx, 1.15, z - 2, 0.46, 1.0, 0.34).sph(0x8a8478, bx, 1.92, z - 2, 0.22, 0.26, 0.2).box(0x6e6a60, bx, 2.1, z - 2, 0.36, 0.06, 0.3);
+      m.box(0x6e6a60, bx - 0.25 * s, 1.35, z - 1.82, 0.12, 0.12, 0.3).cyl(6, 0xc8902a, bx - 0.25 * s, 1.42, z - 1.66, 0.08, 0.14);   // the cup in its hands
+      const fs = -s, fx = (CAVE_X - 0.25) * fs;   // a felt hanging on the other wall: red ground, ochre border, a blue horn motif
+      m.box(0xa83a2a, fx, 3.2, z - 2, 0.06, 2.6, 1.8).box(0xc8902a, fx - 0.02 * fs, 3.2, z - 2, 0.06, 2.3, 0.12).box(0xc8902a, fx - 0.02 * fs, 4.4, z - 2, 0.06, 0.12, 1.6).box(0xc8902a, fx - 0.02 * fs, 2.0, z - 2, 0.06, 0.12, 1.6);
+      for (const d of [-1, 1]) m.box(0x3a5a8a, fx - 0.04 * fs, 3.4, z - 2 + d * 0.35, 0.06, 0.5, 0.12, d * 0.6, 0, 0).box(0x3a5a8a, fx - 0.04 * fs, 3.0, z - 2 + d * 0.2, 0.06, 0.12, 0.4);
+      m.box(0x4a3222, fx - 0.1 * fs, 4.6, z - 2, 0.12, 0.12, 2.1);
+      // the stars carved and set with star-iron on the vault: seven in the Yedi Han's shape, the Demir Kazık bright above them
+      const SH = [[-0.5, 0.0], [-0.25, 0.08], [0.0, 0.04], [0.2, 0.12], [0.36, 0.0], [0.52, 0.16], [0.3, 0.26]];
+      for (const [ax, az] of SH) { const a = PI * (0.5 + ax * 0.55), y = CAVE_SP + Math.sin(a) * (CAVE_R - 0.35); m.gsph(0xffe2a0, Math.cos(a) * (CAVE_R - 0.35), y, z - 3 + az * 6, 0.09); }
+      { const a = PI * 0.42; m.gsph(0xfff6dc, Math.cos(a) * (CAVE_R - 0.35), CAVE_SP + Math.sin(a) * (CAVE_R - 0.35), z - 5.5, 0.14); }
+      for (let k = 0; k < 3; k++) m.gbox(0xffe2a0, (CAVE_X - 1.0 - r() * 0.6) * (k & 1 ? 1 : -1), 0.15, z - r() * 6, 0.12, 0.3 + r() * 0.3, 0.1, 0.3, r() * 3, 0.4);   // star-iron shards
     } else if (ex === 'bone') {
       for (let k = 0; k < 11; k++) { const a = PI * (k + 0.5) / 11; m.box(0xd8d0bc, Math.cos(a) * (CAVE_R - 0.3), CAVE_SP + Math.sin(a) * (CAVE_R - 0.3), z, 1.9, 0.32, 0.42, 0, 0, a - PI / 2); }
       for (const s of [-1, 1]) { m.box(0xd8d0bc, (CAVE_X - 0.35) * s, CAVE_SP / 2, z, 0.42, CAVE_SP, 0.42); m.sph(0xd8d0bc, (CAVE_X - 0.4) * s, 2.4, z + 0.3, 0.3, 0.3, 0.26); m.gsph(acc, (CAVE_X - 0.5) * s, 2.45, z + 0.55, 0.06); }

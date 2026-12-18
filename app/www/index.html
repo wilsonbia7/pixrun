@@ -19059,7 +19059,7 @@ const CAVE = { placed: new Set() };
 // where the cave of the border nb starts and ends (world z)
 const caveZ0 = (nb) => nb - 22 - CAVE_L, caveZ1 = (nb) => nb - 22;
 function inCave(z, pad) { const nb = Math.ceil(z / WORLD_LEN) * WORLD_LEN; if (nb <= 0) return false; pad = pad || 0; return z > caveZ0(nb) - pad && z < caveZ1(nb) + pad; }
-const CAVE_EXTRA = ['roots', 'fungus', 'brass', 'crystal', 'lava', 'bone', 'ice', 'sand'];
+const CAVE_EXTRA = ['roots', 'fungus', 'brass', 'crystal', 'lava', 'bone', 'ice', 'sand', 'star'];
 function buildCave(th, v) {
   const m = new MB(), [st, st2, acc, moss] = TUN_STYLE[th] || TUN_STYLE[0], ex = CAVE_EXTRA[th] || 'roots', r = mulberry32(900 + th * 17 + v * 5), HL = CAVE_SEG / 2;
   for (let z = HL; z > -HL; z -= 4) {
@@ -19096,6 +19096,20 @@ function buildCave(th, v) {
     } else if (ex === 'lava') {
       for (const s of [-1, 1]) for (let k = 0; k < 3; k++) m.gbox(k === 1 ? 0xffb040 : acc, (CAVE_X - 0.15) * s, 0.6 + k * 2.1 + r(), z - r() * 6, 0.04, 0.5 + r() * 1.2, 0.12, 0.3 * k, 0, 0);
       for (let k = 0; k < 4; k++) m.gbox(acc, (r() - 0.5) * 8, CAVE_SP + CAVE_R - 0.3, z - r() * 6, 1.4, 0.04, 0.12, 0, r() * 3, 0);
+    } else if (ex === 'star') {   // Yıldız Vadisi: balbals in niches, felt hangings, the Yedi Han and the Demir Kazık glowing on the vault
+      const s = ((z / 8) | 0) & 1 ? 1 : -1, bx = (CAVE_X - 0.7) * s;
+      m.box(st2, (CAVE_X - 0.2) * s, 1.4, z - 2, 0.3, 2.8, 1.6).box(0x4a4840, bx, 0.25, z - 2, 0.7, 0.5, 0.8);   // the niche and its plinth
+      m.box(0x8a8478, bx, 1.15, z - 2, 0.46, 1.0, 0.34).sph(0x8a8478, bx, 1.92, z - 2, 0.22, 0.26, 0.2).box(0x6e6a60, bx, 2.1, z - 2, 0.36, 0.06, 0.3);
+      m.box(0x6e6a60, bx - 0.25 * s, 1.35, z - 1.82, 0.12, 0.12, 0.3).cyl(6, 0xc8902a, bx - 0.25 * s, 1.42, z - 1.66, 0.08, 0.14);   // the cup in its hands
+      const fs = -s, fx = (CAVE_X - 0.25) * fs;   // a felt hanging on the other wall: red ground, ochre border, a blue horn motif
+      m.box(0xa83a2a, fx, 3.2, z - 2, 0.06, 2.6, 1.8).box(0xc8902a, fx - 0.02 * fs, 3.2, z - 2, 0.06, 2.3, 0.12).box(0xc8902a, fx - 0.02 * fs, 4.4, z - 2, 0.06, 0.12, 1.6).box(0xc8902a, fx - 0.02 * fs, 2.0, z - 2, 0.06, 0.12, 1.6);
+      for (const d of [-1, 1]) m.box(0x3a5a8a, fx - 0.04 * fs, 3.4, z - 2 + d * 0.35, 0.06, 0.5, 0.12, d * 0.6, 0, 0).box(0x3a5a8a, fx - 0.04 * fs, 3.0, z - 2 + d * 0.2, 0.06, 0.12, 0.4);
+      m.box(0x4a3222, fx - 0.1 * fs, 4.6, z - 2, 0.12, 0.12, 2.1);
+      // the stars carved and set with star-iron on the vault: seven in the Yedi Han's shape, the Demir Kazık bright above them
+      const SH = [[-0.5, 0.0], [-0.25, 0.08], [0.0, 0.04], [0.2, 0.12], [0.36, 0.0], [0.52, 0.16], [0.3, 0.26]];
+      for (const [ax, az] of SH) { const a = PI * (0.5 + ax * 0.55), y = CAVE_SP + Math.sin(a) * (CAVE_R - 0.35); m.gsph(0xffe2a0, Math.cos(a) * (CAVE_R - 0.35), y, z - 3 + az * 6, 0.09); }
+      { const a = PI * 0.42; m.gsph(0xfff6dc, Math.cos(a) * (CAVE_R - 0.35), CAVE_SP + Math.sin(a) * (CAVE_R - 0.35), z - 5.5, 0.14); }
+      for (let k = 0; k < 3; k++) m.gbox(0xffe2a0, (CAVE_X - 1.0 - r() * 0.6) * (k & 1 ? 1 : -1), 0.15, z - r() * 6, 0.12, 0.3 + r() * 0.3, 0.1, 0.3, r() * 3, 0.4);   // star-iron shards
     } else if (ex === 'bone') {
       for (let k = 0; k < 11; k++) { const a = PI * (k + 0.5) / 11; m.box(0xd8d0bc, Math.cos(a) * (CAVE_R - 0.3), CAVE_SP + Math.sin(a) * (CAVE_R - 0.3), z, 1.9, 0.32, 0.42, 0, 0, a - PI / 2); }
       for (const s of [-1, 1]) { m.box(0xd8d0bc, (CAVE_X - 0.35) * s, CAVE_SP / 2, z, 0.42, CAVE_SP, 0.42); m.sph(0xd8d0bc, (CAVE_X - 0.4) * s, 2.4, z + 0.3, 0.3, 0.3, 0.26); m.gsph(acc, (CAVE_X - 0.5) * s, 2.45, z + 0.55, 0.06); }
@@ -19467,10 +19481,10 @@ FIN_HIT.golge = 'GÖLGENİ YENDİN!';
 // where it comes: the last land of every loop, after 1.4 km, ending before the cave; it outranks that land's second creature and the horse
 const GLP = { done: new Set() };
 const glLoopEnd = (w) => w % NTH === NTH - 1;
-function golgePlan(z0, nb) {
-  if (stOn() || CR.on || TG.on || BIO.on || ANKA.ph !== 'off' || HORSE.ph !== 'off' || REALM.ph !== 'off' || ROPE.ph !== 'off') return false;
+function golgePlan__v17b(z0, nb) {
+  if (stOn() || CR.on || TG.on || (BIO.on && z0 < BIO.zB) || ANKA.ph !== 'off' || HORSE.ph !== 'off' || REALM.ph !== 'off' || ROPE.ph !== 'off') return false;
   const w = Math.floor(z0 / WORLD_LEN), off = z0 - w * WORLD_LEN;
-  if (!glLoopEnd(w) || GLP.done.has(w) || off < 1400 || off > 2450) return false;
+  if (!glLoopEnd(w) || GLP.done.has(w) || off < 1180 || off > 2450) return false;
   const D = CRS.golge, U = Math.max(15, speed || 14), tier = tierFor(z0), sched = D.sched(), last = sched[sched.length - 1][1], fin = (last + 2.5) * U, len = fin + 5 * U;
   if (z0 + len > caveZ0(nb) - 20) return false;
   GLP.done.add(w);
@@ -19504,7 +19518,7 @@ function finImpact__v15c() {
   finImpact__v15b();
   if (k) { SAVE.golge = (SAVE.golge || 0) + 1; coinsRun += 500; floatText('+500 ALTIN', W / 2, H * 0.5, 0.9, 1.6); keyDrop('GÖLGE'); writeSave(); }
 }
-function bioPlan(z0, nb) { const w = Math.floor(z0 / WORLD_LEN), off = z0 - w * WORLD_LEN; if (!stOn() && glLoopEnd(w) && !GLP.done.has(w) && off <= 2450) return false; return bioPlan__v15b(z0, nb); }
+function bioPlan__v17b(z0, nb) { const w = Math.floor(z0 / WORLD_LEN), off = z0 - w * WORLD_LEN; if (!stOn() && glLoopEnd(w) && !GLP.done.has(w) && off <= 2450) return false; return bioPlan__v15b(z0, nb); }
 
 /* ===================== V15-C · YOL SEÇİMİ, İKİ SON, ANSİKLOPEDİ =====================
    At the end of a won chapter the player picks the road into the next land: AK YOL (day, calm, +300 gold) or KARA YOL (night and
@@ -20265,7 +20279,6 @@ BOSS_BIT.kokboz = 9;   // KÖK BOZ AT counts toward DEV AVCISI and DESTAN (any n
 ENC_BOSS_TX.kokboz = "DEMİR KAZIK'A BAĞLI İKİ ATTAN BİRİ, İPİNİ KOPARIP YERE İNMİŞ. YELESİ YILDIZ IŞIĞI, NALLARI YILDIZ DEMİRİ. YAN YANA KOŞAR, ŞAHLANIP DEMİR FIRLATIR, KOPUK ZİNCİRİNİ SAVURUR.";
 ST_BOSS_NAME.kokboz = 'KÖK BOZ AT';
 // its cave, its rope road and its chaser
-CAVE_EXTRA[8] = 'sand';
 ROPE_NAME[8] = 'YILDIZ İPİ';
 ROPE_LOOK[8] = { c: 0x6a7488, c2: 0x4a5266, dec: 'glow', dc: 0xffe2a0, dc2: 0xfff6dc };
 CHASE[8] = { name: 'GECE TİNİ', cols: [[0.05, 0.05, 0.14], [0.1, 0.1, 0.24], [0.2, 0.2, 0.38]], spark: [1, 0.9, 0.6], sr: 0.08, eye: 0xffd070, spin: 0.7, sq: [1.5, 0.75, 0.6] };
@@ -20439,7 +20452,7 @@ function ghTick(dt) {
   GHM.opacity = a.done ? 0.22 + 0.14 * Math.sin(time * 4) : 0.5;
   if (Math.random() < 0.35 * FR) addPart(a.x + rnd(-0.3, 0.3), a.y + rnd(0.3, 1.7), a.d + rnd(-0.2, 0.4), rnd(-0.2, 0.2), rnd(0.4, 1.1), rnd(-0.3, 0.3), rnd(0.4, 0.8), pick(GHC.glow), 0.05, -0.6, true);
 }
-function update(dt) { update__v16a(dt); ghTick(dt); }
+function update__v17a(dt) { update__v16a(dt); ghTick(dt); }
 function startRun() { startRun__v16a(); if (!stOn() && STATE === 'run') ghBegin(); }
 function finishRun() {
   const rec = !stOn() ? RACE.rec : null;
@@ -20605,6 +20618,319 @@ window.addEventListener('keydown', (e) => {
   else if (e.key === 'Enter' && RACE.pending) ghGo(RACE.pending);
 }, true);
 window.__ghost = { encode: ghEncode, decode: ghDecode, take: ghTake, go: ghGo, at: ghAt };
+
+/* ===== V17-B · YILDIZ VADİSİ'nin büyük olayı: YILKI GEÇİYOR! The wild grey herd of the valley, startled by a falling star, crosses the
+   road at a gallop. Two kinds of crossing: a pair of horses runs across two lanes (the red marks show them; the third lane, the one the
+   herd is running towards, stays open: change lanes) and a line of three horses leaps over the road from one side to the other, their
+   bellies at head height over every lane (slide). The horses are locked to the runner's arrival like every trap: at the moment the
+   runner reaches them they are over their lanes; before that they come in from the steppe, after it they gallop off the other side.
+   Dust over the road, a rumble of hooves, a warmer dusk. In the endless run the valley is the loop's last land: the herd crosses between
+   the boss and the twin, and only when the twin still fits before the cave behind it (the twin comes first in importance); in the
+   story's ninth chapter it comes after the boss.
+   ASSET SLOT (yılkı): yvWildHorse(v) rig, YH colours, OBK yv_herd / yv_leap, TRAP_OBJ yv_herdvis / yv_leapvis ===== */
+// three wild coats: a grey, a dun with a dark dorsal stripe, a dark bay; no tack, thick manes, long tails
+const YH = { coat: [0xa8a6a2, 0xb89a6e, 0x6a4a3a], coat2: [0x8e8c88, 0x9c7e56, 0x54382c], coat3: [0x74726e, 0x7e6444, 0x3e2a22],
+  belly: [0xc4c2bc, 0xd2bc96, 0x86685a], mane: [0x2e2c2e, 0x2a201a, 0x1a1412], mane2: [0x4a4644, 0x46342a, 0x2e2420],
+  leg: [0x5a5652, 0x3a2e26, 0x241c18], hoof: 0x24201e, muzzle: [0x4a4644, 0x5a4a3c, 0x2e2420], eye: 0x0e0a08 };
+const YH_SC = 1.15;   // a little bigger than Kırat: wild, full-grown
+// the wild horse shares Kırat's anatomy (built facing −z, metres before scaling): barrel, deep chest, round quarters, an arched neck
+function yhBody(m, v) {
+  const c = YH.coat[v], c2 = YH.coat2[v], cb = YH.belly[v];
+  m.sph(c, 0, 1.0, 0, 0.28, 0.31, 0.74).sph(cb, 0, 0.84, 0.02, 0.22, 0.19, 0.58);
+  m.sph(c, 0, 1.04, -0.6, 0.26, 0.31, 0.3).sph(c, 0, 1.08, 0.58, 0.29, 0.33, 0.35);
+  for (const s of [-1, 1]) { m.sph(c, s * 0.14, 1.12, 0.62, 0.16, 0.24, 0.26); m.sph(c2, s * 0.13, 1.06, -0.58, 0.14, 0.24, 0.2); }
+  m.sph(c, 0, 1.28, -0.42, 0.1, 0.08, 0.22);
+  m.box(YH.mane[v], 0, 1.305, 0.05, 0.05, 0.03, 1.05);   // the dark dorsal stripe of the steppe horse
+  for (let k = 0; k < 10; k++) {   // a few lighter flecks on the flanks
+    const s = k & 1 ? 1 : -1, z = -0.4 + hash(k * 11 + v) * 0.9, y = 0.95 + hash(k * 11 + 5) * 0.2;
+    m.sph(cb, s * 0.265, y, z, 0.02, 0.05, 0.07);
+  }
+}
+function yhNeck(m, v) {
+  const c = YH.coat[v];
+  for (let k = 0; k <= 5; k++) { const t = k / 5; m.sph(c, 0, t * 0.5, -t * 0.34, 0.14 - t * 0.04, 0.21 - t * 0.06, 0.21 - t * 0.07); }
+  m.sph(YH.coat2[v], 0, 0.1, -0.13, 0.1, 0.14, 0.12);
+  // a heavy, tousled mane that falls on both sides
+  for (let k = 0; k < 12; k++) { const t = k / 11, s = k % 3 === 0 ? -1 : 1; m.box(k & 1 ? YH.mane[v] : YH.mane2[v], s * 0.055, 0.14 + t * 0.46, 0.15 - t * 0.39, 0.06, 0.26 - t * 0.08, 0.1, 0.6, 0, -s * 0.36); }
+}
+function yhHead(m, v) {
+  const c = YH.coat[v], mu = YH.muzzle[v];
+  m.sph(c, 0, 0.0, -0.06, 0.12, 0.125, 0.14).sph(c, 0, -0.08, 0.0, 0.115, 0.145, 0.12);
+  m.sphR(c, 0, -0.17, -0.2, 0.088, 0.098, 0.25, -0.71, 0, 0);
+  m.sphR(mu, 0, -0.29, -0.36, 0.083, 0.088, 0.115, -0.71, 0, 0);
+  for (const s of [-1, 1]) {
+    m.sph(0x1a1412, s * 0.044, -0.31, -0.45, 0.019, 0.025, 0.012);
+    m.sph(YH.eye, s * 0.104, -0.03, -0.12, 0.026, 0.032, 0.036).sph(0xf0ece0, s * 0.116, -0.02, -0.135, 0.006, 0.008, 0.008);
+    m.cone(6, c, s * 0.05, 0.14, 0.03, 0.038, 0.16, -0.1, 0, s * 0.3).cone(6, YH.coat3[v], s * 0.05, 0.13, 0.01, 0.022, 0.1, -0.1, 0, s * 0.3);   // ears pricked back in the run
+  }
+  m.box(YH.mane[v], 0, 0.06, -0.15, 0.09, 0.16, 0.03, -0.5, 0, 0.15);   // a shaggy forelock
+}
+function yhLegU(m, v, front) {
+  const c = front ? YH.coat2[v] : YH.coat[v];
+  if (front) m.sph(c, 0, -0.04, 0, 0.11, 0.17, 0.13).cyl(8, c, 0, -0.22, 0, 0.075, 0.38).sph(YH.coat3[v], 0, -0.42, 0, 0.06, 0.06, 0.06);
+  else m.sph(c, 0, -0.06, 0.02, 0.13, 0.23, 0.17).cyl(8, c, 0, -0.27, 0.03, 0.07, 0.32).sph(YH.coat3[v], 0, -0.44, 0.04, 0.054, 0.06, 0.07);
+}
+function yhLegL(m, v) {   // dark points: cannon, a feathered fetlock, pastern, hoof
+  const l = YH.leg[v];
+  m.cyl(6, l, 0, -0.18, 0, 0.045, 0.36).sph(l, 0, -0.37, 0.01, 0.052, 0.05, 0.056).box(YH.mane[v], 0, -0.39, 0.045, 0.055, 0.07, 0.035);
+  m.cyl(6, l, 0, -0.43, -0.012, 0.04, 0.08).cyl(8, YH.hoof, 0, -0.475, -0.025, 0.058, 0.06);
+}
+function yhTail(m, v) { m.cyl(6, YH.coat[v], 0, -0.05, 0.05, 0.055, 0.16, -0.6, 0, 0); for (let k = 0; k < 9; k++) m.box(k & 1 ? YH.mane[v] : YH.mane2[v], (k - 4) * 0.022, -0.42, 0.15 + Math.abs(k - 4) * 0.012, 0.055, 0.7, 0.055, 0.22, 0, (k - 4) * 0.045); }
+// the rig: root (faces +z for the road code) › flip › sc › body › neck › head, tail, legs lf/rf/lh/rh › low
+function yvWildHorse(v) {
+  const part = (k, fn) => makeModel(cached('yh' + v + ':' + k, () => { const m = new MB(); fn(m, v); return m.done(); }), false, MAT.vcOb);
+  const root = new THREE.Group(), R = { root }, J = (p, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
+  const flip = J(root, 0, 0, 0); flip.rotation.y = PI;
+  R.sc = J(flip, 0, 0, 0); R.sc.scale.setScalar(YH_SC);
+  R.body = J(R.sc, 0, 0, 0); R.body.add(part('body', yhBody));
+  R.neck = J(R.body, 0, 1.18, -0.72); R.neck.add(part('neck', yhNeck));
+  R.head = J(R.neck, 0, 0.5, -0.38); R.head.add(part('head', yhHead));
+  R.tail = J(R.body, 0, 1.22, 0.9); R.tail.add(part('tail', yhTail));
+  R.legs = [];
+  for (const [n, x, y, z, front] of [['lf', -0.13, 0.94, -0.6, 1], ['rf', 0.13, 0.94, -0.6, 1], ['lh', -0.14, 0.96, 0.6, 0], ['rh', 0.14, 0.96, 0.6, 0]]) {
+    const u = J(R.body, x, y, z); u.add(part(front ? 'legF' : 'legH', (m, vv) => yhLegU(m, vv, front)));
+    const l = J(u, 0, front ? -0.42 : -0.44, front ? 0 : 0.04); l.add(part('legL', yhLegL));
+    R[n] = u; u.userData.low = l; u.userData.front = front; R.legs.push(u);
+  }
+  return R;
+}
+// gallop with Kırat's stride (stance sweep, swing with the knee folded the right way); tuck: forelegs folded under, hind legs stretched back
+function yhPose(R, ph, tuck) {
+  horsePose(R, ph / (PI * 2), tuck, 0);
+  const g = 1 - tuck;
+  R.body.position.y = Math.abs(Math.sin(ph)) * 0.08 * g;
+  R.body.rotation.x = Math.sin(ph) * 0.05 * g;
+  R.neck.rotation.x = 0.05 + Math.sin(ph + 0.6) * 0.12 * g - tuck * 0.25;   // head stretched forward over the leap
+  R.head.rotation.x = Math.sin(ph + 1.2) * 0.08 * g;
+  R.tail.rotation.x = -0.5 - Math.sin(ph * 2) * 0.15 - tuck * 0.35;          // the tail streams out behind
+  R.tail.rotation.z = Math.sin(ph * 1.3) * 0.12;
+}
+
+Object.assign(OBK, {
+  yv_herd: { t: 'wall', h1: 2.2, d: 1.6, hw: 1.0, nofit: true },
+  yv_leap: { t: 'high', h0: 1.15, h1: 2.5, d: 1.4, hw: 1.3, nofit: true },
+  yv_herdvis: { t: 'deco', h1: 0, d: 1.6, hw: 0, nofit: true }, yv_leapvis: { t: 'deco', h1: 0, d: 1.4, hw: 0, nofit: true }
+});
+['yv_herd', 'yv_leap'].forEach((k) => TRAP_NONE.add(k));
+Object.assign(TRAP_HINT, { yv_herd: '↔ SÜRÜNÜN GİTTİĞİ ŞERİDE GEÇ', yv_leap: '↓ ATLARIN ALTINDAN KAY' });
+const YH_K = 0.42;   // how far the herd runs sideways for every metre the runner comes closer
+function yhGroup(n) {
+  const g = new THREE.Group(), H = [];
+  for (let i = 0; i < n; i++) { const R = yvWildHorse(i % 3); g.add(R.root); H.push(R); }
+  g.userData.H = H; return g;
+}
+TRAP_OBJ.yv_herdvis = () => yhGroup(2);
+TRAP_OBJ.yv_leapvis = () => yhGroup(3);
+function yhDust(x, zc, s) { if (Math.random() < 0.6 * FR) addPart(x + rnd(-0.6, 0.6), 0.15, zc + rnd(-0.8, 0.8), -s * rnd(0.5, 2), rnd(0.4, 1.4), rnd(-0.4, 0.4), rnd(0.6, 1.1), pick([0xa49a84, 0x8a8270, 0xc0b49a]), rnd(0.14, 0.26), 0.6); }
+// two horses side by side across the blocked lanes, running towards the open one
+TRAP_AN.yv_herdvis = (o, a) => {
+  const U = o.obj.userData, t = o.tr, s = t.s, zc = (o.z1 + o.z2) / 2, show = a < 60 && a > -30;
+  U.H.forEach((R, i) => {
+    R.root.visible = show; if (!show) return;
+    const x0 = laneX(t.L[i]), x = x0 + s * a * YH_K;
+    R.root.position.set(x - laneX(o.lane), 0, (i ? 0.7 : -0.5)); R.root.rotation.y = -s * PI / 2;
+    yhPose(R, time * 11 + i * 1.7, 0);
+    if (Math.abs(x) < ROAD_HALF + 8) yhDust(x, zc, s);
+  });
+  if (!t.cry && a < 40) { t.cry = true; sfx('gallop'); if (chance(0.5)) sfx('neigh'); }
+};
+// three horses in a line, each over its lane at the moment of arrival, in the top of its leap
+TRAP_AN.yv_leapvis = (o, a) => {
+  const U = o.obj.userData, t = o.tr, s = t.s, zc = (o.z1 + o.z2) / 2, show = a < 60 && a > -30;
+  U.H.forEach((R, i) => {
+    R.root.visible = show; if (!show) return;
+    const u = s * a * YH_K + (i - 1) * s * 0.5, x = laneX(i - 1) + u, d = (Math.abs(x) - (ROAD_HALF + 1.5)) / 3;
+    // the leap: off the ground from the roadside, highest over the middle of the road, down on the far side
+    const air = clamp(1 - d, 0, 1), e = smooth(air), y = e * 0.55;
+    R.root.position.set(x - laneX(o.lane), y, (i - 1) * 0.35); R.root.rotation.set(0, -s * PI / 2, 0);
+    yhPose(R, time * 11 + i * 1.3, e);
+    R.body.rotation.x = (x * s > 0 ? 1 : -1) * 0.22 * e * (air < 1 ? 1 : 0.4);   // nose up on the way up, down on the way down
+    if (air < 0.05) yhDust(x, zc, s);
+  });
+  if (!t.cry && a < 34) { t.cry = true; sfx('neigh'); sfx('gallop'); }
+};
+
+const YV_EVENT = {
+  intro: 'YILKI GEÇİYOR!', outro: 'SÜRÜ DAĞILDI',
+  cry() { sfx('gallop'); sfx('neigh'); sfx('rumble'); },
+  sched() { return [['herd', 3.2], ['leap', 5.3], ['herd', 7.4], ['leap', 9.5]]; },
+  place(k, lane, zt, th, U, side) {
+    const s = chance(0.5) ? 1 : -1;   // the side the horses come from
+    if (k === 'herd') {
+      const L = [s, 0], open = -s, v = trapAdd('yv_herdvis', 0, zt, th); v.tr = { s, L };
+      for (const l of L) { const mk = trapAdd('cr_markvis', l, zt, th); mk.tr = { aI: 2 }; trapAdd('yv_herd', l, zt, th, { vis: v }); }
+      return open;
+    }
+    const v = trapAdd('yv_leapvis', 0, zt, th); v.tr = { s };
+    for (const l of [-1, 0, 1]) trapAdd('yv_leap', l, zt, th, { vis: v });
+    return rndi(-1, 1);
+  },
+  step(k, dt) {
+    // dust hanging over the steppe, a far line of horses kicking it up, a rumble now and then
+    if (Math.random() < 2.2 * k * FR) { const s = chance(0.5) ? 1 : -1; addPart(s * rnd(ROAD_HALF + 3, ROAD_HALF + 20), rnd(0.3, 2.5), dist + rnd(10, 90), -s * rnd(0.5, 2), rnd(0.2, 1), rnd(-0.5, 0.5), rnd(1.5, 2.6), pick([0xa49a84, 0x8a8270, 0xc0b49a]), rnd(0.3, 0.6), 0.15); }
+    if (Math.random() < 0.01 * k * FR) { addShake(1.2); sfx('gallop'); }
+  },
+  light(k) {
+    const u = postMat.uniforms;
+    SKYH.lerp(_c3.setHex(0xd8a878), 0.35 * k); SKYT.lerp(_c3.setHex(0x3a3468), 0.2 * k);
+    u.skyTop.value.copy(SKYT); u.skyHor.value.copy(SKYH); scene.fog.color.copy(SKYH);
+    scene.fog.near = lerp(scene.fog.near, 14, k * 0.6); scene.fog.far = lerp(scene.fog.far, 115, k * 0.6);
+  }
+};
+K8[8].event = YV_EVENT;
+
+// where the herd may cross: after the boss; in the endless run's last land only if the twin still fits behind it
+function yvBioPlan(z0, nb) {
+  if ((CR.on && z0 < CR.zB + 5) || TG.on || BIO.on) return false;   // the boss may still be on behind it: the herd is its own stretch
+  const w = Math.floor(z0 / WORLD_LEN), off = z0 - w * WORLD_LEN;
+  if (BIO.done.has(w) || off < 1150 || off > 2600) return false;
+  if ((REALM.ph !== 'off' && z0 < REALM.zX + 30) || (ANKA.ph !== 'off' && z0 < ANKA.z1 + 40) || HORSE.ph !== 'off' || ROPE.ph !== 'off') return false;
+  const E = YV_EVENT, U = Math.max(15, speed || 14), sched = E.sched(), last = sched[sched.length - 1][1], len = (last + 3.2) * U + 30, tier = tierFor(z0), th = 8;
+  let room = 0;
+  if (!stOn() && glLoopEnd(w) && !GLP.done.has(w)) { const D = CRS.golge, gs = D.sched(); room = (gs[gs.length - 1][1] + 2.5) * U + 5 * U + 20; }
+  if (z0 + len + room > caveZ0(nb) - 20) return false;
+  BIO.done.add(w);
+  Object.assign(BIO, { on: true, w, th, E, zA: z0 + 4, zB: z0 + 4 + len, st: 0, U });
+  const info = [];
+  for (const [k, u] of sched) {
+    const zt = BIO.zA + u * U, cl = E.place(k, 0, zt, th, U, 1);
+    for (let j = 0; j < 6; j++) addCoin(cl, zt - 2.2 * U + j * 1.5, 0.7);
+    info.push({ u, lane: null, cl });
+  }
+  crGapFill(BIO.zA, U, info, th, tier);
+  crFill(BIO.zA + 1.2 * U, BIO.zA + (sched[0][1] - 2.6) * U, tier, th, null, 'mixed');
+  crFill(BIO.zA + (last + 2.4) * U, BIO.zB - 0.4 * U, tier, th, null, 'mixed');
+  SP.cursor = BIO.zB + 10;
+  return true;
+}
+// the herd is planned before the twin gets its turn at the same stretch of road
+function golgePlan(z0, nb) { if (themeAt(z0) === 8 && !stOn() && yvBioPlan(z0, nb)) return true; return golgePlan__v17b(z0, nb); }
+function bioPlan(z0, nb) { if (themeAt(z0) === 8) return yvBioPlan(z0, nb); return bioPlan__v17b(z0, nb); }
+
+/* ===== V17-A · YOL KENARI: every land's road gets its own edge: a low kerb along both sides, and every 12 m (staggered between the
+   sides) a light of the land's kind. Kül Dağı: basalt with a lava seam and iron braziers; Yıldız Vadisi: pale field stones with tufts
+   and star-iron lamps on poles; and so on. Drawn as instanced meshes, a pair (lit + glow) for kerbs and a pair for lights in each land,
+   so a land's whole edge costs four draw calls (V10-C's loose strips cost ~11 % more draws and were not kept). Decoration only, never
+   in the way: nothing within the lanes, no hitboxes, and none inside the caves and galleries, on the rope road, in the realms or where
+   the forest's boardwalk, ford and ruin zones already have their own edges. ASSET SLOT (road edge): EDGE_LOOK[th].kerb / .post ===== */
+const EDGE_SEG = 2.5, EDGE_POST = 5, EDGE_X = ROAD_HALF + 0.42, EDGE_AHEAD = 240, EDGE_BACK = 16;
+const EDGE_N = Math.ceil((EDGE_AHEAD + EDGE_BACK) / EDGE_SEG) * 2 + 4;
+// one kerb piece (EDGE_SEG long, built for the right side: +x is away from the road) and one light, per land
+const EDGE_LOOK = {
+  0: { kerb(m, v) {   // ruined forest: mossy cut stones, a fern now and then
+      m.rock(7000 + v, v & 1 ? 0x6a6a5e : 0x5e5e52, 0, 0.14, 0, 0.42, 0.22, 1.15, true, 0.25).box(0x4e6a3a, 0.05, 0.27, -0.2, 0.3, 0.04, 0.7);
+      if (v === 2) for (let k = 0; k < 4; k++) m.box(0x3e5a2e, 0.35, 0.3, 0.6, 0.06, 0.5, 0.18, 0.4 * (k - 1.5), k * 1.4, 0.5);
+    }, post(m) {   // a carved waystone with a lamp niche
+      m.box(0x5e5e52, 0.2, 0.55, 0, 0.42, 1.1, 0.42).box(0x6a6a5e, 0.2, 1.15, 0, 0.56, 0.14, 0.56).box(0x2a2620, 0.0, 0.7, 0, 0.06, 0.3, 0.24);
+      m.glow(G.box, 0xffb050, -0.02, 0.7, 0, 0.04, 0.2, 0.16).gsph(0xffe0a0, -0.02, 0.68, 0, 0.05);
+    } },
+  1: { kerb(m, v) {   // swamp: a row of stakes and a rotten plank
+      m.box(0x4a3a28, 0, 0.1, 0, 0.3, 0.12, 2.4, 0, 0, 0.06 * (v - 1));
+      for (let k = 0; k < 3; k++) m.cyl(5, k & 1 ? 0x3e3020 : 0x54402a, 0.08, 0.3, -0.8 + k * 0.8, 0.07, 0.6 + hash(v * 5 + k) * 0.3);
+    }, post(m) {   // a bent pole with a hanging fen lantern
+      m.cyl(6, 0x3e3020, 0.3, 1.1, 0, 0.08, 2.2).box(0x3e3020, 0.05, 2.15, 0, 0.6, 0.07, 0.07).box(0x2a2a24, -0.2, 1.85, 0, 0.02, 0.5, 0.02);
+      m.box(0x3a3a30, -0.2, 1.52, 0, 0.24, 0.32, 0.24).glow(G.box, 0xffc060, -0.2, 1.52, 0, 0.18, 0.24, 0.18);
+    } },
+  2: { kerb(m, v) {   // clock ruins: a dressed kerb with a brass strip
+      m.box(0x7a7468, 0, 0.13, 0, 0.42, 0.26, 2.4).box(0xb08a3a, -0.2, 0.27, 0, 0.06, 0.03, 2.4);
+      if (v === 1) m.box(0x5a544a, 0.05, 0.13, 1.2, 0.46, 0.28, 0.08);
+    }, post(m) {   // an iron lamp post with a glass lamp
+      m.cyl(8, 0x2e2e34, 0.25, 1.3, 0, 0.06, 2.6).cyl(8, 0x3a3a42, 0.25, 0.1, 0, 0.16, 0.2).box(0xb08a3a, 0.25, 2.55, 0, 0.32, 0.04, 0.32);
+      m.glow(G.box, 0xffd890, 0.25, 2.75, 0, 0.22, 0.32, 0.22).box(0x2e2e34, 0.25, 2.96, 0, 0.3, 0.06, 0.3);
+    } },
+  3: { kerb(m, v) {   // crystal core: dark stone with violet crystal studs
+      m.box(0x3a3448, 0, 0.12, 0, 0.44, 0.24, 2.4);
+      for (let k = 0; k < 2; k++) m.glow(G.cone6, k ? 0x8a6aff : 0xb89aff, 0.08, 0.3, -0.6 + k * 1.1 + hash(v * 3 + k) * 0.2, 0.07, 0.26 + hash(v + k) * 0.2, 0.07, 0, 0, -0.3);
+    }, post(m) {   // a crystal cluster on a plinth
+      m.box(0x2e2a3a, 0.25, 0.25, 0, 0.5, 0.5, 0.5);
+      for (let k = 0; k < 4; k++) m.glow(G.cone6, k & 1 ? 0x8a6aff : 0xc8b0ff, 0.25 + (k - 1.5) * 0.08, 0.9, (k % 2 - 0.5) * 0.15, 0.1, 0.8 + k * 0.15, 0.1, 0, 0, (k - 1.5) * 0.25);
+    } },
+  4: { kerb(m, v) {   // Kül Dağı: basalt blocks, a glowing seam
+      m.box(0x2c2826, 0, 0.14, 0, 0.44, 0.28, 2.35).box(0x3a3532, 0.0, 0.29, -0.5 + v * 0.3, 0.36, 0.04, 0.8).glow(G.box, 0xff5a14, -0.23, 0.05, 0, 0.04, 0.06, 2.3);
+    }, post(m) {   // an iron brazier on three legs, coals burning
+      for (let k = 0; k < 3; k++) { const a = k * 2.1; m.box(0x2e3138, 0.25 + Math.cos(a) * 0.15, 0.45, Math.sin(a) * 0.15, 0.05, 0.9, 0.05, Math.sin(a) * 0.2, 0, -Math.cos(a) * 0.2); }
+      m.cyl(8, 0x2e3138, 0.25, 0.95, 0, 0.32, 0.2).glow(G.sph, 0xff7a2a, 0.25, 1.08, 0, 0.26, 0.12, 0.26).glow(G.cone8, 0xffb040, 0.25, 1.3, 0, 0.14, 0.4, 0.14);
+    } },
+  5: { kerb(m, v) {   // Erlik's underworld: dark stone with bones laid along it
+      m.box(0x2a2630, 0, 0.12, 0, 0.44, 0.24, 2.4).box(0xd8d0bc, 0.02, 0.26, -0.4 + v * 0.3, 0.08, 0.06, 0.9, 0, 0.2 * (v - 1), 0);
+      if (v === 0) m.sph(0xd8d0bc, 0.1, 0.32, 0.7, 0.12, 0.11, 0.12);
+    }, post(m) {   // a bone post with a pale cold flame
+      m.box(0xd8d0bc, 0.25, 0.6, 0, 0.14, 1.2, 0.14).sph(0xd8d0bc, 0.25, 1.28, 0, 0.18, 0.16, 0.16).box(0x14121c, 0.12, 1.3, 0, 0.04, 0.05, 0.2);
+      m.glow(G.cone8, 0xa8c0ff, 0.25, 1.6, 0, 0.11, 0.38, 0.11).gsph(0xe8f0ff, 0.25, 1.5, 0, 0.05);
+    } },
+  6: { kerb(m, v) {   // Ak Buzul: a bank of snow with blocks of ice in it
+      m.sph(0xe8eef4, 0, 0.08, 0, 0.36, 0.2, 1.4).box(0xb8d8ec, 0.08, 0.2, -0.5 + v * 0.4, 0.3, 0.26, 0.32, 0.1, v, 0.1);
+    }, post(m) {   // an ice pillar with a candle in it
+      m.box(0xb8d8ec, 0.25, 0.6, 0, 0.34, 1.2, 0.34).box(0xe8eef4, 0.25, 1.24, 0, 0.42, 0.1, 0.42).glow(G.box, 0xffd890, 0.25, 0.85, 0, 0.12, 0.2, 0.12);
+    } },
+  7: { kerb(m, v) {   // Taklamakan: sandstone half buried in a drift
+      m.sph(0xd8b47a, 0.05, 0.02, 0, 0.5, 0.14, 1.4).box(0xc8a070, 0, 0.12, -0.3 + v * 0.2, 0.4, 0.24, 1.0, 0, 0.1 * v, 0.06);
+    }, post(m) {   // a caravan pole: a cloth strip and an oil lamp
+      m.cyl(6, 0x6a4a30, 0.25, 1.2, 0, 0.06, 2.4).box(0xa83a2a, 0.12, 2.1, 0, 0.02, 0.55, 0.22, 0, 0, 0.15).box(0x6a4a30, 0.0, 1.6, 0, 0.5, 0.05, 0.05);
+      m.cyl(6, 0x8a6a3a, -0.2, 1.4, 0, 0.09, 0.16).glow(G.cone8, 0xffb050, -0.2, 1.56, 0, 0.06, 0.18, 0.06);
+    } },
+  8: { kerb(m, v) {   // Yıldız Vadisi: pale field stones in the grass, tufts between them
+      m.rock(7100 + v, v & 1 ? 0x8a8478 : 0xa49e90, 0, 0.1, -0.5, 0.36, 0.16, 0.5, true, 0.3).rock(7110 + v, 0x6e6a60, 0.04, 0.08, 0.55, 0.3, 0.14, 0.42, true, 0.3);
+      for (let k = 0; k < 3; k++) m.cone(4, k & 1 ? 0x7a8a6a : 0x5e6e52, 0.2, 0.12, -1.1 + k * 0.9 + hash(v + k * 7) * 0.3, 0.08, 0.26, 0, k, 0.3);
+    }, post(m) {   // a star-iron lamp on a wooden pole
+      m.cyl(6, 0x6a4a30, 0.25, 0.9, 0, 0.06, 1.8).box(0x3a3442, 0.25, 1.85, 0, 0.26, 0.06, 0.26).glow(G.box, 0xffe2a0, 0.25, 2.02, 0, 0.18, 0.28, 0.18).box(0x3a3442, 0.25, 2.2, 0, 0.3, 0.06, 0.3);
+      m.gsph(0xfff6dc, 0.25, 2.02, 0, 0.05);
+    } }
+};
+const EDGE = { M: {}, vis: true };
+function edgeMesh(th, kind) {
+  const key = th + ':' + kind;
+  if (EDGE.M[key]) return EDGE.M[key];
+  const L = EDGE_LOOK[th];
+  const mk = (geo, mat) => { if (!geo) return null; const im = new THREE.InstancedMesh(geo, mat, EDGE_N); im.count = 0; im.frustumCulled = false; im.castShadow = false; im.receiveShadow = true; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(im); return im; };
+  // the kerb comes in three variants; they are laid one after another in the same piece, so one instanced mesh holds a 7.5 m run
+  const d = cached('edge:' + key, () => { const m = new MB(); if (kind === 'kerb') for (let v = 0; v < 3; v++) { const z0 = (v - 1) * EDGE_SEG; const m2 = new MB(); L.kerb(m2, v); edgeShift(m, m2, z0); } else L.post(m); return m.done(); });
+  return (EDGE.M[key] = { lit: mk(d.lit, MAT.vc), glow: mk(d.glow, MAT.glow), n: 0 });
+}
+// MB has no offset: build the piece, then move its vertices along z into the run
+function edgeShift(m, m2, dz) {
+  const d = m2.done();
+  for (const [g, arr] of [[d.lit, m.L], [d.glow, m.Gl]]) { if (!g) continue; g.translate(0, 0, dz); arr.push(g); }
+}
+const _em = new THREE.Matrix4(), _eq = new THREE.Quaternion(), _ep = new THREE.Vector3(), _es = new THREE.Vector3(1, 1, 1), _eu = new THREE.Vector3(0, 1, 0);
+function edgeFree(wz) {
+  if (wz < 30) return false;
+  const nb = Math.ceil(wz / WORLD_LEN) * WORLD_LEN, pb = Math.floor(wz / WORLD_LEN) * WORLD_LEN;
+  if (wz > caveZ0(nb) - 6 || wz < pb + 30) return false;   // the cave, the border gallery and the gate
+  if (ROPE.ph !== 'off' || ROPE.w === Math.floor(wz / WORLD_LEN)) { if (wz > ROPE.zG - 30 && wz < ROPE.zE + 10) return false; }
+  if (REALM.ph !== 'off' && wz > REALM.zP - 10 && wz < REALM.zX + 10) return false;
+  if (themeAt(wz) === 0 && zoneAt(wz) !== Z_STONE) return false;   // the forest's boardwalk, ford and ruin have their own edges
+  return true;
+}
+function edgeUpdate() {
+  for (const k in EDGE.M) EDGE.M[k].n = 0;
+  if (EDGE.vis && !REALM.on) {
+    const i0 = Math.floor((dist - EDGE_BACK) / (EDGE_SEG * 3)), i1 = Math.ceil((dist + EDGE_AHEAD) / (EDGE_SEG * 3));
+    for (let i = i0; i <= i1; i++) {
+      const wz = (i + 0.5) * EDGE_SEG * 3; if (!edgeFree(wz)) continue;
+      const th = themeAt(wz); if (!EDGE_LOOK[th]) continue;
+      const K = edgeMesh(th, 'kerb');
+      for (const s of [-1, 1]) {
+        _ep.set(s * EDGE_X, 0, zOf(wz)); _eq.setFromAxisAngle(_eu, s > 0 ? 0 : PI); _em.compose(_ep, _eq, _es);
+        if (K.lit) K.lit.setMatrixAt(K.n, _em); if (K.glow) K.glow.setMatrixAt(K.n, _em); K.n++;
+      }
+    }
+    // the lights: every EDGE_POST kerb pieces on each side, the left side half a step behind the right
+    const P = EDGE_SEG * EDGE_POST, j0 = Math.floor((dist - EDGE_BACK) / P), j1 = Math.ceil((dist + EDGE_AHEAD) / P);
+    for (let j = j0; j <= j1; j++) for (const s of [-1, 1]) {
+      const wz = j * P + (s < 0 ? P / 2 : 0); if (!edgeFree(wz)) continue;
+      const th = themeAt(wz); if (!EDGE_LOOK[th]) continue;
+      const M = edgeMesh(th, 'post');
+      _ep.set(s * (EDGE_X + 0.3), 0, zOf(wz)); _eq.setFromAxisAngle(_eu, s > 0 ? 0 : PI); _em.compose(_ep, _eq, _es);
+      if (M.lit) M.lit.setMatrixAt(M.n, _em); if (M.glow) M.glow.setMatrixAt(M.n, _em); M.n++;
+    }
+  }
+  for (const k in EDGE.M) {
+    const E = EDGE.M[k];
+    for (const im of [E.lit, E.glow]) if (im) { im.count = E.n; im.visible = E.n > 0; im.instanceMatrix.needsUpdate = true; }
+  }
+}
+function update(dt) { update__v17a(dt); edgeUpdate(); }
 
 /* v3 · obstacle fit: each obstacle model is measured once (raycasts through the band the hero occupies) and its hitbox follows
    what the player sees: low/small = top of that band, high = underside above the lane; no model reaches into the next lane */

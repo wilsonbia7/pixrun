@@ -481,7 +481,6 @@ BOSS_BIT.kokboz = 9;   // KÖK BOZ AT counts toward DEV AVCISI and DESTAN (any n
 ENC_BOSS_TX.kokboz = "DEMİR KAZIK'A BAĞLI İKİ ATTAN BİRİ, İPİNİ KOPARIP YERE İNMİŞ. YELESİ YILDIZ IŞIĞI, NALLARI YILDIZ DEMİRİ. YAN YANA KOŞAR, ŞAHLANIP DEMİR FIRLATIR, KOPUK ZİNCİRİNİ SAVURUR.";
 ST_BOSS_NAME.kokboz = 'KÖK BOZ AT';
 // its cave, its rope road and its chaser
-CAVE_EXTRA[8] = 'sand';
 ROPE_NAME[8] = 'YILDIZ İPİ';
 ROPE_LOOK[8] = { c: 0x6a7488, c2: 0x4a5266, dec: 'glow', dc: 0xffe2a0, dc2: 0xfff6dc };
 CHASE[8] = { name: 'GECE TİNİ', cols: [[0.05, 0.05, 0.14], [0.1, 0.1, 0.24], [0.2, 0.2, 0.38]], spark: [1, 0.9, 0.6], sr: 0.08, eye: 0xffd070, spin: 0.7, sq: [1.5, 0.75, 0.6] };

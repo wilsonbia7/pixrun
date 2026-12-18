@@ -125,9 +125,9 @@ FIN_HIT.golge = 'GÖLGENİ YENDİN!';
 const GLP = { done: new Set() };
 const glLoopEnd = (w) => w % NTH === NTH - 1;
 function golgePlan(z0, nb) {
-  if (stOn() || CR.on || TG.on || BIO.on || ANKA.ph !== 'off' || HORSE.ph !== 'off' || REALM.ph !== 'off' || ROPE.ph !== 'off') return false;
+  if (stOn() || CR.on || TG.on || (BIO.on && z0 < BIO.zB) || ANKA.ph !== 'off' || HORSE.ph !== 'off' || REALM.ph !== 'off' || ROPE.ph !== 'off') return false;
   const w = Math.floor(z0 / WORLD_LEN), off = z0 - w * WORLD_LEN;
-  if (!glLoopEnd(w) || GLP.done.has(w) || off < 1400 || off > 2450) return false;
+  if (!glLoopEnd(w) || GLP.done.has(w) || off < 1180 || off > 2450) return false;
   const D = CRS.golge, U = Math.max(15, speed || 14), tier = tierFor(z0), sched = D.sched(), last = sched[sched.length - 1][1], fin = (last + 2.5) * U, len = fin + 5 * U;
   if (z0 + len > caveZ0(nb) - 20) return false;
   GLP.done.add(w);
