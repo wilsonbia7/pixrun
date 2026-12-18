@@ -1,6 +1,6 @@
 # Pixrun
 
-Telefonda dikey oynanan, 3D piksel-art bir sonsuz koşu oyunu. Ana menüden 16 karakterden biri seçilir (maskeli Kıpçak savaşçısı, Hun okçusu, Kaan, Viking, Agojie, firavun…); karanlık fantastik dünyalarda koşuyor, tuzaklardan ve yaratıklardan kaçıyor, Zümrüdüanka'nın sırtında uçuyor, Kırat'la dörtnala gidiyor, bir halkadan geçip altın ya da gölge âleme düşüyor ve yolun kendi etrafında döndüğü burgudan geçiyor. Toplanan altınla güçlendirmeler YETENEKLER sayfasından 5 seviyeye kadar uzatılıyor; her gün üç yeni görev, 56 başarım, karakter başına üç kıyafet, PAZAR'da izler ve Kut tılsımı var. Her dünyanın kendi makamında bir chiptune parçası (Hüseyni, Saba, Kürdi, Nihavend, Hicaz, pentatonik, 9/8 aksak), kendi ortam sesleri ve zemine göre adım sesleri var. Tek dosya HTML + Three.js r159; bütün modeller kodla yapılıyor (GLB yok).
+Telefonda dikey oynanan, 3D piksel-art bir sonsuz koşu oyunu. Ana menüden 18 hazır karakterden biri (maskeli Kıpçak savaşçısı, Hun okçusu, Kaan, Viking, Agojie, firavun, Börü Alp, Umay Kamı…) ya da oyuncunun kendi yaptığı SENİN KAHRAMANIN seçilir; karanlık fantastik dünyalarda koşuyor, tuzaklardan ve yaratıklardan kaçıyor, Zümrüdüanka'nın sırtında uçuyor, Kırat'la dörtnala gidiyor, bir halkadan geçip altın ya da gölge âleme düşüyor ve yolun kendi etrafında döndüğü burgudan geçiyor. Toplanan altınla güçlendirmeler YETENEKLER sayfasından 5 seviyeye kadar uzatılıyor; her gün üç yeni görev, 56 başarım, karakter başına üç kıyafet, PAZAR'da izler ve Kut tılsımı var. Her dünyanın kendi makamında bir chiptune parçası (Hüseyni, Saba, Kürdi, Nihavend, Hicaz, pentatonik, 9/8 aksak), kendi ortam sesleri ve zemine göre adım sesleri var. Tek dosya HTML + Three.js r159; bütün modeller kodla yapılıyor (GLB yok).
 
 ![Kıpçak savaşçısı](docs/ekran/kahraman.png)
 ![Orman tuzakları](docs/ekran/final_traps.png)
@@ -75,6 +75,7 @@ node scripts/stktest.js build/v11b                # dokunuşla vuruş, KUSURSUZ,
 node scripts/slctest.js build/v11c                # patron kesme: iki set, PARÇALANDI, kısmi kesik, kaçış, tuş
 node scripts/eqtest.js build/v12b                 # eşyalar: silah aileleri, zırh, efsunlar, TEÇHİZAT, arkadaş sürümü
 node scripts/chesttest.js build/v12b              # sandıklar: olasılık, aile, seviye atlama, anahtar, görünüş
+node scripts/v13test.js build/v13c                # SENİN KAHRAMANIN, zırhın modelde görünmesi, XP, seviye, yetenek ağacı, sayfalar
 node scripts/revive.js build/v5a shots/r          # canlanma ve Kut tılsımı akışı: hepsi PASS
 node scripts/bot.js build/v5a 1 6 12500           # adalet botu: 6 tohum, 12,5 km; beklenen: hits 0
 node scripts/trapshots.js build/v5a shots/t1      # tuzak, Tepegöz ve ped sahneleri
@@ -107,7 +108,9 @@ GRID=6 NODROP=1 node scripts/coinprobe.js build/v5a 1 12000 out.json   # bot her
 ARC=1 node scripts/coinshot.js build/v5a shots/p 3  # atlanan engellerin üstündeki para kavisleri
 ```
 
-Son durum (V9-F, para düzeni): paralar artık engellere göre dizilir. Atlanan bir engelin (kütük, çukur, araba…) hemen arkasına dizilmiş, ancak yere çakılarak alınabilen paralar kalktı; onların yerine doğal atlayışın üstünde bir kavis var, hızlandıkça uzar. Tren ve duvarların önündeki para dizileri burundan bir tepki mesafesi önce biter; engelin içine düşen para kalmadı. Ayrıntı: `docs/DEVIR_NOTU.md` ("Para düzeni").
+Son durum (V10–V13, 2026-12-18): geniş kamera ve uzaktan seçilen güçlendirmeler (V10); iki tökezleme kuralı yerine can barı, kovalayanın eşik saldırıları, dokunuşla vuruş, KUSURSUZ savuşturma ve patronu ekrana çizilen çizgiyle kesme (V11); 80 eşya (14 silah ailesi, 6 zırh yuvası, 4 nadirlik), efsunlar, TEÇHİZAT, PAZAR'da sandıklar ve koşuda sandık anahtarı (V12); SENİN KAHRAMANIN oluşturucusu (ad, ten, göz, saç, sakal, boy, yapı, giysi, boya ve dövme, takı; giyilen zırh bu kahramanın modelinde görünür), iki yeni hazır karakter, hesap seviyesi, SAVAŞÇI / KOŞUCU / KAM yetenek ağacı ve PROFİL sayfası (V13). Plan ve kararlar: `docs/PLAN_V10.md`.
+
+Önceki durum (V9-F, para düzeni): paralar artık engellere göre dizilir. Atlanan bir engelin (kütük, çukur, araba…) hemen arkasına dizilmiş, ancak yere çakılarak alınabilen paralar kalktı; onların yerine doğal atlayışın üstünde bir kavis var, hızlandıkça uzar. Tren ve duvarların önündeki para dizileri burundan bir tepki mesafesi önce biter; engelin içine düşen para kalmadı. Ayrıntı: `docs/DEVIR_NOTU.md` ("Para düzeni").
 
 Önceki durum (V9, ilerleme ve ses): menüde **GÖREVLER** (günün üç görevi, herkese aynı; altın ve yıldız kırıntısı öder) ve **BAŞARIMLAR** (40 genel + karakter başına bir). Karakter adının üstünden **kıyafet** seçilir: ASIL, KIŞ (1.000 altın), KÜL (2.500 altın), TÖREN (o karakterle tek koşuda 2 km). **PAZAR**'da 13 iz (sekizi yıldız kırıntısıyla, beşi başarımla) ve 1.000 altına **Kut tılsımı**. Müzik baştan yazıldı: her dünyanın kendi makamı, çalgısı ve usulü; patron kovalamacasında, Anka uçuşunda, at sırtında ve âlemlerde üstüne katmanlar biner, dünya değişince parça ölçü başında kösle geçer. Her dünyanın ortam sesleri, zemine göre adım sesleri, büyük seslerde müziğin kısılması ve bir kompresör eklendi. Ayrıntı: `docs/DEVIR_NOTU.md` ("V9").
 

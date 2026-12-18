@@ -42,6 +42,7 @@ const path = require('path');
   // 6 · picking up a Kut talisman on the road
   await page.evaluate(() => { PIXRUN.kut(0); PIXRUN.god(true); PIXRUN.start(); PIXRUN.jump(600); window.__px().SP.nextKut = 0; window.__ev('BIG.ankaW = 0; BIG.lastZ = 600'); });   // (v8c) Zümrüdüanka flies at 0.82-1.6 km and the jump plans her at once: start before her window and count her as done   // (v7) the Kut keeps its own clock in the spawner
   await step(240);   // the spawner places it when its cursor next moves on (after the pattern already laid ahead)
+  for (let t = 0; t < 4 && !(await page.evaluate(() => window.__ev("PUS.some((p) => p.type === 'kut' && !p.taken)"))); t++) await step(60);   // no clear spot in that stretch: the spawner tries again on its next stretch
   const kp = await page.evaluate(() => { const k = PUS.filter((p) => p.type === 'kut' && !p.taken); if (k[0]) { k[0].lane = PL.lane; k[0].z = dist + 30; k[0].y = 0; } return k.length; });
   ok(kp === 1, 'the spawner placed a Kut talisman (' + kp + ')');
   await step(20); await page.screenshot({ path: path.join(OUT, 'kut_road.png') });
