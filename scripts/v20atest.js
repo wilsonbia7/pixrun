@@ -1,0 +1,89 @@
+// V20-A arena: node v20atest.js <root> [shotDir]
+// Chapter 1 to Tepegöz; the arena opens (run stopped, stones up, boss ahead); a player who reads the attacks (safe lane, jump the wave,
+// slide the log) and taps the glowing eye takes no hit and wins in three stages; the slicing duel follows and the run goes on.
+// A passive player is hit. A tap away from the eye does nothing. With PIXRUN.god(true) the arena plays itself (tests, the bot).
+const { open, errors } = require('./lib');
+const path = require('path');
+(async () => {
+  const [root, OUT] = process.argv.slice(2);
+  const { page, logs, close } = await open(root, { dpr: OUT ? 2 : 1 });
+  await page.evaluate(() => { window.requestAnimationFrame = () => 0; });
+  const ev = (s) => page.evaluate((s) => window.__ev(s), s);
+  const step = (n) => page.evaluate((n) => { const X = window.__px(); for (let i = 0; i < n; i++) X.update(1 / 60); X.render(1 / 60); }, n);
+  const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process.exitCode = 1; };
+  const shot = (n) => OUT ? page.screenshot({ path: path.join(OUT, n + '.png') }) : null;
+  const btn = (id) => ev(`(() => { const b = BTNS.find((b) => b.id === ${JSON.stringify(id)}); return b ? JSON.stringify(b) : null; })()`).then((s) => s && JSON.parse(s));
+  const press = async (id) => { const b = await btn(id); if (!b) return false; await ev(`tap(${b.x + b.w / 2}, ${b.y + b.h / 2})`); await step(2); return true; };
+  await step(30);
+  const toArena = async (manual) => {
+    await ev('toMenu()'); await step(4); await ev(`window.__arnManual = ${!!manual}; SAVE.cheat = {}`);
+    await ev('STMAP.open = true; STMAP.sel = 0'); await step(2); await press('stGo'); await step(10);
+    await press('stTap'); await press('stTap'); await step(175); await ev('PIXRUN.god(true)');
+    return page.evaluate(() => { const X = window.__px(); for (let i = 0; i < 60000; i++) { if (window.__ev('ARN.on')) return i; X.update(1 / 60); } return -1; });
+  };
+  // the dodger: reads the hazards like a player who watches the marks
+  const DODGE = `(() => {
+    const out = { taps: 0 };
+    if (ARN.open > 0 && ARN.sx >= 0 && (window.__tapT = (window.__tapT || 0) + 1) > 12) { window.__tapT = 0; tap(ARN.sx, ARN.sy); out.taps = 1; }
+    if (ARN.open <= 0) window.__tapT = 0;
+    const land = { '-1': 1e9, '0': 1e9, '1': 1e9 };
+    for (const h of ARN_HAZ) {
+      if (h.k === 'rock' && !h.done && h.t > -0.5) land[h.lane] = Math.min(land[h.lane], h.tw + h.tf - h.t);
+      if (h.k === 'wave' && !h.done && h.t >= h.tw - 0.02) { const tt = h.obj ? (0.3 - h.z) / h.v : (h.tw - h.t) + (0.3 - (ARN_BZ + 2)) / h.v; if (tt < 0.3 && tt > 0.05 && !PL.air) doAction('up'); }
+      if (h.k === 'log' && !h.done && h.t > 0) { const tt = h.tw + h.tf - h.t; if (tt < 0.42 && tt > 0.05 && PL.roll <= 0 && !PL.air) doAction('down'); }
+    }
+    const cur = PL.lane, best = [-1, 0, 1].sort((a, b) => land[b] - land[a] || Math.abs(a - cur) - Math.abs(b - cur))[0];
+    if (land[cur] < 1.0 && best !== cur && (window.__mvT = (window.__mvT || 0) + 1) > 4) { window.__mvT = 0; doAction(best < cur ? 'left' : 'right'); }
+    return out;
+  })()`;
+  const fight = (mode) => page.evaluate(([mode, DODGE]) => {
+    const X = window.__px(); let n = 0, shots = [];
+    for (let i = 0; i < 9000; i++) {
+      if (!window.__ev('ARN.on')) return { frames: i, taken: window.__ev('ARN.taken'), hits: window.__ev('ARN.hits') };
+      if (mode === 'dodge') window.__ev(DODGE);
+      X.update(1 / 60);
+      if (mode === 'dodge' && window.__ev("ARN.ph === 'fin' && FIN.ph === 'win'")) window.__ev('finAct()');
+    }
+    return { frames: -1, taken: window.__ev('ARN.taken'), hits: window.__ev('ARN.hits'), ph: window.__ev('ARN.ph'), hp: window.__ev('ARN.hp') };
+  }, [mode, DODGE]);
+
+  // 1 · the arena opens
+  ok(await toArena(true) >= 0, 'chapter 1: Tepegöz\'s chase ends in the arena');
+  const d0 = await ev('dist'); await step(30);
+  ok(Math.abs(await ev('dist') - d0) < 0.01, 'the run stands still in the arena');
+  ok(await ev("ARN.kind === 'tg' && ARN.hp === 100 && ARN.st === 1 && !BD.on"), 'full health, stage 1, no running duel');
+  ok(await ev('!OBS.some((o) => o.z1 < dist + 60 && o.z2 > dist)'), 'the road ahead is cleared');
+  await step(110); await shot('a20_1_arena');
+  ok(await ev("ARN.ph === 'fight'"), 'the fight begins');
+  // a tap anywhere does nothing; the first attacks come
+  const hp0 = await ev('ARN.hp'); await ev(`tap(${40}, ${300})`); ok(await ev('ARN.hp') === hp0, 'a random tap does not hurt him');
+  let sawAtk = false, sawOpen = false;
+  for (let i = 0; i < 60 && !(sawAtk && sawOpen); i++) {
+    await page.evaluate((D) => { const X = window.__px(); for (let k = 0; k < 10; k++) { window.__ev(D); X.update(1 / 60); } X.render(1 / 60); }, DODGE.replace('tap(ARN.sx, ARN.sy); out.taps = 1;', ''));
+    if (!sawAtk && await ev('ARN_HAZ.some((h) => h.obj)')) { sawAtk = true; await shot('a20_2_attack'); }
+    if (!sawOpen && await ev('ARN.open > 0 && ARN.sx >= 0')) { sawOpen = true; await shot('a20_3_open'); }
+  }
+  ok(sawAtk, 'he attacks'); ok(sawOpen, 'he tires: the eye glows and is on the screen');
+  const sx = await ev('ARN.sx'), sy = await ev('ARN.sy');
+  ok(sx > 30 && sx < 360 && sy > 76 && sy < 844 * 0.75, 'the eye sits well inside the screen (' + Math.round(sx) + ', ' + Math.round(sy) + ')');
+  await ev(`tap(${sx + 120 > 380 ? sx - 120 : sx + 120}, ${sy + 90})`); ok(await ev('ARN.hp') === 100, 'a tap away from the eye misses');
+  await ev(`tap(${sx}, ${sy})`); ok(await ev('ARN.hp') === 83 && await ev('ARN.open <= 0'), 'a tap on the eye wounds him (−17) and he gets up');
+  // 2 · the rest of the fight by the dodger
+  const r = await fight('dodge');
+  console.log('dodger', JSON.stringify(r));
+  ok(r.frames > 0 && r.taken === 0, 'a careful player wins without a hit (' + (r.frames / 60).toFixed(1) + ' s)');
+  ok(await ev("FIN.ph === 'off' || FIN.ph === 'done' || FIN.ph === 'hit'"), 'the slicing duel was the final blow');
+  const d1 = await ev('dist'); await step(120); ok(await ev('dist') > d1 + 10, 'the run goes on after the arena');
+  ok(await ev('STORY.beat === true || FIN.hits > 0'), 'the boss counts as beaten');
+  // 3 · a passive player is hit
+  ok(await toArena(true) >= 0, 'second time to the arena');
+  const p = await page.evaluate(() => { const X = window.__px(); for (let i = 0; i < 1400; i++) X.update(1 / 60); return window.__ev('ARN.taken'); });
+  ok(p >= 2, 'standing still is punished (' + p + ' hits in 23 s)');
+  // 4 · god mode (tests, the fairness bot): the arena plays itself
+  ok(await toArena(false) >= 0, 'third time, test mode');
+  const a = await fight('none');
+  ok(a.frames > 0 && a.frames < 60 * 90, 'with PIXRUN.god the arena resolves by itself (' + (a.frames / 60).toFixed(1) + ' s)');
+  const er = errors(logs);
+  ok(er.length === 0, 'no page errors' + (er.length ? ': ' + er.slice(0, 3).join(' | ') : ''));
+  await close();
+})();

@@ -56,52 +56,23 @@ const path = require('path');
   ok(nLow === 0, 'no coin placed sunk in the road through 7 km (' + nLow + ') ' + low.join(' | '));
   await ev('PIXRUN.god(false)');
 
-  // 3 · the duel: chapter 1 of the story meets TEPEGÖZ
+  // 3 · the final blow (V20-A: Tepegöz fights in the arena, which plays itself under PIXRUN.god; the running duel of V19 is gone for him)
   const toHunt = async () => {
     await ev('toMenu()'); await step(4); await ev('STMAP.open = true; STMAP.sel = 0'); await step(2); await press('stGo'); await step(10);
     await press('stTap'); await press('stTap'); await step(175); await ev('PIXRUN.god(true)');
-    return (await until('BD.on', 40000)) >= 0;
+    return (await until('ARN.on', 40000)) >= 0;
   };
-  ok(await toHunt(), 'the boss duel starts with the hunt');
-  ok((await ev('BD.hp')) === 100 && (await ev('BD.ph')) === 1 && (await ev("BD.who")) === 'tg', 'TEPEGÖZ at full health, phase 1');
-  await ev('BD.cd = 0'); const w = await until('BD.win > 0', 900);
-  ok(w >= 0, 'the weak point glows');
-  await step(1); await shot('v19a_2_duel');
-  const sxy = JSON.parse(await ev('JSON.stringify([BD.sx, BD.sy])'));
-  await ev(`tap(${sxy[0] > 195 ? 20 : 370}, 700)`);
-  ok((await ev('BD.hp')) === 100, 'a tap away from the glow does nothing');
-  await ev(`tap(${sxy[0]}, ${sxy[1]})`);
-  ok((await ev('BD.hp')) === 75, 'a tap on the glow hits (' + await ev('BD.hp') + ')');
-  ok((await ev('BD.win')) === 0, 'the glow goes out after a hit');
-  await ev('bdHit(15, "TEST")'); ok((await ev('BD.ph')) === 2, 'under 66 %: phase 2');
-  const nObs = await ev('OBS.filter((o) => !o.gone && o.tr && o.tr.bd).length + OBS.filter((o) => !o.gone && o.kind === "ch_wave").length');
-  await ev('BD.mvT = 0'); await until('OBS.some((o) => !o.gone && ((o.tr && o.tr.bd) || o.kind === "ch_wave"))', 1200);
-  const nObs2 = await ev('OBS.filter((o) => !o.gone && o.tr && o.tr.bd).length + OBS.filter((o) => !o.gone && o.kind === "ch_wave").length');
-  ok(nObs2 > nObs, 'the enraged boss puts a move on the road (' + nObs + ' → ' + nObs2 + ')');
-  await step(1); await shot('v19a_3_rage');
-  await ev('bdHit(30, "TEST")'); ok((await ev('BD.ph')) === 3 && (await ev('BD.hp')) <= 34, 'under 33 %: phase 3');
-  // a rock struck back hurts it
-  const hpc = await ev('BD.hp');
-  await ev('bdRock(0, dist + 30, curTheme)');
-  const ctr = await ev('chCounter()');
-  ok(ctr && (await ev('BD.hp')) < hpc, 'a rock struck back hurts it: health ' + hpc + ' → ' + await ev('BD.hp'));
+  ok(await toHunt(), 'the hunt ends in the arena');
+  ok(!(await ev('BD.on')), 'no running duel for a boss with an arena');
   const fw = await until("FIN.ph === 'win'", 40000); await step(1);
-  ok(fw >= 0 && (await ev('SLC.on')), 'under a third at the end: the slicing duel opens');
+  ok(fw >= 0 && (await ev('SLC.on')), 'the arena won: the slicing duel opens');
   await ev('tap(20, 760)'); await step(1);
   ok((await ev("FIN.ph")) === 'win', 'a tap anywhere does not strike');
   const fp = JSON.parse(await ev('(() => { const s = toScreen(FIN.wp.x, FIN.wp.y, FIN.wp.z); return JSON.stringify(s); })()'));
   await ev(`tap(${fp[0]}, ${fp[1]})`);
   ok((await ev("FIN.ph")) === 'strike', 'a tap on the weak point strikes');
-  // a swipe in the window (a finger down) does not strike
-  ok(await toHunt(), 'second hunt');
-  const fw2 = await until("FIN.ph === 'win' || FIN.ph === 'done'", 40000);
-  ok(fw2 >= 0 || (await ev("FIN.ph")) === 'done', 'at full health the window does not open');
-  const big = await ev('JSON.stringify(BIGQ.map((b) => b.str))');
-  ok((await ev("FIN.ph")) !== 'win' && /YARALI KAÇTI/.test(big), 'it gets away wounded: ' + big);
   // the window with a finger down
-  await ev('SAVE.cheat = { boss: true }');
-  ok(await toHunt(), 'third hunt (weak boss)');
-  ok((await ev('BD.hp')) === 30, 'PATRONLAR ZAYIF: it starts at 30 %');
+  ok(await toHunt(), 'second hunt');
   await until("FIN.ph === 'win'", 40000);
   await ev('ptr = { id: 1 }; doAction("left")'); ok((await ev("FIN.ph")) === 'win', 'a swipe does not strike');
   await ev('ptr = null; doAction("left")'); ok((await ev("FIN.ph")) === 'strike', 'a key strikes');
