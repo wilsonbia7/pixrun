@@ -73,6 +73,8 @@ node scripts/death.js build/v5a shots/smoke       # tökezleme / ölüm / canlan
 node scripts/hptest.js build/v11a 7               # can barı, eşik saldırıları, karşı vuruş, saldırılarda bot
 node scripts/stktest.js build/v11b                # dokunuşla vuruş, KUSURSUZ, menzil, kırılmayanlar, darbe efektleri
 node scripts/slctest.js build/v11c                # patron kesme: iki set, PARÇALANDI, kısmi kesik, kaçış, tuş
+node scripts/eqtest.js build/v12b                 # eşyalar: silah aileleri, zırh, efsunlar, TEÇHİZAT, arkadaş sürümü
+node scripts/chesttest.js build/v12b              # sandıklar: olasılık, aile, seviye atlama, anahtar, görünüş
 node scripts/revive.js build/v5a shots/r          # canlanma ve Kut tılsımı akışı: hepsi PASS
 node scripts/bot.js build/v5a 1 6 12500           # adalet botu: 6 tohum, 12,5 km; beklenen: hits 0
 node scripts/trapshots.js build/v5a shots/t1      # tuzak, Tepegöz ve ped sahneleri
