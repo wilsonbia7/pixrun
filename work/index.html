@@ -17321,7 +17321,7 @@ function hpTick(dt) {
 }
 function milestones__v11b() { milestones__v11(); hpTick(frameDt || 1 / 60); chTick(); }
 function resetRun__v11b() { resetRun__v11(); hpReset(); }
-function doRevive() { doRevive__v11(); HP.v = 60; HP.calm = 0; HP.armed = HP_TH.map((t) => t < 60); }
+function doRevive__v20a() { doRevive__v11(); HP.v = 60; HP.calm = 0; HP.armed = HP_TH.map((t) => t < 60); }
 // HUD: a segmented bar under the speed bar, threshold notches, red flash on a hit, pulses when low
 function hpHud__v11b() {
   if (!(STATE === 'run' || STATE === 'count' || STATE === 'pause')) return;
@@ -22506,11 +22506,24 @@ function arnLaunch(k) {
 function arnHurt(n, what) {
   sparks(PL.x, PL.y + 1.0, dist, 14, [0xff4a3a, 0xffffff, 0xffa060], 4, 0.45, 0.08, 1);
   PL.squash = Math.max(PL.squash || 0, 0.6);
-  if (ARN.auto) return;
+  if (ARN.auto || PL.dead || (PL.inv || 0) > 0) return;
   ARN.taken++;
-  hpDamage(n); addShake(6); buzz(50); flash = Math.max(flash, 0.06);
+  addShake(6); buzz(50); flash = Math.max(flash, 0.06);
   if (what) floatText(what, W / 2, H * 0.55, 0.9, 0.9);
+  if (!hpDamage(n)) {   // a blow that empties the bar ends the fight like any other death (shield and horse first)
+    if (hasPU('shield')) { usePU('shield'); HP.v = 10; PL.inv = 1.2; return; }
+    if (horseSave('caught')) { HP.v = 10; PL.inv = Math.max(PL.inv || 0, 1.2); return; }
+    die('crash');   // the field is wiped on revive (never here: this runs inside the hazard loop)
+    return;
+  }
+  PL.inv = Math.max(PL.inv || 0, 0.5);   // one blow at a time
 }
+// a revive in the arena: the field is wiped and the hero gets a breath before the next throw
+function doRevive() {
+  doRevive__v20a();
+  if (ARN.on && !PL.dead && STATE !== 'revive') { arnClearHaz(); PL.inv = Math.max(PL.inv || 0, 2.2); ARN.stunT = 0; floatText('KALK! SAVAŞ SÜRÜYOR', W / 2, H * 0.4, 1, 1.2); }
+}
+
 function arnHazTick(dt) {
   for (let i = ARN_HAZ.length - 1; i >= 0; i--) {
     const h = ARN_HAZ[i]; h.t += dt;
@@ -22529,7 +22542,7 @@ function arnHazTick(dt) {
             h.done = true; if (h.mark) { h.mark.visible = false; h.mark = null; }
             sfx('thud'); sfx('boulder'); addShake(5); arnDebris(tx, 0.3, 0, 16); arnDust(tx, 0.15, 0, 14, 3.2); arnCraterAt(tx, 0, 1);
             if (Math.abs(PL.x - tx) < 1.05 && PL.y < 1.45) arnHurt(28, 'KAYA!');
-            if (h.tb && !ARN.tb) {   // this one stays, glowing: a tap hurls it back
+            if (h.tb && !ARN.tb && h.obj && !PL.dead) {   // this one stays, glowing: a tap hurls it back
               ARN.tb = { obj: h.obj, x: tx, t: 0, life: 3.0, sx: -1, sy: -1, fly: null }; h.obj = null;
               if (!ARN.hint.tb && !ARN.auto) { ARN.hint.tb = true; floatText('PARLAYAN KAYAYA DOKUN: GERİ FIRLAT!', W / 2, H * 0.52, 0.9, 1.8); }
               arnHide(h); ARN_HAZ.splice(i, 1); continue;
@@ -22625,7 +22638,7 @@ function arnThrow() {
   if (ARN_POOL.aim) ARN_POOL.aim.visible = false;
 }
 function arnTbTick(dt) {
-  const T = ARN.tb; if (!T) { if (ARN_POOL.aim) ARN_POOL.aim.visible = false; return; }
+  const T = ARN.tb; if (!T || !T.obj) { ARN.tb = null; if (ARN_POOL.aim) ARN_POOL.aim.visible = false; return; }
   T.t += dt;
   if (T.fly) {
     const f = T.fly; f.t += dt; const u = clamp(f.t / f.tf, 0, 1);

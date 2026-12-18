@@ -92,6 +92,13 @@ const path = require('path');
   ok(await toArena(true) >= 0, 'second time to the arena');
   const p = await page.evaluate(() => { const X = window.__px(); for (let i = 0; i < 1400; i++) X.update(1 / 60); return window.__ev('ARN.taken'); });
   ok(p >= 2, 'standing still is punished (' + p + ' hits in 23 s)');
+  // 3b · the blow that empties the bar kills; a revive brings the hero back into the same fight
+  await ev('PIXRUN.god(false); SAVE.testRev = true; HP.v = 4');
+  { let st = ''; for (let i = 0; i < 40 && st !== 'revive'; i++) { await step(30); st = await ev('STATE'); }
+    ok(st === 'revive', 'a lethal blow in the arena kills (' + st + ')');
+    const bh = await ev('ARN.hp'); await ev('doRevive()'); await step(3);
+    ok(await ev("!PL.dead && ARN.on && ARN.ph === 'fight' && ARN_HAZ.length === 0 && PL.inv > 1.5") && await ev('ARN.hp') === bh, 'after a revive the same fight goes on, the field wiped');
+    await step(600); ok(await ev("!PL.dead || STATE === 'revive'") && (await errors(logs)).length === 0, 'the fight runs on after the revive without errors'); }
   // 4 · god mode (tests, the fairness bot): the arena plays itself
   ok(await toArena(false) >= 0, 'third time, test mode');
   const a = await fight('none');
