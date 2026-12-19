@@ -40,8 +40,8 @@ git push                      # .github/workflows/uygulama.yml: app/www'yi GitHu
 | `work/index.pre_p6.html` | Derleme zincirinin başladığı taban dosya |
 | `work/index.html` | Derleme çıktısı (temiz, yayınlanan dosya) |
 | `work/index.v010.html`, `index.v011.html`, `index.pre_*.html` | Eski sürümlerin anlık görüntüleri (tarihçe) |
-| `scripts/mk_p6.py … mk_p89.py` | Sırayla uygulanan yamalar: her aşama bir yama |
-| `scripts/*.js` (builder/pose/v43a–e, v51, v11a … v28a vb.) | Yamaların içine enjekte ettiği oyun kodu parçaları |
+| `scripts/mk_p6.py … mk_p90.py` | Sırayla uygulanan yamalar: her aşama bir yama |
+| `scripts/*.js` (builder/pose/v43a–e, v51, v11a … v29a vb.) | Yamaların içine enjekte ettiği oyun kodu parçaları |
 | `scripts/build_v2.sh` | Tam derleme: tabandan başlayıp bütün yamaları uygular |
 | `scripts/build_test.py` | Yerel test derlemesi (yerel three.js + `--debug` kancaları) |
 | `scripts/bot.js`, `botcore.js` | Adalet botu: her tuzağın kaçınılabilir olduğunu kanıtlar |
@@ -89,6 +89,8 @@ node scripts/v24test.js build/v28h                # dövüş derinliği, öfke v
 node scripts/v25test.js build/v28h                # patronlara özel saldırılar
 node scripts/v26test.js build/v28h                # hikâye bölümleri, diyar kapısı, haftalık tohum
 node scripts/v27test.js build/v28h                # halka meydan: bükülen zemin, patronun çevresinde dönme
+node scripts/v29test.js build/v29a                # V29: anahtar pozlu koşu döngüsü, ayak sesi-temas eşleşmesi, şerit yatışı, kalkış, iniş, toz
+node scripts/animsheet.js build/v29a shots/an 0; python3 scripts/animsheet.py shots/an an.png   # koşu, şerit, zıplama, kayma kare şeritleri
 node scripts/v28test.js build/v28h                # V28: yan açılarda görünürlük, giriş sineması, halka saldırıları, Albastı ve ZEMİN düzeltmeleri
 node scripts/monkey.js build/v28h 7 1500          # maymun testi: rastgele dokunuşlar, sayfa hatası / NaN / yığılma yok
 node scripts/revive.js build/v5a shots/r          # canlanma ve Kut tılsımı akışı: hepsi PASS
@@ -123,7 +125,7 @@ GRID=6 NODROP=1 node scripts/coinprobe.js build/v5a 1 12000 out.json   # bot her
 ARC=1 node scripts/coinshot.js build/v5a shots/p 3  # atlanan engellerin üstündeki para kavisleri
 ```
 
-Son durum (V15–V28, 2026-12-19): tüneller, gök yolları ve yeni 360° yollar, gölge ikiz patron, bölüm sonu seçimleri ve iki son, dokuzuncu diyar **YILDIZ VADİSİ**, sunucusuz hayalet yarışı (V15–V18); patronlarla üç evreli düello ve ayrı bir **patron meydanı**: on patronun her birinin kendi saldırıları, yorgunluk penceresi ve zayıf noktası (V19–V21, V25); Supabase üstünde çevrimiçi skor tablosu, canlı yarış, kupalar ve profil (V23); dövüş derinliği, öfke ve özel vuruş, zorluk kademeleri ve ödüller, **PATRON MEYDANI** modu (V24); hikâye bölümleri, diyar kapısı ve haftalık ortak tohum (V26); patronun çevresinde dönülen, zemini bükülen **halka meydan** (V27); yan açılarda patronun hep görünmesi, meydana girişte sinematik geçiş, halkada sıçrama/süpürme/kovalama saldırıları, Albastı ve zemin saldırısı düzeltmeleri, yazım denetimi (V28). Plan ve kararlar: `docs/PLAN_V10.md`.
+Son durum (V15–V29, 2026-12-19): V29'da koşu animasyonları baştan: anahtar pozlu koşu döngüsü, şerit değişiminde yaylı yatış, kalkışta diz sürüşü, dizlerle iniş, adım ve kayma tozu. Daha önce: tüneller, gök yolları ve yeni 360° yollar, gölge ikiz patron, bölüm sonu seçimleri ve iki son, dokuzuncu diyar **YILDIZ VADİSİ**, sunucusuz hayalet yarışı (V15–V18); patronlarla üç evreli düello ve ayrı bir **patron meydanı**: on patronun her birinin kendi saldırıları, yorgunluk penceresi ve zayıf noktası (V19–V21, V25); Supabase üstünde çevrimiçi skor tablosu, canlı yarış, kupalar ve profil (V23); dövüş derinliği, öfke ve özel vuruş, zorluk kademeleri ve ödüller, **PATRON MEYDANI** modu (V24); hikâye bölümleri, diyar kapısı ve haftalık ortak tohum (V26); patronun çevresinde dönülen, zemini bükülen **halka meydan** (V27); yan açılarda patronun hep görünmesi, meydana girişte sinematik geçiş, halkada sıçrama/süpürme/kovalama saldırıları, Albastı ve zemin saldırısı düzeltmeleri, yazım denetimi (V28). Plan ve kararlar: `docs/PLAN_V10.md`.
 
 Önceki durum (V10–V14, 2026-12-18): geniş kamera ve uzaktan seçilen güçlendirmeler (V10); iki tökezleme kuralı yerine can barı, kovalayanın eşik saldırıları, dokunuşla vuruş, KUSURSUZ savuşturma ve patronu ekrana çizilen çizgiyle kesme (V11); 80 eşya (14 silah ailesi, 6 zırh yuvası, 4 nadirlik), efsunlar, TEÇHİZAT, PAZAR'da sandıklar ve koşuda sandık anahtarı (V12); SENİN KAHRAMANIN oluşturucusu (ad, ten, göz, saç, sakal, boy, yapı, giysi, boya ve dövme, takı; giyilen zırh bu kahramanın modelinde görünür), iki yeni hazır karakter, hesap seviyesi, SAVAŞÇI / KOŞUCU / KAM yetenek ağacı ve PROFİL sayfası (V13); yanında koşan ya da uçan, her birinin kendi gücü olan 11 yoldaş: kurt, şahin, ak geyik, tay, tilki, ayı, kuzgun, baykuş, kar parsı, kuğu ve Kut ruhu (V14). Plan ve kararlar: `docs/PLAN_V10.md`.
 

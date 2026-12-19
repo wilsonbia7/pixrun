@@ -13,12 +13,13 @@ const { open, errors } = require('./lib');
   const bad = [], seen = {}, btnSeen = {};
   let base = null;
   const check = async (r) => {
-    const s = JSON.parse(await ev(`JSON.stringify({ st: STATE, x: PL.x, y: PL.y, d: dist, hp: HP.v, g: SAVE.coins, sc: scene.children.length, f: FTXT.length, p: (typeof PARTS !== 'undefined' ? PARTS.length : 0), hz: ARN_HAZ.length, arn: ARN.on, ph: ARN.ph, bq: BIGQ.length, hq: HINTQ.length })`));
+    const s = JSON.parse(await ev(`JSON.stringify({ st: STATE, x: PL.x, y: PL.y, d: dist, hp: HP.v, g: SAVE.coins, sc: scene.children.filter((o) => o.visible).length, all: scene.children.length, f: FTXT.length, p: (typeof PARTS !== 'undefined' ? PARTS.length : 0), hz: ARN_HAZ.length, arn: ARN.on, ph: ARN.ph, bq: BIGQ.length, hq: HINTQ.length })`));
     seen[s.st] = (seen[s.st] || 0) + 1;
     for (const k of ['x', 'y', 'd', 'hp', 'g']) if (typeof s[k] !== 'number' || !isFinite(s[k])) bad.push(r + ': ' + k + ' = ' + s[k] + ' in ' + s.st);
     if (s.f > 40) bad.push(r + ': ' + s.f + ' floating texts'); if (s.bq > 12) bad.push(r + ': ' + s.bq + ' big texts');
     if (s.hz > 40) bad.push(r + ': ' + s.hz + ' arena hazards'); if (s.hq > 8) bad.push(r + ': hint queue ' + s.hq);
-    if (s.st === 'menu') { if (base === null) base = s.sc; else if (s.sc > base + 400) bad.push(r + ': scene grew to ' + s.sc + ' (menu base ' + base + ')'); }
+    if (s.st === 'menu') { if (base === null) base = s.sc; else if (s.sc > base + 60) bad.push(r + ': visible scene grew to ' + s.sc + ' (menu base ' + base + ')'); }   // pools keep hidden objects; only what is drawn must not pile up
+    if (s.all > 4000) bad.push(r + ': ' + s.all + ' objects in the scene');
     return s;
   };
   for (let r = 0; r < rounds; r++) {
