@@ -32,6 +32,7 @@ const path = require('path');
     for (const h of ARN_HAZ) {
       if (h.k === 'rock' && !h.done && h.t > -0.5) land[h.lane] = Math.min(land[h.lane], h.tw + h.tf - h.t);
       if (h.k === 'charge' && !h.done) land[h.lane] = Math.min(land[h.lane], h.tw + h.tf - h.t);
+      if (h.k === 'strike' && !h.done && h.t > -0.6 && h.lanes) for (const l of h.lanes) land[l] = Math.min(land[l], h.tw + h.tf - h.t);   // the last breath (V24)
       if (h.k === 'grab' && !h.done && h.lk) land[ln(h.mx)] = Math.min(land[ln(h.mx)], h.tw + h.tf - h.t);
       if (h.k === 'wave' && !h.done && h.t >= h.tw - 0.02) { const tt = h.obj ? (0.3 - h.z) / h.v : (h.tw - h.t) + (0.3 - (arnBz() + 2)) / h.v; if (tt < 0.3 && tt > 0.05 && !PL.air) doAction('up'); }
       if (h.k === 'log' && !h.done && h.t > 0) { const tt = h.tw + h.tf - h.t; if (tt < 0.42 && tt > 0.05 && PL.roll <= 0 && !PL.air) doAction('down'); }

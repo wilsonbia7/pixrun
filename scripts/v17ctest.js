@@ -11,7 +11,7 @@ const fs = require('fs');
   const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process.exitCode = 1; };
   const wear = (o) => ev(`SAVE.eq = ${JSON.stringify(o)}; eqCalc();`);
   // the table
-  ok(await ev('Object.keys(PW).length') === 60 && await ev('Object.keys(PW).every((k) => ITEM[k])') && await ev('ITEMS.filter((i) => i.r >= 2 && SLOTS.some((q) => q.k === i.slot)).every((i) => PW[i.id])'), '60 powers on real items, every legendary and divine has one');
+  ok(await ev('Object.keys(PW).length') === 71 && await ev('Object.keys(PW).every((k) => ITEM[k])') && await ev('ITEMS.filter((i) => i.r >= 2 && SLOTS.some((q) => q.k === i.slot)).every((i) => PW[i.id])'), '60 + 11 boss powers on real items, every legendary and divine has one');
   ok(await ev('[0,1,2,3].every((r) => Object.keys(PW).filter((k) => ITEM[k].r === r).length >= 10)'), 'at least 10 powers in every rarity');
   ok(await ev("itemLines(ITEM.kilic3).some((l) => /^EŞSİZ GÜÇ İLK IŞIK/.test(l))") && await ev("!itemLines(ITEM.kamci0).some((l) => /^EŞSİZ/.test(l))"), 'the EŞSİZ GÜÇ line shows on items that have one');
   ok(await ev("!/[;Â]/.test(JSON.stringify(PW))"), 'no glyphs the font lacks');
@@ -94,7 +94,7 @@ const fs = require('fs');
   await ev('SHOP.open = false; EQUI.open = true; eqPick(0); EQUI.sel = 0'); await wear({ silah: 'kilic3' }); await ev('eqPick(0)'); await shot('eqpage');
   ok(await ev("BTNS.some((b) => b.id === 'devOpen')"), 'TEÇHİZAT shows GELİŞTİRİCİ in test mode');
   await ev("onButton('devOpen')"); await page.evaluate(() => window.__px().render(1 / 60));
-  ok(await ev("BTNS.filter((b) => /^devSel/.test(b.id)).length") === 80, 'the developer inventory shows all 80 items');
+  ok(await ev("BTNS.filter((b) => /^devSel/.test(b.id)).length") === 91, 'the developer inventory shows all 91 items (80 + 11 boss items)');
   const i9 = await ev("devList().findIndex((it) => it.id === 'bot3')"); await ev(`onButton('devSel${i9}')`); await shot('devinv');
   ok(await ev("SAVE.eq.bot") === 'bot3' && await ev("pw('bot3')"), 'one tap wears TULPAR ÇİZMESİ');
   await ev(`onButton('devSel${i9}')`); ok(!(await ev("SAVE.eq.bot")), 'a second tap takes it off');

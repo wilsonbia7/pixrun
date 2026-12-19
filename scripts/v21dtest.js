@@ -33,7 +33,8 @@ const path = require('path');
   await step(150);
   await ev("ARN.near += 2"); await step(2);
   await ev("ARN.wkHit = true; arnHitTxt('eye'); ARN.critHit = true; arnHitTxt('eye'); arnHitTxt('rock')");
-  await ev("ARN.hp = 1; arnHit(5, 'eye')"); await step(10);
+  await ev("ARN.st = 4; ARN.hp = 1; arnHit(5, 'eye')"); await step(10);   // V24: the fourth stage ends in the last breath, then he goes down
+  for (let i = 0; i < 40 && (await ev("ARN.ph")) !== 'down'; i++) { await ev('PL.inv = 9'); await step(15); }
   const r = await ev('({...YQ.r})');
   ok(r.anear === 2 && r.weak === 1 && r.crit === 1 && r.rock === 1, 'arena close calls, weak, brave and rock strikes are counted ' + JSON.stringify(r));
   ok(r.boss === 1 && r.bclean === 1, 'a boss beaten without a scratch is counted');

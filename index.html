@@ -18026,7 +18026,7 @@ function loadSave__v13a() { loadSave__v12b(); chestFix(); }
 function chestRoll__v17c(C, rnd) {
   rnd = rnd || Math.random;
   let u = rnd() * 100, r = 0; for (; r < 3; r++) { if (u < C.odds[r]) break; u -= C.odds[r]; }
-  const pool = ITEMS.filter((it) => it.r === r && (!C.fams || C.fams.includes(it.fam)));
+  const pool = ITEMS.filter((it) => !it.boss && it.r === r && (!C.fams || C.fams.includes(it.fam)));
   return pool[Math.floor(rnd() * pool.length)];
 }
 // give it: new, a level up, or gold at the top level
@@ -19494,7 +19494,7 @@ function golgePlan__v17b(z0, nb) {
   return true;
 }
 // the loop's last land keeps its end for the twin
-function crPlan(z0, nb) { const w = Math.floor(z0 / WORLD_LEN), off = z0 - w * WORLD_LEN; if (!stOn() && glLoopEnd(w) && !GLP.done.has(w) && off >= 1300) return false; return crPlan__v15b(z0, nb); }
+function crPlan__v34(z0, nb) { const w = Math.floor(z0 / WORLD_LEN), off = z0 - w * WORLD_LEN; if (!stOn() && glLoopEnd(w) && !GLP.done.has(w) && off >= 1300) return false; return crPlan__v15b(z0, nb); }
 function horsePlan(z0, nb) { const w = Math.floor(z0 / WORLD_LEN); if (!stOn() && glLoopEnd(w) && !GLP.done.has(w)) return false; return horsePlan__v15b(z0, nb); }
 function tgPlan__v16a(z0, nb) { if (golgePlan(z0, nb)) return true; return tgPlan__v15b(z0, nb); }
 function resetSpawner__v16a(z0) { resetSpawner__v15b(z0); GLP.done.clear(); }
@@ -19717,7 +19717,7 @@ function drawEncBtn() {
   drawText(encCount() + '/' + (ST_PLAY + ENC_BOSS.length), x + w - 6, y + 8, 15, 1, 'right');
   BTNS.push({ x, y, w, h, id: 'encOpen' });
 }
-function drawEncPage() {
+function drawEncPage__v33() {
   dim();
   BTNS.push({ x: 0, y: 0, w: W, h: H, id: 'encNone' });
   const w = Math.min(W - 12, 320), h = Math.min(H - 16, 560), x = Math.round(W / 2 - w / 2), y = Math.max(8, Math.round(H / 2 - h / 2));
@@ -21175,7 +21175,7 @@ function chestRoll(C, rnd) {
   if (PITY.on === C && C.pity) {
     const n = (SAVE.pity[C.k] || 0) + 1;
     if (it.r < C.pity.r && n >= C.pity.n) {
-      const pool = ITEMS.filter((q) => q.r === C.pity.r && (!C.fams || C.fams.includes(q.fam)));
+      const pool = ITEMS.filter((q) => !q.boss && q.r === C.pity.r && (!C.fams || C.fams.includes(q.fam)));
       it = pool[Math.floor(Math.random() * pool.length)]; PITY.hit = true;
     }
     SAVE.pity[C.k] = it.r >= C.pity.r ? 0 : n;
@@ -21211,7 +21211,7 @@ function drawDevInv() {
   drawText('GELİŞTİRİCİ ENVANTERİ', W / 2, y + 8, 9, 2, 'center', 8);
   drawText('DOKUN: KUŞAN / ÇIKAR', W / 2, y + 28, 4, 1, 'center');
   const L = devList(), cols = 8, gap = 3, tw = Math.floor((w - 16 - gap * (cols - 1)) / cols);
-  const gy = y + 42, avail = y + h - 150 - gy, th = clamp(Math.floor(avail / 10) - gap, 20, 34);
+  const gy = y + 42, avail = y + h - 150 - gy, th = clamp(Math.floor(avail / Math.ceil(L.length / cols)) - gap, 18, 34);
   L.forEach((it, i) => {
     const cx = x + 8 + (i % cols) * (tw + gap), cy = gy + Math.floor(i / cols) * (th + gap), worn = SAVE.eq[it.slot] === it.id;
     rarFrame(cx, cy, tw, th, it.r, DEVI.sel === i);
@@ -21220,7 +21220,7 @@ function drawDevInv() {
     if (PW[it.id]) { ctx.fillStyle = RAR[it.r].css; ctx.fillRect(cx + tw - 4, cy + 2, 2, 2); }
     BTNS.push({ x: cx, y: cy, w: tw, h: th, id: 'devSel' + i });
   });
-  const dy = gy + 10 * (th + gap) + 4, it = L[DEVI.sel];
+  const dy = gy + Math.ceil(L.length / cols) * (th + gap) + 4, it = L[DEVI.sel];
   R(ctx, x + 8, dy, w - 16, 74, 8); R(ctx, x + 9, dy + 1, w - 18, 72, 18);
   if (it) {
     drawText(it.n, x + 16, dy + 6, RAR[it.r].tone, 1, 'left', 8);
@@ -22391,7 +22391,7 @@ function arnWeakPos(v) {   // the centre of the weak point's own geometry (its o
   if (w.geometry) { if (!w.geometry.boundingSphere) w.geometry.computeBoundingSphere(); v.copy(w.geometry.boundingSphere.center); w.localToWorld(v); } else w.getWorldPosition(v);
   return v;
 }
-function arnStage() { return ARN_DEF[ARN.kind].st[ARN.st - 1]; }
+function arnStage__v33() { return ARN_DEF[ARN.kind].st[ARN.st - 1]; }
 function arnBz() { return ARN_BZ + ARN.bzo; }   // where the boss stands now (scene z)
 // the hero stands and fights while the arena is up (no running on the spot)
 function arnStill() { return ARN.on && STATE === 'run' && (ARN.ph === 'in' || ARN.ph === 'fight' || ARN.ph === 'down'); }
@@ -22711,12 +22711,12 @@ function arnNext() {
   if (!ARN.bag.length) { ARN.bag = arnShuf(S.pool.slice()); if (ARN.last && ARN.bag[0] === ARN.last && ARN.bag.length > 1) ARN.bag.push(ARN.bag.shift()); }
   ARN.last = ARN.bag.shift(); return ARN.last;
 }
-function arnStun(txt, k) {
+function arnStun__v32(txt, k) {
   const S = arnStage();
   arnClearHaz(); ARN.cur = null; ARN.n = 0; ARN.rec = 0; ARN.open = S.open * k; ARN.stunT = 0.7;
   if (txt) floatText(txt, W / 2, H * 0.3, 1.2, 1.1); sfx('grunt'); addShake(5);
 }
-function arnRage() {
+function arnRage__v32() {
   ARN.st++; ARN.bag = []; arnClearHaz(); ARN.cur = null; ARN.open = 0; ARN.rec = 0; ARN.n = 0; ARN.roarT = 1.5;
   bigText(ARN_DEF[ARN.kind].name + ' ÖFKELENDİ!', 1.6); bigText(ARN.st === 2 ? 'II. EVRE' : 'III. EVRE · SON', 1.2);
   sfx('roar'); sfx('rumble'); addShake(10); dangerPulse(1); buzz([60, 40, 60]); ARN.gap = 0.8;
@@ -22730,7 +22730,7 @@ function arnHitFx(v, dmg) {
   const s = toScreen(v.x, v.y, v.z); floatText('-' + dmg, s[0] + rnd(-14, 14), s[1] - 26, 1.7, 0.9);
   hitStop = 0.09; flash = Math.max(flash, 0.1); addShake(9); buzz([30, 30, 60]); sfx('crack'); sfx('thud'); sfx('roar');
 }
-function arnHit(dmg, how) {
+function arnHit__v32(dmg, how) {
   ARN.hits++; ARN.hitT = 0.45; ARN.stag = 1; ARN.eyeT = 0.5; ARN.lagT = 0.5;
   if (arnWeakPos(_arW)) arnHitFx(_arW, dmg);
   ARN.hp = Math.max(0, ARN.hp - dmg);
@@ -22850,14 +22850,14 @@ function arnHud__v21() {
   if (!ARN.on || STATE !== 'run' || ARN.ph === 'fin' || ARN.ph === 'out') return;
   const D = ARN_DEF[ARN.kind], bw = Math.min(220, W - 100), bx = Math.round(W / 2 - bw / 2), by = 128, bh = 8;
   const k = ARN.hp / ARN.max, kl = ARN.lag / ARN.max, sx = ARN.hitT > 0 ? Math.round(Math.sin(time * 70) * 2) : 0;
-  drawText(D.name + (ARN.st > 1 ? (ARN.st === 2 ? ' · II' : ' · III') : ''), W / 2, by - 12, ARN.st >= 3 ? 12 : 9, 1, 'center', 8);
+  drawText(D.name + (['', '', ' · II', ' · III', ' · IV · CAN HAVLİ'][ARN.st] || ''), W / 2, by - 12, ARN.st >= 3 ? 12 : 9, 1, 'center', 8);
   ctx.fillStyle = 'rgba(16,10,14,0.9)'; ctx.fillRect(bx - 2 + sx, by - 2, bw + 4, bh + 4);
   ctx.fillStyle = '#2a1214'; ctx.fillRect(bx + sx, by, bw, bh);
   ctx.fillStyle = '#f0e0c0'; ctx.fillRect(bx + sx, by, Math.round(bw * kl), bh);   // the part just lost, draining
   ctx.fillStyle = ARN.hitT > 0 && Math.floor(ARN.hitT * 20) % 2 ? '#ffffff' : ARN.st >= 3 ? '#e8402c' : ARN.st === 2 ? '#e0702a' : '#c83a3a';
   ctx.fillRect(bx + sx, by, Math.round(bw * k), bh);
   ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(bx + sx, by, Math.round(bw * k), 2);
-  ctx.fillStyle = '#1a0e10'; for (const t of [0.33, 0.66]) ctx.fillRect(bx + sx + Math.round(bw * t), by - 1, 1, bh + 2);
+  ctx.fillStyle = '#1a0e10'; for (const t of [0.12, 0.33, 0.66]) ctx.fillRect(bx + sx + Math.round(bw * t), by - 1, 1, bh + 2);
   if (ARN.open > 0 && ARN.sx >= 0) {
     const r = Math.round(Math.max(42, Math.min(W, H) * 0.13) * 0.6);
     if (Math.floor(time * 8) % 2) { ctx.strokeStyle = 'rgba(255,224,138,0.75)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(Math.round(ARN.sx), Math.round(ARN.sy), r, 0, PI * 2); ctx.stroke(); }
@@ -22898,7 +22898,7 @@ function petView(dt) {
   try { petView__v20a(dt); } finally { STATE = s; }
   if (PETV.M && PETV.M.g) PETV.M.g.rotation.y = 0;
 }
-function tap(x, y) {
+function tap__v32(x, y) {
   if (STATE === 'run' && ARN.on && FIN.ph === 'off') {
     for (const b of BTNS) if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) { tap__v20a(x, y); return; }   // pause and the other buttons still work
     arnTap(x, y); return;
@@ -22915,7 +22915,7 @@ function update__v21(dt) {
   arnTick(rdt);
   if (ARN.on) arnScreen();
 }
-function drawHUD() { drawHUD__v20a(); arnHud(); }
+function drawHUD__v34() { drawHUD__v20a(); arnHud(); }
 function resetRun() { resetRun__v20a(); arnEnd(true); ARN.hint = {}; }
 
 /* ===== V21-A · THE FIGHT HAS A PULSE. Three things that make the arena a skill and not a wait:
@@ -23032,7 +23032,7 @@ function arnWkInfo() {
   const W = ARN_WEAK[ARN.kind]; if (!W) return { fam: false, pet: false, W: null };
   return { fam: !!(EQS.fam && W.fam.includes(EQS.fam)), pet: !!(SAVE.pet && W.pet.includes(SAVE.pet) && petOn(SAVE.pet)), W };
 }
-function arnStart(who) {
+function arnStart__v32(who) {
   const ok = arnStart__v21(who); if (!ok) return ok;
   Object.assign(ARN, { bt: 0, bi: 0, pulse: 0, pendK: null, clk: 0, leftT: {}, jT: -9, rT: -9, prevLane: PL.lane, prevAir: false, prevRoll: false, nerve: 0, crit: false, near: 0, wkHit: false, petDone: false, lastTek: -1, onBeat: false });
   ARN.wk = arnWkInfo();
@@ -23086,7 +23086,7 @@ function update__v23(dt) {
   if (ARN.on && ARN.g && ARN.pulse > 0) for (const f of ARN.g.userData.fires) f.scale.multiplyScalar(1 + 0.6 * ARN.pulse);
   if (ARN.on) for (const h of ARN_HAZ) if (h.mark && h.mark.visible) { const k = 1 + 0.18 * ARN.pulse + 0.35 * (h.flash || 0); h.mark.scale.x *= k; h.mark.scale.z *= k; }
 }
-function arnHud() {
+function arnHud__v32() {
   arnHud__v21();
   if (!ARN.on || STATE !== 'run' || ARN.ph !== 'fight') return;
   const bw = Math.min(220, W - 100), bx = Math.round(W / 2 - bw / 2), by = 128 + 8 + 9;
@@ -23291,7 +23291,7 @@ function arnHazTick(dt) {
   for (const h of ARN_HAZ) if (h.k === 'grab' && h.done && h.fx) { h.fx.visible = false; h.fx = null; }
 }
 // the plans of the new attacks (lists of hazards with delays in beats)
-function arnPlan(k) {
+function arnPlan__v32(k) {
   const b = arnBeatLen(), L = arnShuf([-1, 0, 1]), S = arnStage(), other = (l) => [-1, 0, 1].filter((x) => x !== l);
   const st = (o) => Object.assign({ k: 'strike', d: 0, tw: S.tw, tf: 0.25 }, o);
   const step = (g) => pick([-1, 0, 1].filter((x) => x !== g && Math.abs(x - g) === 1));
@@ -23724,7 +23724,7 @@ function arnImpact(v, b) {
 
 // ---- the hero: a flinch when he is hit, afterimages when he dodges close
 const ARN_HERO = { off: null, flT: 0, ghosts: [], rig: null };
-function arnHurt(n, what) {
+function arnHurt__v32(n, what) {
   const t0 = ARN.taken;
   arnHurt__v23(n, what);
   if (ARN.taken > t0) { ARN_HERO.flT = 0.35; camKick = Math.max(camKick, 0.5); }
@@ -23808,11 +23808,11 @@ function update__v25(dt) {
   if (STATE === 'run') arnDownTick(rdt);
 }
 // a close call leaves a gold trail of three
-function arnNear(h) {
+function arnNear__v32(h) {
   arnNear__v23(h);
   arnGhost(0xffd23a, 0.4);
 }
-function arnEnd(hard) {
+function arnEnd__v32(hard) {
   arnEnd__v23(hard);
   for (const f of ARN_FX) f.o.visible = false; ARN_FX.length = 0;
   for (const g of ARN_HERO.ghosts) g.obj.visible = false;
@@ -23908,7 +23908,7 @@ function yqDone(i) {
   }
   writeSave();
 }
-function yqTick() {
+function yqTick__v34() {
   if (!PG.on || !YQ.r || STATE !== 'run' || PL.dead) return;
   const r = YQ.r, dt = Math.min(0.05, frameDt || 1 / 60);
   const dc = Math.max(0, coinsRun - YQ.lastC), dd = Math.max(0, dist - YQ.lastD); YQ.lastC = coinsRun; YQ.lastD = dist;
@@ -24358,7 +24358,7 @@ function kmpLay(z0, th) {
   SP.busy = [zE + 4, zE + 4, zE + 4];
   SP.cursor = zE + 8; SP.minNext = Math.max(SP.minNext || 0, zE + 8);
 }
-function tgPlan(z0, nb) {
+function tgPlan__v34(z0, nb) {
   if (Math.random === GEN.f) { const r0 = GEN.r, s0 = speed; GEN.r = genSeed(Math.round(z0 * 8) + 113); speed = speedFor(Math.max(0, z0 - 150)); if (kmpPlan(z0, nb)) return true; GEN.r = r0; speed = s0; return tgPlan__v27(z0, nb); }   // (the stream is put back when nothing is laid: a chaser's attacks draw from it)
   if (kmpPlan(z0, nb)) return true;
   return tgPlan__v27(z0, nb);
@@ -24707,7 +24707,7 @@ function netButton(id) {
   if (id.startsWith('netRow')) { const o = (NET.data[NET.tab] || [])[+id.slice(6)]; if (o) { sfx('click'); netOpenCard(o.id); } return true; }
   return false;
 }
-function menuPlain() {
+function menuPlain__v34() {
   return !ENC.open && !CRE.open && !CHO.on && !TRUI.open && !PRUI.open && !EQUI.open && !STMAP.open && !SHOP.open && !UPUI.open && !BOOK.open && !PGUI.open && !PTUI.open && !RACE.ui && !NET.ui && !LIVE.ui && !CHT.open && !(typeof DEVI !== 'undefined' && DEVI.open);
 }
 function drawMenu__v31() {
@@ -24716,7 +24716,7 @@ function drawMenu__v31() {
   if (menuPlain()) drawNetBtn();
 }
 // the cheat menu's five taps on the title must not catch taps on this page (the tabs lie over the title)
-function chtBare() { return chtBare__v30() && !NET.ui && !LIVE.ui; }
+function chtBare__v34() { return chtBare__v30() && !NET.ui && !LIVE.ui; }
 function onButton__v31(id) { if (id.startsWith('net') && netButton(id)) return; onButton__v30(id); }
 { const mb = window.__pxMenuBack; window.__pxMenuBack = () => { if (NET.ui) { if (NET.card) { NET.card = null; return true; } NET.ui = false; return true; } return mb(); }; }
 
@@ -25005,7 +25005,7 @@ function toMenu() {
   toMenu__v31();
   if (live) { LIVE.st = 'lobby'; LIVE.ui = true; lvHi(); }
 }
-function update(dt) { update__v31(dt); lvTick(dt); }
+function update__v32(dt) { update__v31(dt); lvTick(dt); }
 
 /* ---- the HUD: the standings in the corner ---- */
 function ghHud() {
@@ -25161,12 +25161,12 @@ function lvButton(id) {
   if (id.startsWith('lvKey')) { sfx('click'); lvKey(id.slice(5)); return true; }
   return false;
 }
-function drawMenu() {
+function drawMenu__v34() {
   if (LIVE.ui) { drawMenu__v31(); drawLivePage(); return; }
   drawMenu__v31();
   if (menuPlain()) drawLiveBtn();
 }
-function onButton(id) {
+function onButton__v34(id) {
   if (id.startsWith('lv') && lvButton(id)) return;
   // after a live race TEKRAR goes back to the room
   if (id === 'retry' && LIVE.st === 'done') { sfx('click'); toMenu(); return; }
@@ -25182,6 +25182,750 @@ function onButton(id) {
 })();
 window.addEventListener('pagehide', () => { if (LIVE.st !== 'off') lvSend('bye'); });
 window.__live = LIVE;
+
+/* ===== v24a · DÖVÜŞ DERİNLİĞİ. The arena gets four new tools and a last stage:
+   1. ÖFKE: a bar under the boss's bar. Close calls (+22), parries (+30), perfect dodges (+20) and hits (+8) fill it; a blow taken
+      empties a fifth of it. Full, a button lights up at the bottom (or the E key): the ÖFKE VURUŞU.
+   2. ÖFKE VURUŞU: each weapon family has its own special strike (a rain of arrows, a spear from the sky, a ground-splitter, a
+      dance of knives, a lash that binds...). It breaks off the boss's attack, does about a third of a stage, and some families stun.
+   3. KAÇIŞ YUVARLANMASI: in the arena a slide is also a dodge roll. Its first moment is untouchable: a blow that lands then is
+      a KUSURSUZ KAÇIŞ (no damage, rage, combo). It needs a breath (1.1 s) before it works again.
+   4. KOMBO: hits, close calls, parries and perfect dodges chain up until a blow lands on the hero. The chain multiplies the
+      points of every hit (up to ×3), makes the special strike stronger (up to +40 %) and every fifth link pours rage in.
+   5. IV. EVRE · CAN HAVLİ: below 12 % the boss rises once more, red and faster; at zero he spends his last breath on a fall of
+      fire on every lane, one after another (step into a lane already struck), and only then goes down.
+   Normal strike damage is unchanged (the old tests and the balance hold). ===== */
+const ARN_SP = {
+  arrow: { n: 6, gap: 0.07, dmg: 5, name: 'OK YAĞMURU', spread: 1.6 },
+  stone: { n: 5, gap: 0.09, dmg: 6, name: 'TAŞ SAĞANAĞI', spread: 1.4, stun: 0.8, st: 'SERSEMLEDİ!' },
+  spear: { n: 1, gap: 0, dmg: 30, name: 'GÖK MIZRAĞI', sc: 4.2 },
+  rang: { n: 4, gap: 0.12, dmg: 7, name: 'ÇİFT BUMERANG', spread: 2.4 },
+  knife: { n: 8, gap: 0.05, dmg: 4, name: 'BIÇAK DANSI', spread: 1.8 },
+  slash: { n: 3, gap: 0.14, dmg: 10, name: 'KILIÇ FIRTINASI', sc: 3.2 },
+  quake: { n: 1, gap: 0, dmg: 24, name: 'YER YARAN', sc: 3.6, stun: 1.2, st: 'YERE ÇAKILDI!' },
+  lash: { n: 2, gap: 0.16, dmg: 10, name: 'KAMÇI DOLAMASI', stun: 1.5, st: 'BAĞLANDI!' },
+  orb: { n: 5, gap: 0.08, dmg: 6, name: 'KUT IŞINI', spread: 1.0 },
+  bolt: { n: 3, gap: 0.12, dmg: 9, name: 'KUT YUMRUĞU', sc: 2.6 }
+};
+const ARN_RAGE = { near: 22, parry: 30, perf: 20, hit: 8, pet: 4, hurt: -20 };
+ARN_STAGE_TEMPO.push(1.24);
+// the fourth stage: the third, faster, one more attack before he tires, a shorter opening
+for (const k in ARN_DEF) { const L = ARN_DEF[k].st; if (L.length === 3) L.push(Object.assign({}, L[2], { n: 4, tw: L[2].tw * 0.9, tr: L[2].tr * 0.92, wv: L[2].wv + 2, tl: L[2].tl * 0.92, gap: 0.38, open: 1.45, last: true })); }
+Object.assign(ARN, { rage: 0, rageV: 0, combo: 0, comboMax: 0, comboT: 0, iT: 0, iUsed: false, rollCd: 0, wasRoll: false, perf: 0, sp: null, spB: [], spN: 0, gasp: false, gaspL: false, fT: 0, lastDmg: 0 });
+Object.assign(ARN_HINT, { lastgasp: 'SON NEFES! VURULAN ŞERİDE GEÇ!' });
+// hooks that the difficulty and the bosses' own items (v24b) redeclare
+function arnDmgK__v33() { return 1; }
+function arnRageK__v33() { return 1; }
+function arnIWin__v33() { return 0.3; }
+function arnSpBonus__v33() { return 1; }
+function arnComboBonus__v33() { return 1; }
+function arnComboSave__v33() { return false; }
+function arnOnPerfect__v33() {}
+function arnComboK() { return (1 + Math.min(20, ARN.combo) * 0.1) * arnComboBonus(); }
+function arnSpK() { return (1 + Math.min(10, ARN.combo) * 0.04) * arnSpBonus(); }
+function arnRageAdd(n) {
+  if (!ARN.on || ARN.gasp) return;
+  const was = ARN.rage;
+  ARN.rage = clamp(ARN.rage + (n > 0 ? n * arnRageK() : n), 0, 100);
+  if (was < 100 && ARN.rage >= 100 && ARN.ph === 'fight') {
+    sfx('roar'); buzz([20, 20, 20]); flash = Math.max(flash, 0.05);
+    const s = toScreen(PL.x, PL.y + 2.6, 0); floatText('ÖFKE DOLDU!', s[0], s[1], 1.1, 1.1);
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * PI * 2; addPart(PL.x + Math.cos(a) * 0.7, PL.y + 1.1, dist + Math.sin(a) * 0.7, Math.cos(a) * 2, rnd(2, 4), Math.sin(a) * 2, 0.6, pick([0xff6a2a, 0xffd23a, 0xff3a2a]), 0.09, -1, true); }
+  }
+}
+function arnCombo(n) {
+  if (!ARN.on) return;
+  ARN.combo += n; ARN.comboT = 1; ARN.comboMax = Math.max(ARN.comboMax, ARN.combo);
+  if (ARN.combo > 0 && ARN.combo % 5 === 0) { arnRageAdd(15); floatText('KOMBO ' + ARN.combo + '!  ÖFKE +15', W / 2, H * 0.27, 1.0, 1.0); arnDrum('T', 0.7); }
+}
+function arnComboBreak() { if (ARN.combo >= 3 && !ARN.auto) floatText('KOMBO KIRILDI', W / 2, H * 0.27, 0.8, 0.8); ARN.combo = 0; }
+
+/* ---- hits: the old rules, plus the combo, the difficulty, the fourth stage and the last breath ---- */
+function arnHit(dmg, how) {
+  if (ARN.gasp) return;   // nothing hurts him while he spends his last breath
+  if (how === 'sp' && ARN.roarT > 0) dmg *= 0.5;   // a special that runs on through a roar does not skip a stage
+  dmg = Math.max(1, Math.round(dmg * arnDmgK()));
+  ARN.hits++; ARN.hitT = 0.45; ARN.stag = 1; ARN.eyeT = 0.5; ARN.lagT = 0.5; ARN.lastDmg = dmg;
+  if (arnWeakPos(_arW)) arnHitFx(_arW, dmg);
+  ARN.hp = Math.max(0, ARN.hp - dmg);
+  if (how !== 'pet') arnCombo(1);
+  if (how !== 'sp') arnRageAdd(how === 'pet' ? ARN_RAGE.pet : ARN_RAGE.hit);
+  const pts = Math.round((how === 'rock' ? 500 : how === 'sp' ? 400 : 800) * mult() * arnComboK()); score += pts;
+  if (how !== 'sp') floatText(arnHitTxt(how) + '  +' + pts, W / 2, H * 0.34, 1.0, 1.0);
+  if (ARN.hp <= 0 && ARN.st < 4) { ARN.hp = Math.max(ARN.hp, 6); arnRage(); return; }   // he always rises once more
+  if (ARN.hp <= 0) { arnGasp(); return; }
+  if ((ARN.st === 1 && ARN.hp <= 66) || (ARN.st === 2 && ARN.hp <= 33) || (ARN.st === 3 && ARN.hp <= 12)) { arnRage(); return; }
+  if (how === 'rock') arnStun(null, 1);
+}
+function arnRage() {
+  ARN.st++; ARN.bag = []; arnClearHaz(); ARN.cur = null; ARN.open = 0; ARN.rec = 0; ARN.n = 0; ARN.roarT = 1.5;
+  const nm = ARN_DEF[ARN.kind].name;
+  if (ARN.st >= 4) { bigText(nm + ' CAN HAVLİNDE!', 1.6); bigText('IV. EVRE · SON', 1.2); dangerPulse(1); flash = Math.max(flash, 0.12); }
+  else { bigText(nm + ' ÖFKELENDİ!', 1.6); bigText(ARN.st === 2 ? 'II. EVRE' : 'III. EVRE', 1.2); }
+  sfx('roar'); sfx('rumble'); addShake(ARN.st >= 4 ? 14 : 10); dangerPulse(1); buzz([60, 40, 60]); ARN.gap = 0.8;
+  for (let i = 0; i < 40; i++) addPart(rnd(-8, 8), rnd(6, 11), dist - rnd(-13, 3), 0, 0, 0, 1.6, pick(ARN.st >= 4 ? [0x8a2a1a, 0xc84a2a, 0x5a4a3a] : [0x8a7a64, 0x6a5a48, 0x5a4a3a]), rnd(0.06, 0.13), 9, false, rnd(0, 0.8));
+}
+// the last breath: fire falls on every lane one beat after another; then he goes down
+function arnGasp() {
+  ARN.gasp = true; ARN.gaspL = false; ARN.hp = 0; arnClearHaz(); arnTbDrop(); ARN.cur = null; ARN.open = 0; ARN.rec = 0; ARN.gap = 99; ARN.roarT = 1.1;
+  if (ARN.sp) ARN.sp.q = 0;
+  bigText('SON NEFES!', 1.3); sfx('roar'); sfx('rumble'); addShake(12); dangerPulse(1); buzz([80, 40, 80]); flash = Math.max(flash, 0.15);
+}
+function arnPlan__v33(k) {
+  if (k === 'lastgasp') {
+    const b = arnBeatLen(), L = arnShuf([-1, 0, 1]), S = arnStage();
+    return L.map((l, i) => ({ k: 'strike', v: 'fall', lanes: [l], d: i * b, tw: Math.max(S.tw, 2 * b), tf: 0.6, dmg: 24, txt: 'SON NEFES!', hint: i ? null : 'lastgasp' }));
+  }
+  return arnPlan__v32(k);
+}
+function arnStun(txt, k) {
+  arnStun__v32(txt, k);
+  if (txt === 'SAVUŞTURDUN!') { arnRageAdd(ARN_RAGE.parry); arnCombo(1); }
+}
+function arnNear__v33(h) {
+  arnNear__v32(h);
+  arnRageAdd(ARN_RAGE.near); arnCombo(1);
+}
+// a blow during the roll's first moment does nothing: a perfect dodge
+function arnHurt__v33(n, what) {
+  if (ARN.on && ARN.iT > 0 && !ARN.auto && !PL.dead) {
+    if (!ARN.iUsed) {
+      ARN.iUsed = true; ARN.perf++;
+      arnRageAdd(ARN_RAGE.perf); arnCombo(1);
+      hitStop = Math.max(hitStop, 0.07); flash = Math.max(flash, 0.05); sfx('whoosh'); arnDrum('T', 0.8); buzz(15);
+      arnGhost(0xffffff, 0.45);
+      sparks(PL.x, PL.y + 0.8, dist, 18, [0xffffff, 0xfff0c0, 0xffd23a], 5, 0.5, 0.08, 1);
+      const s = toScreen(PL.x, PL.y + 2.4, 0); floatText('KUSURSUZ KAÇIŞ!', s[0], s[1], 1.0, 0.9);
+      arnOnPerfect();
+    }
+    PL.inv = Math.max(PL.inv || 0, 0.12);
+    return;
+  }
+  const t0 = ARN.taken;
+  arnHurt__v32(n, what);
+  if (ARN.on && ARN.taken > t0) { if (!arnComboSave()) arnComboBreak(); ARN.rage = Math.max(0, ARN.rage + ARN_RAGE.hurt); }
+}
+
+/* ---- the special strike ---- */
+// the strike of the weapon in hand; with none, the hero's own (an archer's arrows, a swordsman's blades, a drummer's quake)
+const ARN_SP_CLS = { bow: 'arrow', blade: 'slash', gun: 'bolt', drum: 'quake', mug: 'stone', mime: 'orb' };
+function arnSpStyle() { return EQS.fam ? arnShotStyle() : ARN_SP_CLS[stkCls()] || 'bolt'; }
+function arnSpReady() { return ARN.on && STATE === 'run' && ARN.ph === 'fight' && ARN.rage >= 100 && !ARN.sp && !ARN.gasp && FIN.ph === 'off'; }
+function arnSpecial() {
+  if (!arnSpReady()) return false;
+  const sty = arnSpStyle(), S = ARN_SP[sty] || ARN_SP.bolt, c = arnShotCol();
+  ARN.rage = 0; ARN.spN++;
+  arnClearHaz(); ARN.cur = null; ARN.pendK = null; ARN.n = 0; ARN.open = 0; ARN.rec = 0; ARN.gap = 99;
+  const wk = ARN.wk && ARN.wk.fam ? 1.5 : 1;
+  ARN.sp = { sty, S, c, q: S.n, t: 0, next: 0.32, k: arnSpK() * wk, first: true };
+  bigText(S.name + '!', 1.2); floatText('ÖFKE VURUŞU', W / 2, H * 0.42, 0.9, 1.0);
+  hitStop = Math.max(hitStop, 0.12); flash = Math.max(flash, 0.14); addShake(5); buzz([40, 30, 80]); sfx('swing'); sfx('whoosh'); camKick = Math.max(camKick, 0.6);
+  ARN.swT = 0.4; stkAnim(null);
+  arnGhost(0xffd23a, 0.55); arnGhost(0xff6a2a, 0.35);
+  for (let i = 0; i < 26; i++) { const a = (i / 26) * PI * 2; addPart(PL.x + Math.cos(a) * 0.5, PL.y + 1.2, dist + Math.sin(a) * 0.5, Math.cos(a) * 6, rnd(0, 2), Math.sin(a) * 6, 0.45, pick([0xfff0c0, c[0], 0xff6a2a]), 0.1, 0, true); }
+  if (sty === 'quake') { arnDust(PL.x, 0.2, 0, 26, 6, 0xd8c8a8); addShake(8); sfx('boulder'); }
+  return true;
+}
+function arnSpTick(dt) {
+  const P = ARN.sp;
+  if (P) {
+    P.t += dt;
+    while (P.q > 0 && P.t >= P.next) {
+      P.q--; P.next += P.S.gap;
+      const K = ARN_SHOT_K[P.sty] || ARN_SHOT_K.bolt, sp = P.S.spread || 0, o = arnShotObj(P.sty, P.c);
+      const b = { obj: o, t: 0, tf: K.tf * 1.7 + 0.08, x0: PL.x + rnd(-0.5, 0.5) * sp, y0: PL.y + 1.3 + (sp ? rnd(0, 1.4) : 0), z0: -0.6, sty: P.sty, arc: K.arc + (sp ? rnd(0.6, 2.2) : 0.4),
+        side: sp ? rnd(-1, 1) * sp : (K.side || 0) * (PL.lane > 0 ? -1 : 1), dmg: P.S.dmg * P.k, sc: P.S.sc || 2.2, c: P.c, first: P.first };
+      P.first = false;
+      o.scale.setScalar(b.sc); ARN.spB.push(b);
+      sparks(PL.x, PL.y + 1.3, dist + 0.7, 5, [0xffffff, P.c[0]], 3, 0.18, 0.06);
+      if (P.sty === 'slash' || P.sty === 'knife') { const a = arnArcObj(); a.position.set(PL.x, PL.y + 1.2, -0.9); a.rotation.set(0, 0, (P.q % 2 ? 1 : -1) * 0.6); arnFxAdd(a, 'arc', 0.16); }
+      sfx(P.sty === 'lash' ? 'crack' : 'whoosh');
+    }
+  }
+  for (let i = ARN.spB.length - 1; i >= 0; i--) {
+    const b = ARN.spB[i]; b.t += dt;
+    const u = clamp(b.t / b.tf, 0, 1), ok = arnWeakPos(_arV), o = b.obj;
+    if (ok) {
+      if (b.sty === 'lash') {
+        o.position.set(b.x0, b.y0, b.z0); o.lookAt(_arV.x, _arV.y, _arV.z);
+        const len = Math.hypot(_arV.x - b.x0, _arV.y - b.y0, _arV.z - b.z0) * smooth(u); o.scale.set(b.sc * 0.8, b.sc * 0.8, Math.max(0.05, len));
+      } else {
+        let x = lerp(b.x0, _arV.x, u) + b.side * Math.sin(u * PI), y = lerp(b.y0, _arV.y, u) + b.arc * Math.sin(u * PI), z = lerp(b.z0, _arV.z, u);
+        if (b.sty === 'quake') { const g = u < 0.7 ? 0 : (u - 0.7) / 0.3; y = lerp(0.05, _arV.y, g * g); for (let j = 0; j < 4; j++) addPart(x + rnd(-0.8, 0.8), 0.1, dist - z + rnd(-0.4, 0.4), rnd(-1.5, 1.5), rnd(3, 7), 0, 0.6, pick([0x8a7a64, 0xd8c8a8, b.c[0]]), rnd(0.08, 0.14), 12); }
+        if (b.sty === 'spear' && u < 0.5) y += (0.5 - u) * 8;   // it falls from above
+        o.position.set(x, y, z);
+        if (b.sty === 'rang' || b.sty === 'knife') o.rotation.set(0, b.t * 40, 0);
+        else if (b.sty === 'slash') { o.rotation.set(0, 0, 0); o.scale.setScalar(b.sc * (1 + 0.6 * u)); }
+        else if (b.sty === 'stone') o.rotation.x += dt * 20;
+        else o.lookAt(_arV.x, _arV.y, _arV.z);
+        for (let j = 0; j < 2; j++) addPart(x + rnd(-0.15, 0.15), y + rnd(-0.15, 0.15), dist - z, 0, 0, 0, 0.3, pick([0xfff0c0, b.c[0], 0xff6a2a]), 0.08, 0, true);
+      }
+    }
+    if (u >= 1 || !ok) {
+      o.visible = false; o.scale.setScalar(1); ARN.spB.splice(i, 1);
+      if (ok && ARN.on && ARN.ph === 'fight') { arnImpact(_arV, { sty: b.sty, big: true }); arnHit(b.dmg, 'sp'); }
+    }
+  }
+  if (P && P.q <= 0 && !ARN.spB.length) {
+    ARN.sp = null;
+    if (ARN.on && ARN.ph === 'fight' && !ARN.gasp) {
+      if (P.S.stun && ARN.roarT <= 0) arnStun(P.S.st, P.S.stun);
+      else if (ARN.gap > 50) ARN.gap = 0.9;
+    }
+  }
+}
+function arnSpClear() { ARN.sp = null; for (const b of ARN.spB) { b.obj.visible = false; b.obj.scale.setScalar(1); } ARN.spB.length = 0; }
+
+/* ---- the fight's wiring ---- */
+function arnStart__v33(who) {
+  const ok = arnStart__v32(who); if (!ok) return ok;
+  arnSpClear();
+  Object.assign(ARN, { rage: 0, rageV: 0, combo: 0, comboMax: 0, comboT: 0, iT: 0, iUsed: false, rollCd: 0, wasRoll: (PL.roll || 0) > 0, perf: 0, spN: 0, gasp: false, gaspL: false, fT: 0, lastDmg: 0 });
+  return ok;
+}
+function arnEnd(hard) { arnSpClear(); ARN.gasp = false; ARN.iT = 0; arnEnd__v32(hard); }
+function arnV24Tick() {
+  if (!ARN.on) return;
+  const rdt = Math.min(0.05, frameDt || 1 / 60);
+  ARN.rageV = lerp(ARN.rageV, ARN.rage, Math.min(1, rdt * 10)); ARN.comboT = Math.max(0, ARN.comboT - rdt * 4);
+  if (STATE !== 'run' || PL.dead) return;
+  if (ARN.ph === 'fight') ARN.fT += rdt;
+  // the dodge roll: the first moment of a slide is untouchable, then a breath
+  const roll = (PL.roll || 0) > 0;
+  ARN.rollCd = Math.max(0, ARN.rollCd - rdt); ARN.iT = Math.max(0, ARN.iT - rdt);
+  if (roll && !ARN.wasRoll && ARN.ph === 'fight' && ARN.rollCd <= 0) { ARN.iT = arnIWin(); ARN.iUsed = false; ARN.rollCd = 1.1; arnGhost(0xfff0c0, 0.3); }
+  ARN.wasRoll = roll;
+  arnSpTick(rdt);
+  // the last breath: after the roar, the fire; when it has fallen, he goes down
+  if (ARN.gasp && ARN.ph === 'fight') {
+    if (!ARN.gaspL && ARN.roarT <= 0 && !ARN.cur) { ARN.gaspL = true; ARN.gap = 99; arnLaunch('lastgasp'); }
+    else if (ARN.gaspL && !ARN.cur && !ARN_HAZ.length) { ARN.gasp = false; ARN.ph = 'down'; ARN.t = 0; ARN.open = 0; arnClearHaz(); arnTbDrop(); bigText('SENDELİYOR · BİTİR ONU!', 1.4); }
+    else if (ARN.gaspL && ARN.cur && !ARN.cur.wait && ARN.cur.t >= ARN.cur.end && !ARN_HAZ.length) ARN.cur = null;
+  }
+  // the fourth stage burns
+  if (ARN.st >= 4 && ARN.ph === 'fight' && arnWeakPos(_arW) && Math.random() < 0.5) addPart(_arW.x + rnd(-1.4, 1.4), _arW.y + rnd(-2, 0.4), dist - _arW.z + rnd(-0.5, 0.5), rnd(-0.4, 0.4), rnd(1.5, 3.5), 0, 0.8, pick([0xff3a2a, 0xff8a2a, 0xffd060]), rnd(0.07, 0.12), -1.2, true);
+  if (ARN.auto && arnSpReady() && ARN.roarT <= 0 && !ARN_HAZ.length) arnSpecial();
+  // the first fights teach the new tools
+  if (ARN.ph === 'fight' && !ARN.hint.v24 && !ARN.auto && ARN.fT > 0.6) {
+    ARN.hint.v24 = true;
+    if ((SAVE.v24h || 0) < 3) { SAVE.v24h = (SAVE.v24h || 0) + 1; floatText('AŞAĞI KAYDIR: KAÇIŞ YUVARLANMASI', W / 2, H * 0.62, 0.9, 2.4); floatText('KIL PAYLARI ÖFKEYİ DOLDURUR', W / 2, H * 0.66, 0.9, 2.4); }
+  }
+}
+function arnSpRect() { const w = Math.min(176, W - 40), h = 28; return { x: Math.round(W / 2 - w / 2), y: Math.round(H * 0.74), w, h }; }
+function arnHud() {
+  arnHud__v32();
+  if (!ARN.on || STATE !== 'run' || (ARN.ph !== 'fight' && ARN.ph !== 'in')) return;
+  const bw = Math.min(220, W - 100), bx = Math.round(W / 2 - bw / 2), y = 128 + 8 + 17;
+  // the fourth stage: the edges glow red on the beat
+  if (ARN.st >= 4) { const a = 0.1 + 0.14 * ARN.pulse; ctx.fillStyle = 'rgba(200,40,30,' + a.toFixed(3) + ')'; ctx.fillRect(0, 0, W, 6); ctx.fillRect(0, H - 6, W, 6); ctx.fillRect(0, 0, 6, H); ctx.fillRect(W - 6, 0, 6, H); }
+  // the rage bar
+  const rw = Math.round(bw * 0.5), rx = bx, full = ARN.rage >= 100;
+  drawText('ÖFKE', rx, y - 1, full ? 7 : 6, 1, 'left', 8);
+  const gx = rx + 30, gw = rw - 30;
+  ctx.fillStyle = 'rgba(16,10,14,0.9)'; ctx.fillRect(gx - 1, y - 1, gw + 2, 7);
+  ctx.fillStyle = '#3a1a12'; ctx.fillRect(gx, y, gw, 5);
+  ctx.fillStyle = full ? (Math.floor(time * 10) % 2 ? '#ffffff' : '#ffd23a') : ARN.rageV > 66 ? '#ff6a2a' : '#d0502a';
+  ctx.fillRect(gx, y, Math.round(gw * clamp(ARN.rageV / 100, 0, 1)), 5);
+  // the dodge roll is ready: a small white pip
+  const rd = ARN.rollCd <= 0;
+  ctx.fillStyle = rd ? '#f0e0c0' : 'rgba(240,224,192,0.25)'; ctx.fillRect(gx + gw + 5, y, 5, 5);
+  // the combo
+  if (ARN.combo >= 2) { const sc = ARN.comboT > 0.5 ? 2 : 1; drawText('KOMBO X' + ARN.combo, bx + bw, y - (sc - 1) * 3, ARN.combo >= 10 ? 7 : 15, sc, 'right', 8); }
+  // the special strike's button
+  if (full && ARN.ph === 'fight' && !ARN.sp && !ARN.gasp) {
+    const r = arnSpRect(), S = ARN_SP[arnSpStyle()] || ARN_SP.bolt, p = Math.floor(time * 6) % 2;
+    ctx.fillStyle = 'rgba(16,10,14,0.85)'; ctx.fillRect(r.x - 2, r.y - 2, r.w + 4, r.h + 4);
+    ctx.fillStyle = p ? '#c8402a' : '#e8602a'; ctx.fillRect(r.x, r.y, r.w, r.h);
+    ctx.fillStyle = 'rgba(255,240,192,0.35)'; ctx.fillRect(r.x, r.y, r.w, 2);
+    drawText(S.name, W / 2, r.y + 5, 9, 1, 'center', 8);
+    drawText('ÖFKE VURUŞU · DOKUN', W / 2, r.y + 16, 15, 1, 'center', 8);
+  }
+}
+function tap(x, y) {
+  if (STATE === 'run' && ARN.on && FIN.ph === 'off' && arnSpReady()) {
+    const r = arnSpRect();
+    if (x >= r.x - 6 && x <= r.x + r.w + 6 && y >= r.y - 6 && y <= r.y + r.h + 6) { arnSpecial(); return; }
+  }
+  tap__v32(x, y);
+}
+window.addEventListener('keydown', (e) => {
+  if (STATE !== 'run' || !ARN.on || e.repeat) return;
+  if (e.key === 'e' || e.key === 'E' || e.key === 'q' || e.key === 'Q') { if (arnSpecial()) { e.preventDefault(); e.stopImmediatePropagation(); } }
+}, true);
+function update__v33(dt) { update__v32(dt); arnV24Tick(); }
+
+/* ===== v24b · ZORLUK VE ÖDÜL. Every boss can be fought on three levels (the road is always NORMAL; Patron Meydanı picks):
+     NORMAL   as before
+     ÖFKELİ   tougher (×1.35), quicker (timings ×0.88, openings ×0.85), blows hurt ×1.25, a new attack: KOR YAĞMURU (embers
+              fall on two lanes at once, the third is safe)
+     TENGRİ   much tougher (×1.75), much quicker (×0.78, openings ×0.75), blows hurt ×1.5, one more attack before he tires, and
+              besides the embers YILDIRIM: three bolts strike where you stood a moment ago (keep moving)
+   ÖFKELİ opens once the boss is beaten on NORMAL, TENGRİ once he is beaten on ÖFKELİ.
+   GANİMET: the first win on each level gives the boss's own loot. NORMAL: his bronze cup and gold; ÖFKELİ: his own İLAHİ item
+   (a weapon or armour that wears and grows like any other, never in a chest, with a power that works in the arena) and a silver
+   cup; TENGRİ: a gold cup, gold and stars. Every win is counted, with the best time per level (from the first blow of the fight
+   to his fall), and the encyclopedia shows them. ===== */
+const ARN_DIFF = [
+  { n: 'NORMAL', hp: 1, t: 1, open: 1, hurt: 1, add: [], tone: 15 },
+  { n: 'ÖFKELİ', hp: 1.35, t: 0.88, open: 0.85, hurt: 1.25, add: ['embers'], tone: 12 },
+  { n: 'TENGRİ', hp: 1.75, t: 0.78, open: 0.75, hurt: 1.5, add: ['embers', 'thunder'], more: 1, tone: 9 }
+];
+const CUP_N = ['', 'TUNÇ', 'GÜMÜŞ', 'ALTIN'];
+// the bosses' own items: id, the family or the armour slot, the name, its arena power
+const PG_ITEM = {
+  tg: { fam: 'yay', n: 'BASAT YAYI', pw: 'GÖZ AVCISI', d: 'ARENADA ZAYIF NOKTA %30 UZUN AÇIK KALIR' },
+  evren: { fam: 'tilsim', n: 'EVREN PULU', pw: 'PUL KALKAN', d: 'ARENADA ALINAN HASAR %20 AZ' },
+  albasti: { fam: 'pelerin', n: 'ALBASTI ÖRTÜSÜ', pw: 'SİS ADIMI', d: 'KUSURSUZ KAÇIŞ PENCERESİ İKİ KAT' },
+  karakus: { fam: 'migfer', n: 'KARAKUŞ TOLGASI', pw: 'KARA KANAT', d: 'ÖFKE %30 HIZLI DOLAR' },
+  yelbegen: { fam: 'balta', n: 'YELBEGEN TEBERİ', pw: 'ÜÇ BAŞ', d: 'ÖFKE VURUŞU %30 GÜÇLÜ' },
+  atesdevi: { fam: 'eldiven', n: 'ATEŞ DEVİ KOLÇAĞI', pw: 'KOR', d: 'ARENAYA YARIM ÖFKEYLE GİRER' },
+  elci: { fam: 'zirh', n: 'ELÇİ ZIRHI', pw: 'KARA RUH', d: 'HER KUSURSUZ KAÇIŞ +10 CAN' },
+  buzcan: { fam: 'bot', n: 'BUZ ÇİZMESİ', pw: 'BUZ YOLU', d: 'HER KIL PAYI +5 CAN' },
+  kumcin: { fam: 'bumerang', n: 'KUM CİNİ BUMERANGI', pw: 'HORTUM', d: 'ARENADA KOMBO PUANI İKİ KAT' },
+  golge: { fam: 'hancer', n: 'GÖLGE HANÇERİ', pw: 'GÖLGE', d: 'HER SAVAŞTA İLK DARBE KOMBOYU KIRMAZ' },
+  kokboz: { fam: 'mizrak', n: 'KÖK BOZ SÜNGÜSÜ', pw: 'YILDIZ ATI', d: 'CESARET İKİ KIL PAYIYLA DOLAR' }
+};
+const pgId = (k) => 'pg' + k;
+for (const k in PG_ITEM) {
+  const P = PG_ITEM[k], weapon = !!WFAM[P.fam], id = pgId(k);
+  const it = { id, fam: P.fam, slot: weapon ? 'silah' : P.fam, r: 3, n: P.n, ef: (ITEM_DEF[P.fam] ? ITEM_DEF[P.fam][1][2] : []).slice(), boss: k };
+  ITEMS.push(it); ITEM[id] = it; PW[id] = { n: P.pw, d: P.d };
+}
+Object.assign(ARN_HINT, { embers: 'KOR YAĞMURU: TEK BOŞ ŞERİDE GEÇ!', thunder: 'YILDIRIM PEŞİNDE: DURMA!' });
+Object.assign(ARN, { diff: 0, diffNext: 0, recd: false, loot: null, cSaved: false });
+
+/* ---- the records ---- */
+function bstOf(k) {
+  if (!SAVE.bst || typeof SAVE.bst !== 'object') SAVE.bst = {};
+  let B = SAVE.bst[k];
+  if (!B || typeof B !== 'object') B = SAVE.bst[k] = { n: 0, c: 0, t: [0, 0, 0] };
+  if (!Array.isArray(B.t)) B.t = [0, 0, 0];
+  return B;
+}
+function bstCup(k) { return (SAVE.bst && SAVE.bst[k] && SAVE.bst[k].c) | 0; }
+function diffOpen(k, d) { return d === 0 || allOpen() || bstCup(k) >= d; }
+function fmtT(s) { if (!(s > 0)) return '-'; const m = Math.floor(s / 60), r = s - m * 60; return m + ':' + (r < 10 ? '0' : '') + r.toFixed(1); }
+
+/* ---- the difficulty ---- */
+function arnDmgK() { return 1 / ARN_DIFF[ARN.diff | 0].hp; }
+function arnStage() {
+  const B = arnStage__v33(), d = ARN.diff | 0, op = pw(pgId('tg'));
+  if (!d && !op) return B;
+  const key = '_v24' + d + (op ? 'o' : '');
+  if (B[key]) return B[key];
+  const D = ARN_DIFF[d];
+  return (B[key] = Object.assign({}, B, { tw: B.tw * D.t, tr: B.tr * D.t, tl: B.tl * D.t, wv: B.wv / D.t, gap: B.gap * D.t, open: B.open * D.open * (op ? 1.3 : 1), n: B.n + (D.more || 0), pool: B.pool.concat(D.add) }));
+}
+function arnPlan(k) {
+  const b = arnBeatLen(), L = arnShuf([-1, 0, 1]), S = arnStage();
+  const st = (o) => Object.assign({ k: 'strike', d: 0, tw: S.tw, tf: 0.25 }, o);
+  if (k === 'embers') return [st({ v: 'fall', lanes: [-1, 0, 1].filter((x) => x !== L[0]), tw: Math.max(S.tw, 1.5 * b), tf: 0.6, dmg: 22, txt: 'KOR YAĞMURU!', hint: 'embers' })];
+  if (k === 'thunder') return [0, 1, 2].map((i) => st({ v: 'pillar', mirror: true, lanes: null, d: i * b, tw: 2 * b, dmg: 24, txt: 'YILDIRIM!', hint: i ? null : 'thunder' }));
+  return arnPlan__v33(k);
+}
+function arnHurt(n, what) {
+  const k = ARN.on ? ARN_DIFF[ARN.diff | 0].hurt * (pw(pgId('evren')) ? 0.8 : 1) : 1;
+  arnHurt__v33(Math.round(n * k), what);
+}
+
+/* ---- the bosses' items at work ---- */
+function arnRageK() { return pw(pgId('karakus')) ? 1.3 : 1; }
+function arnIWin() { return pw(pgId('albasti')) ? 0.6 : 0.3; }
+function arnSpBonus() { return pw(pgId('yelbegen')) ? 1.3 : 1; }
+function arnComboBonus() { return pw(pgId('kumcin')) ? 2 : 1; }
+function arnComboSave() { if (pw(pgId('golge')) && !ARN.cSaved) { ARN.cSaved = true; floatText('GÖLGE: KOMBO KORUNDU', W / 2, H * 0.27, 0.8, 0.9); return true; } return false; }
+function arnOnPerfect() { if (pw(pgId('elci'))) { HP.v = Math.min(HP.max, HP.v + 10); HPFX.g = Math.max(HPFX.g, 0.35); } }
+function arnNear(h) {
+  arnNear__v33(h);
+  if (pw(pgId('buzcan'))) { HP.v = Math.min(HP.max, HP.v + 5); HPFX.g = Math.max(HPFX.g, 0.3); }
+  if (pw(pgId('kokboz')) && ARN.nerve >= 2 && !ARN.crit) { ARN.nerve = 3; ARN.crit = true; }
+}
+function arnStart(who) {
+  const ok = arnStart__v33(who); if (!ok) return ok;
+  ARN.diff = clamp(ARN.diffNext | 0, 0, 2); ARN.diffNext = 0; ARN.recd = false; ARN.loot = null; ARN.cSaved = false;
+  if (pw(pgId('atesdevi'))) ARN.rage = 50;
+  if (ARN.diff) { const D = ARN_DIFF[ARN.diff]; bigText(D.n, 1.2); if (!ARN.auto) floatText(ARN.diff === 2 ? 'DARBELER ×1,5 ACITIR · YILDIRIM VE KOR YAĞMURU' : 'DARBELER ×1,25 ACITIR · KOR YAĞMURU', W / 2, H * 0.53, 0.8, 2.2); }
+  return ok;
+}
+
+/* ---- the win: count it, time it, give the loot ---- */
+function arnRecord() {
+  const k = ARN.kind, d = ARN.diff | 0, B = bstOf(k), T = Math.round(ARN.fT * 10) / 10, L = [];
+  B.n++;
+  const best = !(B.t[d] > 0) || T < B.t[d];
+  if (best) B.t[d] = T;
+  for (let q = B.c; q <= d; q++) {   // the first win on this level (and any level below it not yet won)
+    B.c = q + 1;
+    if (q === 0) { SAVE.coins = Math.floor(SAVE.coins) + 150; L.push(CUP_N[1] + ' KUPA', '+150 ALTIN'); }
+    if (q === 1) { const id = pgId(k); if (ITEM[id]) { SAVE.inv[id] = Math.max(1, SAVE.inv[id] || 0); L.push(PG_ITEM[k].n); } L.push(CUP_N[2] + ' KUPA'); }
+    if (q === 2) { SAVE.coins = Math.floor(SAVE.coins) + 500; SAVE.shards = (SAVE.shards || 0) + 5; L.push(CUP_N[3] + ' KUPA', '+500 ALTIN', '+5 YILDIZ'); }
+  }
+  ARN.loot = { k, d, T, best, L, n: B.n };
+  writeSave();
+  if (!ARN.auto) {
+    if (L.length) { bigText('GANİMET!', 1.2); floatText(L.join(' · '), W / 2, H * 0.47, 1.0, 2.6); }
+    floatText('SÜRE ' + fmtT(T) + (best ? '  · EN İYİ!' : ''), W / 2, H * 0.43, 0.9, 2.2);
+  }
+  if (L.length) { sfx('ach'); sfx('gong'); for (let i = 0; i < 30; i++) addPart(PL.x + rnd(-1, 1), PL.y + rnd(1, 2.5), dist + rnd(-0.5, 0.5), rnd(-3, 3), rnd(2, 6), rnd(-2, 2), 0.9, pick([0xffd23a, 0xfff0c0, 0xe8c050]), 0.09, 6, true); }
+}
+function arnV24bTick() {
+  if (ARN.on && ARN.ph === 'down' && !ARN.recd) { ARN.recd = true; arnRecord(); }
+}
+function update__v34(dt) { update__v33(dt); arnV24bTick(); }
+
+/* ---- the encyclopedia: the cups, the count and the best times ---- */
+function cupIcon(x, y, c) {
+  const col = ['#5a4a3a', '#c8844a', '#d8dce4', '#ffd23a'][c] || '#5a4a3a';
+  ctx.fillStyle = '#1a0e10'; ctx.fillRect(x - 1, y - 1, 9, 10);
+  ctx.fillStyle = col; ctx.fillRect(x, y, 7, 4); ctx.fillRect(x + 2, y + 4, 3, 2); ctx.fillRect(x + 1, y + 6, 5, 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fillRect(x + 1, y + 1, 1, 2);
+}
+function drawEncPage() {
+  drawEncPage__v33();
+  if (ENC.tab !== 1) return;
+  const w = Math.min(W - 12, 320), h = Math.min(H - 16, 560), x = Math.round(W / 2 - w / 2), y = Math.max(8, Math.round(H / 2 - h / 2));
+  const cols = 3, cw = Math.floor((w - 20) / cols), ch = 24, top = y + 58, n = ENC_BOSS.length;
+  for (let i = 0; i < n; i++) { const k = ENC_BOSS[i], c = bstCup(k); if (c && encSeen(k)) cupIcon(x + 10 + (i % cols) * cw + 6, top + Math.floor(i / cols) * (ch + 3) + 3, c); }
+  const k = ENC_BOSS[ENC.sel]; if (!k || !encSeen(k)) return;
+  const B = (SAVE.bst && SAVE.bst[k]) || null, dy = top + Math.ceil(n / cols) * (ch + 3) + 6, dh = y + h - 40 - dy, by = dy + dh - 44;
+  R(ctx, x + 12, by - 2, w - 24, 42, 18);
+  ctx.fillStyle = 'rgba(240,224,192,0.25)'; ctx.fillRect(x + 18, by - 2, w - 36, 1);
+  drawText('YENİLDİ: ' + ((B && B.n) || 0) + ' KEZ', x + 18, by + 3, 15, 1, 'left');
+  const c = bstCup(k); for (let i = 1; i <= 3; i++) cupIcon(x + w - 22 - (3 - i) * 12, by + 2, c >= i ? i : 0);
+  for (let d = 0; d < 3; d++) {
+    const t = B && B.t ? B.t[d] : 0, xx = x + 18 + d * Math.floor((w - 36) / 3);
+    drawText(ARN_DIFF[d].n, xx, by + 16, t > 0 ? ARN_DIFF[d].tone : 4, 1, 'left');
+    drawText(fmtT(t), xx, by + 26, t > 0 ? 15 : 4, 1, 'left');
+  }
+  if (bstCup(k) >= 2 && PG_ITEM[k]) drawText('GANİMET: ' + PG_ITEM[k].n, x + 18, by - 12, 9, 1, 'left');
+}
+
+/* ===== v24c · PATRON MEYDANI. A new mode from the menu: fight any boss you have met, straight away, in his own land, on the
+   level you choose (NORMAL, ÖFKELİ, TENGRİ as v24b opens them), against the clock. PATRON KOŞUSU fights all eleven one after
+   another (a breath and +30 health between them; a fall ends it); it opens once three different bosses are beaten.
+   The time is the fight's own time (from the first blow of the fight to the boss's fall, summed over a rush), so the intro, the
+   finisher and the breaths between bosses do not count. A clean win (no cheat, no auto-fight) goes to the server: the table
+   boss_times and the view lb_boss (docs/SUPABASE.md, block 2); SIRALAMA shows the thirty fastest for each boss and level and for
+   the rush. Until that SQL has been run the game says so and keeps the times queued. ===== */
+const MEY = { ui: false, tab: 'sel', sel: 0, diff: 0, on: false, list: [], i: 0, ph: 'off', wait: 0, t: 0, kills: [], res: null, bad: false,
+  lbRush: false, lb: {}, lbErr: '', lbBusy: 0, msg: '', msgT: 0 };
+const MEY_RUSH = ENC_BOSS.filter((k) => k !== 'golge').concat(['golge']);   // the shadow is the last
+const MEY_RUSH_N = 3;   // different bosses beaten before the rush opens
+function meyName(k) { return (ARN_DEF[k] && ARN_DEF[k].name) || ST_BOSS_NAME[k] || k; }
+function meyOpen(k) { return allOpen() || encSeen(k) || bstCup(k) > 0; }
+function meyBeaten() { return ENC_BOSS.filter((k) => bstCup(k) > 0).length; }
+function meyRushOpen() { return allOpen() || meyBeaten() >= MEY_RUSH_N; }
+function meyRushDiffOpen(d) { return d === 0 || allOpen() || MEY_RUSH.every((k) => bstCup(k) >= d); }
+function meySay(t) { MEY.msg = t; MEY.msgT = 2.2; }
+// where a boss lives: the land of the first loop whose boss he is (the shadow: the loop's last land)
+function meyZ(k) {
+  let th = -1;
+  if (k === 'tg') th = 0;
+  else for (const t in CR_SLOTS) if (CR_SLOTS[t] && CR_SLOTS[t].some((s) => s[1] === k)) th = +t;
+  let w = k === 'golge' ? NTH - 1 : 0;
+  if (th >= 0) for (let i = 0; i < NTH; i++) if (worldTheme(i) === th) { w = i; break; }
+  return w * WORLD_LEN + 1300;
+}
+
+/* ---- the mode ---- */
+function meyStart(list, diff) {
+  Object.assign(MEY, { on: true, list: list.slice(), i: 0, ph: 'go', wait: 0, t: 0, kills: [], res: null, bad: netCheatOn(), diff, ui: false, rush: list.length > 1 });
+  LIVE.ui = false; NET.ui = false; ENC.open = false; RACE.on = false; RACE.g = null;
+  startRun();
+  NET.runBad = true;
+  tutorialT = 0; if (typeof YQ !== 'undefined') YQ.showT = 0; PGT.length = 0;   // no run hints or road missions over the fight   // a fight in the arena is not a run for the run boards
+}
+function meySpawn(k) {
+  if (TG.obj) TG.obj.visible = false;
+  TG.on = false;
+  for (const q in CR.M) CR.M[q].root.visible = false;
+  CR.on = false;
+  ARN.diffNext = MEY.diff; ARN.done = null;
+  if (k === 'tg') {
+    tgEnsure();
+    Object.assign(TG, { on: true, side: 1, zA: dist - 10, zF: dist + 900, zB: dist + 1000, st: 1, rel: -16, ph: 0, atk: [], end: true });
+    TG.obj.visible = true; TG.obj.position.set(7, 0, -10);
+    return arnStart('tg');
+  }
+  const R = crEnsure(k);
+  Object.assign(CR, { on: true, kind: k, D: CRS[k], R, zA: dist - 10, zF: dist + 900, zB: dist + 1000, side: 1, atk: [], st: 1, ph: 0, end: true, U: 15, th: curTheme });
+  R.root.visible = true; R.root.position.set(7, 0, -10);
+  return arnStart('cr');
+}
+function meyTick() {
+  if (MEY.msgT > 0) MEY.msgT -= Math.min(0.05, frameDt || 1 / 60);
+  if (!MEY.on) return;
+  const rdt = Math.min(0.05, frameDt || 1 / 60);
+  if (STATE === 'menu') { MEY.on = false; MEY.ph = 'off'; return; }   // left from the pause menu: no result
+  // a fall ends it before the run's own end (no revive, no run record: the road was jumped, its distance is not a run)
+  if (STATE === 'dying') { if (dyingT > 1.0) meyDone(false); return; }
+  if (STATE === 'revive' || STATE === 'over') { meyDone(false); return; }
+  if (STATE !== 'run') return;
+  if (ARN.on && ARN.auto) MEY.bad = true;
+  if (MEY.ph === 'go') { PIXRUN.jump(meyZ(MEY.list[0])); MEY.ph = 'spawn'; MEY.wait = 0.45; return; }
+  if (MEY.ph === 'spawn') {
+    MEY.wait -= rdt; if (MEY.wait > 0) return;
+    if (!meySpawn(MEY.list[MEY.i])) { meyDone(false); return; }
+    MEY.ph = 'fight'; return;
+  }
+  if (MEY.ph === 'fight' && !ARN.on) {
+    const L = ARN.loot || { T: ARN.fT, L: [] };
+    MEY.kills.push({ k: MEY.list[MEY.i], T: L.T, L: L.L || [], best: !!L.best });
+    MEY.t = MEY.kills.reduce((a, b) => a + b.T, 0);
+    MEY.i++;
+    if (MEY.i >= MEY.list.length) { meyDone(true); return; }
+    HP.v = Math.min(HP.max, HP.v + 30); HPFX.g = Math.max(HPFX.g, 0.4);
+    bigText('SIRADAKİ: ' + meyName(MEY.list[MEY.i]), 1.4); floatText(MEY.i + ' / ' + MEY.list.length + '  ·  +30 CAN', W / 2, H * 0.45, 1.0, 1.4);
+    MEY.ph = 'spawn'; MEY.wait = 1.6;
+  }
+}
+function meyDone(win) {
+  const rush = MEY.list.length > 1, key = rush ? 'rush' : MEY.list[0], T = Math.round(MEY.t * 10) / 10;
+  let best = false;
+  if (win && rush) { const B = bstOf('rush'); B.n++; if (!(B.t[MEY.diff] > 0) || T < B.t[MEY.diff]) { B.t[MEY.diff] = T; best = true; } writeSave(); }
+  if (win && !rush) best = !!(MEY.kills[0] && MEY.kills[0].best);
+  MEY.res = { win, rush, key, diff: MEY.diff, T, best, kills: MEY.kills.slice(), n: MEY.list.length, list: MEY.list.slice(), sent: false };
+  if (win && !MEY.bad && !(SAVE.cheat && (SAVE.cheat.god || SAVE.cheat.boss))) { meyQueue(key, MEY.diff, T); MEY.res.sent = true; }
+  MEY.on = false; MEY.ph = 'off';
+  toMenu();
+  MEY.ui = true; MEY.tab = 'res';
+  sfx(win ? 'ach' : 'over');
+}
+
+/* ---- the server ---- */
+function meyQueue(boss, diff, T) {
+  if (!SAVE.net.bq) SAVE.net.bq = [];
+  SAVE.net.bq.push({ boss, diff, ms: Math.round(T * 1000), hero: netHero(), t: Date.now() });
+  if (SAVE.net.bq.length > 30) SAVE.net.bq.splice(0, SAVE.net.bq.length - 30);
+  writeSave(); meyFlush();
+}
+async function meyFlush() {
+  if (MEY.flushing || !SAVE.net.bq || !SAVE.net.bq.length || NET.off) return;
+  MEY.flushing = true;
+  try {
+    if (!(await netAuth()) || !(await netProfile(false))) return;
+    while (SAVE.net.bq.length) {
+      const q = SAVE.net.bq[0];
+      const r = await netReq('/rest/v1/boss_times', { method: 'POST', headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({ boss: q.boss, diff: q.diff, ms: q.ms, hero: q.hero, created_at: new Date(q.t).toISOString() }) });
+      if (!r.ok && (r.status === 0 || r.status === 404 || r.status >= 500)) { if (r.status === 404) MEY.lbErr = 'TABLO YOK'; break; }   // offline or the table is not made yet: later
+      SAVE.net.bq.shift(); writeSave();
+      if (r.ok) MEY.lb = {};
+    }
+  } finally { MEY.flushing = false; }
+}
+function meyLbKey() { return (MEY.lbRush ? 'rush' : ENC_BOSS[MEY.sel]) + ':' + MEY.diff; }
+async function meyLoad(force) {
+  const key = meyLbKey(), [boss, d] = key.split(':'), C = MEY.lb[key];
+  if (!force && C && Date.now() - C.at < 60000) return;
+  MEY.lbBusy++; MEY.lbErr = '';
+  try {
+    if (!(await netAuth())) { MEY.lbErr = NET.off ? netOffText() : 'BAĞLANILAMADI'; return; }
+    meyFlush();
+    const r = await netReq('/rest/v1/lb_boss?select=user_id,name,hero,ms,wins&boss=eq.' + boss + '&diff=eq.' + d + '&order=ms.asc&limit=30');
+    if (r.status === 404) { MEY.lbErr = 'TABLO YOK'; return; }
+    if (!r.ok || !Array.isArray(r.j)) { MEY.lbErr = 'BAĞLANILAMADI'; return; }
+    MEY.lb[key] = { at: Date.now(), rows: r.j.map((o) => ({ id: o.user_id, name: netClean(o.name), hero: o.hero || '', ms: o.ms | 0, n: o.wins | 0 })) };
+  } finally { MEY.lbBusy--; }
+}
+
+/* ---- the menu button ---- */
+MSL_POS.mey = [0, 6];
+function meyBtnRect() { const C = mslCols(); return { x: C.xl, y: C.y0 + 6 * C.st, w: C.xr + C.cw - C.xl, h: C.h }; }
+function meySwords(x, y) {
+  ctx.fillStyle = '#1a0e10'; for (let i = 0; i < 9; i++) { ctx.fillRect(x + i, y + i, 2, 2); ctx.fillRect(x + 8 - i, y + i, 2, 2); }
+  ctx.fillStyle = '#e8dcc0'; for (let i = 0; i < 7; i++) { ctx.fillRect(x + i, y + i, 1, 1); ctx.fillRect(x + 8 - i, y + i, 1, 1); }
+  ctx.fillStyle = '#ffd23a'; ctx.fillRect(x + 6, y + 6, 3, 1); ctx.fillRect(x, y + 6, 3, 1);
+}
+function drawMeyBtn() {
+  const { x, y, w, h } = meyBtnRect(), k = 0.5 + 0.5 * Math.sin(time * 3);
+  ctx.globalAlpha = 0.2 + 0.25 * k; R(ctx, x - 2, y - 2, w + 4, h + 4, 12); ctx.globalAlpha = 1;
+  R(ctx, x + 2, y + 2, w, h, 8); R(ctx, x, y, w, h, 8);
+  ctx.fillStyle = '#5a1a14'; ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+  ctx.fillStyle = '#7a2a1a'; ctx.fillRect(x + 1, y + 1, w - 2, 3);
+  ctx.fillStyle = '#3a0e0a'; ctx.fillRect(x + 1, y + h - 3, w - 2, 2);
+  meySwords(x + 8, y + 7); meySwords(x + w - 18, y + 7);
+  drawText('PATRON MEYDANI', W / 2, y + 8, 9, 1, 'center', 8);
+  BTNS.push({ x, y, w, h, id: 'meyOpen' });
+}
+
+/* ---- the page ---- */
+function meyPanel() { const w = Math.min(W - 12, 320), x = Math.round(W / 2 - w / 2), y = Math.max(8, Math.round(H * 0.05)), h = Math.min(H - y - 10, 600); return { x, y, w, h }; }
+function drawMeyPage() {
+  dim();
+  BTNS.push({ x: 0, y: 0, w: W, h: H, id: 'meyNone' });
+  const P = meyPanel(); panel(P.x, P.y, P.w, P.h);
+  if (MEY.tab === 'res' && MEY.res) drawMeyRes(P);
+  else if (MEY.tab === 'lb') drawMeyLb(P);
+  else drawMeySel(P);
+  if (MEY.msgT > 0 && MEY.msg) { const tw = textW(MEY.msg, 1) + 16; R(ctx, Math.round(W / 2 - tw / 2), P.y + P.h - 62, tw, 16, 8); drawText(MEY.msg, W / 2, P.y + P.h - 58, 12, 1, 'center'); }
+}
+function drawMeySel(P) {
+  const { x, y, w, h } = P;
+  drawText('PATRON MEYDANI', W / 2, y + 8, 9, 2, 'center', 8);
+  drawText('PATRONU SEÇ · ZORLUĞU SEÇ · SÜREYE KARŞI DÖV', W / 2, y + 28, 15, 1, 'center');
+  const cols = 3, cw = Math.floor((w - 20) / cols), ch = 30, top = y + 42, n = ENC_BOSS.length;
+  for (let i = 0; i < n; i++) {
+    const k = ENC_BOSS[i], cx = x + 10 + (i % cols) * cw, cy = top + Math.floor(i / cols) * (ch + 3), op = meyOpen(k), sel = MEY.sel === i;
+    R(ctx, cx + 2, cy, cw - 4, ch, sel ? 9 : 8); R(ctx, cx + 3, cy + 1, cw - 6, ch - 2, op ? (sel ? 14 : 19) : 18);
+    const nm = op ? meyName(k) : '???';
+    drawText(textW(nm, 1) > cw - 22 ? nm.split(' ').pop() : nm, cx + cw / 2 + 4, cy + 6, op ? 15 : 4, 1, 'center');
+    const B = SAVE.bst && SAVE.bst[k], t = B && B.t ? B.t[MEY.diff] : 0;
+    if (op) drawText(t > 0 ? fmtT(t) : '-', cx + cw / 2 + 4, cy + 17, t > 0 ? 9 : 4, 1, 'center');
+    const c = bstCup(k); if (c && op) cupIcon(cx + 6, cy + 4, c);
+    BTNS.push({ x: cx + 2, y: cy, w: cw - 4, h: ch, id: 'meyS' + i });
+  }
+  // the levels
+  let yy = top + Math.ceil(n / cols) * (ch + 3) + 6;
+  const k = ENC_BOSS[MEY.sel], bw = Math.floor((w - 28) / 3);
+  for (let d = 0; d < 3; d++) {
+    const op = diffOpen(k, d), bx = x + 10 + d * (bw + 4);
+    button(op ? ARN_DIFF[d].n : 'KİLİTLİ', bx, yy, bw, 22, 'meyD' + d, MEY.diff === d);
+  }
+  yy += 28;
+  // the chosen boss
+  const B = SAVE.bst && SAVE.bst[k];
+  R(ctx, x + 10, yy, w - 20, 46, 8); R(ctx, x + 11, yy + 1, w - 22, 44, 18);
+  drawText(meyOpen(k) ? meyName(k) : '???', x + 18, yy + 6, 9, 1, 'left');
+  drawText('YENİLDİ: ' + ((B && B.n) || 0) + ' KEZ', x + w - 18, yy + 6, 15, 1, 'right');
+  for (let d = 0; d < 3; d++) { const t = B && B.t ? B.t[d] : 0, xx = x + 18 + d * Math.floor((w - 36) / 3); drawText(ARN_DIFF[d].n, xx, yy + 19, t > 0 ? ARN_DIFF[d].tone : 4, 1, 'left'); drawText(fmtT(t), xx, yy + 30, t > 0 ? 15 : 4, 1, 'left'); }
+  yy += 52;
+  const D = ARN_DIFF[MEY.diff];
+  const txt = MEY.diff === 0 ? 'YOLDAKİ GİBİ. İLK ZAFER: TUNÇ KUPA VE ALTIN.' : MEY.diff === 1 ? 'DAHA SERT, DAHA HIZLI, KOR YAĞMURU. İLK ZAFER: ' + (PG_ITEM[k] ? PG_ITEM[k].n : 'EŞYASI') + ' VE GÜMÜŞ KUPA.' : 'ÇOK SERT, YILDIRIM VE KOR. İLK ZAFER: ALTIN KUPA, 500 ALTIN, 5 YILDIZ.';
+  for (const l of wrapText(D.n + ': ' + txt, w - 28, 1).slice(0, 3)) { drawText(l, x + 14, yy, 15, 1, 'left'); yy += 10; }
+  yy += 6;
+  // the boss's own item, and what the rage strike of the weapon in hand is
+  const by = y + h - 32 - 3 * 30, it = PG_ITEM[k], pw0 = it && PW[pgId(k)];
+  if (it && yy + 50 < by) {
+    const own = SAVE.inv && SAVE.inv[pgId(k)] > 0;
+    R(ctx, x + 10, yy, w - 20, 50, 8); R(ctx, x + 11, yy + 1, w - 22, 48, 18);
+    drawText('GANİMET', x + 18, yy + 5, 4, 1, 'left'); drawText(own ? 'SENDE' : 'ÖFKELİ ZAFERİYLE', x + w - 18, yy + 5, own ? 12 : 4, 1, 'right');
+    drawText(it.n, x + 18, yy + 15, 9, 1, 'left');
+    if (pw0) wrapText(pw0.n + ': ' + pw0.d, w - 36, 1).slice(0, 2).forEach((l, i) => drawText(l, x + 18, yy + 26 + i * 10, 15, 1, 'left'));
+    yy += 56;
+  }
+  if (yy + 30 < by) {
+    const S = ARN_SP[arnSpStyle()] || ARN_SP.bolt;
+    for (const l of ['KIL PAYI, SAVUŞTURMA, KUSURSUZ KAÇIŞ: ÖFKE DOLAR', 'ÖFKE DOLUNCA: ' + S.name].slice(0, Math.floor((by - yy) / 10))) { drawText(l, x + 14, yy, 4, 1, 'left'); yy += 10; }
+  }
+  yy += 4;
+  button('DÖVÜŞ!', x + 10, Math.max(yy, by), w - 20, 26, 'meyGo', true);
+  const rop = meyRushOpen();
+  button(rop ? 'PATRON KOŞUSU (' + MEY_RUSH.length + ')' : 'PATRON KOŞUSU · ' + meyBeaten() + '/' + MEY_RUSH_N + ' PATRON YEN', x + 10, Math.max(yy, by) + 30, w - 20, 24, 'meyRush', false);
+  const hw = Math.floor((w - 24) / 2);
+  button('SIRALAMA', x + 10, y + h - 32, hw, 24, 'meyLb', false);
+  button('GERİ', x + 14 + hw, y + h - 32, hw, 24, 'meyBack', true);
+}
+function drawMeyLb(P) {
+  const { x, y, w, h } = P;
+  drawText('EN HIZLILAR', W / 2, y + 8, 9, 2, 'center', 8);
+  const hw = Math.floor((w - 24) / 2), k = ENC_BOSS[MEY.sel];
+  button(meyName(k), x + 10, y + 28, hw, 22, 'meyLbB', !MEY.lbRush);
+  button('PATRON KOŞUSU', x + 14 + hw, y + 28, hw, 22, 'meyLbR', MEY.lbRush);
+  const bw = Math.floor((w - 28) / 3);
+  for (let d = 0; d < 3; d++) button(ARN_DIFF[d].n, x + 10 + d * (bw + 4), y + 54, bw, 20, 'meyLd' + d, MEY.diff === d);
+  const C = MEY.lb[meyLbKey()], top = y + 82, rows = Math.max(1, Math.floor((h - 82 - 44) / 13));
+  if (!C) {
+    const t = MEY.lbBusy ? 'YÜKLENİYOR...' : MEY.lbErr === 'TABLO YOK' ? 'SUNUCUDA PATRON TABLOSU HENÜZ YOK' : MEY.lbErr || 'YÜKLENİYOR...';
+    drawText(t, W / 2, top + 30, MEY.lbErr ? 12 : 15, 1, 'center');
+    if (MEY.lbErr === 'TABLO YOK') drawText('SÜRELERİN SIRADA BEKLİYOR', W / 2, top + 44, 4, 1, 'center');
+  } else if (!C.rows.length) drawText('HENÜZ KİMSE YOK. İLK SEN OL!', W / 2, top + 30, 15, 1, 'center');
+  else C.rows.slice(0, rows).forEach((o, i) => {
+    const me = o.id === SAVE.net.uid, ry = top + i * 13;
+    if (me) R(ctx, x + 10, ry - 2, w - 20, 12, 14);
+    drawText((i + 1) + '.', x + 22, ry, i < 3 ? [9, 15, 12][i] : 4, 1, 'right');
+    drawText(o.name, x + 28, ry, me ? 9 : 15, 1, 'left');
+    drawText(fmtT(o.ms / 1000), x + w - 16, ry, i < 3 ? 9 : 15, 1, 'right');
+  });
+  const hw2 = Math.floor((w - 24) / 2);
+  button('YENİLE', x + 10, y + h - 32, hw2, 24, 'meyLbF', false);
+  button('GERİ', x + 14 + hw2, y + h - 32, hw2, 24, 'meyLbBack', true);
+}
+function drawMeyRes(P) {
+  const { x, y, w, h } = P, Q = MEY.res;
+  drawText(Q.win ? 'ZAFER!' : 'YENİLDİN', W / 2, y + 10, Q.win ? 9 : 12, 3, 'center', 8);
+  drawText((Q.rush ? 'PATRON KOŞUSU' : meyName(Q.key)) + ' · ' + ARN_DIFF[Q.diff].n, W / 2, y + 38, 15, 1, 'center');
+  if (Q.win) {
+    drawText('SÜRE ' + fmtT(Q.T), W / 2, y + 54, 9, 2, 'center', 8);
+    if (Q.best) drawText('EN İYİ SÜREN!', W / 2, y + 74, 13, 1, 'center');
+  } else drawText((Q.rush ? Q.kills.length + ' / ' + Q.n + ' PATRON YENİLDİ' : 'BİR DAHA DENE'), W / 2, y + 58, 15, 1, 'center');
+  let yy = y + 92;
+  const loot = [];
+  for (const K of Q.kills) for (const l of K.L) loot.push(l);
+  if (Q.rush) {
+    for (const K of Q.kills.slice(-12)) { drawText(meyName(K.k), x + 18, yy, 15, 1, 'left'); drawText(fmtT(K.T), x + w - 18, yy, K.best ? 9 : 15, 1, 'right'); yy += 11; }
+    yy += 4;
+  }
+  if (loot.length) {
+    drawText('GANİMET', x + 18, yy, 9, 1, 'left'); yy += 12;
+    for (const l of wrapText(loot.join(' · '), w - 36, 1).slice(0, 4)) { drawText(l, x + 18, yy, 15, 1, 'left'); yy += 10; }
+    yy += 4;
+  }
+  if (Q.win) drawText(Q.sent ? (NET.off ? 'SÜRE SAKLANDI (ÇEVRİMDIŞI)' : 'SÜRE SIRALAMAYA GÖNDERİLDİ') : 'HİLE AÇIKKEN SÜRE SIRALAMAYA GİRMEZ', W / 2, Math.min(yy + 4, y + h - 100), 4, 1, 'center');
+  const hw = Math.floor((w - 24) / 2);
+  button('TEKRAR', x + 10, y + h - 62, w - 20, 26, 'meyAgain', true);
+  button('SIRALAMA', x + 10, y + h - 32, hw, 24, 'meyResLb', false);
+  button('MEYDAN', x + 14 + hw, y + h - 32, hw, 24, 'meyResSel', false);
+}
+function meyButton(id) {
+  if (!id.startsWith('mey')) return false;
+  if (id === 'meyNone') return true;
+  sfx('click');
+  if (id === 'meyOpen') { MEY.ui = true; MEY.tab = 'sel'; if (!meyOpen(ENC_BOSS[MEY.sel])) MEY.sel = 0; if (!diffOpen(ENC_BOSS[MEY.sel], MEY.diff)) MEY.diff = 0; meyFlush(); return true; }
+  if (id === 'meyBack') { MEY.ui = false; return true; }
+  if (id.startsWith('meyS')) {
+    const i = +id.slice(4), k = ENC_BOSS[i];
+    if (!meyOpen(k)) { meySay('ÖNCE YOLDA KARŞILAŞ'); sfx('deny'); return true; }
+    MEY.sel = i; if (!diffOpen(k, MEY.diff)) MEY.diff = 0; return true;
+  }
+  if (id.startsWith('meyD')) {
+    const d = +id.slice(4), k = ENC_BOSS[MEY.sel];
+    if (!diffOpen(k, d)) { meySay('ÖNCE ' + ARN_DIFF[d - 1].n + ' ZORLUKTA YEN'); sfx('deny'); return true; }
+    MEY.diff = d; return true;
+  }
+  if (id === 'meyGo') { const k = ENC_BOSS[MEY.sel]; if (!meyOpen(k)) { sfx('deny'); return true; } meyStart([k], MEY.diff); return true; }
+  if (id === 'meyRush') {
+    if (!meyRushOpen()) { meySay(MEY_RUSH_N + ' FARKLI PATRON YENİNCE AÇILIR'); sfx('deny'); return true; }
+    if (!meyRushDiffOpen(MEY.diff)) { meySay('KOŞU BU ZORLUKTA: HEPSİNİ ÖNCE ' + ARN_DIFF[MEY.diff - 1].n + ' YEN'); sfx('deny'); return true; }
+    for (const k of MEY_RUSH) { SAVE.encS = (SAVE.encS || 0) | encBit(k); }
+    meyStart(MEY_RUSH, MEY.diff); return true;
+  }
+  if (id === 'meyLb' || id === 'meyResLb') { if (id === 'meyResLb' && MEY.res) { MEY.lbRush = MEY.res.rush; MEY.diff = MEY.res.diff; if (!MEY.res.rush) MEY.sel = Math.max(0, ENC_BOSS.indexOf(MEY.res.key)); } MEY.tab = 'lb'; meyLoad(false); return true; }
+  if (id === 'meyLbB' || id === 'meyLbR') { MEY.lbRush = id === 'meyLbR'; meyLoad(false); return true; }
+  if (id.startsWith('meyLd')) { MEY.diff = +id.slice(5); meyLoad(false); return true; }
+  if (id === 'meyLbF') { meyLoad(true); return true; }
+  if (id === 'meyLbBack' || id === 'meyResSel') { MEY.tab = 'sel'; if (!diffOpen(ENC_BOSS[MEY.sel], MEY.diff)) MEY.diff = 0; return true; }
+  if (id === 'meyAgain' && MEY.res) { const Q = MEY.res; meyStart(Q.list, Q.diff); return true; }
+  return true;
+}
+
+/* ---- in the run: the clock ---- */
+function meyHud() {
+  if (!MEY.on || STATE !== 'run') return;
+  const t = MEY.t + (ARN.on && MEY.ph === 'fight' ? ARN.fT : 0);
+  const s = (MEY.list.length > 1 ? (MEY.i + 1) + '/' + MEY.list.length + '  ' : '') + ARN_DIFF[MEY.diff].n + '  ' + fmtT(t);
+  const tw = textW(s, 1) + 12, y = 46;   // top right, under the distance: clear of the boss bar and the rage bar
+  ctx.fillStyle = 'rgba(16,10,14,0.7)'; ctx.fillRect(W - 6 - tw, y - 3, tw, 13);
+  drawText(s, W - 12, y, 9, 1, 'right', 8);
+}
+
+/* ---- the wiring ---- */
+function menuPlain() { return menuPlain__v34() && !MEY.ui; }
+function yqTick() { if (MEY.on) return; yqTick__v34(); }   // road missions are about runs, the Meydan does not farm them
+function chtBare() { return chtBare__v34() && !MEY.ui; }
+function drawMenu() {
+  if (MEY.ui) { drawMenu__v34(); drawMeyPage(); return; }
+  drawMenu__v34();
+  if (menuPlain()) drawMeyBtn();
+}
+function onButton(id) { if (meyButton(id)) return; onButton__v34(id); }
+function drawHUD() { drawHUD__v34(); meyHud(); }
+function update(dt) { update__v34(dt); meyTick(); }
+// no boss of the road comes while the arena of the Meydan stands
+function tgPlan(z0, nb) { if (MEY.on) return false; return tgPlan__v34(z0, nb); }
+function crPlan(z0, nb) { if (MEY.on) return false; return crPlan__v34(z0, nb); }
+{ const mb = window.__pxMenuBack; window.__pxMenuBack = () => { if (MEY.ui) { if (MEY.tab !== 'sel') MEY.tab = 'sel'; else MEY.ui = false; return true; } return mb(); }; }
+window.__mey = MEY;
 
 /* v3 · obstacle fit: each obstacle model is measured once (raycasts through the band the hero occupies) and its hitbox follows
    what the player sees: low/small = top of that band, high = underside above the lane; no model reaches into the next lane */

@@ -46,7 +46,8 @@ const { open } = require('./lib');
   ok(await ev("!ARN_HERO.off"), 'the flinch ends');
   await ev("arnNear({})"); await step(1);
   ok(await ev("ARN_HERO.ghosts.some((g) => g.obj.visible && g.mat.color.getHex() === 0xffd23a)"), 'a close call leaves a gold afterimage');
-  await ev("ARN.hp = 1; arnHit(5, 'eye')"); await step(30);
+  await ev("ARN.st = 4; ARN.hp = 1; arnHit(5, 'eye')"); await step(30);   // V24: the fourth stage ends in the last breath, then he goes down
+  for (let i = 0; i < 40 && (await ev("ARN.ph")) !== 'down'; i++) { await ev('PL.inv = 9; HP.v = 100'); await step(15); }
   ok(await ev("ARN.ph") === 'down', 'a beaten boss trembles and smokes');
   await step(900);
   ok(await ev("!ARN.on && ARN_FX.length === 0 && ARN_HERO.ghosts.every((g) => !g.obj.visible) && ARN_POOL.star.every((o) => !o.visible)"), 'nothing is left behind when the arena ends');

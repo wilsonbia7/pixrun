@@ -5,7 +5,7 @@ Proje: `https://xgcowqkxdzjkbgaioval.supabase.co`. Oyunun içinde yalnız **yay�
 Panelde yapılanlar:
 
 1. Authentication → Sign In / Providers → **Allow anonymous sign-ins** açık (her oyuncu e-postasız bir hesap alır).
-2. SQL Editor'de aşağıdaki iki blok çalıştırıldı (yeni bir projede ikisi birden, bir kez).
+2. SQL Editor'de aşağıdaki iki blok çalıştırıldı (yeni bir projede ikisi birden, bir kez). V24 ile üçüncü blok (patron süreleri) eklendi.
 3. Realtime varsayılan ayarında: canlı yarış yalnız yayın (broadcast) kanalları kullanır, tablo istemez.
 
 ```sql
@@ -69,6 +69,33 @@ grant select on public.profiles, public.runs, public.lb_all, public.lb_week, pub
 grant insert, update on public.profiles to authenticated;
 grant insert on public.runs to authenticated;
 grant usage, select on sequence public.runs_id_seq to authenticated;
+```
+
+## V24: Patron Meydanı süreleri (üçüncü blok)
+
+PATRON MEYDANI'ndaki temiz zaferlerin süreleri (`boss_times`) ve oyuncu başına en iyi süre (`lb_boss`). Tablo yokken oyun süreleri kuyrukta tutar (`SAVE.net.bq`), sayfada "SUNUCUDA PATRON TABLOSU HENÜZ YOK" yazar; blok çalışınca kuyruk gönderilir.
+
+```sql
+create table if not exists public.boss_times (
+  id bigserial primary key,
+  user_id uuid not null default auth.uid() references public.profiles on delete cascade,
+  boss text not null check (boss in ('tg','evren','albasti','karakus','yelbegen','atesdevi','elci','buzcan','kumcin','golge','kokboz','rush')),
+  diff smallint not null default 0 check (diff between 0 and 2),
+  ms int not null check (ms between 3000 and 7200000),
+  hero text,
+  created_at timestamptz not null default now()
+);
+create index if not exists boss_times_q on public.boss_times (boss, diff, ms);
+alter table public.boss_times enable row level security;
+create policy "herkes patron surelerini okur" on public.boss_times for select using (true);
+create policy "kendi patron suresini yazar" on public.boss_times for insert with check (user_id = auth.uid());
+create or replace view public.lb_boss with (security_invoker = on) as
+  select b.boss, b.diff, b.user_id, p.name, p.hero, min(b.ms) as ms, count(*) as wins
+  from public.boss_times b join public.profiles p on p.id = b.user_id
+  group by b.boss, b.diff, b.user_id, p.name, p.hero;
+grant select on public.boss_times, public.lb_boss to anon, authenticated;
+grant insert on public.boss_times to authenticated;
+grant usage, select on sequence public.boss_times_id_seq to authenticated;
 ```
 
 Notlar:
