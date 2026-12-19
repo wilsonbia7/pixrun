@@ -14,7 +14,7 @@ const path = require('path');
 
   // 1 · the ring comes up with the fight and hides the world
   ok(await ev('!RG.on && U.uRgA.value.x === 0'), 'no ring on the road');
-  await ev("PIXRUN.god(false); meyStart(['tg'], 0)"); await step(150);
+  await ev("PIXRUN.god(false); meyStart(['tg'], 0)"); await step(270);
   ok(await ev("RG.on && RG.s === 1 && U.uRgA.value.x === 1 && ARN.ph === 'fight'"), 'the ring is up in the fight');
   ok(await ev('Math.abs(arnBz() + RG_RO) < 0.6 && Math.abs(RG_RO * 2 * PI / LANE - 36) < 1e-6 && Math.abs(RG_RI * 2 * PI / LANE - 22) < 1e-6'), 'the boss stands at the centre; 36 lanes round the outer ring, 22 round the inner');
   ok(await ev('(() => { const n = rgHideWorld(); const c = n.length; for (const o of n) o.visible = true; return c > 0 && n.every((o) => o.visible); })()'), 'the world is hidden only while the frame is drawn');

@@ -19,8 +19,9 @@ const path = require('path');
   const DODGE = `(() => {
     const D = arnDanger(), cur = PL.lane, land = D.land;
     const best = [-1, 0, 1].sort((a, b) => (land[b] - land[a]) || (Math.abs(a - cur) - Math.abs(b - cur)))[0];
-    if (land[cur] < 0.75 && land[best] > land[cur] + 0.05 && (window.__mvT = (window.__mvT || 0) + 1) > 3) { window.__mvT = 0; doAction(best < cur ? 'left' : 'right'); }
+    if (!D.chase && land[cur] < 0.75 && land[best] > land[cur] + 0.05 && (window.__mvT = (window.__mvT || 0) + 1) > 3) { window.__mvT = 0; doAction(best < cur ? 'left' : 'right'); }
     if (D.jump < 0.24 && D.jump > 0.02 && !PL.air) doAction('up');
+    if (D.chase && !PL.air && (PL.laneT || 0) >= 0.99 && (window.__cT = (window.__cT || 0) + 1) > 2) { window.__cT = 0; doAction(D.chase > 0 ? 'right' : 'left'); }
     if (D.roll < 0.4 && D.roll > 0.02 && PL.roll <= 0 && !PL.air) doAction('down');
     if (D.ring && typeof RG === 'object' && D.ring[RG.inner ? 1 : 0] < 0.6 && !PL.air) doAction(RG.inner ? 'down' : 'up');
     if (D.parry && (window.__pT = (window.__pT || 0) + 1) > 6) { window.__pT = 0; tap(W / 2, H / 2); return 'parry'; }
@@ -31,7 +32,7 @@ const path = require('path');
   for (const k of KINDS) {
     await begin(k, true);
     ok(await ev("ARN.on && ARN.who === 'cr' && ARN.kind === '" + k + "'"), k + ': the arena opens');
-    await step(150);
+    for (let _i = 0; _i < 80 && (await ev('ARN.ph')) !== 'fight'; _i++) await step(10); await step(2);
     ok(await ev('ARN.ph') === 'fight', k + ': the fight begins');
     let shots = { atk: false, open: false };
     const r = await page.evaluate(async ({ DODGE, k }) => {
@@ -52,7 +53,7 @@ const path = require('path');
   }
   // the screenshots: each boss mid-attack and tired
   if (OUT) for (const k of KINDS) {
-    await begin(k, true); await step(150);
+    await begin(k, true); for (let _i = 0; _i < 80 && (await ev('ARN.ph')) !== 'fight'; _i++) await step(10); await step(2);
     for (let i = 0; i < 900; i++) { await page.evaluate((D) => window.__ev(D), DODGE.replace(/\n/g, ' ')); await step(1); if (await ev('ARN_HAZ.some((h) => h.t > h.tw * 0.7 && !h.done)')) break; }
     await shot('b_' + k + '_atk');
     for (let i = 0; i < 1500; i++) { await page.evaluate((D) => window.__ev(D.replace("tap(ARN.sx, ARN.sy)", "0")), DODGE.replace(/\n/g, ' ')); await step(1); if (await ev('ARN.open > 0.8')) break; }

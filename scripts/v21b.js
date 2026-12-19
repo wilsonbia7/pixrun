@@ -162,7 +162,7 @@ function arnStrikeTick(h, dt) {
     if (h.v === 'pillar' || h.v === 'flame' || h.v === 'blade') for (const o of h.objs || []) { const k = e < 0.12 ? e / 0.12 : Math.max(0, 1 - (e - 0.12) / 0.45); o.scale.set(0.6 + 0.4 * k, Math.max(0.02, k), 0.6 + 0.4 * k); if (Math.random() < 0.4) addPart(o.position.x + rnd(-0.5, 0.5), rnd(0.3, 3), dist, 0, rnd(1, 3), 0, 0.4, pick([P.g, P.g2]), 0.08, -2, true); }
     if (h.v === 'pool') {
       for (const o of h.objs || []) { const k = Math.min(1, e / 0.2) * (e > h.linger - 0.3 ? Math.max(0, (h.linger - e) / 0.3) : 1); o.scale.set(Math.max(0.05, k), 1, Math.max(0.05, k)); if (Math.random() < 0.15) addPart(o.position.x + rnd(-0.8, 0.8), 0.1, dist + rnd(-0.8, 0.8), 0, rnd(0.4, 1), 0, 0.6, pick([P.g, P.g2]), 0.07, -0.5, true); }
-      if (!h.hit && e < h.linger - 0.2 && PL.y < 0.3 && h.lanes.some((l) => Math.abs(PL.x - laneX(l)) < 1.0)) { h.hit = true; arnHurt(14, 'ZEHİRE BASTIN!'); }
+      if (!h.hit && e < h.linger - 0.2 && PL.y < 0.3 && h.lanes.some((l) => Math.abs(PL.x - laneX(l)) < 1.0)) { h.hit = true; arnHurt(14, 'ZEHRE BASTIN!'); }
     }
     if (e > (h.v === 'pool' ? h.linger : h.v === 'wall' ? 0.5 : 0.6)) return true;
   }

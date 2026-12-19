@@ -99,14 +99,19 @@ function rgBuild() {
     for (let k = 0; k < 24; k++) { const a = (k / 24) * PI * 2, r = 11.95; m.box(k & 1 ? 0x463c32 : 0x40372e, Math.sin(a) * r, -0.015, Math.cos(a) * r, 2.9, 0.04, 3.2, 0, a, 0); }
     rgTrack(m, RG_RO, 36, 0x9a8c76, 0x8e806a, 0x9a5a26, 0xb0702e);
     for (let k = 0; k < 48; k++) { const a = (k / 48) * PI * 2, r = 17.3; m.box(k & 1 ? 0x6a5e50 : 0x7a6c5c, Math.sin(a) * r, 0.1, Math.cos(a) * r, 2.2, 0.2, 0.45, 0, a, 0); }   // the curb
-    for (let k = 0; k < 16; k++) {   // the standing stones, a carved face each (balbal)
-      const a = (k / 16) * PI * 2 + 0.1, r = 20.5, h = 2.6 + (k % 3) * 0.8, x = Math.sin(a) * r, z = Math.cos(a) * r;
-      m.box(0x5a5048, x, h / 2, z, 1.1, h, 0.75, 0, a, k & 1 ? 0.05 : -0.04);
-      m.box(0x6c6258, x, h + 0.13, z, 0.85, 0.26, 0.6, 0, a, 0);
-      m.box(0x2a2420, x - Math.sin(a) * 0.38, h * 0.62, z - Math.cos(a) * 0.38, 0.44, 0.44, 0.06, 0, a, 0);
-    }
     for (let k = 0; k < 8; k++) { const a = (k / 8) * PI * 2 + PI / 8, r = 18.6, x = Math.sin(a) * r, z = Math.cos(a) * r; m.cyl(6, 0x2a2622, x, 0.5, z, 0.14, 1.0); m.cyl(8, 0x3a3430, x, 1.05, z, 0.5, 0.22); }
   }));
+  // the standing stones, a carved face each (balbal): one by one, so that they can rise one after another
+  RG.stones = [];
+  for (let k = 0; k < 16; k++) {
+    const a = (k / 16) * PI * 2 + 0.1, r = 20.5, h = 2.6 + (k % 3) * 0.8;
+    const st = rgObj((m) => {
+      m.box(0x5a5048, 0, h / 2, 0, 1.1, h, 0.75, 0, 0, k & 1 ? 0.05 : -0.04);
+      m.box(0x6c6258, 0, h + 0.13, 0, 0.85, 0.26, 0.6, 0, 0, 0);
+      m.box(0x2a2420, 0, h * 0.62, -0.38, 0.44, 0.44, 0.06, 0, 0, 0);
+    });
+    st.position.set(Math.sin(a) * r, 0, Math.cos(a) * r); st.rotation.y = a; st.userData.a = a; gO.add(st); RG.stones.push(st);
+  }
   RG.fires = [];
   for (let k = 0; k < 8; k++) {
     const a = (k / 8) * PI * 2 + PI / 8, f = rgObj((m) => { m.gsph(0xff8a2a, 0, 0, 0, 0.4); m.gsph(0xffd060, 0, -0.05, 0, 0.22); });
@@ -128,34 +133,57 @@ function rgBuild() {
   return g;
 }
 
-/* ---- the frame moves under the hero (no picture changes: the view and the decor move with it) ---- */
+/* ---- the frame moves under the hero (no picture changes: the view, the decor and everything in flight move with it) ---- */
+function rgShiftObj(o, dx) { if (o && o.position) o.position.x -= dx; }
 function rgShift(dl) {
   if (!dl) return;
   const dx = dl * LANE;
   PL.x -= dx; PL.fromX -= dx; PL.toX -= dx; PL.lane -= dl; if (typeof PL.prevLane === 'number') PL.prevLane -= dl;
   camX -= dx; RG.xr -= dx; RG.oL += dl;
-  ARN.bx -= dx; ARN.btx = clamp(ARN.btx - dx, -2.4, 2.4);   // he keeps facing where he faced, then turns to the hero
+  // the boss: where he faces moves with the frame; between his blows he turns back to the hero, in a charge he keeps his line
+  const chg = ARN_HAZ.some((h) => h.k === 'charge' && !h.done);
+  ARN.bx -= dx; ARN.btx = chg ? ARN.btx - dx : clamp(ARN.btx - dx, -2.4, 2.4);
   if (typeof ARN.prevLane === 'number') ARN.prevLane -= dl;
-  ARN.leftT = {}; ARN_DG.lane -= dl;
+  const lt = {}; for (const k in ARN.leftT) lt[+k - dl] = ARN.leftT[k]; ARN.leftT = lt;   // close calls still count across the move
+  ARN_DG.lane -= dl; if (typeof YQ === 'object' && typeof YQ.lane === 'number') YQ.lane -= dl;
+  // every blow on its way keeps its place on the ring
+  for (const h of ARN_HAZ) {
+    if (typeof h.lane === 'number') h.lane -= dl;
+    if (Array.isArray(h.lanes)) h.lanes = h.lanes.map((l) => l - dl);
+    if (typeof h.mx === 'number') h.mx -= dx;
+    if (typeof h.bx0 === 'number') h.bx0 -= dx;
+    if (h.from && typeof h.from.x === 'number') h.from = Object.assign({}, h.from, { x: h.from.x - dx });
+    for (const o of [h.obj, h.mark, h.fx, h.held]) rgShiftObj(o, dx);
+    for (const o of h.objs || []) rgShiftObj(o, dx);
+    for (const o of h.marks || []) rgShiftObj(o, dx);
+  }
+  if (ARN.tb) { if (typeof ARN.tb.x === 'number') ARN.tb.x -= dx; rgShiftObj(ARN.tb.obj, dx); }
+  if (ARN.fake) { ARN.fake.rx -= dx; for (const F of ARN.fake.list) F.x -= dx; }
+  for (const b of ARN.bolts) { b.x0 -= dx; rgShiftObj(b.obj, dx); }
+  for (const b of ARN.spB || []) { b.x0 -= dx; rgShiftObj(b.obj, dx); }
+  if (V26A.chips) for (const b of V26A.chips) { b.x0 -= dx; rgShiftObj(b.o, dx); }
+  for (const f of ARN_FX) rgShiftObj(f.o, dx);
+  for (const g of ARN_HERO.ghosts) if (g.obj.visible) rgShiftObj(g.obj, dx);
   for (const p of PARTS) p.x -= dx;
   if (typeof PETV === 'object' && typeof PETV.x === 'number') PETV.x -= dx;
+  for (const h of ARN_HAZ) { if (typeof h.sx === 'number') h.sx -= dx; if (typeof h.end === 'number') h.end -= dx; }
+  if (ARN.lp) { ARN.lp.x0 -= dx; ARN.lp.x1 -= dx; }
+  if (RG.lsh) RG.lsh.x -= dx;
   for (const c of ARN_POOL.crater) if (c.visible) c.position.x -= dx;
+  if (ARN_POOL.aim && ARN_POOL.aim.visible) ARN_POOL.aim.position.x -= dx;
   const R = arnRig(); if (R && R.root) R.root.position.x -= dx;
 }
-function rgQuiet() {
-  return !ARN_HAZ.length && !ARN.bolts.length && !ARN.tb && !ARN.fake && !(V26A.chips && V26A.chips.length) && (PL.laneT || 0) >= 0.99
-    && !ARN_HERO.ghosts.some((g) => g.obj.visible);
-}
+// the frame may move whenever the hero is not between two lanes: what is in flight moves with it
+function rgCanShift() { return (PL.laneT || 0) >= 0.99 && !ARN.grab; }
 
 /* ---- in and out ---- */
 function rgWant() { return ARN.on && (ARN.ph === 'in' || ARN.ph === 'fight' || ARN.ph === 'down' || ARN.ph === 'fin') && STATE !== 'menu'; }
 function rgBegin() {
   rgBuild();
   Object.assign(RG, { on: true, s: 0, xr: PL.x, rh: RG_RO, inner: false, oL: 0, innerHint: false });
-  flash = Math.max(flash, 0.45); sfx('rumble');
+  flash = Math.max(flash, 0.12); sfx('rumble');
   // his own shadow would fall on the flat fight's ground: the shade under him does it
   RG.shd = []; const R = arnRig(); if (R && R.root) R.root.traverse((o) => { if (o.isMesh && o.castShadow) { o.castShadow = false; RG.shd.push(o); } });
-  if (!ARN.auto && (SAVE.v27h || 0) < 3) { SAVE.v27h = (SAVE.v27h || 0) + 1; floatText('HALKA MEYDAN: ÇEVRESİNDE DÖN', W / 2, H * 0.62, 0.95, 2.6); floatText('YUKARI: İÇ HALKA · AŞAĞI: DIŞ HALKA', W / 2, H * 0.66, 0.85, 2.6); }
 }
 function rgFinish() {
   const back = PL.lane - clamp(PL.lane, -1, 1); if (back) rgShift(back);   // the road has three lanes again
@@ -179,20 +207,20 @@ function rgTick(dt) {
   if (want && !RG.on) rgBegin();
   if (!want && RG.on) rgFinish();
   if (!RG.on) return;
-  RG.s = Math.min(1, RG.s + dt / 0.8);
+  RG.s = typeof cinOn === 'function' && cinOn() ? Math.max(RG.s, smooth(clamp((ARN.cin - 0.12) / 1.0, 0, 1))) : Math.min(1, RG.s + dt / 0.8);
   // stepping between the rings: the boss comes nearer (or goes back); a shock wave on its way keeps its own distance from him
   const tgt = RG.inner ? RG_RI : RG_RO, prev = RG.rh;
   RG.rh += (tgt - RG.rh) * Math.min(1, dt * 9); if (Math.abs(tgt - RG.rh) < 0.02) RG.rh = tgt;
   const dR = prev - RG.rh; if (dR) for (const h of ARN_HAZ) if (h.k === 'wave' && h.obj && typeof h.z === 'number') h.z += dR;
   // he turns to face the hero a little quicker than he walks
-  if (ARN.ph === 'fight' && !ARN_HAZ.length && !ARN.grab) ARN.bx += (ARN.btx - ARN.bx) * Math.min(1, dt * 2.2);
+  if (ARN.ph === 'fight' && !ARN.grab && !ARN_HAZ.some((h) => h.k === 'charge')) ARN.bx += (ARN.btx - ARN.bx) * Math.min(1, dt * 2.2);
   RG.xr += (PL.x - RG.xr) * Math.min(1, dt * 5);
   // the ring's ground follows the view and turns with the lanes
   const g = RG.g, a0 = RG.xr + RG.oL * LANE;
   g.visible = true; g.position.set(RG.xr, 0, -RG.rh);
   RG.gO.rotation.y = -a0 / RG_RO; RG.gI.rotation.y = -a0 / RG_RI;
-  const up = smooth(clamp(RG.s, 0, 1)); RG.gO.position.y = RG.gI.position.y = -0.4 * (1 - up);
-  for (const [i, f] of RG.fires.entries()) { const k = 1 + 0.18 * Math.sin(time * 13 + i * 2) + 0.1 * Math.sin(time * 29 + i); f.scale.set(k, k, k); }
+  const up = smooth(clamp(RG.s, 0, 1)); RG.gO.position.y = RG.gI.position.y = -1.2 * (1 - up);
+  for (const [i, f] of RG.fires.entries()) { const k = 1 + 0.18 * Math.sin(time * 13 + i * 2) + 0.1 * Math.sin(time * 29 + i); f.scale.set(k, k, k); }   // (the scene's chain of fire, v28a, holds them down until they catch)
   const b = rgBoss(), rb = b.z + RG.rh, tb = (b.x - RG.xr) / RG.rh;
   RG.blob.position.set(rb * Math.sin(tb), 0, rb * Math.cos(tb));
   rgFireTick(dt);
@@ -273,11 +301,14 @@ function renderFrame() {
   if (!(RG.s > 0) || !RG.on) { U.uRgA.value.x = 0; renderFrame__v37(); return; }
   rgUniforms();
   const hid = rgHideWorld(), cv = U.uCurve.value; U.uCurve.value = cv * (1 - RG.s);
-  try { renderFrame__v37(); } finally { for (const o of hid) o.visible = true; U.uCurve.value = cv; }
+  // what is drawn bent is not where its flat numbers say: nothing is culled by them while the ring is up
+  const unc = [];
+  for (const c of scene.children) if (c.visible) c.traverseVisible((o) => { if (o.frustumCulled && (o.isMesh || o.isPoints || o.isSprite)) { o.frustumCulled = false; unc.push(o); } });
+  try { renderFrame__v37(); } finally { for (const o of hid) o.visible = true; for (const o of unc) o.frustumCulled = true; U.uCurve.value = cv; }
 }
 // the frame moves before the frame's update, so everything is placed from the moved numbers
 function update(dt) {
-  if (RG.on && RG.s >= 1 && Math.abs(PL.lane) >= 2 && rgQuiet() && (ARN.ph === 'fight' || ARN.ph === 'in') && STATE === 'run') rgShift(PL.lane);
+  if (RG.on && RG.s >= 1 && Math.abs(PL.lane) >= 2 && rgCanShift() && (ARN.ph === 'fight' || ARN.ph === 'in') && STATE === 'run') rgShift(PL.lane);
   update__v37(dt); rgTick(Math.min(0.05, dt));
 }
 function arnEnd(hard) { arnEnd__v37(hard); if (RG.on) rgFinish(); }

@@ -78,7 +78,7 @@ function arnHurt(n, what) {
     V26A.blk = true; PL.inv = Math.max(PL.inv || 0, 0.35);
     sfx('crack'); buzz([20, 20, 20]); flash = Math.max(flash, 0.06);
     sparks(PL.x, PL.y + 1.2, dist - 0.6, 24, [0xffffff, 0xa8d8ff, 0xffd23a], 6, 0.5, 0.09, 1);
-    if (!ARN.auto) { const s = toScreen(PL.x, PL.y + 2.6, 0); floatText('GERİ İTME: DARBE SAVULDU', s[0], s[1], 0.9, 1.0); }
+    if (!ARN.auto) { const s = toScreen(PL.x, PL.y + 2.6, 0); floatText('GERİ İTME: DARBE SAVUŞTURULDU', s[0], s[1], 0.9, 1.0); }
     return;
   }
   arnHurt__v36(n, what);

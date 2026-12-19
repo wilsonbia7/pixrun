@@ -10,7 +10,7 @@ const { open } = require('./lib');
   await step(30);
   await ev('toMenu()'); await step(4); await ev('PIXRUN.start()'); await step(90);
   await ev(`(() => { window.__arnManual = true; const k='karakus'; const R = crEnsure(k); Object.assign(CR, { on: true, kind: k, D: CRS[k], R, zA: dist - 10, zF: dist + 400, zB: dist + 500, side: 1, atk: [], st: 1, ph: 0, end: true, U: 15, th: curTheme }); R.root.visible = true; R.root.position.set(7, 0, -10); return arnStart('cr'); })()`);
-  await step(150);
+  for (let _i = 0; _i < 80 && (await ev('ARN.ph')) !== 'fight'; _i++) await step(10); await step(2);
   ok(await ev("ARN.ph") === 'fight', 'the fight begins');
   const want = { yay: 'arrow', arbalet: 'arrow', sapan: 'stone', mizrak: 'spear', bumerang: 'rang', hancer: 'knife', cift: 'knife', kilic: 'slash', tirpan: 'slash', balta: 'slash', topuz: 'quake', balyoz: 'quake', kamci: 'lash', asa: 'orb' };
   let allSty = true, allHit = true, allRing = true;

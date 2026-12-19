@@ -137,7 +137,7 @@ function drawCharSel() {
   BTNS.push({ x: x0, y: y0, w, h, id: 'ofNext' });
   const bw = 80, bx = x0 + w - bw - 2, by = y0 + 2, bh = h - 4;
   if (own) {
-    drawText(eq ? 'GİYİLİ' : 'GİY', bx + bw - 6, y0 + 8, eq ? 13 : 15, 1, 'right');
+    drawText(eq ? 'TAKILI' : 'GİY', bx + bw - 6, y0 + 8, eq ? 13 : 15, 1, 'right');
   } else if (O.cost) {
     const ok = SAVE.coins >= O.cost;
     R(ctx, bx, by, bw, bh, 8); R(ctx, bx + 1, by + 1, bw - 2, bh - 2, ok ? 10 : 18); R(ctx, bx + 1, by + bh - 3, bw - 2, 2, ok ? 17 : 14);
@@ -171,7 +171,7 @@ const TRAILS = [
     emit: (p, A) => A(p.x + rnd(-0.5, 0.5), p.y + rnd(0.3, 1.7), p.wz + rnd(-0.4, 0.4), rnd(-0.4, 0.4), rnd(-0.6, -0.1), rnd(-0.3, 0.3), rnd(0.8, 1.2), pick([0xffffff, 0xe8f4ff, 0xcfe6ff]), rnd(0.035, 0.055), -0.5, Math.random() < 0.3) },
   { k: 'kul', name: 'KÜL', cost: 8, d: 'ARDINDA KÜL VE KOR KALIR', cols: [0x6a6a6a, 0x8a8580, 0xff5a20], rate: 18,
     emit: (p, A) => { const e = Math.random() < 0.25; A(p.x + rnd(-0.3, 0.3), p.y + rnd(0.1, 1.2), p.wz + rnd(-0.2, 0.2), rnd(-0.5, 0.5), rnd(0.2, 0.9), rnd(-0.3, 0.3), rnd(0.6, 1.0), e ? pick([0xff5a20, 0xff8a30]) : pick([0x6a6a6a, 0x8a8580, 0x4a4846]), e ? rnd(0.035, 0.05) : rnd(0.05, 0.08), e ? 0.4 : -0.4, e); } },
-  { k: 'atesbocegi', name: 'ATEŞBÖCEĞİ', cost: 10, d: 'ÇEVRENDE ATEŞBÖCEKLERİ DOLAŞIR', cols: [0xffe070, 0xfff0a0, 0xffc850], rate: 8,
+  { k: 'atesbocegi', name: 'ATEŞ BÖCEĞİ', cost: 10, d: 'ÇEVRENDE ATEŞ BÖCEKLERİ DOLAŞIR', cols: [0xffe070, 0xfff0a0, 0xffc850], rate: 8,
     emit: (p, A) => { const a = rnd(0, PI * 2), r = rnd(0.35, 0.7); A(p.x + Math.cos(a) * r, p.y + rnd(0.3, 1.6), p.wz + Math.sin(a) * r, rnd(-0.4, 0.4), rnd(-0.1, 0.4), rnd(-0.4, 0.4), rnd(1.1, 1.6), pick([0xffe070, 0xfff0a0, 0xffc850]), rnd(0.04, 0.055), 0.2, true); } },
   { k: 'gul', name: 'GÜL', cost: 10, d: 'ARDINDAN GÜL YAPRAKLARI SAVRULUR', cols: [0xc8242c, 0xe0405a, 0x9a1a24], rate: 12,
     emit: (p, A) => A(p.x + rnd(-0.3, 0.3), p.y + rnd(0.6, 1.4), p.wz + rnd(-0.2, 0.2), rnd(-1.1, 1.1), rnd(0, 0.6), rnd(-0.4, 0.6), rnd(1.0, 1.4), pick([0xc8242c, 0xe0405a, 0x9a1a24]), rnd(0.05, 0.07), -1, false) },

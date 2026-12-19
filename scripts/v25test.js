@@ -28,8 +28,9 @@ const path = require('path');
     if (ARN.ph !== 'fight' || PL.dead) return '';
     const D = arnDanger(), cur = PL.lane, land = D.land;
     const best = [-1, 0, 1].sort((a, b) => (land[b] - land[a]) || (Math.abs(a - cur) - Math.abs(b - cur)))[0];
-    if (land[cur] < 0.75 && land[best] > land[cur] + 0.05 && (window.__mvT = (window.__mvT || 0) + 1) > 3) { window.__mvT = 0; doAction(best < cur ? 'left' : 'right'); }
+    if (!D.chase && land[cur] < 0.75 && land[best] > land[cur] + 0.05 && (window.__mvT = (window.__mvT || 0) + 1) > 3) { window.__mvT = 0; doAction(best < cur ? 'left' : 'right'); }
     if (D.jump < 0.24 && D.jump > 0.02 && !PL.air) doAction('up');
+    if (D.chase && !PL.air && (PL.laneT || 0) >= 0.99 && (window.__cT = (window.__cT || 0) + 1) > 2) { window.__cT = 0; doAction(D.chase > 0 ? 'right' : 'left'); }
     if (D.roll < 0.4 && D.roll > 0.02 && PL.roll <= 0 && !PL.air) doAction('down');
     if (D.ring && typeof RG === 'object' && D.ring[RG.inner ? 1 : 0] < 0.6 && !PL.air) doAction(RG.inner ? 'down' : 'up');
     if (D.parry && (window.__pT = (window.__pT || 0) + 1) > 6) { window.__pT = 0; tap(W / 2, H / 2); return 'parry'; }
@@ -60,6 +61,17 @@ const path = require('path');
   ok(wins === kinds.length, 'the careful bot beats every boss (' + wins + '/' + kinds.length + ')');
   ok(worst <= 2, 'and takes at most two blows in any fight (worst ' + worst + '): every new attack can be dodged');
   const NEW = ['shock', 'quake', 'beam', 'flip', 'floor', 'hunt', 'jaws', 'triple', 'feathers'];
+  // since V28 a quarter of the ring's blows are the ring's own, so an attack only one boss has (jaws: Evren) can miss one fight
+  // by chance: such a one gets up to three more fights with a boss that has it (it still fails if no boss has it at all)
+  for (const a of NEW.filter((a) => !allSeen.has(a))) {
+    const who = JSON.parse(await ev(`JSON.stringify(Object.keys(ARN_DEF).filter((k) => ARN_DEF[k].st.some((S) => (S.pool || []).includes('${a}'))))`));
+    for (let i = 0; i < 3 && who.length && !allSeen.has(a); i++) {
+      await ev(`PL.inv = 0; HP.v = HP.max; meyStart(['${who[i % who.length]}'], 0)`); await step(60);
+      const r = await fight(); r.seen.forEach((s) => allSeen.add(s)); worst = Math.max(worst, r.taken);
+      console.log('  again', who[i % who.length], 'for', a, 'taken', r.taken, r.seen.join(','));
+      await ev("MEY.ui = false"); await step(2);
+    }
+  }
   ok(NEW.every((a) => allSeen.has(a)), 'every new attack came up: ' + NEW.filter((a) => !allSeen.has(a)).join(' '));
 
   // 3 · the attacks by hand

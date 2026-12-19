@@ -295,7 +295,7 @@ function drawStpOver() {
   let by = r0 + rows.length * 20 + 8;
   if (won) {
     if (STP.newStars) drawText('YENİ YILDIZ ' + STP.newStars + '  +' + STP.starGold + ' ALTIN', W / 2, by - 2, 9, 1, 'center', 8);
-    button(ROMAN[p + 1] + '. KISIMA GEÇ', x + 14, by + 10, w - 28, 34, 'stNextP', true);
+    button(ROMAN[p + 1] + '. KISMA GEÇ', x + 14, by + 10, w - 28, 34, 'stNextP', true);
     button('HARİTA', x + 14, by + 50, (w - 34) / 2, 26, 'stMap', false);
     button('MENÜ', x + 20 + (w - 34) / 2, by + 50, (w - 34) / 2, 26, 'menu', false);
   } else {
@@ -332,7 +332,7 @@ function drawStoryMap() {
     BTNS.push({ x: bx, y: by, w: tw, h: 22, id: 'stPrt' + p });
   }
   const bw = Math.round((cw - 26) * 0.62), op = stpOpen(s, STMAP.part);
-  button(op ? ROMAN[STMAP.part] + '. KISIMI BAŞLAT' : 'ÖNCE ' + ROMAN[STMAP.part - 1] + '. KISIM', cx + 10, cy + 70, bw, 22, 'stGo', op);
+  button(op ? ROMAN[STMAP.part] + '. KISMI BAŞLAT' : 'ÖNCE ' + ROMAN[STMAP.part - 1] + '. KISIM', cx + 10, cy + 70, bw, 22, 'stGo', op);
   button('GERİ', cx + 16 + bw, cy + 70, cw - 26 - bw, 22, 'stClose', false);
   drawText('HİKÂYE YILDIZLARI ' + stpTotal() + '/81', x0 + 14, y0 + 48, 9, 1, 'left', 8);
 }

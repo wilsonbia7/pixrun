@@ -40,6 +40,9 @@ const path = require('path');
       if (h.k === 'log' && !h.done && h.t > 0) { const tt = h.tw + h.tf - h.t; if (tt < 0.42 && tt > 0.05 && PL.roll <= 0 && !PL.air) doAction('down'); }
       if (h.k === 'ringfire' && !h.done && h.ring === (RG.inner ? 1 : 0) && h.tw - h.t < 0.6 && !PL.air) doAction(RG.inner ? 'down' : 'up');
     }
+    const D = arnDanger(); for (const k of ['-1', '0', '1']) if (D.land[k] !== undefined) land[k] = Math.min(land[k], D.land[k]);
+    if (D.jump < 0.24 && D.jump > 0.02 && !PL.air) doAction('up');
+    if (D.chase) { if (!PL.air && (PL.laneT || 0) >= 0.99 && (window.__cT = (window.__cT || 0) + 1) > 2) { window.__cT = 0; doAction(D.chase > 0 ? 'right' : 'left'); } return out; }
     const cur = PL.lane, best = [-1, 0, 1].sort((a, b) => land[b] - land[a] || Math.abs(a - cur) - Math.abs(b - cur))[0];
     if (land[cur] < 1.0 && best !== cur && (window.__mvT = (window.__mvT || 0) + 1) > 4) { window.__mvT = 0; doAction(best < cur ? 'left' : 'right'); }
     return out;
@@ -65,14 +68,14 @@ const path = require('path');
   ok(Math.abs(await ev('dist') - d0) < 0.01, 'the run stands still in the arena');
   ok(await ev("ARN.kind === 'tg' && ARN.hp === 100 && ARN.st === 1 && !BD.on"), 'full health, stage 1, no running duel');
   ok(await ev('!OBS.some((o) => o.z1 < dist + 60 && o.z2 > dist)'), 'the road ahead is cleared');
-  await step(110); await shot('a20_1_arena');
+  for (let _i = 0; _i < 80 && (await ev('ARN.ph')) !== 'fight'; _i++) await step(10); await step(2); await shot('a20_1_arena');
   ok(await ev("ARN.ph === 'fight'"), 'the fight begins');
   // a tap anywhere does nothing; the first attacks come
   const hp0 = await ev('ARN.hp'); await ev(`tap(${40}, ${300})`); ok(await ev('ARN.hp') === hp0, 'a random tap does not hurt him');
   let sawAtk = false, sawOpen = false;
   for (let i = 0; i < 60 && !(sawAtk && sawOpen); i++) {
     await page.evaluate((D) => { const X = window.__px(); for (let k = 0; k < 10; k++) { window.__ev(D); X.update(1 / 60); } X.render(1 / 60); }, DODGE.replace('tap(ARN.sx, ARN.sy); out.taps = 1;', ''));
-    if (!sawAtk && await ev('ARN_HAZ.some((h) => h.obj)')) { sawAtk = true; await shot('a20_2_attack'); }
+    if (!sawAtk && await ev('ARN_HAZ.some((h) => h.obj || h.k === "rleap")')) { sawAtk = true; await shot('a20_2_attack'); }
     if (!sawOpen && await ev('ARN.open > 0 && ARN.sx >= 0')) { sawOpen = true; await shot('a20_3_open'); }
   }
   ok(sawAtk, 'he attacks'); ok(sawOpen, 'he tires: the eye glows and is on the screen');
@@ -80,7 +83,8 @@ const path = require('path');
   ok(sx > 30 && sx < 360 && sy > 76 && sy < 844 * 0.75, 'the eye sits well inside the screen (' + Math.round(sx) + ', ' + Math.round(sy) + ')');
   const hpA = await ev('ARN.hp');
   await ev(`tap(${sx + 120 > 380 ? sx - 120 : sx + 120}, ${sy + 90})`); await step(14); ok(await ev('ARN.hp') === hpA && await ev('ARN.open > 0'), 'a tap away from the eye misses');
-  await ev(`tap(${sx}, ${sy})`); ok(await ev('ARN.open <= 0 && ARN.bolts.length === 1'), 'a tap on the eye sends the strike flying');
+  // tap where the eye is now (it drops a little as he staggers when the window opens)
+  await ev('tap(ARN.sx, ARN.sy)'); ok(await ev('ARN.open <= 0 && ARN.bolts.length === 1'), 'a tap on the eye sends the strike flying');
   await step(14); { const want = await ev('(() => { const b = Math.round(17 * (typeof v26Ranged === "function" && !v26Ranged() ? 1.25 : 1)); return typeof RG === "object" && RG.inner ? Math.round(b * 1.3) : b; })()'); ok(await ev('ARN.hp') === hpA - want, 'the strike lands in the eye (−' + want + '; bare hands and melee ×1.25 while open)'); }
   await shot('a20_4_hit');
   { const a0 = await ev('PL.anim'); await step(60); const a1 = await ev('PL.anim'); ok(a1 - a0 < 2, 'the hero stands in a stance, no stride (' + (a1 - a0).toFixed(2) + ' rad/s)'); }

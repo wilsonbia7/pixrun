@@ -41,8 +41,9 @@ const path = require('path');
   const DODGE = `(() => {
     const D = arnDanger(), cur = PL.lane, land = D.land;
     const best = [-1, 0, 1].sort((a, b) => (land[b] - land[a]) || (Math.abs(a - cur) - Math.abs(b - cur)))[0];
-    if (land[cur] < 0.75 && land[best] > land[cur] + 0.05 && (window.__mvT = (window.__mvT || 0) + 1) > 3) { window.__mvT = 0; doAction(best < cur ? 'left' : 'right'); }
+    if (!D.chase && land[cur] < 0.75 && land[best] > land[cur] + 0.05 && (window.__mvT = (window.__mvT || 0) + 1) > 3) { window.__mvT = 0; doAction(best < cur ? 'left' : 'right'); }
     if (D.jump < 0.24 && D.jump > 0.02 && !PL.air) doAction('up');
+    if (D.chase && !PL.air && (PL.laneT || 0) >= 0.99 && (window.__cT = (window.__cT || 0) + 1) > 2) { window.__cT = 0; doAction(D.chase > 0 ? 'right' : 'left'); }
     if (D.roll < 0.4 && D.roll > 0.02 && PL.roll <= 0 && !PL.air) doAction('down');
     if (D.ring && typeof RG === 'object' && D.ring[RG.inner ? 1 : 0] < 0.6 && !PL.air) doAction(RG.inner ? 'down' : 'up');
     if (typeof RG === 'object' && RG.inner && !ARN_HAZ.length && !PL.air && PL.roll <= 0) doAction('down');
@@ -81,7 +82,7 @@ const path = require('path');
   await shot('v24_result');
 
   // 4 · the dodge roll, rage and combo by hand
-  await press('meyAgain'); await step(60); await step(150);
+  await press('meyAgain'); for (let i = 0; i < 60 && (await ev("ARN.ph")) !== 'fight'; i++) await step(10); await step(5);
   await ev("ARN_HAZ.length = 0; ARN.cur = null; ARN.gap = 99"); await step(2);
   const hp0 = await ev('HP.v');
   await ev("doAction('down')"); await step(2);

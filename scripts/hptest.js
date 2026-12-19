@@ -36,7 +36,7 @@ const CORE = fs.readFileSync(path.join(__dirname, 'botcore.js'), 'utf8');
   await step(200);
   // counter strike: place an attack, wait for a rock in the air, tap
   await ev('HP.v = 100; HP.pend = 0; HP.lastKind = "1:1"'); for (let i = 0; i < 40 && !(await ev('chPlace(1)')); i++) await step(30, true); let hit = false, before = await ev('score');
-  for (let i = 0; i < 400 && !hit; i++) {
+  for (let i = 0; i < 1000 && !hit; i++) {   // the attack is placed at the end of the built road, up to ~420 m ahead
     await step(2, true);   // untouchable while it waits: the road ahead may hold a wall in its lane (a split's ridge)
     const fl = await ev("OBS.some((o) => !o.gone && o.kind === 'ch_rock' && (o.z1 + o.z2) / 2 - dist < o.tr.aR && (o.z1 + o.z2) / 2 - dist > o.tr.aL)");
     if (fl) { await ev('tap(W / 2, H / 2)'); hit = true; }
