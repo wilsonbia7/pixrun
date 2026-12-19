@@ -22,6 +22,7 @@ const path = require('path');
     if (land[cur] < 0.75 && land[best] > land[cur] + 0.05 && (window.__mvT = (window.__mvT || 0) + 1) > 3) { window.__mvT = 0; doAction(best < cur ? 'left' : 'right'); }
     if (D.jump < 0.24 && D.jump > 0.02 && !PL.air) doAction('up');
     if (D.roll < 0.4 && D.roll > 0.02 && PL.roll <= 0 && !PL.air) doAction('down');
+    if (D.ring && typeof RG === 'object' && D.ring[RG.inner ? 1 : 0] < 0.6 && !PL.air) doAction(RG.inner ? 'down' : 'up');
     if (D.parry && (window.__pT = (window.__pT || 0) + 1) > 6) { window.__pT = 0; tap(W / 2, H / 2); return 'parry'; }
     if (ARN.tb && !ARN.tb.fly && ARN.tb.sx >= 0 && ARN.tb.t > 0.5) tap(ARN.tb.sx, ARN.tb.sy);
     else if (ARN.open > 0 && ARN.sx >= 0 && !ARN.bolts.length && (window.__tT = (window.__tT || 0) + 1) > 12) { window.__tT = 0; tap(ARN.sx, ARN.sy); }

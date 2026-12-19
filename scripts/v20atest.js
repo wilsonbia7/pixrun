@@ -38,6 +38,7 @@ const path = require('path');
       if (h.k === 'grab' && !h.done && h.lk) land[ln(h.mx)] = Math.min(land[ln(h.mx)], h.tw + h.tf - h.t);
       if (h.k === 'wave' && !h.done && h.t >= h.tw - 0.02) { const tt = h.obj ? (0.3 - h.z) / h.v : (h.tw - h.t) + (0.3 - (arnBz() + 2)) / h.v; if (tt < 0.3 && tt > 0.05 && !PL.air) doAction('up'); }
       if (h.k === 'log' && !h.done && h.t > 0) { const tt = h.tw + h.tf - h.t; if (tt < 0.42 && tt > 0.05 && PL.roll <= 0 && !PL.air) doAction('down'); }
+      if (h.k === 'ringfire' && !h.done && h.ring === (RG.inner ? 1 : 0) && h.tw - h.t < 0.6 && !PL.air) doAction(RG.inner ? 'down' : 'up');
     }
     const cur = PL.lane, best = [-1, 0, 1].sort((a, b) => land[b] - land[a] || Math.abs(a - cur) - Math.abs(b - cur))[0];
     if (land[cur] < 1.0 && best !== cur && (window.__mvT = (window.__mvT || 0) + 1) > 4) { window.__mvT = 0; doAction(best < cur ? 'left' : 'right'); }
@@ -80,7 +81,7 @@ const path = require('path');
   const hpA = await ev('ARN.hp');
   await ev(`tap(${sx + 120 > 380 ? sx - 120 : sx + 120}, ${sy + 90})`); await step(14); ok(await ev('ARN.hp') === hpA && await ev('ARN.open > 0'), 'a tap away from the eye misses');
   await ev(`tap(${sx}, ${sy})`); ok(await ev('ARN.open <= 0 && ARN.bolts.length === 1'), 'a tap on the eye sends the strike flying');
-  await step(14); { const want = await ev('Math.round(17 * (typeof v26Ranged === "function" && !v26Ranged() ? 1.25 : 1))'); ok(await ev('ARN.hp') === hpA - want, 'the strike lands in the eye (−' + want + '; bare hands and melee ×1.25 while open)'); }
+  await step(14); { const want = await ev('(() => { const b = Math.round(17 * (typeof v26Ranged === "function" && !v26Ranged() ? 1.25 : 1)); return typeof RG === "object" && RG.inner ? Math.round(b * 1.3) : b; })()'); ok(await ev('ARN.hp') === hpA - want, 'the strike lands in the eye (−' + want + '; bare hands and melee ×1.25 while open)'); }
   await shot('a20_4_hit');
   { const a0 = await ev('PL.anim'); await step(60); const a1 = await ev('PL.anim'); ok(a1 - a0 < 2, 'the hero stands in a stance, no stride (' + (a1 - a0).toFixed(2) + ' rad/s)'); }
   // 2 · the rest of the fight by the dodger
