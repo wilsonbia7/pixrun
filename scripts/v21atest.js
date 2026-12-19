@@ -9,7 +9,7 @@ const { open, errors } = require('./lib');
   const press = async (id) => { const b = await ev(`JSON.stringify(BTNS.find((b) => b.id === '${id}') || null)`); const B = JSON.parse(b); if (!B) return false; await ev(`tap(${B.x + B.w / 2}, ${B.y + B.h / 2})`); await step(2); return true; };
   const toArena = async () => {
     await ev('toMenu()'); await step(4); await ev('window.__arnManual = true; SAVE.cheat = {}');
-    await ev('STMAP.open = true; STMAP.sel = 0'); await step(2); await press('stGo'); await step(10); await press('stTap'); await press('stTap'); await step(175); await ev('PIXRUN.god(true)');
+    await ev('STMAP.open = true; STMAP.sel = 0; STMAP.part = 2; stpFix(); SAVE.stW |= 3'); await step(2); await press('stGo'); await step(10); await press('stTap'); await press('stTap'); await step(175); await ev('PIXRUN.god(true)');
     const r = await page.evaluate(() => { const X = window.__px(); for (let i = 0; i < 60000; i++) { if (window.__ev('ARN.on')) return i; X.update(1 / 60); } return -1; });
     await ev('PIXRUN.god(false)'); return r;
   };
@@ -58,7 +58,7 @@ const { open, errors } = require('./lib');
   // 4 · weakness: a bow (×1.5), the falcon strikes by itself
   await toArena(); for (let i = 0; i < 40 && (await ev('ARN.ph')) !== 'fight'; i++) await step(10);
   await ev("ARN.wk = { fam: true, pet: false, W: ARN_WEAK.tg }; ARN.open = 2; ARN.rec = 0; ARN.cur = null; arnClearHaz()"); await step(2);
-  { const hp = await ev('ARN.hp'); await ev('arnShoot()'); await step(14); ok(hp - await ev('ARN.hp') === 26, 'with the weapon he fears the strike does ×1.5 (−' + (hp - await ev('ARN.hp')) + ')'); }
+  { const hp = await ev('ARN.hp'); await ev('arnShoot()'); await step(14); const dd = hp - await ev('ARN.hp'), mel = await ev('typeof v26Ranged === "function" && !v26Ranged()'); ok(mel ? dd >= 30 && dd <= 33 : dd === 26, 'with the weapon he fears the strike does ×1.5 (−' + (hp - await ev('ARN.hp')) + ')'); }
   await ev("ARN.wk = { fam: false, pet: true, W: ARN_WEAK.tg }; ARN.open = 2; ARN.rec = 0; ARN.cur = null; ARN.petDone = false; arnClearHaz()");
   { const hp = await ev('ARN.hp'); await step(70); const d = hp - await ev('ARN.hp'); ok(d === 8, 'the companion he fears strikes once in the opening (−' + d + ')'); }
   ok(await ev("Object.keys(ARN_WEAK).length === 11 && Object.values(ARN_WEAK).every((w) => w.fam.every((f) => WFAM[f]) && w.pet.every((p) => PETS.some((q) => q.id === p)))"), 'every boss has a weakness of real weapons and companions');

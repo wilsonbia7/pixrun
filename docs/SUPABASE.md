@@ -98,6 +98,33 @@ grant insert on public.boss_times to authenticated;
 grant usage, select on sequence public.boss_times_id_seq to authenticated;
 ```
 
+## V26: Haftalık yol (dördüncü blok)
+
+HAFTALIK YOL koşuları (`weekly_runs`) ve oyuncu başına haftanın en iyisi (`lb_week`). Tablo yokken oyun koşuları kuyrukta tutar (`SAVE.net.wq`), sayfada tablo yerine "ÇEVRİMDIŞI" yazar; blok çalışınca kuyruk gönderilir.
+
+```sql
+create table if not exists public.weekly_runs (
+  id bigserial primary key,
+  user_id uuid not null default auth.uid() references public.profiles on delete cascade,
+  week int not null check (week between 20200101 and 21001231),
+  dist int not null check (dist between 0 and 10000000),
+  score bigint not null default 0 check (score >= 0),
+  hero text,
+  created_at timestamptz not null default now()
+);
+create index if not exists weekly_runs_q on public.weekly_runs (week, dist desc);
+alter table public.weekly_runs enable row level security;
+create policy "herkes haftalik kosulari okur" on public.weekly_runs for select using (true);
+create policy "kendi haftalik kosusunu yazar" on public.weekly_runs for insert with check (user_id = auth.uid());
+create or replace view public.lb_week with (security_invoker = on) as
+  select w.week, w.user_id, p.name, p.hero, max(w.dist) as dist, count(*) as tries
+  from public.weekly_runs w join public.profiles p on p.id = w.user_id
+  group by w.week, w.user_id, p.name, p.hero;
+grant select on public.weekly_runs, public.lb_week to anon, authenticated;
+grant insert on public.weekly_runs to authenticated;
+grant usage, select on sequence public.weekly_runs_id_seq to authenticated;
+```
+
 Notlar:
 
 - Skoru oyunun kendisi gönderir; hile korumalı değildir (arkadaşlar arası için yeterli). Oyun, hile menüsünün koşuyu etkileyen bir seçeneği açıkken ya da test canlanması kullanılmışsa koşuyu göndermez.

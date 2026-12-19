@@ -6768,7 +6768,7 @@ function gainKut__v9a(p) {
 
 // ---- revive ----
 const REV = { t: 0, n: 0, D: 7 };
-function canRevive() { return SAVE.testRev || (SAVE.kut || 0) > 0; }
+function canRevive__v36() { return SAVE.testRev || (SAVE.kut || 0) > 0; }
 function reviveOffer() { STATE = 'revive'; REV.t = 0; }
 function doRevive__v8a() {
   if (STATE !== 'revive') return;
@@ -16850,7 +16850,7 @@ function stFirstOpen() { for (let i = 0; i < ST_PLAY; i++) if (!stDone(i)) retur
 function stLore__v15d(ch) { const p = BOOK_STORY.find((b) => b.bit === stTheme(ch)); return p ? p.s.toLocaleUpperCase('tr-TR') : ''; }
 
 /* ---- the run inside a chapter ---- */
-function speedFor(d) { return speedFor__v9g(stOn() ? d - STORY.z0 + STORY.ch * 150 : d); }
+function speedFor__v36(d) { return speedFor__v9g(stOn() ? d - STORY.z0 + STORY.ch * 150 : d); }
 function tierFor(d) { return tierFor__v9g(stOn() ? d - STORY.z0 + STORY.ch * 700 : d); }
 function tgNext(z) {
   if (!stOn()) return tgNext__v9g(z);
@@ -16939,7 +16939,7 @@ function storyTap() {
   const n = stLore(STORY.ch).length;
   if (STORY.typed < n) { STORY.typed = n; sfx('click'); } else storyGo();
 }
-function drawStoryIntro() {
+function drawStoryIntro__v36() {
   const ch = STORY.ch, th = stTheme(ch), lore = stLore(ch), w = W - 20, x = 10, sc = 1;
   BTNS.push({ x: 0, y: 0, w: W, h: H, id: 'stTap' });
   // the boss's name, large over the scene
@@ -19538,7 +19538,7 @@ ST_BOSS_NAME.golge = 'GÖLGEN';
 
 // the last chapter on the dark road: its own boss first, then the shadow (early enough that its duel ends well before the cave)
 function stBoss(ch) { if (ch === ST_LAST() && stKara()) return 'golge'; return stBoss__v15c(ch); }
-function storySlots(th) {
+function storySlots__v36(th) {
   if (stOn() && th === stTheme(ST_LAST()) && stKara()) return [[500, stBoss__v15c(ST_LAST())], [1500, 'golge']];
   return storySlots__v15c(th);
 }
@@ -19556,7 +19556,7 @@ for (const k in CRS) {
   };
 }
 
-function storyBegin(ch) {
+function storyBegin__v36(ch) {
   ch = clamp(ch | 0, 0, ST_PLAY - 1);
   STORY.dark = stDarkCh(ch);
   storyBegin__v15c(ch);
@@ -19569,7 +19569,7 @@ function storyGo() {
   if (was === 'story' && STORY.dark) { RUNEV.force = 'pus'; runEvRoll(); RUNEV.force = null; bigText('KARA YOL', 1.4); }
 }
 // day on the light road, night on the dark one (from dusk at the start to deep night at the boss)
-function updateDayNight() {
+function updateDayNight__v36() {
   updateDayNight__v15c();
   if (stOn()) {
     const k = clamp((dist - STORY.z0) / 2600, 0, 1);
@@ -19581,7 +19581,7 @@ function updateDayNight() {
   if ((STATE === 'run' || STATE === 'count') && curTheme >= 0 && curTheme < 16) SAVE.encL = (SAVE.encL || 0) | (1 << curTheme);
 }
 // the road's reward, paid when the chapter is won
-function storyFinish(won) {
+function storyFinish__v36(won) {
   if (STATE === 'over') return;
   const ch = STORY.ch;
   STORY.pay = 0; STORY.key = false; STORY.endNew = false;
@@ -19665,7 +19665,7 @@ function drawOver__v16a() {
 }
 
 /* ---- the map: the road of each chapter, the endings seen ---- */
-function drawStoryMap() {
+function drawStoryMap__v36() {
   drawStoryMap__v15c();
   const x0 = 8, y0 = Math.round(H * 0.04), w = W - 16, h = H - y0 - 12, N = stNodes(x0, y0, w, h);
   for (let i = 1; i < ST_PLAY; i++) {
@@ -20275,7 +20275,7 @@ EV_LIST.push({ w: 4, c: () => !NIGHT && curTheme === 8, f: EV_LIST[0].f }, { w: 
    Kaf Dağı, which rises over it). The story's ninth chapter opens; the endings come after it. */
 function loopOrder(L) { const a = loopOrder__v15d(L); return a.length === 9 ? a : (RUN8.orders[L] = [...a, 8]); }
 function worldTheme(w) { w = Math.max(0, Math.floor(w)); return loopOrder(Math.floor(w / NTH))[w % NTH]; }
-function stLore(ch) { if (stTheme(ch) === 8) { const p = BOOK_STORY.find((b) => b.bit === 10); return p ? p.s.toLocaleUpperCase('tr-TR') : ''; } return stLore__v15d(ch); }
+function stLore__v36(ch) { if (stTheme(ch) === 8) { const p = BOOK_STORY.find((b) => b.bit === 10); return p ? p.s.toLocaleUpperCase('tr-TR') : ''; } return stLore__v15d(ch); }
 BOOK_STORY.splice(BOOK_STORY.findIndex((b) => b.bit === 8), 0, { t: 'Yıldız Vadisi', bit: 10, s: 'Kumun bittiği yerde yol bir geçitten aşağı iner ve Kaf Dağı\'nın eteğinde gizli bir vadi açılır. Eskiler buraya Yıldız Vadisi der, çünkü çok önce gökten bir yıldız buraya düşmüş. Düştüğü yerde hâlâ sıcak bir çukur var ve otların arasından yıldız demiri parlar. Taş balballar ellerinde kaplarla yolu bekler, keçe otağlardan duman yükselir, çobanlar ateş başında Demir Kazık\'ın hikâyesini anlatır. Göğün ortasındaki o çakılı yıldıza iki at bağlıymış, biri ak boz, biri kök boz. Kök Boz At bir gece ipini koparıp yeryüzüne inmiş ve o günden beri vadide koşuyor. Onu durduran, Kaf Dağı\'nın yolunu bulur.' });
 ENC_BOSS.push('kokboz');   // at the end: the saved bits of the others keep their meaning
 BOSS_BIT.kokboz = 9;   // KÖK BOZ AT counts toward DEV AVCISI and DESTAN (any nine of the ten)
@@ -21141,7 +21141,7 @@ function chPlace__v18a(level) {
   return chPlace__v17c(level);
 }
 function realmCoinK__v19a() { let k = realmCoinK__v17c(); if (pw('pelerin2') && NIGHT) k *= 1.5; if (pw('pelerin3') && hasPU('jetpack')) k *= 2; return k; }
-function activatePU(t, p) { activatePU__v17c(t, p); if (p && pw('tilsim3') && STATE === 'run') { HP.v = Math.min(HP.max, HP.v + 10); HPFX.g = Math.max(HPFX.g, 0.3); } }
+function activatePU__v36(t, p) { activatePU__v17c(t, p); if (p && pw('tilsim3') && STATE === 'run') { HP.v = Math.min(HP.max, HP.v + 10); HPFX.g = Math.max(HPFX.g, 0.3); } }
 function keyDrop(why) {
   keyDrop__v17c(why);
   if (pw('migfer3') || (pw('tilsim2') && Math.random() < 0.5)) keyDrop__v17c(pw('migfer3') ? 'HER ŞEYİ GÖREN' : 'KUT ANAHTARI');
@@ -21454,7 +21454,7 @@ function stkHit__v27(o, perf) {
 }
 function loadSave__v24() { loadSave__v18a(); peqFix(); eqCalc(); }
 // the trinkets' lines and icons
-function itemLines(it) {
+function itemLines__v36(it) {
   if (!PITEM_DEF[it.fam]) return itemLines__v18a(it);
   const s = RAR[it.r].s * lvK(it.id), L = [];
   if (it.fam === 'ybag') L.push('YOLDAŞIN GÜCÜ +%' + Math.round(8 * s) + ' (DAHA SIK, DAHA GÜÇLÜ)');
@@ -21887,7 +21887,7 @@ function finTapOk(x, y) {
 }
 /* ---- coins: worth carried as a fraction; quitting keeps the run's gold ---- */
 let COIN_FR = 0;
-function realmCoinK() {
+function realmCoinK__v36() {
   const k = realmCoinK__v19a() + COIN_FR, n = Math.floor(k + 1e-6);
   COIN_FR = k - n; return n;
 }
@@ -22933,7 +22933,7 @@ function update__v21(dt) {
   if (ARN.on) arnScreen();
 }
 function drawHUD__v34() { drawHUD__v20a(); arnHud(); }
-function resetRun() { resetRun__v20a(); arnEnd(true); ARN.hint = {}; }
+function resetRun__v36() { resetRun__v20a(); arnEnd(true); ARN.hint = {}; }
 
 /* ===== V21-A · THE FIGHT HAS A PULSE. Three things that make the arena a skill and not a wait:
    1. Rhythm: the arena keeps its own beat (the world's tempo, faster in each stage). A davul sounds on the beat over the muffled
@@ -23601,7 +23601,7 @@ function arnFakeTap(x, y) {
   return false;
 }
 // the tap: a parry first, then a fog copy, then the weak point and the glowing rock
-function arnTap(x, y) {
+function arnTap__v36(x, y) {
   const h = ARN.ph === 'fight' && arnParryWin();
   if (h) {
     h.done = true; h.t0 = h.t; h.parried = true; for (const m of h.marks || []) if (m) m.visible = false;
@@ -23683,7 +23683,7 @@ function arnFx2Tick(dt) {
     if (u >= 1) { f.o.visible = false; ARN_FX.splice(i, 1); }
   }
 }
-function arnShoot() {
+function arnShoot__v36() {
   arnShoot__v23();
   const b = ARN.bolts[ARN.bolts.length - 1]; if (!b) return;
   const sty = arnShotStyle(), K = ARN_SHOT_K[sty], c = arnShotCol();
@@ -23891,7 +23891,7 @@ function yqFix() {
 }
 function loadSave() { loadSave__v24(); yqFix(); }
 function yqMul() { return 1 + 0.1 * Math.min(10, SAVE.yq && SAVE.yq.lv || 0); }
-function mult() { return mult__v24() * yqMul(); }
+function mult__v36() { return mult__v24() * yqMul(); }
 
 // the run's own counters (the rest are PG.r's)
 const YQ = { r: null, showT: 0, lastC: 0, lastD: 0, lane: 0, laneT: [], near0: 0, ph: 'off', taken0: 0 };
@@ -23948,7 +23948,8 @@ function pgEnd() {
   pgEnd__v24();
   if (!was || !SAVE.yq) return;
   const Y = SAVE.yq;
-  for (let i = 0; i < 3; i++) if (Y.dn[i]) { const keep = Y.ids.filter((_, j) => j !== i); Y.ids[i] = yqPick(keep.concat([Y.ids[i]])); Y.dn[i] = false; }
+  const old = Y.ids.slice();   // (a mission done this run never comes straight back, in any slot)
+  for (let i = 0; i < 3; i++) if (Y.dn[i]) { const keep = Y.ids.filter((_, j) => j !== i); Y.ids[i] = yqPick(keep.concat(old)); Y.dn[i] = false; }
   writeSave();
 }
 // the counters that live in the arena and the power-ups
@@ -23981,7 +23982,7 @@ function drawBig() {
     ctx.globalAlpha = a; yqPanel(Math.round(W / 2 - w / 2), Math.round(H * 0.62), w, false); ctx.globalAlpha = 1;
   }
 }
-function drawPause() {
+function drawPause__v36() {
   drawPause__v24();
   if (!SAVE.yq) return;
   const w = Math.min(W - 24, 300), y = Math.round(H * 0.2) + 266 + 10;
@@ -24465,7 +24466,7 @@ function mslCols() {
   const cw = Math.max(120, Math.min(126, Math.floor((W - 20 - 110) / 2)));
   return { cw, xl: 8, xr: W - 8 - cw, y0: Math.round(H * 0.07) + 118, st: 30, h: 24 };
 }
-function msl(id) {
+function msl__v36(id) {
   if (id === 'st' || id === 'gh') {
     const tw = Math.min(W - 24, 330), gw = Math.round(tw * 0.4), sw = tw - gw - 6, x0 = Math.round(W / 2 - tw / 2), y = Math.round(H - 96) - 92;
     return id === 'st' ? { x: x0, y, w: sw, h: 26 } : { x: x0 + sw + 6, y, w: gw, h: 26 };
@@ -24480,7 +24481,7 @@ function menuBands() {   // a soft dark band behind each column
   ctx.globalAlpha = 0.28; R(ctx, C.xl - 4, y0, C.cw + 8, h, 14); R(ctx, C.xr - 4, y0, C.cw + 8, h, 14); ctx.globalAlpha = 1;
   ctx.globalAlpha = 0.55; for (const x of [C.xl - 4, C.xr - 4]) { R(ctx, x + 6, y0, C.cw - 4, 1, 9); R(ctx, x + 6, y0 + h - 1, C.cw - 4, 1, 9); R(ctx, x, y0 + 3, 2, 2, 9); R(ctx, x + C.cw + 6, y0 + 3, 2, 2, 9); } ctx.globalAlpha = 1;   // thin gold edges
 }
-function drawStoryBtn() {
+function drawStoryBtn__v36() {
   const { x, y, w, h } = msl('st'), k = 0.5 + 0.5 * Math.sin(time * 2.4);
   ctx.globalAlpha = 0.25 + 0.35 * k; R(ctx, x - 3, y - 3, w + 6, h + 6, 9); ctx.globalAlpha = 1;
   drawStoryBtn__v29();
@@ -24738,7 +24739,7 @@ function onButton__v31(id) { if (id.startsWith('net') && netButton(id)) return; 
 { const mb = window.__pxMenuBack; window.__pxMenuBack = () => { if (NET.ui) { if (NET.card) { NET.card = null; return true; } NET.ui = false; return true; } return mb(); }; }
 
 /* ---- the run's cleanliness and the queue ---- */
-function startRun() { startRun__v30(); NET.runBad = netCheatOn(); NET.runRev = 0; }
+function startRun__v36() { startRun__v30(); NET.runBad = netCheatOn(); NET.runRev = 0; }
 function doRevive() { const s = STATE; doRevive__v30(); if (s !== STATE && SAVE.testRev) NET.runRev++; }
 function finishRun__v31() {
   const endless = !stOn();
@@ -25010,13 +25011,13 @@ function lvEnd() {
   LIVE.myEnd = { d: Math.floor(dist), rt: +runTime.toFixed(2), s: Math.floor(score) };
   LIVE.endN = 4; LIVE.endT = 0; lvSend('end', LIVE.myEnd);
 }
-function finishRun() {
+function finishRun__v36() {
   const live = LIVE.st === 'run' && RACE.on && !stOn();
   if (live) { RACE.on = false; RACE.g = null; }   // the recorded race's result and count are not for a live race
   finishRun__v31();
   if (live) { lvEnd(); LIVE.st = 'done'; lvHi(); }
 }
-function toMenu() {
+function toMenu__v36() {
   const live = LIVE.st === 'run' || LIVE.st === 'done';
   if (LIVE.st === 'run' && !LIVE.myEnd) lvEnd();
   toMenu__v31();
@@ -25041,7 +25042,7 @@ function ghHud() {
   });
 }
 // the end screen: the live standings under the usual panel
-function drawOver() {
+function drawOver__v36() {
   drawOver__v31();
   if (stOn() || !(LIVE.st === 'done' && LIVE.ids.length)) return;
   const rows = LIVE.res || lvStand(), w = Math.min(W - 24, 220), x = Math.round(W / 2 - w / 2);
@@ -25258,7 +25259,7 @@ function arnCombo(n) {
 function arnComboBreak() { if (ARN.combo >= 3 && !ARN.auto) floatText('KOMBO KIRILDI', W / 2, H * 0.27, 0.8, 0.8); ARN.combo = 0; }
 
 /* ---- hits: the old rules, plus the combo, the difficulty, the fourth stage and the last breath ---- */
-function arnHit(dmg, how) {
+function arnHit__v36(dmg, how) {
   if (ARN.gasp) return;   // nothing hurts him while he spends his last breath
   if (how === 'sp' && ARN.roarT > 0) dmg *= 0.5;   // a special that runs on through a roar does not skip a stage
   dmg = Math.max(1, Math.round(dmg * arnDmgK()));
@@ -25328,7 +25329,7 @@ function arnHurt__v33(n, what) {
 const ARN_SP_CLS = { bow: 'arrow', blade: 'slash', gun: 'bolt', drum: 'quake', mug: 'stone', mime: 'orb' };
 function arnSpStyle() { return EQS.fam ? arnShotStyle() : ARN_SP_CLS[stkCls()] || 'bolt'; }
 function arnSpReady() { return ARN.on && STATE === 'run' && ARN.ph === 'fight' && ARN.rage >= 100 && !ARN.sp && !ARN.gasp && FIN.ph === 'off'; }
-function arnSpecial() {
+function arnSpecial__v36() {
   if (!arnSpReady()) return false;
   const sty = arnSpStyle(), S = ARN_SP[sty] || ARN_SP.bolt, c = arnShotCol();
   ARN.rage = 0; ARN.spN++;
@@ -25400,7 +25401,7 @@ function arnStart__v33(who) {
   Object.assign(ARN, { rage: 0, rageV: 0, combo: 0, comboMax: 0, comboT: 0, iT: 0, iUsed: false, rollCd: 0, wasRoll: (PL.roll || 0) > 0, perf: 0, spN: 0, gasp: false, gaspL: false, fT: 0, lastDmg: 0 });
   return ok;
 }
-function arnEnd(hard) { arnSpClear(); ARN.gasp = false; ARN.iT = 0; arnEnd__v32(hard); }
+function arnEnd__v36(hard) { arnSpClear(); ARN.gasp = false; ARN.iT = 0; arnEnd__v32(hard); }
 function arnV24Tick() {
   if (!ARN.on) return;
   const rdt = Math.min(0.05, frameDt || 1 / 60);
@@ -25429,7 +25430,7 @@ function arnV24Tick() {
   }
 }
 function arnSpRect() { const w = Math.min(176, W - 40), h = 28; return { x: Math.round(W / 2 - w / 2), y: Math.round(H * 0.74), w, h }; }
-function arnHud() {
+function arnHud__v36() {
   arnHud__v32();
   if (!ARN.on || STATE !== 'run' || (ARN.ph !== 'fight' && ARN.ph !== 'in')) return;
   const bw = Math.min(220, W - 100), bx = Math.round(W / 2 - bw / 2), y = 128 + 8 + 17;
@@ -25540,24 +25541,24 @@ function arnPlan__v35(k) {
   if (k === 'thunder') return [0, 1, 2].map((i) => st({ v: 'pillar', mirror: true, lanes: null, d: i * b, tw: 2 * b, dmg: 24, txt: 'YILDIRIM!', hint: i ? null : 'thunder' }));
   return arnPlan__v33(k);
 }
-function arnHurt(n, what) {
+function arnHurt__v36(n, what) {
   const k = ARN.on ? ARN_DIFF[ARN.diff | 0].hurt * (pw(pgId('evren')) ? 0.8 : 1) : 1;
   arnHurt__v33(Math.round(n * k), what);
 }
 
 /* ---- the bosses' items at work ---- */
-function arnRageK() { return pw(pgId('karakus')) ? 1.3 : 1; }
-function arnIWin() { return pw(pgId('albasti')) ? 0.6 : 0.3; }
+function arnRageK__v36() { return pw(pgId('karakus')) ? 1.3 : 1; }
+function arnIWin__v36() { return pw(pgId('albasti')) ? 0.6 : 0.3; }
 function arnSpBonus() { return pw(pgId('yelbegen')) ? 1.3 : 1; }
 function arnComboBonus() { return pw(pgId('kumcin')) ? 2 : 1; }
 function arnComboSave() { if (pw(pgId('golge')) && !ARN.cSaved) { ARN.cSaved = true; floatText('GÖLGE: KOMBO KORUNDU', W / 2, H * 0.27, 0.8, 0.9); return true; } return false; }
-function arnOnPerfect() { if (pw(pgId('elci'))) { HP.v = Math.min(HP.max, HP.v + 10); HPFX.g = Math.max(HPFX.g, 0.35); } }
-function arnNear(h) {
+function arnOnPerfect__v36() { if (pw(pgId('elci'))) { HP.v = Math.min(HP.max, HP.v + 10); HPFX.g = Math.max(HPFX.g, 0.35); } }
+function arnNear__v36(h) {
   arnNear__v33(h);
   if (pw(pgId('buzcan'))) { HP.v = Math.min(HP.max, HP.v + 5); HPFX.g = Math.max(HPFX.g, 0.3); }
   if (pw(pgId('kokboz')) && ARN.nerve >= 2 && !ARN.crit) { ARN.nerve = 3; ARN.crit = true; }
 }
-function arnStart(who) {
+function arnStart__v36(who) {
   const ok = arnStart__v33(who); if (!ok) return ok;
   ARN.diff = clamp(ARN.diffNext | 0, 0, 2); ARN.diffNext = 0; ARN.recd = false; ARN.loot = null; ARN.cSaved = false;
   if (pw(pgId('atesdevi'))) ARN.rage = 50;
@@ -25748,13 +25749,13 @@ async function meyLoad(force) {
 
 /* ---- the menu button ---- */
 MSL_POS.mey = [0, 6];
-function meyBtnRect() { const C = mslCols(); return { x: C.xl, y: C.y0 + 6 * C.st, w: C.xr + C.cw - C.xl, h: C.h }; }
+function meyBtnRect__v36() { const C = mslCols(); return { x: C.xl, y: C.y0 + 6 * C.st, w: C.xr + C.cw - C.xl, h: C.h }; }
 function meySwords(x, y) {
   ctx.fillStyle = '#1a0e10'; for (let i = 0; i < 9; i++) { ctx.fillRect(x + i, y + i, 2, 2); ctx.fillRect(x + 8 - i, y + i, 2, 2); }
   ctx.fillStyle = '#e8dcc0'; for (let i = 0; i < 7; i++) { ctx.fillRect(x + i, y + i, 1, 1); ctx.fillRect(x + 8 - i, y + i, 1, 1); }
   ctx.fillStyle = '#ffd23a'; ctx.fillRect(x + 6, y + 6, 3, 1); ctx.fillRect(x, y + 6, 3, 1);
 }
-function drawMeyBtn() {
+function drawMeyBtn__v36() {
   const { x, y, w, h } = meyBtnRect(), k = 0.5 + 0.5 * Math.sin(time * 3);
   ctx.globalAlpha = 0.2 + 0.25 * k; R(ctx, x - 2, y - 2, w + 4, h + 4, 12); ctx.globalAlpha = 1;
   R(ctx, x + 2, y + 2, w, h, 8); R(ctx, x, y, w, h, 8);
@@ -25930,16 +25931,16 @@ function meyHud() {
 function menuPlain() { return menuPlain__v34() && !MEY.ui; }
 function yqTick() { if (MEY.on) return; yqTick__v34(); }   // road missions are about runs, the Meydan does not farm them
 function chtBare() { return chtBare__v34() && !MEY.ui; }
-function drawMenu() {
+function drawMenu__v36() {
   if (MEY.ui) { drawMenu__v34(); drawMeyPage(); return; }
   drawMenu__v34();
   if (menuPlain()) drawMeyBtn();
 }
-function onButton(id) { if (meyButton(id)) return; onButton__v34(id); }
-function drawHUD() { drawHUD__v34(); meyHud(); }
+function onButton__v36(id) { if (meyButton(id)) return; onButton__v34(id); }
+function drawHUD__v36() { drawHUD__v34(); meyHud(); }
 function update__v35(dt) { update__v34(dt); meyTick(); }
 // no boss of the road comes while the arena of the Meydan stands
-function tgPlan(z0, nb) { if (MEY.on) return false; return tgPlan__v34(z0, nb); }
+function tgPlan__v36(z0, nb) { if (MEY.on) return false; return tgPlan__v34(z0, nb); }
 function crPlan(z0, nb) { if (MEY.on) return false; return crPlan__v34(z0, nb); }
 { const mb = window.__pxMenuBack; window.__pxMenuBack = () => { if (MEY.ui) { if (MEY.tab !== 'sel') MEY.tab = 'sel'; else MEY.ui = false; return true; } return mb(); }; }
 window.__mey = MEY;
@@ -25960,7 +25961,7 @@ window.__mey = MEY;
       with the pitch stuck at the top): the coins now play on a steady grid with a little arpeggio and a softer long stream. ===== */
 
 /* ---- 3. the bugs ---- */
-function hpDamage(n) { return hpDamage__v35(n > 0 ? Math.max(1, Math.round(n)) : n); }
+function hpDamage__v36(n) { return hpDamage__v35(n > 0 ? Math.max(1, Math.round(n)) : n); }
 // a safety net: no long decimals ever reach the floating texts
 function floatText(str, x, y, scale, life) {
   if (typeof str === 'number') str = String(Math.round(str));
@@ -26159,7 +26160,1084 @@ function arnV25Tick() {
     if ((SAVE.v25h || 0) < 3) { SAVE.v25h = (SAVE.v25h || 0) + 1; floatText('HAVADA TEKRAR ZIPLA: ÇİFT ZIPLAMA', W / 2, H * 0.62, 0.9, 2.4); floatText('HIZLA İKİ KEZ YANA KAYDIR: ATILMA', W / 2, H * 0.66, 0.9, 2.4); }
   }
 }
-function update(dt) { update__v35(dt); arnV25Tick(); }
+function update__v36(dt) { update__v35(dt); arnV25Tick(); }
+
+
+/* ===== v26a · EŞYALAR ANLAM KAZANIR, MEYDANDA YENİ SEÇENEKLER
+   1. The weapon in hand now counts in the arena. Its rarity and level make every blow to the weak point stronger
+      (MEYDAN GÜCÜ = (1 + 0,10 × rarity) × (1 + 0,06 × (level − 1)): a plain iron sword lv 1 is ×1,00, a divine one at lv 5 ×1,61).
+      The same power scales the rage strike. A melee weapon (or a hero with no weapon who fights close) hits ×1,25 while the weak
+      point is open: the opening is a blade's time.
+   2. The enchantments work in the arena too, each with its own little sign:
+      YAKMA burns the boss after a blow (3 × 2), ZEHİR poisons him (5 × 1, slower), KAN ÇEKME heals +3 a blow, YILDIRIM jumps on
+      for 4 more, SERSEMLETME may stun him (20 % a blow: his weak point opens again), ALTIN BULMA pays 3 gold a blow, HIZ fills the
+      rage faster (+15 %), DONDURMA widens the dodge's untouchable moment (+30 %), GERİ İTME turns away the first blow of every
+      fight. Burns and poison never take him past a stage on their own: a stage is crossed only by a real blow.
+   3. KARŞI VURUŞ: a perfect dodge (a roll or a dash through a blow) or a narrow escape opens a 1,2 s window in which the weak
+      point can be struck even while it is closed (×0,8). A gold ring over him and the words KARŞI VUR! show it.
+   4. UZAK ATIŞ: a ranged weapon (bow, crossbow, sling, staff, boomerang; or an archer with none) can chip the closed weak
+      point: a tap on it lets fly a small shot (4 × power), once every 2,2 s. A melee fighter has the ×1,25 instead.
+   5. TEÇHİZAT tells it: every weapon shows its arena power and what its enchantments do in the arena; the arena shows the weapon,
+      its power and its enchantments when the fight begins. ===== */
+
+const V26A = { dots: [], ctrT: 0, ctrN: 0, chipCd: 0, chipN: 0, chips: [], blk: false, csx: -1, csy: -1 };
+const EFS_ARN = {
+  yakma: 'YANIK 3×2', zehir: 'ZEHİR 5×1', kan: 'VURUŞ +3 CAN', yildirim: 'ZİNCİR +4', sersem: '%20 SERSEMLETİR', altin: 'VURUŞ +3 ALTIN',
+  hiz: 'ÖFKE +%15', donma: 'KAÇIŞ ANI +%30', itme: 'İLK DARBEYİ SAVAR', direnc: 'HASAR -%10', nefes: 'CAN BİTİNCE 25 CANLA KALKAR', kalkan: 'KALKANLA BAŞLAR'
+};
+// the power of a weapon in the arena (an item, or the one in hand)
+function v26PowOf(it) { if (!it) return 1; return Math.round((1 + 0.1 * it.r) * (1 + 0.06 * (Math.max(1, invLv(it.id)) - 1)) * 100) / 100; }
+function v26Pow() { return EQS.wid && ITEM[EQS.wid] ? v26PowOf(ITEM[EQS.wid]) : 1; }
+function v26Ranged() { return EQS.fam ? WFAM[EQS.fam].kind === 'ranged' : STK_RANGED.has(stkCls()); }
+function v26Fmt(k) { return k.toFixed(2).replace('.', ','); }
+
+/* ---- 1. the blow ---- */
+function arnShoot() {
+  const ctr = !!V26A.ctrShot;
+  arnShoot__v36();
+  const b = ARN.bolts[ARN.bolts.length - 1]; if (!b) return;
+  let k = v26Pow() * obaK('boss');
+  if (ctr) k *= 0.8;
+  else if (!v26Ranged()) k *= 1.25;
+  b.dmg = Math.max(1, Math.round(b.dmg * k)); b.v26 = true;
+}
+function arnSpecial() {
+  const ok = arnSpecial__v36();
+  if (ok && ARN.sp) ARN.sp.k *= v26Pow() * obaK('boss');
+  return ok;
+}
+
+/* ---- 2. the enchantments at work ---- */
+function v26Floor() { return ARN.st === 1 ? 67 : ARN.st === 2 ? 34 : ARN.st === 3 ? 13 : 1; }
+// a small hurt that never crosses a stage by itself
+function v26Chip(n, col) {
+  if (!ARN.on || ARN.ph !== 'fight' || ARN.gasp || n <= 0) return 0;
+  n = Math.max(1, Math.round(n * arnDmgK()));
+  const d = Math.min(n, Math.floor(ARN.hp - v26Floor())); if (d <= 0) return 0;
+  ARN.hp -= d; ARN.lagT = 0.5;
+  if (arnWeakPos(_arW)) {
+    const s = toScreen(_arW.x, _arW.y, _arW.z);
+    if (!ARN.auto) floatText('-' + d, s[0] + rnd(-24, 24), s[1] - 8, 1.0, 0.7);
+    sparks(_arW.x, _arW.y, dist - _arW.z, 10, col || [0xffd23a, 0xffffff], 4, 0.4, 0.07, 1);
+  }
+  return d;
+}
+function arnHit(dmg, how) {
+  const st0 = ARN.st, ph0 = ARN.ph;
+  arnHit__v36(dmg, how);
+  if (how !== 'eye' || ph0 !== 'fight') return;
+  const E = EQS.ef, tx = [];
+  if (E.yakma) { V26A.dots.push({ t: 0, n: 3, ev: 0.5, d: 2 * E.yakma, col: [0xff6a2a, 0xffd23a, 0xff3a2a] }); tx.push('YANIYOR'); }
+  if (E.zehir) { V26A.dots.push({ t: 0, n: 5, ev: 1.0, d: E.zehir, col: [0x8ad04a, 0xc8f070, 0x4a8a2a] }); tx.push('ZEHİRLENDİ'); }
+  if (E.kan) { const h = 3 * E.kan; HP.v = Math.min(HP.max, HP.v + h); HPFX.g = Math.max(HPFX.g, 0.3); tx.push('+' + h + ' CAN'); }
+  if (E.altin) { const g = 3 * E.altin; coinsRun += g; tx.push('+' + g + ' ALTIN'); }
+  if (E.yildirim) { if (v26Chip(4 * E.yildirim, [0xfff0a0, 0xffffff, 0x9ad8ff]) > 0) tx.push('ZİNCİR'); }
+  if (E.sersem && ARN.st === st0 && ARN.ph === 'fight' && !ARN.gasp && ARN.roarT <= 0 && Math.random() < 0.2 * E.sersem) { arnStun('SERSEMLEDİ!', 0.8); tx.push('SERSEM'); }
+  if (tx.length && !ARN.auto) floatText(tx.join(' · '), W / 2, H * 0.39, 0.75, 1.0);
+}
+function arnRageK() { return arnRageK__v36() * (1 + 0.15 * (EQS.ef.hiz || 0)); }
+function arnIWin() { return arnIWin__v36() * (1 + 0.3 * (EQS.ef.donma || 0)); }
+function arnHurt(n, what) {
+  if (ARN.on && EQS.ef.itme && !V26A.blk && n > 0 && !PL.dead) {
+    V26A.blk = true; PL.inv = Math.max(PL.inv || 0, 0.35);
+    sfx('crack'); buzz([20, 20, 20]); flash = Math.max(flash, 0.06);
+    sparks(PL.x, PL.y + 1.2, dist - 0.6, 24, [0xffffff, 0xa8d8ff, 0xffd23a], 6, 0.5, 0.09, 1);
+    if (!ARN.auto) { const s = toScreen(PL.x, PL.y + 2.6, 0); floatText('GERİ İTME: DARBE SAVULDU', s[0], s[1], 0.9, 1.0); }
+    return;
+  }
+  arnHurt__v36(n, what);
+}
+
+/* ---- 3. KARŞI VURUŞ ---- */
+function v26CtrOpen(t) { if (!ARN.on || ARN.ph !== 'fight' || ARN.gasp) return; V26A.ctrT = Math.max(V26A.ctrT, t); }
+function arnOnPerfect() { arnOnPerfect__v36(); v26CtrOpen(1.2); }
+function arnNear(h) { arnNear__v36(h); v26CtrOpen(1.2); }
+function v26Counter() {
+  if (!ARN.on || ARN.ph !== 'fight' || ARN.open > 0 || V26A.ctrT <= 0 || ARN.bolts.length || ARN.gasp) return false;
+  const o = ARN.open, r = ARN.rec;
+  V26A.ctrShot = true;
+  try { arnShoot(); } finally { V26A.ctrShot = false; }
+  ARN.open = o; ARN.rec = r; V26A.ctrT = 0; V26A.ctrN++;
+  sfx('crack'); hitStop = Math.max(hitStop, 0.05); camKick = Math.max(camKick, 0.3);
+  if (!ARN.auto) floatText('KARŞI VURUŞ!', W / 2, H * 0.42, 1.0, 0.8);
+  return true;
+}
+
+/* ---- 4. UZAK ATIŞ ---- */
+function v26ChipShot() {
+  if (!ARN.on || ARN.ph !== 'fight' || ARN.open > 0 || V26A.chipCd > 0 || !v26Ranged() || ARN.gasp) return false;
+  if (!arnWeakPos(_arV)) return false;
+  const sty = arnShotStyle(), c = arnShotCol(), o = arnShotObj(sty, c);
+  o.scale.setScalar(1.2);
+  V26A.chips.push({ o, t: 0, tf: 0.22, x0: PL.x, y0: PL.y + 1.3, z0: -0.6, d: 4 * v26Pow() });
+  V26A.chipCd = 2.2; V26A.chipN++;
+  ARN.swT = 0.25; stkAnim(null); sfx('whoosh');
+  return true;
+}
+function v26ChipTick(dt) {
+  for (let i = V26A.chips.length - 1; i >= 0; i--) {
+    const b = V26A.chips[i]; b.t += dt;
+    const u = clamp(b.t / b.tf, 0, 1), ok = arnWeakPos(_arV);
+    if (ok) { b.o.position.set(lerp(b.x0, _arV.x, u), lerp(b.y0, _arV.y, u) + 0.6 * Math.sin(u * PI), lerp(b.z0, _arV.z, u)); b.o.lookAt(_arV.x, _arV.y, _arV.z); }
+    if (u >= 1 || !ok) {
+      b.o.visible = false; b.o.scale.setScalar(1); V26A.chips.splice(i, 1);
+      if (ok && ARN.on && ARN.ph === 'fight') { arnImpact(_arV, { sty: arnShotStyle() }); if (v26Chip(b.d, [0xfff0c0, 0xffd23a]) > 0) arnRageAdd(3); }
+    }
+  }
+}
+
+/* ---- the tap: the old order, then the counter and the ranged chip on the closed weak point ---- */
+function arnTap(x, y) {
+  if (arnTap__v36(x, y)) return true;
+  if (ARN.ph !== 'fight' || ARN.open > 0 || V26A.csx < 0) return false;
+  if (Math.hypot(x - V26A.csx, y - V26A.csy) > Math.max(56, Math.min(W, H) * 0.16)) return false;
+  if (V26A.ctrT > 0 && v26Counter()) return true;
+  return v26ChipShot();
+}
+
+/* ---- the fight's wiring and the tick ---- */
+function arnStart(who) {
+  const ok = arnStart__v36(who); if (!ok) return ok;
+  Object.assign(V26A, { dots: [], ctrT: 0, ctrN: 0, chipCd: 0, chipN: 0, blk: false, csx: -1, csy: -1 });
+  for (const b of V26A.chips) b.o.visible = false; V26A.chips.length = 0;
+  if (!ARN.auto) {
+    const it = EQS.wid ? ITEM[EQS.wid] : null, ef = Object.keys(EQS.ef).filter((e) => EFS_ARN[e] && e !== 'kalkan' && e !== 'nefes' && e !== 'direnc');
+    const line = (it ? it.n + ' · GÜÇ ×' + v26Fmt(v26Pow()) : 'SİLAHSIZ') + (ef.length ? ' · ' + ef.map((e) => EFS[e].n).join(' ') : '');
+    floatText(line, W / 2, H * 0.58, 0.75, 2.4);
+    floatText(v26Ranged() ? 'UZAK ATIŞ: KAPALI GÖZE DOKUN' : 'YAKIN DÖVÜŞ: AÇIKKEN VURUŞ ×1,25', W / 2, H * 0.61, 0.7, 2.4);
+  }
+  return ok;
+}
+function arnEnd(hard) {
+  for (const b of V26A.chips) { b.o.visible = false; b.o.scale.setScalar(1); }
+  V26A.chips.length = 0; V26A.dots.length = 0; V26A.ctrT = 0; V26A.csx = -1;
+  arnEnd__v36(hard);
+}
+function v26aTick() {
+  if (!ARN.on) return;
+  const rdt = Math.min(0.05, frameDt || 1 / 60);
+  if (STATE !== 'run' || PL.dead) return;
+  V26A.ctrT = Math.max(0, V26A.ctrT - rdt); V26A.chipCd = Math.max(0, V26A.chipCd - rdt);
+  for (let i = V26A.dots.length - 1; i >= 0; i--) {
+    const D = V26A.dots[i]; D.t += rdt;
+    while (D.t >= D.ev && D.n > 0) { D.t -= D.ev; D.n--; v26Chip(D.d, D.col); }
+    if (D.n <= 0 || ARN.ph !== 'fight') V26A.dots.splice(i, 1);
+  }
+  v26ChipTick(rdt);
+  // where the closed weak point is on the screen, for the counter and the chip
+  V26A.csx = -1;
+  if (ARN.ph === 'fight' && ARN.open <= 0 && (V26A.ctrT > 0 || v26Ranged()) && arnWeakPos(_arV)) { const s = toScreen(_arV.x, _arV.y, _arV.z); V26A.csx = s[0]; V26A.csy = s[1]; }
+  // the bot uses its counter as soon as it has one (the tests watch it)
+  if (ARN.auto && V26A.ctrT > 0 && V26A.ctrT < 1.0) v26Counter();
+}
+function arnHud() {
+  arnHud__v36();
+  if (!ARN.on || STATE !== 'run' || ARN.ph !== 'fight' || V26A.csx < 0) return;
+  const x = V26A.csx, y = V26A.csy;
+  if (V26A.ctrT > 0) {
+    const p = 0.5 + 0.5 * Math.sin(time * 18), r = 18 + 4 * p;
+    ctx.globalAlpha = 0.85; ctx.strokeStyle = '#ffd23a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r, 0, PI * 2); ctx.stroke();
+    ctx.strokeStyle = '#fff0c0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, r + 5, -PI / 2, -PI / 2 + PI * 2 * (V26A.ctrT / 1.2)); ctx.stroke(); ctx.globalAlpha = 1;
+    drawText('KARŞI VUR!', x, y - r - 16, 9, 1, 'center', 8);
+  } else if (v26Ranged()) {
+    const k = 1 - V26A.chipCd / 2.2;
+    ctx.globalAlpha = V26A.chipCd > 0 ? 0.35 : 0.7; ctx.strokeStyle = '#fff0c0'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(x, y, 14, -PI / 2, -PI / 2 + PI * 2 * k); ctx.stroke();
+    ctx.fillStyle = '#fff0c0'; for (const [dx, dy] of [[-18, 0], [18, 0], [0, -18], [0, 18]]) ctx.fillRect(x + dx - (dx ? 3 : 0), y + dy - (dy ? 3 : 0), dx ? 6 : 1, dy ? 6 : 1);
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* ---- 5. TEÇHİZAT says it ---- */
+function itemLines(it) {
+  const L = itemLines__v36(it);
+  if (!it || (typeof PITEM_DEF !== 'undefined' && PITEM_DEF[it.fam])) return L;
+  const parts = [];
+  if (it.slot === 'silah') parts.push('GÜÇ ×' + v26Fmt(v26PowOf(it)) + (WFAM[it.fam].kind === 'ranged' ? ' · UZAK ATIŞ' : ' · AÇIKKEN ×1,25'));
+  for (const e of it.ef) if (EFS_ARN[e]) parts.push(EFS[e].n + ': ' + EFS_ARN[e]);
+  if (parts.length) L.push('MEYDANDA: ' + parts.join(' · '));
+  return L;
+}
+
+
+/* ===== v26b · HİKÂYE KISIMLARA AYRILIR
+   Every chapter (a land) is three parts now, and a part is a short road with an end, not a run from the start of the land:
+     I.   from the land's gate to 700 m (on the coast of the swamp, Evren waits in it; in the other lands an enemy camp),
+     II.  700 m to 1350 m (an enemy camp again where the land has warriors),
+     III. 1350 m to the boss (the chapter's old end: the boss at 1900 m, the road choice, the endings). On the dark road of the last
+          chapter, where two bosses come early, part III is the whole land as before.
+   The road of a part is the same every time (the seed is fixed per chapter and part: V16-A builds every road from a seed), so a
+   part can be learnt. Halfway along stands a KAYIT TAŞI (a balbal stone whose eyes kindle when you pass): after a fall the part
+   can go on from the stone, the road the same as before.
+   Three golden TAMGAs lie on every part's road, each on a quiet stretch with a line of gold leading to it.
+   Three stars a part: BİTİR (finish it), TAMGA (all three), HASARSIZ (not one hurt, the boss fight included). Every star is
+   +50 gold the first time; the map shows the stars of each part and of the whole story (81).
+   A part opens when the one before it in the same chapter is won (chapters stay open as before; a chapter already finished in
+   the old way counts all three of its parts as won). The opening scene of each part tells its own piece of the story, and
+   part III adds what the boss says to you.
+   The old chapter flow (storyBegin with no part) is untouched: the tests and the bots use it. ===== */
+
+const STP_R = [[40, 700], [700, 1350], [1350, 0]];
+const STP_CP = [300, 960, 1650];
+const STP_TG = [[130, 270, 600], [790, 940, 1240], [1420, 1560, 1780]];
+const STP_CAMP = [320, 990];
+const STP = { next: null, seed: 0, laid: [true, true, true], tz: [0, 0, 0], campZ: 0, zs: 0, ze: 0, cpZ: 0, cp: false, cpUsed: false, cpSave: null, T: [], got: [false, false, false], hurt: false, camp: false, obj: [], bal: null, endT: 0, newStars: 0, starsNow: 0, starGold: 0 };
+const ROMAN = ['I', 'II', 'III'];
+
+/* ---- the words of every part: [I, II, III] for each land ---- */
+const ST_PT = [
+  ['SİSLER KITASININ KIYISINA ÇIKTIN. HARABE ORMANI\'NIN KAPISI AÇIK, AĞAÇLAR ESKİ BİR KENTİN TAŞLARINA SARILMIŞ. YOL SENİ İÇERİ ÇAĞIRIYOR.',
+   'YIKIK SÜTUNLARIN ARASINDA AYAK İZLERİ VAR, ÇOK BÜYÜK, TEK BİR AYAĞIN İZLERİ. ORMAN SUSTU. BİRİ SENİ İZLİYOR.',
+   'İZLER BİR MEYDANDA BİTİYOR. TOPRAK TİTRİYOR, DALLAR KIRILIYOR. ORMANIN BEKÇİSİ UYANDI.'],
+  ['ORMANIN ARDINDA TOPRAK YUMUŞADI, HAVA AĞIRLAŞTI. ZEHİRLİ BATAKLIK\'TA ÇAMUR KABARIYOR, ALTINDA KOCA BİR ŞEY KIMILDIYOR.',
+   'SİS ÇÖKTÜ. UZAKTA BİR KADIN SESİ ŞARKI SÖYLÜYOR. SESİN GELDİĞİ YERE GİDEN YOLCULAR GERİ DÖNMEMİŞ.',
+   'ŞARKI KESİLDİ. SİSİN İÇİNDEN SOLUK BİR YÜZ ÇIKTI, KOLLARI DAL GİBİ UZUN. NEFESİNİ TUT.'],
+  ['BATAKLIK BİTTİ, ÖNÜNDE DURMUŞ SAATLERİN KENTİ VAR. SAAT KULESİ\'NİN ÇANLARI YÜZ YILDIR ÇALMIYOR.',
+   'KULELERİN TEPESİNDEN TAŞLAR DÜŞÜYOR. DÜŞMÜYOR, BIRAKILIYOR. GÖKYÜZÜNDE KOCA BİR GÖLGE DÖNÜYOR.',
+   'ÇANLAR BİRDEN ÇALDI. KANATLAR RÜZGÂRI YARDI. KARAKUŞ YUVASINI KORUYOR.'],
+  ['YOL KRİSTALLERİN İÇİNE GİRİYOR. KRİSTAL ÇEKİRDEK\'TE HER ADIMIN YANKISI SANA GERİ DÖNÜYOR.',
+   'KRİSTALLERİN İÇİNDE DONMUŞ YÜZLER VAR. BİRİ GÖZLERİNİ AÇTI MI, YOKSA IŞIK MI OYNADI?',
+   'ÇEKİRDEK ÇATLADI. YEDİ BAŞIN YEDİSİ DE SANA DÖNDÜ. YELBEGEN AÇ.'],
+  ['KRİSTALLER KARARDI, YERİNİ KÜL ALDI. KÜL DAĞI\'NIN ETEKLERİNDE TOPRAK SICAK, GÖK KIZIL.',
+   'LAV IRMAKLARI YOLU KESİYOR. DAĞIN İÇİNDEN BİR YÜREK GİBİ VURAN BİR SES GELİYOR.',
+   'DAĞIN KALBİ AÇILDI. ATEŞ DEVİ AYAĞA KALKTI, ALEVLERİ SENİ ARIYOR.'],
+  ['DAĞIN ALTINA İNDİN. ERLİK\'İN YERALTI\'NDA IŞIK YOK, YALNIZ ZİNCİR SESLERİ VE ESKİ DUALAR.',
+   'GÖLGELER ADINI FISILDIYOR. ERLİK BİR ELÇİ GÖNDERMİŞ, YOLUNU KESSİN DİYE.',
+   'KEMİK MIZRAKLAR PARLADI. ELÇİ KARŞINDA: ERLİK\'İN SÖZÜNÜ GETİRDİ.'],
+  ['YERALTINDAN ÇIKTIN, GÖZLERİN KAMAŞTI. AK BUZUL BEMBEYAZ, SOĞUK NEFESİNİ DONDURUYOR.',
+   'BUZUN ALTINDA BİR ŞEY YÜRÜYOR. ÇATLAKLAR SENİNLE AYNI YÖNE İLERLİYOR.',
+   'BUZ PATLADI. DONMUŞ CANAVAR UYANDI, SOĞUĞU SANA DOĞRU YÜRÜYOR.'],
+  ['BUZ ERİDİ, KUM BAŞLADI. TAKLAMAKAN\'DA SU YOK, YOL YOK, YALNIZ SERAPLAR VAR.',
+   'UFUKTA BİR KENT BELİRDİ, SONRA KAYBOLDU. KUMLAR KENDİ KENDİNE DÖNÜYOR.',
+   'HORTUM AYAĞA KALKTI. KUM CİNİ SERABINI BOZDUĞUN İÇİN ÖFKELİ.'],
+  ['KUMLARIN SONUNDA GÖKTEN DÜŞEN YILDIZIN VADİSİ. YILDIZ VADİSİ\'NDE GECE HİÇ BİTMİYOR.',
+   'YILDIZ TAŞLARI YOLU AYDINLATIYOR. KAF DAĞI ARTIK ÇOK YAKIN, ARDINDA KITANIN SONU.',
+   'VADİNİN BEKÇİSİ SENİ BEKLİYORDU. BU SON KAPI.']
+];
+// what the boss says before part III
+const ST_THREAT = {
+  tg: 'TEPEGÖZ: "TEK GÖZÜM VAR AMA SENİ GÖRMEYE YETER."',
+  albasti: 'ALBASTI: "NEFESİN NE GÜZEL. BANA VER."',
+  karakus: 'KARAKUŞ: "GÖKTEN BAKINCA HERKES KÜÇÜKTÜR, YOLCU."',
+  yelbegen: 'YELBEGEN: "YEDİ BAŞ, YEDİ AÇLIK. SEN TEK LOKMASIN."',
+  atesdevi: 'ATEŞ DEVİ: "KÜL OLAN HER ŞEY BENİMDİR."',
+  elci: 'ELÇİ: "ERLİK SENİ ÇAĞIRIYOR. GELMEZSEN ZİNCİR GELİR."',
+  buzcan: 'BUZ CANAVARI: "SICAK KANIN DONSUN."',
+  kumcin: 'KUM CİNİ: "BURADA YOL YOK. YALNIZ BEN VARIM."',
+  kokboz: 'KÖK BOZ AT: "VADİYİ GEÇEN OLMADI. SEN DE GEÇEMEZSİN."',
+  golge: 'GÖLGEN: "BEN SENİN GİTMEDİĞİN YOLUM."'
+};
+function stpText(ch, p) {
+  const t = (ST_PT[ch] && ST_PT[ch][p]) || '';
+  if (p < 2) return t;
+  const k = stBoss(ch); return t + ' ' + (ST_THREAT[k] || '');
+}
+
+/* ---- the save: won parts (a bit each), stars (three bits a part) ---- */
+function stpFix() {
+  if (typeof SAVE.stW !== 'number') SAVE.stW = 0;
+  if (!Array.isArray(SAVE.stS) || SAVE.stS.length !== 27) SAVE.stS = Array.from({ length: 27 }, (_, i) => (Array.isArray(SAVE.stS) && SAVE.stS[i] | 0) & 7);
+  if (!SAVE.stMig) { for (let c = 0; c < ST_PLAY; c++) if (stDone(c)) SAVE.stW |= 7 << (c * 3); SAVE.stMig = 1; }
+}
+function stpWon(ch, p) { stpFix(); return !!(SAVE.stW & (1 << (ch * 3 + p))); }
+function stpOpen(ch, p) { return p === 0 || allOpen() || stpWon(ch, p - 1); }
+function stpStars(ch, p) { stpFix(); return SAVE.stS[ch * 3 + p] | 0; }
+function stpStarN(m) { return (m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1); }
+function stpTotal() { stpFix(); let n = 0; for (const m of SAVE.stS) n += stpStarN(m); return n; }
+function stpChStars(ch) { let n = 0; for (let p = 0; p < 3; p++) n += stpStarN(stpStars(ch, p)); return n; }
+function stpOn() { return stOn() && STORY.part >= 0; }
+function stpLand(ch) { return stTheme(ch) * WORLD_LEN; }
+function stpWhole(ch) { return ch === ST_LAST() && stKara(); }   // the dark road's last chapter: part III is the whole land
+STORY.part = -1;
+
+/* ---- the start of a part ---- */
+function stPartBegin(ch, p, fromCp) { STP.next = { ch, p, cp: !!fromCp }; storyBegin(ch); }
+function storyBegin(ch) {
+  let N = STP.next; STP.next = null;
+  if (!N && STORY.part >= 0) N = { ch, p: ch === STORY.ch ? STORY.part : 0, cp: false };   // a retry keeps the part, the next chapter starts at I
+  if (!N) { STORY.part = -1; V26.seed = 0; storyBegin__v36(ch); return; }
+  ch = clamp(ch | 0, 0, ST_PLAY - 1);
+  const p = clamp(N.p | 0, 0, 2);
+  STORY.part = p;
+  STP.seed = (0x5eed00 + ch * 977 + p * 131) >>> 0;
+  const L = stpLand(ch), whole = p === 2 && stpWhole(ch);
+  STP.zs = L + (whole ? 40 : STP_R[p][0]); STP.ze = p < 2 ? L + STP_R[p][1] : 0;
+  STP.cpZ = L + (whole ? 1000 : STP_CP[p]);
+  STP.tz = (whole ? [200, 1050, 1300] : STP_TG[p]).map((o) => L + o);
+  STP.campZ = p < 2 && kmpHas(stTheme(ch)) ? L + STP_CAMP[p] : 0;
+  STP.endT = 0; STP.newStars = 0; STP.starGold = 0;
+  if (N.cp && STP.cpSave && STP.cpSave.ch === ch && STP.cpSave.p === p) {
+    STP.got = STP.cpSave.got.slice(); STP.hurt = STP.cpSave.hurt; STP.cp = true; STP.cpUsed = true;
+  } else { STP.got = [false, false, false]; STP.hurt = false; STP.cp = false; STP.cpUsed = false; STP.cpSave = null; }
+  STP.laid = [true, true, true]; STP.camp = true;   // nothing of the part is laid while the chapter's own start builds its road
+  V26.seed = STP.seed;
+  try { storyBegin__v36(ch); } finally { V26.seed = 0; }
+  STP.T = []; for (const o of STP.obj) if (o) o.visible = false;
+  STP.laid = STP.got.slice(); STP.camp = false;
+  KMP.on = false;
+  const z = STP.cp ? STP.cpZ + 2 : STP.zs;
+  dist = z; resetSpawner(z + 30); resetProps(z - 12); spawnProps(175); lastKm = Math.floor(z / 1000); updateDayNight();
+  curTheme = themeAt(z); spawnAll(); PG.lastD = dist;
+  STORY.km = Math.floor((z - STORY.z0) / 1000);
+  if (STP.cp) { STORY.typed = 1e9; storyGo(); bigText('KAYIT TAŞI', 1.2); }
+}
+// the fixed seed of a part goes in before the spawner is built
+const V26 = { seed: 0 };
+function resetRun() {
+  resetRun__v36();
+  if (V26.seed) { RUN8.seed = V26.seed >>> 0; RUN8.orders = {}; resetSpawner(40); }
+}
+
+/* ---- the words ---- */
+function stLore(ch) {
+  if (STORY.on && STORY.part >= 0 && ch === STORY.ch && STATE === 'story') return stpText(ch, STORY.part);
+  return stLore__v36(ch);
+}
+function drawStoryIntro() {
+  drawStoryIntro__v36();
+  if (STORY.part < 0) return;
+  const a = clamp((STORY.it - 0.3) / 0.6, 0, 1);
+  fxText(ROMAN[STORY.part] + '. KISIM  ·  ' + ['YOLA ÇIKIŞ', 'DERİNLERE', 'PATRONUN EŞİĞİ'][STORY.part], W / 2, H * 0.17 + 22, 10, a, ['#fff0c0', '#ffd23a', '#c08a2a'], 0);
+  const m = stpStars(STORY.ch, STORY.part);
+  for (let i = 0; i < 3; i++) v26Star(W / 2 - 22 + i * 16, H * 0.17 + 34, m & (1 << i), a);
+}
+function v26Star(x, y, on, a) {
+  x = Math.round(x); y = Math.round(y);
+  ctx.globalAlpha = a == null ? 1 : a;
+  const c = on ? 9 : 18, e = on ? 7 : 4;
+  R(ctx, x + 4, y, 3, 2, e); R(ctx, x + 3, y + 2, 5, 2, c); R(ctx, x, y + 4, 11, 2, c); R(ctx, x + 2, y + 6, 7, 2, c); R(ctx, x + 1, y + 8, 3, 2, c); R(ctx, x + 7, y + 8, 3, 2, c);
+  ctx.globalAlpha = 1;
+}
+
+/* ---- the road of a part: where the boss may come, the camps, the tamgas ---- */
+function storySlots(th) {
+  const L = storySlots__v36(th);
+  if (!L || !stpOn() || STORY.part === 2) return L;
+  const bk = stBoss(STORY.ch);
+  return L.filter((s) => s[1] !== bk && s[1] !== 'golge' && s[1] !== stBoss__v15c(STORY.ch));
+}
+function stpQuiet(z0, len) {
+  if (KMP.on && z0 + len > KMP.zA - 50 && z0 < KMP.zE + 10) return false;   // (the camp is laid ahead of the hero: only its stretch is closed)
+  if (CR.on || TG.on || ARN.on || (BIO.on && z0 < BIO.zB + 10) || REALM.ph !== 'off' || HORSE.ph !== 'off' || ANKA.ph !== 'off') return false;
+  if (inCave(z0 + len, 10) || inCave(z0, 10)) return false;
+  if (typeof nebWarpAt === 'function' && nebWarpAt(z0, len + 20)) return false;
+  return true;
+}
+function tgPlan(z0, nb) {
+  if (stpOn() && STATE !== 'menu' && stpPlan(z0, nb)) return true;
+  return tgPlan__v36(z0, nb);
+}
+function stpPlan(z0, nb) {
+  const end = STP.ze ? STP.ze - 40 : STP.zs + 2000;
+  // the camp of the part (I and II)
+  if (STP.campZ && !STP.camp && z0 >= STP.campZ && z0 < end - 260 && z0 + 200 < nb - 200 && stpQuiet(z0, 200) && [-1, 0, 1].every((l) => laneFree(l, z0))) {
+    if (Math.random === GEN.f) GEN.r = genSeed(Math.round(z0 * 8) + 227);
+    STP.camp = true; KMP.done.add(Math.floor(z0 / WORLD_LEN)); kmpLay(z0, themeAt(z0));
+    return true;
+  }
+  // the tamgas
+  for (let i = 0; i < 3; i++) {
+    if (STP.laid[i] || z0 < STP.tz[i] || z0 > end - 30) continue;
+    if (!stpQuiet(z0, 24)) return false;
+    const free = [-1, 0, 1].filter((l) => laneFree(l, z0) && laneFree(l, z0 + 0.1));
+    if (!free.length) return false;
+    const lane = free[Math.floor(hash(STP.seed + i * 131 + Math.round(z0)) * free.length)], zc = z0 + 14;
+    for (let d = 3; d <= 10; d += 2.4) addCoin(lane, z0 + d, 0.7);
+    STP.laid[i] = true; STP.T.push({ i, z: zc, lane, y: 1.15, got: false, gone: false });
+    for (let k = 0; k < 3; k++) SP.busy[k] = Math.max(SP.busy[k], zc + 6);
+    SP.cursor = Math.max(SP.cursor, zc + 8); SP.minNext = Math.max(SP.minNext || 0, zc + 8);
+    return true;
+  }
+  return false;
+}
+
+/* ---- the things on the road: the tamgas and the stone ---- */
+function stpTamgaObj(i) {
+  if (!STP.obj[i]) {
+    const g = makeModel(cached('v26:tamga', () => {
+      const m = new MB();
+      m.box(0x6a4a2a, 0, 0, 0, 0.86, 0.86, 0.1, 0, 0, PI / 4); m.box(0x8a6a3a, 0, 0, 0.02, 0.7, 0.7, 0.1, 0, 0, PI / 4);
+      m.gbox(0xffd23a, 0, 0.02, 0.09, 0.1, 0.62, 0.05); m.gbox(0xffd23a, -0.14, 0.2, 0.09, 0.08, 0.3, 0.05, 0, 0, 0.7); m.gbox(0xffd23a, 0.14, 0.2, 0.09, 0.08, 0.3, 0.05, 0, 0, -0.7);
+      m.gbox(0xfff0a0, 0, -0.2, 0.09, 0.26, 0.08, 0.05); m.gsph(0xfff0c0, 0, 0.42, 0.09, 0.07);
+      return m.done();
+    }), false);
+    scene.add(g); STP.obj[i] = g;
+  }
+  return STP.obj[i];
+}
+function stpBal() {
+  if (!STP.bal) {
+    const g = makeModel(cached('ev:balbal', () => evModel('balbal')));
+    const e = makeModel(cached('ev:beyes', () => evModel('beyes'))); e.position.set(0, 1.74, 0.2); g.add(e); g.userData.eyes = e;
+    shadowAll(g, true); g.scale.setScalar(EV_SCALE.balbal || 2.2); scene.add(g); STP.bal = g;
+  }
+  return STP.bal;
+}
+function stpHide() { for (const o of STP.obj) if (o) o.visible = false; if (STP.bal) STP.bal.visible = false; }
+function stpTick() {
+  if (!stpOn() || (STATE !== 'run' && STATE !== 'count' && STATE !== 'pause' && STATE !== 'dying' && STATE !== 'story')) { if (STATE === 'menu') stpHide(); return; }
+  // the stone
+  const B = stpBal(), bz = STP.cpZ - dist;
+  B.visible = bz > -8 && bz < 170;
+  if (B.visible) { B.position.set(ROAD_HALF + 1.9, 0, zOf(STP.cpZ)); B.rotation.y = -PI / 2 + 0.35; B.userData.eyes.visible = STP.cp && Math.sin(time * 5) > -0.7; }
+  if (!STP.cp && STATE === 'run' && dist >= STP.cpZ) {
+    STP.cp = true; STP.cpSave = { ch: STORY.ch, p: STORY.part, got: STP.got.slice(), hurt: STP.hurt };
+    bigText('KAYIT TAŞI', 1.2); floatText('DÜŞERSEN BURADAN SÜRERSİN', W / 2, H * 0.36, 0.85, 1.6); sfx('kut'); buzz([20, 30, 20]);
+    sparks(ROAD_HALF + 1.9, 3.4, STP.cpZ, 24, [0xffd23a, 0xfff0c0, 0xff9a3a], 4, 0.8, 0.09, 1);
+  }
+  // the tamgas
+  for (const T of STP.T) {
+    const o = stpTamgaObj(T.i), a = T.z - dist;
+    if (T.got || T.gone || a < -6 || a > 170) { o.visible = false; if (!T.got && a < -6) T.gone = true; continue; }
+    o.visible = true; o.position.set(laneX(T.lane), T.y + 0.12 * Math.sin(time * 3 + T.i), zOf(T.z)); o.rotation.y = time * 2.2;
+    if (Math.random() < 0.25) addPart(laneX(T.lane) + rnd(-0.4, 0.4), T.y + rnd(-0.4, 0.4), T.z + rnd(-0.3, 0.3), 0, rnd(0.4, 1.0), 0, 0.5, pick([0xffd23a, 0xfff0c0]), 0.06, -1, true);
+    if (STATE === 'run' && !PL.dead && Math.abs(a) < 1.3 && Math.abs(laneX(T.lane) - PL.x) < 1.25 && Math.abs(PL.y + 1.0 - T.y) < 1.9) {
+      T.got = true; STP.got[T.i] = true; o.visible = false;
+      const n = STP.got.filter(Boolean).length;
+      sfx('kut'); buzz([15, 20, 15]); flash = Math.max(flash, 0.05); score += 1000 * mult();
+      sparks(laneX(T.lane), T.y, T.z, 30, [0xffd23a, 0xfff0c0, 0xffffff], 5, 0.7, 0.09, 1);
+      floatText('TAMGA ' + n + '/3', W / 2, H * 0.32, 1.1, 1.1);
+      if (n === 3) bigText('ÜÇ TAMGA!', 1.2);
+    }
+  }
+  // the end of parts I and II: past the line, with no fight still going
+  if (STORY.part < 2 && STATE === 'run' && STORY.ph === 'run' && dist >= STP.ze && !CR.on && !TG.on && !ARN.on && !KMP.on && FIN.ph === 'off' && !PL.dead) {
+    STORY.ph = 'end'; STORY.beat = false; STORY.endT = 0.6; bigText(ROMAN[STORY.part] + '. KISIM TAMAM', 1.2);
+  }
+}
+
+/* ---- the end of a part ---- */
+function stpScore(won) {
+  STP.newStars = 0; STP.starGold = 0; STP.starsNow = 0;
+  if (!won) return;
+  stpFix();
+  const i = STORY.ch * 3 + STORY.part, m = 1 | (STP.got.every(Boolean) ? 2 : 0) | (STP.hurt ? 0 : 4), old = SAVE.stS[i] | 0, add = m & ~old;
+  STP.starsNow = m; STP.newStars = stpStarN(add); STP.starGold = 50 * STP.newStars;
+  SAVE.stS[i] = old | m; SAVE.stW |= 1 << i;
+  if (STP.starGold) SAVE.coins = Math.floor(SAVE.coins) + STP.starGold;
+}
+function storyFinish(won) {
+  if (STATE === 'over') return;
+  if (!stpOn()) { storyFinish__v36(won); return; }
+  if (STORY.part === 2) { storyFinish__v36(won); stpScore(won); writeSave(); return; }
+  if (won) pgEnd();
+  STATE = 'over'; overT = 0; STORY.won = won; STORY.key = false; STORY.endNew = false;
+  STORY.pay = won ? 100 + 50 * STORY.part : 0; coinsRun += STORY.pay;
+  SAVE.coins += coinsRun; SAVE.shards += NEB.shardsRun;
+  stpScore(won);
+  if (won) fireworks(4);
+  writeSave();
+  sfx(won ? 'record' : 'over');
+  staticLevel(0.015);
+}
+function stpOverOwn() { return stpOn() && (STORY.part < 2 || !STORY.won) && !ENDP.open; }
+function stpOverAfter() { if (stpOn() && STORY.won && !ENDP.open) stpStarStrip(Math.round(H * 0.035)); }
+function stpStarStrip(y) {
+  const w = Math.min(W - 24, 236), x = Math.round(W / 2 - w / 2), m = STP.starsNow;
+  panel(x, y, w, 34);
+  const lab = ['BİTİR', 'TAMGA', 'HASARSIZ'];
+  for (let i = 0; i < 3; i++) { const cx = x + 14 + i * Math.round((w - 28) / 3); v26Star(cx, y + 8, m & (1 << i)); drawText(lab[i], cx + 15, y + 10, m & (1 << i) ? 9 : 4, 1, 'left'); }
+  if (STP.starGold) drawText('+' + STP.starGold, x + w - 8, y + 22, 9, 1, 'right');
+}
+function drawStpOver() {
+  dim();
+  const ch = STORY.ch, p = STORY.part, won = STORY.won, cpOk = !won && STP.cp;
+  const w = Math.min(W - 24, 236), h = (won ? 250 : cpOk ? 262 : 230), x = Math.round(W / 2 - w / 2), y = Math.round(H * 0.15);
+  panel(x, y, w, h);
+  drawText(won ? ROMAN[p] + '. KISIM TAMAM' : ROMAN[p] + '. KISIM BİTTİ', W / 2, y + 12, won ? 9 : 12, 2, 'center', 8);
+  drawText('BÖLÜM ' + (ch + 1) + '  ' + ST_SHORT[ch], W / 2, y + 32, 15, 1, 'center', 8);
+  if (!won) drawText(deathReason === 'caught' ? chaserName() + ' SENİ YAKALADI' : deathReason === 'fall' ? 'ÇUKURA DÜŞTÜN!' : 'ÇARPIŞMA!', W / 2, y + 45, 4, 1, 'center', 8);
+  // the stars (or the tamgas found so far)
+  const sy = y + 60, lab = ['BİTİR', 'TAMGA', 'HASARSIZ'], m = won ? STP.starsNow : (STP.got.every(Boolean) ? 2 : 0) | (STP.hurt ? 0 : 4);
+  for (let i = 0; i < 3; i++) { const cx = x + 14 + i * Math.round((w - 28) / 3); v26Star(cx, sy, m & (1 << i), won || i ? 1 : 0.4); drawText(lab[i], cx + 15, sy + 2, m & (1 << i) ? 9 : 4, 1, 'left'); }
+  const rows = [['YOL', fmtKm(Math.max(0, dist - (STP.cpUsed ? STP.cpZ : STP.zs))), 11], ['TAMGA', STP.got.filter(Boolean).length + '/3', 9], ['ALTIN', '+' + fmtInt(coinsRun) + (STP.starGold ? ' +' + STP.starGold : ''), 9], ['PUAN', fmtInt(score), 7]];
+  const r0 = sy + 22;
+  rows.forEach(([k, v, t], i) => { const ry = r0 + i * 20; drawText(k, x + 14, ry, 15, 1); drawText(v, x + w - 14, ry - 3, t, v.length > 9 ? 1 : 2, 'right', 8); R(ctx, x + 12, ry + 13, w - 24, 1, 18); });
+  let by = r0 + rows.length * 20 + 8;
+  if (won) {
+    if (STP.newStars) drawText('YENİ YILDIZ ' + STP.newStars + '  +' + STP.starGold + ' ALTIN', W / 2, by - 2, 9, 1, 'center', 8);
+    button(ROMAN[p + 1] + '. KISIMA GEÇ', x + 14, by + 10, w - 28, 34, 'stNextP', true);
+    button('HARİTA', x + 14, by + 50, (w - 34) / 2, 26, 'stMap', false);
+    button('MENÜ', x + 20 + (w - 34) / 2, by + 50, (w - 34) / 2, 26, 'menu', false);
+  } else {
+    if (cpOk) { button('TAŞTAN DEVAM', x + 14, by, w - 28, 34, 'stCp', true); by += 40; }
+    button(cpOk ? 'BAŞTAN' : 'TEKRAR', x + 14, by, w - 28, cpOk ? 26 : 34, 'retry', !cpOk);
+    by += cpOk ? 32 : 40;
+    button('HARİTA', x + 14, by, (w - 34) / 2, 26, 'stMap', false);
+    button('MENÜ', x + 20 + (w - 34) / 2, by, (w - 34) / 2, 26, 'menu', false);
+  }
+}
+
+/* ---- the map: three parts under every stop ---- */
+STMAP.part = 0;
+function drawStoryMap() {
+  drawStoryMap__v36();
+  const s = STMAP.sel; if (s >= ST_PLAY) return;
+  stpFix();
+  const x0 = 8, y0 = Math.round(H * 0.04), w = W - 16, h = H - y0 - 12, cy = y0 + h - 108, cx = x0 + 10, cw = w - 20;
+  if (!stpOpen(s, STMAP.part)) STMAP.part = 0;
+  BTNS.push({ x: cx, y: cy, w: cw, h: 96, id: 'stNone' });
+  R(ctx, cx, cy, cw, 96, 8); R(ctx, cx + 1, cy + 1, cw - 2, 94, 18); R(ctx, cx + 3, cy + 3, cw - 6, 90, 14);
+  const bk = stBoss(s);
+  drawText('BÖLÜM ' + (s + 1) + '  ' + ST_SHORT[s], cx + 10, cy + 9, 9, 1, 'left', 8);
+  drawText('PATRON: ' + (ST_BOSS_NAME[bk] || ''), cx + 10, cy + 23, 12, 1, 'left', 8);
+  v26Star(cx + cw - 64, cy + 7, true); drawText(stpChStars(s) + '/9', cx + cw - 48, cy + 9, 9, 1, 'left');
+  if (s > 0) { const d = stDarkCh(s); button(d ? 'KARA YOL' : 'AK YOL', cx + cw - 84, cy + 21, 74, 18, 'stPath', false); }
+  const tw = Math.floor((cw - 20 - 8) / 3);
+  for (let p = 0; p < 3; p++) {
+    const bx = cx + 10 + p * (tw + 4), by = cy + 44, op = stpOpen(s, p), sel = STMAP.part === p, won = stpWon(s, p), m = stpStars(s, p);
+    R(ctx, bx, by, tw, 22, sel ? 9 : 8); R(ctx, bx + 1, by + 1, tw - 2, 20, sel ? 17 : op ? 14 : 18);
+    drawText(ROMAN[p], bx + 6, by + 7, op ? (sel ? 9 : 15) : 4, 1, 'left');
+    if (op) for (let i = 0; i < 3; i++) v26Star(bx + tw - 40 + i * 12, by + 6, m & (1 << i), won ? 1 : 0.5);
+    else drawText('KİLİTLİ', bx + tw - 6, by + 7, 4, 1, 'right');
+    BTNS.push({ x: bx, y: by, w: tw, h: 22, id: 'stPrt' + p });
+  }
+  const bw = Math.round((cw - 26) * 0.62), op = stpOpen(s, STMAP.part);
+  button(op ? ROMAN[STMAP.part] + '. KISIMI BAŞLAT' : 'ÖNCE ' + ROMAN[STMAP.part - 1] + '. KISIM', cx + 10, cy + 70, bw, 22, 'stGo', op);
+  button('GERİ', cx + 16 + bw, cy + 70, cw - 26 - bw, 22, 'stClose', false);
+  drawText('HİKÂYE YILDIZLARI ' + stpTotal() + '/81', x0 + 14, y0 + 48, 9, 1, 'left', 8);
+}
+function stpButton(id) {
+  if (/^stPrt\d$/.test(id)) { const p = +id.slice(5); if (stpOpen(STMAP.sel, p)) { if (STMAP.part !== p) { STMAP.part = p; sfx('tab'); } } else sfx('click'); return true; }
+  if (id === 'stGo') { if (STATE === 'menu' && STMAP.sel < ST_PLAY && stpOpen(STMAP.sel, STMAP.part)) { sfx('click'); stPartBegin(STMAP.sel, STMAP.part, false); } return true; }
+  if (id === 'stNextP') { sfx('click'); stPartBegin(STORY.ch, Math.min(2, STORY.part + 1), false); return true; }
+  if (id === 'stCp') { sfx('click'); stPartBegin(STORY.ch, STORY.part, true); return true; }
+  return false;
+}
+// the part a stop opens on: the furthest one open, or the first when all three are won
+function stpPickPart(i) { let q = 0; if (i < ST_PLAY) { for (let p = 0; p < 3; p++) if (stpOpen(i, p)) q = p; if (stpWon(i, 2)) q = 0; } STMAP.part = q; }
+function stpHud() {
+  if (stpOn() && (STATE === 'run' || STATE === 'count' || STATE === 'pause')) {
+    drawText(ROMAN[STORY.part] + '. KISIM  ·  TAMGA ' + STP.got.filter(Boolean).length + '/3', W - 6, 50, 9, 1, 'right', 8);
+    if (STORY.part < 2) {   // how far to the part's end
+      const k = clamp((dist - STP.zs) / (STP.ze - STP.zs), 0, 1), bw = 70, bx = W - 6 - bw;
+      R(ctx, bx, 62, bw, 4, 8); R(ctx, bx + 1, 63, Math.round((bw - 2) * k), 2, 9);
+      const c = Math.round((bw - 2) * clamp((STP.cpZ - STP.zs) / (STP.ze - STP.zs), 0, 1)); R(ctx, bx + 1 + c, 61, 1, 6, STP.cp ? 9 : 15);
+    }
+  }
+}
+
+
+/* ===== v26c · SERBEST KOŞU: DİYAR KAPISI, OBA VE TENGRİ'NİN ARMAĞANLARI, HAFTALIK YOL, GÜNÜN TAMGASI
+   The menu has two modes side by side now: HİKÂYE (the map, parts and stars) and SERBEST KOŞU (a page with three tabs).
+   YARIŞ moved up beside PATRON MEYDANI. A tap anywhere still starts the plain endless run from the coast.
+   1. DİYAR KAPISI: every land reached in a run (or in the story) opens its gate; a free run can start at any open gate, at the
+      speed of that land. A gate run does not touch the distance record: each gate keeps its own best (the metres run from it),
+      and it is not sent to the boards. Lands reached before this version open from the best distance.
+   2. OBA: in a free run (from the coast, from a gate, the weekly road, the daily tamga), a little after every land's gate the
+      road stops for a camp. TENGRİ'NİN ARMAĞANLARI: three cards, choose one; each has a gift and a price, and they stack (two of
+      a kind at most) until the run ends: KARTAL GÖZÜ, KURT YÜREĞİ, TULPAR NALI, UMAY'IN ELİ, ALTIN YAĞMURU, DEMİR DERİ, YEL ATI,
+      BÖRÜ ULUMASI. The camp also sells for the run's own gold: +40 health, a shield, a magnet, a Kut. The run goes on after a
+      countdown. The blessings held show under the health bar.
+   3. HAFTALIK YOL: one road for everyone, from a seed made of the week (Monday, as the boards' weeks). The best of every player
+      goes to the server (a new table, weekly_runs; its SQL is in docs/SUPABASE.md) and the page shows the week's board.
+   4. GÜNÜN TAMGASI: one try a day on the day's road with one rule of the day (YEL YOLU: faster, KIRIK KANAT: 40 health,
+      YALIN YOL: no power-ups, TEK CAN: no revive, UZUN GECE: always night), each paying more gold. The try pays a reward by the
+      metres and the rule; the rule's runs are kept off the boards.
+   5. PAYLAŞ: after a weekly or a daily run (and from the page), a card image of the result: shared with the phone's own share
+      sheet where it can, downloaded where it cannot. ===== */
+
+const FRP = { ui: false, tab: 0, sel: 0, msg: '', msgT: 0, lb: {}, lbBusy: 0, lbErr: '', flushing: false };
+const GATE = { on: false, w: 0, ph: 'off', z0: 0, res: null };
+const WK = { on: false, key: 0, seed: 0, res: null };
+const DAY = { on: false, key: 0, mod: null, res: null };
+const OBA = { open: false, w: -1, cards: [], pick: -1, bought: {}, bl: {}, n: 0, gold0: 0 };
+
+// the pixel font had no × (every "×1,5" in the game came out as "?")
+FONT['×'] = '0ha4ah0'; GLYPHS.clear();
+
+/* ---- the calendar and the seeds ---- */
+function wkKey(t) { const d = t ? new Date(t) : new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return dayKey(d); }
+function v26SeedOf(k, salt) { return ((hash((k * 31 + salt) | 0) * 4294967296) >>> 0) | 1; }
+function wkLabel(k) { const M = ['OCAK', 'ŞUBAT', 'MART', 'NİSAN', 'MAYIS', 'HAZİRAN', 'TEMMUZ', 'AĞUSTOS', 'EYLÜL', 'EKİM', 'KASIM', 'ARALIK']; return (k % 100) + ' ' + M[Math.floor(k / 100) % 100 - 1]; }
+const DAY_MODS = [
+  { k: 'hiz', n: 'YEL YOLU', d: 'HIZ +%20', gold: 1.5 },
+  { k: 'cam', n: 'KIRIK KANAT', d: 'AZAMİ CAN 40', gold: 2 },
+  { k: 'yalin', n: 'YALIN YOL', d: 'GÜÇLENDİRME YOK', gold: 1.5 },
+  { k: 'tek', n: 'TEK CAN', d: 'CANLANMA YOK', gold: 2 },
+  { k: 'gece', n: 'UZUN GECE', d: 'HEP GECE · PUAN ×1,5', gold: 1.25 }
+];
+function dayMod(k) { return DAY_MODS[Math.floor(hash(((k || dayKey()) * 13 + 5) | 0) * DAY_MODS.length)]; }
+function dayDone() { return !!(SAVE.daily && SAVE.daily.k === dayKey()); }
+
+/* ---- the gates ---- */
+function gateFix() {
+  if (typeof SAVE.gates !== 'number') SAVE.gates = 1;
+  if (!SAVE.gateBest || typeof SAVE.gateBest !== 'object' || Array.isArray(SAVE.gateBest)) SAVE.gateBest = {};
+  if (!SAVE.gateMig) { const n = Math.min(NTH - 1, Math.floor((SAVE.bestDist || 0) / WORLD_LEN)); for (let i = 0; i <= n; i++) SAVE.gates |= 1 << i; for (let c = 0; c < ST_PLAY; c++) if (stDone(c)) SAVE.gates |= 1 << stTheme(c); SAVE.gateMig = 1; }
+}
+function gateOpen(i) { gateFix(); return i === 0 || allOpen() || !!(SAVE.gates & (1 << i)); }
+function gateCount() { let n = 0; for (let i = 0; i < NTH; i++) if (gateOpen(i)) n++; return n; }
+function gateStart(w) {
+  frModesOff();
+  if (w <= 0) { FRP.ui = false; startRun(); return; }
+  Object.assign(GATE, { on: true, w, ph: 'go', z0: 0, res: null }); FRP.ui = false;
+  startRun();
+}
+
+/* ---- the free runs: what is on, and what it changes ---- */
+function frModesOff() { GATE.on = false; GATE.ph = 'off'; WK.on = false; DAY.on = false; }
+function obaFree() { return !stOn() && !MEY.on && !RACE.on && LIVE.st !== 'run' && !(navigator.webdriver && !window.__obaTest); }
+function obaN(k) { return OBA.bl[k] | 0; }
+function obaK(what) {
+  if (stOn() || MEY.on) return 1;
+  switch (what) {
+    case 'pu': return Math.pow(1.5, obaN('kartal')) * Math.pow(0.75, obaN('umay'));
+    case 'speed': return Math.pow(1.06, obaN('kartal')) * Math.pow(1.1, obaN('yel'));
+    case 'score': return Math.pow(1.5, obaN('kurt')) * Math.pow(0.8, obaN('demir')) * Math.pow(1.35, obaN('yel'));
+    case 'gold': return Math.pow(0.8, obaN('tulpar')) * Math.pow(1.6, obaN('altin'));
+    case 'hurt': return Math.pow(1.3, obaN('kurt')) * Math.pow(0.65, obaN('demir')) * Math.pow(1.15, obaN('boru'));
+    case 'boss': return Math.pow(1.3, obaN('boru'));
+  }
+  return 1;
+}
+function dayOn(k) { return DAY.on && DAY.mod && DAY.mod.k === k && !stOn(); }
+function speedFor(d) { return speedFor__v36(d) * obaK('speed') * (dayOn('hiz') ? 1.2 : 1); }
+function mult() { return mult__v36() * obaK('score') * (dayOn('gece') ? 1.5 : 1); }
+function realmCoinK() { return realmCoinK__v36() * obaK('gold') * (DAY.on && DAY.mod ? DAY.mod.gold : 1); }
+function activatePU(t, p) {
+  if (p && dayOn('yalin')) return;
+  activatePU__v36(t, p);
+  const k = obaK('pu'); if (k !== 1 && ACTIVE[t] > 0) ACTIVE[t] *= k;
+}
+function canRevive() { if (dayOn('tek')) return false; return canRevive__v36(); }
+function updateDayNight() {
+  updateDayNight__v36();
+  if (dayOn('gece')) { dayPhase = 0.78; if (!NIGHT) { NIGHT = true; nightCount++; } }
+}
+function hpDamage(n) {
+  if (n > 0 && stpOn() && STATE === 'run') STP.hurt = true;
+  return hpDamage__v36(n > 0 ? n * obaK('hurt') : n);
+}
+
+/* ---- the start and the end of a run ---- */
+function startRun() {
+  const seed = !stOn() && (WK.on ? WK.seed : DAY.on ? DAY.seed : 0);
+  if (seed) V26.seed = seed;
+  try { startRun__v36(); } finally { V26.seed = 0; }
+  Object.assign(OBA, { open: false, w: -1, cards: [], pick: -1, bought: {}, bl: {}, n: 0 });
+  if (stOn()) return;
+  if (GATE.on) { GATE.ph = 'go'; GATE.res = null; NET.runBad = true; recordShown = true; }
+  if (WK.on) WK.res = null;
+  if (DAY.on) {
+    DAY.res = null; NET.runBad = true;
+    if (DAY.mod.k === 'cam') { HP.max = 40; HP.v = 40; }
+    bigText('GÜNÜN TAMGASI', 1.2); bigText(DAY.mod.n, 1.2);
+  }
+  if (WK.on) bigText('HAFTALIK YOL', 1.2);
+}
+function finishRun() {
+  const g = GATE.on && GATE.ph === 'run' && !stOn(), b0 = SAVE.bestDist, s0 = SAVE.best, wk = WK.on && !stOn(), dy = DAY.on && !stOn();
+  const st = STATE;
+  finishRun__v36();
+  if (st === 'over') return;
+  if (g) {
+    SAVE.bestDist = b0; SAVE.best = s0; newRecord = false;
+    gateFix();
+    const d = Math.max(0, Math.floor(dist - GATE.z0)), k = String(GATE.w), old = SAVE.gateBest[k] | 0;
+    GATE.res = { d, best: d > old, old };
+    if (d > old) SAVE.gateBest[k] = d;
+  }
+  if (wk) wkFinish();
+  if (dy) dayFinish();
+  writeSave();
+}
+function toMenu() {
+  const back = DAY.on ? 2 : WK.on ? 1 : GATE.on ? 0 : -1;
+  STORY.part = -1; stpHide();
+  OBA.open = false; OBA.bl = {}; OBA.w = -1;
+  frModesOff();
+  toMenu__v36();
+  eqCalc();   // the camp's health and the day's rule end with the run
+  if (back >= 0 && STATE === 'menu' && !MEY.ui && !LIVE.ui) { FRP.ui = true; FRP.tab = back; if (back === 1) frLoad(false); }
+}
+
+/* ---- the weekly road ---- */
+function wkStart() {
+  frModesOff();
+  WK.on = true; WK.key = wkKey(); WK.seed = v26SeedOf(WK.key, 7); FRP.ui = false;
+  startRun();
+}
+function wkFinish() {
+  const d = Math.floor(dist);
+  if (!SAVE.wk || SAVE.wk.k !== WK.key) SAVE.wk = { k: WK.key, best: 0, n: 0, s: 0 };
+  SAVE.wk.n++;
+  const best = d > SAVE.wk.best; if (best) { SAVE.wk.best = d; SAVE.wk.s = Math.floor(score); }
+  WK.res = { d, s: Math.floor(score), best, sent: false };
+  if (!NET.runBad && !(NET.runRev > 0) && d >= 30) { wkQueue(WK.key, d, Math.floor(score)); WK.res.sent = true; }
+}
+function wkQueue(week, d, s) {
+  if (!SAVE.net.wq) SAVE.net.wq = [];
+  SAVE.net.wq.push({ week, dist: d, score: s, hero: netHero(), t: Date.now() });
+  if (SAVE.net.wq.length > 20) SAVE.net.wq.splice(0, SAVE.net.wq.length - 20);
+  writeSave(); wkFlush();
+}
+async function wkFlush() {
+  if (FRP.flushing || !SAVE.net.wq || !SAVE.net.wq.length || NET.off) return;
+  FRP.flushing = true;
+  try {
+    if (!(await netAuth()) || !(await netProfile(false))) return;
+    while (SAVE.net.wq.length) {
+      const q = SAVE.net.wq[0];
+      const r = await netReq('/rest/v1/weekly_runs', { method: 'POST', headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({ week: q.week, dist: q.dist, score: q.score, hero: q.hero, created_at: new Date(q.t).toISOString() }) });
+      if (!r.ok && (r.status === 0 || r.status === 404 || r.status >= 500)) { if (r.status === 404) FRP.lbErr = 'TABLO YOK'; break; }
+      SAVE.net.wq.shift(); writeSave();
+      if (r.ok) FRP.lb = {};
+    }
+  } finally { FRP.flushing = false; }
+}
+async function frLoad(force) {
+  const key = wkKey(), C = FRP.lb[key];
+  if (!force && C && Date.now() - C.at < 60000) return;
+  FRP.lbBusy++; FRP.lbErr = '';
+  try {
+    if (!(await netAuth())) { FRP.lbErr = NET.off ? netOffText() : 'BAĞLANILAMADI'; return; }
+    wkFlush();
+    const r = await netReq('/rest/v1/lb_week?select=user_id,name,hero,dist,tries&week=eq.' + key + '&order=dist.desc&limit=20');
+    if (r.status === 404) { FRP.lbErr = 'TABLO YOK'; return; }
+    if (!r.ok || !Array.isArray(r.j)) { FRP.lbErr = 'BAĞLANILAMADI'; return; }
+    FRP.lb[key] = { at: Date.now(), rows: r.j.map((o) => ({ id: o.user_id, name: netClean(o.name), hero: o.hero || '', d: o.dist | 0, n: o.tries | 0 })) };
+  } finally { FRP.lbBusy--; }
+}
+
+/* ---- the day's tamga ---- */
+function dayStart() {
+  if (dayDone()) return;
+  frModesOff();
+  DAY.on = true; DAY.key = dayKey(); DAY.mod = dayMod(DAY.key); DAY.seed = v26SeedOf(DAY.key, 3); FRP.ui = false;
+  SAVE.daily = { k: DAY.key, d: 0, s: 0, g: 0, live: true }; writeSave();   // the try is spent when it starts
+  startRun();
+}
+function dayFinish() {
+  const d = Math.floor(dist), g = Math.min(1500, Math.round((d / 10) * DAY.mod.gold));
+  SAVE.daily = { k: DAY.key, d, s: Math.floor(score), g, m: DAY.mod.k };
+  SAVE.coins = Math.floor(SAVE.coins) + g;
+  DAY.res = { d, g };
+}
+
+/* ---- the camp between the lands ---- */
+const BLESS = {
+  kartal: { n: 'KARTAL GÖZÜ', s: 'KARTAL', up: 'GÜÇ SÜRELERİ ×1,5', dn: 'HIZ +%6' },
+  kurt: { n: 'KURT YÜREĞİ', s: 'KURT', up: 'PUAN ×1,5', dn: 'ALINAN HASAR ×1,3' },
+  tulpar: { n: 'TULPAR NALI', s: 'TULPAR', up: 'ŞİMDİ VE HER OBADA KALKAN', dn: 'ALTIN ×0,8' },
+  umay: { n: "UMAY'IN ELİ", s: 'UMAY', up: 'AZAMİ CAN +40, CAN DOLAR', dn: 'GÜÇ SÜRELERİ ×0,75' },
+  altin: { n: 'ALTIN YAĞMURU', s: 'ALTIN', up: 'ALTIN ×1,6', dn: 'AZAMİ CAN -25' },
+  demir: { n: 'DEMİR DERİ', s: 'DEMİR', up: 'ALINAN HASAR ×0,65', dn: 'PUAN ×0,8' },
+  yel: { n: 'YEL ATI', s: 'YEL', up: 'PUAN ×1,35', dn: 'HIZ +%10' },
+  boru: { n: 'BÖRÜ ULUMASI', s: 'BÖRÜ', up: 'PATRONA VURUŞ ×1,3', dn: 'ALINAN HASAR ×1,15' }
+};
+const OBA_SHOP = [
+  { k: 'can', n: 'CAN +40', c: 60 }, { k: 'shield', n: 'KALKAN', c: 80 }, { k: 'magnet', n: 'MIKNATIS', c: 60 }, { k: 'kut', n: 'KUT', c: 300 }
+];
+function obaOpen(w) {
+  const keys = Object.keys(BLESS).filter((k) => obaN(k) < 2);
+  for (let i = keys.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [keys[i], keys[j]] = [keys[j], keys[i]]; }
+  Object.assign(OBA, { open: true, w, cards: keys.slice(0, 3), pick: -1, bought: {}, gold0: coinsRun });
+  OBA.n++;
+  STATE = 'pause'; sfx('kut'); buzz([20, 30, 20]);
+}
+function obaClose() {
+  const k = OBA.cards[OBA.pick];
+  if (k) {
+    OBA.bl[k] = obaN(k) + 1;
+    if (k === 'umay') { HP.max += 40; HP.v = HP.max; HPFX.g = Math.max(HPFX.g, 0.5); }
+    if (k === 'altin') { HP.max = Math.max(30, HP.max - 25); HP.v = Math.min(HP.v, HP.max); }
+    bigText(BLESS[k].n, 1.2);
+  }
+  OBA.open = false;
+  if (obaN('tulpar')) activatePU('shield');
+  if (AU.ac && AU.ac.state === 'suspended') AU.ac.resume().catch(() => {});
+  STATE = 'count'; countdown = 2.4; sfx('count');
+}
+function obaBuy(i) {
+  const S = OBA_SHOP[i]; if (!S || OBA.bought[S.k] || coinsRun < S.c) { sfx('click'); return; }
+  coinsRun -= S.c; OBA.bought[S.k] = true; sfx('coin');
+  if (S.k === 'can') { HP.v = Math.min(HP.max, HP.v + 40); HPFX.g = Math.max(HPFX.g, 0.5); }
+  else if (S.k === 'kut') { SAVE.kut = (SAVE.kut || 0) + 1; writeSave(); }
+  else activatePU(S.k);
+}
+function drawOba() {
+  dim();
+  BTNS.push({ x: 0, y: 0, w: W, h: H, id: 'obaNone' });
+  const w = Math.min(W - 16, 320), x = Math.round(W / 2 - w / 2), h = 452, y = Math.max(8, Math.round(H / 2 - h / 2));
+  panel(x, y, w, h);
+  drawText('OBA', W / 2, y + 10, 9, 2, 'center', 8);
+  drawText((OBA.w + 1) + '. DİYAR: ' + (ST_SHORT[themeAt(dist)] || ''), W / 2, y + 30, 15, 1, 'center', 8);
+  drawText("TENGRİ'NİN ARMAĞANLARI · BİRİNİ SEÇ", W / 2, y + 46, 7, 1, 'center', 8);
+  for (let i = 0; i < OBA.cards.length; i++) {
+    const k = OBA.cards[i], B = BLESS[k], cy = y + 62 + i * 62, sel = OBA.pick === i;
+    R(ctx, x + 12, cy, w - 24, 56, sel ? 9 : 8); R(ctx, x + 13, cy + 1, w - 26, 54, sel ? 17 : 14);
+    drawText(B.n + (obaN(k) ? '  ×' + (obaN(k) + 1) : ''), x + 22, cy + 7, sel ? 9 : 15, 1, 'left', 8);
+    drawText('+ ' + B.up, x + 22, cy + 23, 13, 1, 'left');
+    drawText('- ' + B.dn, x + 22, cy + 37, 12, 1, 'left');
+    BTNS.push({ x: x + 12, y: cy, w: w - 24, h: 56, id: 'obaC' + i });
+  }
+  const sy = y + 62 + 3 * 62 + 6;
+  drawText('OBA PAZARI · KOŞUNUN ALTINI: ' + fmtInt(coinsRun), W / 2, sy, 9, 1, 'center', 8);
+  const bw = Math.floor((w - 24 - 6) / 2);
+  OBA_SHOP.forEach((S, i) => {
+    const bx = x + 12 + (i % 2) * (bw + 6), by = sy + 14 + Math.floor(i / 2) * 32, ok = !OBA.bought[S.k] && coinsRun >= S.c;
+    button(ok ? S.n + '  ' + S.c : '', bx, by, bw, 26, 'obaB' + i, false);
+    if (!ok) { ctx.globalAlpha = 0.5; R(ctx, bx, by, bw, 26, 18); ctx.globalAlpha = 1; drawText(OBA.bought[S.k] ? S.n + ' ALINDI' : S.n + '  ' + S.c, bx + bw / 2, by + 9, OBA.bought[S.k] ? 9 : 4, 1, 'center'); }
+  });
+  button(OBA.pick >= 0 ? 'YOLA DEVAM' : 'ARMAĞANSIZ DEVAM', x + 12, y + h - 46, w - 24, 34, 'obaGo', OBA.pick >= 0);
+}
+function obaButton(id) {
+  if (!OBA.open) return false;
+  if (id === 'obaNone') return true;
+  if (/^obaC\d$/.test(id)) { OBA.pick = +id.slice(4); sfx('tab'); return true; }
+  if (/^obaB\d$/.test(id)) { obaBuy(+id.slice(4)); return true; }
+  if (id === 'obaGo') { sfx('click'); obaClose(); return true; }
+  return true;   // nothing else under the camp
+}
+function obaHud() {
+  if (stOn() || STATE === 'menu') return;
+  let i = 0;
+  for (const k in OBA.bl) { if (!OBA.bl[k]) continue; drawText(BLESS[k].s + (OBA.bl[k] > 1 ? ' ×2' : ''), 8, 78 + i * 11, 9, 1, 'left', 8); i++; }
+  if (DAY.on && DAY.mod) drawText('GÜNÜN TAMGASI: ' + DAY.mod.n, 8, 78 + i * 11, 12, 1, 'left', 8);
+  else if (WK.on) drawText('HAFTALIK YOL', 8, 78 + i * 11, 7, 1, 'left', 8);
+  else if (GATE.on && GATE.ph === 'run') drawText('KAPI: ' + ST_SHORT[GATE.w] + '  ' + fmtKm(Math.max(0, dist - GATE.z0)), 8, 78 + i * 11, 7, 1, 'left', 8);
+}
+
+/* ---- the tick ---- */
+function frTick() {
+  if (FRP.msgT > 0) FRP.msgT -= Math.min(0.05, frameDt || 1 / 60);
+  if (STATE !== 'run') return;
+  if (GATE.on && GATE.ph === 'go' && !stOn()) {
+    const z = GATE.w * WORLD_LEN + 20;
+    PIXRUN.jump(z); GATE.z0 = z; GATE.ph = 'run';
+    const th = themeAt(z + 1); musicSwitch(th); worldCard(th, GATE.w + 1, z + 3);
+    OBA.w = GATE.w;
+    return;
+  }
+  const w = Math.floor(dist / WORLD_LEN);
+  // the gates open as the lands are reached
+  if (!MEY.on && w >= 0 && w < NTH && !(GATE.on && GATE.ph === 'go')) {
+    gateFix();
+    if (!(SAVE.gates & (1 << w))) { SAVE.gates |= 1 << w; if (w > 0) floatText('YENİ DİYAR KAPISI: ' + ST_SHORT[w], W / 2, H * 0.4, 0.85, 1.8); }
+  }
+  // the camp, a little past each gate
+  if (OBA.w < 0) OBA.w = w;
+  if (w > OBA.w) {
+    const off = dist - w * WORLD_LEN;
+    if (!obaFree()) OBA.w = w;
+    else if (off > 30 && !ARN.on && !CR.on && !TG.on && !KMP.on && FIN.ph === 'off' && !PL.dead && !PL.air && !(DASH && DASH.t > 0)) obaOpen(w);
+    else if (off > 700) OBA.w = w;
+  }
+  // the day without power-ups: none on the road
+  if (dayOn('yalin')) for (let i = PUS.length - 1; i >= 0; i--) { const p = PUS[i]; if (!p.taken && p.z < dist + 120) { poolPut(p.obj); PUS.splice(i, 1); } }
+}
+
+/* ---- the menu: two modes ---- */
+MSL_POS.gh = [1, 6];
+function msl(id) {
+  if (id === 'st' || id === 'fr') {
+    const tw = Math.min(W - 24, 330), x0 = Math.round(W / 2 - tw / 2), y = Math.round(H - 96) - 92, hw = Math.round((tw - 6) / 2);
+    return id === 'st' ? { x: x0, y, w: hw, h: 26 } : { x: x0 + hw + 6, y, w: tw - hw - 6, h: 26 };
+  }
+  if (id === 'gh') { const C = mslCols(); return { x: C.xr, y: C.y0 + 6 * C.st, w: C.cw, h: C.h }; }
+  return msl__v36(id);
+}
+function meyBtnRect() { const C = mslCols(); return { x: C.xl, y: C.y0 + 6 * C.st, w: C.cw, h: C.h }; }
+function drawMeyBtn() {
+  const { x, y, w, h } = meyBtnRect(), k = 0.5 + 0.5 * Math.sin(time * 3);
+  ctx.globalAlpha = 0.2 + 0.25 * k; R(ctx, x - 2, y - 2, w + 4, h + 4, 12); ctx.globalAlpha = 1;
+  R(ctx, x + 2, y + 2, w, h, 8); R(ctx, x, y, w, h, 8);
+  ctx.fillStyle = '#5a1a14'; ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+  ctx.fillStyle = '#7a2a1a'; ctx.fillRect(x + 1, y + 1, w - 2, 3);
+  ctx.fillStyle = '#3a0e0a'; ctx.fillRect(x + 1, y + h - 3, w - 2, 2);
+  meySwords(x + 6, y + 7);
+  drawText('PATRON MEYDANI', x + 20, y + 8, 9, 1, 'left', 8);
+  BTNS.push({ x, y, w, h, id: 'meyOpen' });
+}
+function frIcon(x, y) {   // a road running to the horizon
+  R(ctx, x + 4, y, 3, 2, 9); R(ctx, x + 3, y + 2, 5, 3, 15); R(ctx, x + 2, y + 5, 7, 3, 15); R(ctx, x + 1, y + 8, 9, 3, 15); R(ctx, x + 5, y + 3, 1, 1, 8); R(ctx, x + 5, y + 6, 1, 2, 8); R(ctx, x + 5, y + 9, 1, 2, 8);
+}
+function drawStoryBtn() {
+  drawStoryBtn__v36();
+  const { w, h, x, y } = msl('fr');
+  R(ctx, x + 2, y + 2, w, h, 8); R(ctx, x, y, w, h, 8); R(ctx, x + 1, y + 1, w - 2, h - 2, 13); R(ctx, x + 1, y + h - 4, w - 2, 3, 19); R(ctx, x + 2, y + 2, w - 4, 1, 15);
+  frIcon(x + 8, y + 7);
+  drawText('SERBEST', x + 24, y + 5, 7, 2, 'left', 8);
+  if (!dayDone()) { const k = Math.sin(time * 5) > 0; R(ctx, x + w - 15, y - 5, 13, 13, 8); R(ctx, x + w - 14, y - 4, 11, 11, k ? 9 : 7); drawText('!', x + w - 9, y - 2, 8, 1, 'center'); }
+  BTNS.push({ x, y, w, h, id: 'frOpen' });
+}
+function drawMenu() {
+  drawMenu__v36();
+  if (FRP.ui && STATE === 'menu') drawFrPage();
+}
+
+/* ---- the SERBEST KOŞU page ---- */
+function drawFrPage() {
+  dim();
+  BTNS.push({ x: 0, y: 0, w: W, h: H, id: 'frNone' });
+  const w = Math.min(W - 12, 330), x = Math.round(W / 2 - w / 2), y = Math.max(8, Math.round(H * 0.04)), h = Math.min(H - y - 10, 620);
+  panel(x, y, w, h);
+  drawText('SERBEST KOŞU', W / 2, y + 10, 9, 2, 'center', 8);
+  button('X', x + w - 30, y + 8, 22, 20, 'frX', false);
+  const tabs = ['KAPILAR', 'HAFTALIK', 'GÜNLÜK'], tw = Math.floor((w - 24 - 8) / 3);
+  tabs.forEach((t, i) => button(t, x + 12 + i * (tw + 4), y + 34, tw, 24, 'frT' + i, FRP.tab === i));
+  const cy = y + 68;
+  if (FRP.tab === 0) drawFrGates(x, cy, w, h - 68);
+  else if (FRP.tab === 1) drawFrWeek(x, cy, w, h - 68);
+  else drawFrDay(x, cy, w, h - 68);
+  if (FRP.msgT > 0) drawText(FRP.msg, W / 2, y + h - 16, 9, 1, 'center', 8);
+}
+function drawFrGates(x, y, w, h) {
+  gateFix();
+  drawText('DİYAR KAPISI: ULAŞTIĞIN DİYARDAN BAŞLA', W / 2, y, 15, 1, 'center', 8);
+  const cw = Math.floor((w - 24 - 8) / 3), ch = 58;
+  for (let i = 0; i < NTH; i++) {
+    const cx = x + 12 + (i % 3) * (cw + 4), cy = y + 16 + Math.floor(i / 3) * (ch + 4), op = gateOpen(i), sel = FRP.sel === i;
+    R(ctx, cx, cy, cw, ch, sel ? 9 : 8); R(ctx, cx + 1, cy + 1, cw - 2, ch - 2, sel ? 17 : op ? 14 : 18);
+    drawText((i + 1) + '.', cx + 6, cy + 6, op ? 9 : 4, 1, 'left');
+    const nm = ST_SHORT[i].split(' ');
+    drawText(nm[0], cx + 6, cy + 18, op ? 15 : 4, 1, 'left'); if (nm[1]) drawText(nm.slice(1).join(' '), cx + 6, cy + 28, op ? 15 : 4, 1, 'left');
+    const b = i === 0 ? SAVE.bestDist | 0 : SAVE.gateBest[String(i)] | 0;
+    drawText(op ? (b ? fmtKm(b) : 'YENİ') : 'KİLİTLİ', cx + 6, cy + 42, op ? 11 : 4, 1, 'left');
+    BTNS.push({ x: cx, y: cy, w: cw, h: ch, id: 'frG' + i });
+  }
+  let ty = y + 16 + 3 * (ch + 4) + 6;
+  const L = wrapText(FRP.sel === 0 ? 'KIYIDAN BAŞLAYAN KLASİK KOŞU. MESAFE REKORUN BURADA YAZILIR.' : 'KAPIDAN KOŞU MESAFE REKORUNA YAZILMAZ, HER KAPININ KENDİ EN İYİSİ VAR. O DİYARIN HIZIYLA BAŞLARSIN.', w - 32, 1);
+  for (const l of L) { drawText(l, x + 16, ty, 4, 1, 'left'); ty += 11; }
+  ty += 4;
+  for (const l of wrapText("DİYAR GEÇİŞLERİNDE OBA KURULUR: TENGRİ'NİN ARMAĞANLARINDAN BİRİNİ SEÇ, KOŞUNUN ALTINIYLA ALIŞVERİŞ YAP.", w - 32, 1)) { drawText(l, x + 16, ty, 7, 1, 'left'); ty += 11; }
+  const op = gateOpen(FRP.sel);
+  button(op ? (FRP.sel === 0 ? 'KIYIDAN KOŞ' : (FRP.sel + 1) + '. KAPIDAN KOŞ') : 'ÖNCE O DİYARA ULAŞ', x + 12, Math.min(y + h - 44, ty + 10), w - 24, 34, 'frGo', op);
+}
+function drawFrWeek(x, y, w, h) {
+  const key = wkKey(), my = SAVE.wk && SAVE.wk.k === key ? SAVE.wk : null;
+  drawText('HAFTALIK YOL · ' + wkLabel(key) + ' HAFTASI', W / 2, y, 9, 1, 'center', 8);
+  let ty = y + 14;
+  for (const l of wrapText('HERKES AYNI YOLU KOŞAR. YOL HER PAZARTESİ DEĞİŞİR. EN İYİ KOŞUN SUNUCUYA GİDER.', w - 32, 1)) { drawText(l, x + 16, ty, 4, 1, 'left'); ty += 11; }
+  ty += 4;
+  drawText('SENİN EN İYİN', x + 16, ty, 15, 1, 'left'); drawText(my ? fmtKm(my.best) + '  (' + my.n + ' DENEME)' : 'HENÜZ YOK', x + w - 16, ty, my ? 11 : 4, 1, 'right');
+  ty += 16;
+  const bw = Math.round((w - 30) * 0.64);
+  button('HAFTANIN YOLUNU KOŞ', x + 12, ty, bw, 32, 'frWk', true);
+  button('PAYLAŞ', x + 18 + bw, ty, w - 30 - bw, 32, 'frWkSh', false);
+  ty += 42;
+  drawText('HAFTANIN TABLOSU', x + 16, ty, 9, 1, 'left', 8);
+  button('YENİLE', x + w - 76, ty - 4, 62, 18, 'frWkR', false);
+  ty += 18;
+  const C = FRP.lb[key];
+  if (FRP.lbErr && !C) drawText(FRP.lbErr === 'TABLO YOK' ? 'SUNUCUDA HAFTALIK TABLO HENÜZ YOK' : FRP.lbErr, W / 2, ty + 10, 4, 1, 'center');
+  else if (!C) drawText(FRP.lbBusy ? 'YÜKLENİYOR...' : 'TABLO BOŞ', W / 2, ty + 10, 4, 1, 'center');
+  else if (!C.rows.length) drawText('BU HAFTA KİMSE KOŞMADI. İLK SEN OL!', W / 2, ty + 10, 4, 1, 'center');
+  else {
+    const me = SAVE.net && SAVE.net.uid;
+    C.rows.slice(0, Math.max(3, Math.floor((y + h - ty - 10) / 13))).forEach((r, i) => {
+      const ry = ty + i * 13, mine = me && r.id === me;
+      if (mine) R(ctx, x + 12, ry - 2, w - 24, 12, 17);
+      drawText((i + 1) + '. ' + r.name, x + 16, ry, mine ? 9 : i < 3 ? 7 : 15, 1, 'left');
+      drawText(fmtKm(r.d), x + w - 16, ry, 11, 1, 'right');
+    });
+  }
+}
+function drawFrDay(x, y, w, h) {
+  const M = dayMod(), done = dayDone(), D = SAVE.daily;
+  drawText('GÜNÜN TAMGASI', W / 2, y, 9, 1, 'center', 8);
+  fxText(M.n, W / 2, y + 30, 18, 1, ['#fff0e0', '#ffb04a', '#c0602a'], 0);
+  drawText(M.d + '  ·  ALTIN ×' + String(M.gold).replace('.', ','), W / 2, y + 50, 15, 1, 'center', 8);
+  let ty = y + 70;
+  for (const l of wrapText('GÜNDE TEK HAK. HERKES AYNI GÜN AYNI YOLU, AYNI KURALLA KOŞAR. ÖDÜL: HER 10 METRE İÇİN BİR ALTIN, KURALIN ÇARPANIYLA (EN ÇOK 1500).', w - 32, 1)) { drawText(l, x + 16, ty, 4, 1, 'left'); ty += 11; }
+  ty += 10;
+  if (done) {
+    drawText('BUGÜNKÜ HAKKINI KULLANDIN', W / 2, ty, 13, 1, 'center', 8); ty += 16;
+    if (D && !D.live) { drawText(fmtKm(D.d) + '  ·  +' + fmtInt(D.g) + ' ALTIN', W / 2, ty, 11, 1, 'center', 8); ty += 16; }
+    drawText('YARIN YENİ TAMGA', W / 2, ty, 4, 1, 'center'); ty += 18;
+    button('PAYLAŞ', x + 12, ty, w - 24, 32, 'frDaySh', false);
+  } else button('TEK HAKKINI KULLAN', x + 12, ty, w - 24, 36, 'frDay', true);
+}
+
+/* ---- the end of a free run: the gate, the week and the day say how it went ---- */
+function frOverStrip() {
+  if (stOn() || STATE !== 'over') return;
+  let t1 = '', t2 = '', c2 = 15, share = '';
+  if (GATE.on && GATE.res) { t1 = 'DİYAR KAPISI · ' + ST_SHORT[GATE.w]; t2 = fmtKm(GATE.res.d) + (GATE.res.best ? '  ·  KAPININ YENİ EN İYİSİ!' : '  ·  EN İYİ ' + fmtKm(GATE.res.old)); c2 = GATE.res.best ? 9 : 15; }
+  else if (WK.on && WK.res) { t1 = 'HAFTALIK YOL · ' + wkLabel(WK.key); t2 = fmtKm(WK.res.d) + (WK.res.best ? '  ·  HAFTANIN EN İYİN!' : '  ·  EN İYİN ' + fmtKm(SAVE.wk.best)); c2 = WK.res.best ? 9 : 15; share = 'ovSh'; }
+  else if (DAY.on && DAY.res) { t1 = 'GÜNÜN TAMGASI · ' + DAY.mod.n; t2 = 'ÖDÜL +' + fmtInt(DAY.res.g) + ' ALTIN'; c2 = 9; share = 'ovSh'; }
+  if (!t1) return;
+  const w = Math.min(W - 24, 236), x = Math.round(W / 2 - w / 2), y = Math.round(H * 0.035);
+  panel(x, y, w, 38);
+  drawText(t1, x + 10, y + 7, 9, 1, 'left', 8); drawText(t2, x + 10, y + 21, c2, 1, 'left', 8);
+  if (share) button('PAYLAŞ', x + w - 62, y + 8, 54, 22, share, false);
+}
+
+/* ---- the share card ---- */
+function shareCard(kind) {
+  const c = document.createElement('canvas'); c.width = 360; c.height = 480;
+  const g = c.getContext('2d'), wk = kind === 'wk';
+  const D = wk ? (WK.res && WK.on ? WK.res.d : SAVE.wk && SAVE.wk.k === wkKey() ? SAVE.wk.best : 0) : (DAY.res && DAY.on ? DAY.res.d : SAVE.daily && SAVE.daily.k === dayKey() ? SAVE.daily.d : 0);
+  const sky = g.createLinearGradient(0, 0, 0, 480); sky.addColorStop(0, '#1b1440'); sky.addColorStop(0.55, '#7a3a5a'); sky.addColorStop(1, '#e8a060');
+  g.fillStyle = sky; g.fillRect(0, 0, 360, 480);
+  g.fillStyle = '#ffe0a0'; g.beginPath(); g.arc(180, 300, 54, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#2a1a30'; for (let i = 0; i < 9; i++) { const hx = i * 45 - 10, hh = 40 + ((i * 37) % 60); g.fillRect(hx, 330 - hh, 50, hh + 4); }
+  g.fillStyle = '#3a2a2a'; g.beginPath(); g.moveTo(150, 330); g.lineTo(210, 330); g.lineTo(330, 480); g.lineTo(30, 480); g.closePath(); g.fill();
+  g.fillStyle = '#ffd23a'; for (let i = 0; i < 6; i++) { const t = i / 6, y0 = 334 + t * t * 146; g.fillRect(178 - t * 2, y0, 4 + t * 4, 6 + t * 10); }
+  g.textAlign = 'center'; g.fillStyle = '#ffd23a'; g.font = 'bold 46px monospace'; g.fillText('PIXRUN', 180, 70);
+  g.fillStyle = '#fff0e0'; g.font = 'bold 18px monospace';
+  g.fillText(wk ? 'HAFTALIK YOL · ' + wkLabel(wkKey()) : 'GÜNÜN TAMGASI · ' + dayMod().n, 180, 108);
+  g.font = 'bold 54px monospace'; g.fillStyle = '#ffffff'; g.fillText(fmtKm(D), 180, 180);
+  g.font = 'bold 16px monospace'; g.fillStyle = '#ffe0c0'; g.fillText(netHero() || 'YOLCU', 180, 214);
+  g.fillText('SEN DE AYNI YOLU KOŞ', 180, 238);
+  g.font = '12px monospace'; g.fillStyle = '#fff0e0'; g.fillText('wilsonbia7.github.io/pixrun', 180, 466);
+  const text = 'PIXRUN ' + (wk ? 'HAFTALIK YOL' : 'GÜNÜN TAMGASI') + ': ' + fmtKm(D) + ' · https://wilsonbia7.github.io/pixrun/';
+  FRP.lastCard = c;
+  c.toBlob(async (b) => {
+    if (!b) return;
+    try {
+      const f = new File([b], 'pixrun.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'PIXRUN', text }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'pixrun.png'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      FRP.msg = 'KART İNDİRİLDİ'; FRP.msgT = 2;
+    } catch (e) { FRP.msg = 'PAYLAŞILAMADI'; FRP.msgT = 2; }
+  }, 'image/png');
+}
+
+/* ---- the buttons ---- */
+function frButton(id) {
+  if (id === 'frOpen') { sfx('click'); FRP.ui = true; if (FRP.tab === 1) frLoad(false); return true; }
+  if (id === 'ovSh') { sfx('click'); shareCard(WK.on ? 'wk' : 'day'); return true; }
+  if (id === 'retry' && DAY.on && !stOn()) { sfx('click'); toMenu(); return true; }   // one try a day
+  if (id === 'retry' && (GATE.on || WK.on) && !stOn()) { sfx('click'); startRun(); return true; }
+  if (!FRP.ui) return false;
+  if (id === 'frNone') return true;
+  if (id === 'frX') { sfx('click'); FRP.ui = false; return true; }
+  if (/^frT\d$/.test(id)) { const t = +id.slice(3); if (FRP.tab !== t) { FRP.tab = t; sfx('tab'); if (t === 1) frLoad(false); } return true; }
+  if (/^frG\d$/.test(id)) { const i = +id.slice(3); if (FRP.sel !== i) { FRP.sel = i; sfx('tab'); } return true; }
+  if (id === 'frGo') { if (gateOpen(FRP.sel)) { sfx('click'); gateStart(FRP.sel); } else sfx('click'); return true; }
+  if (id === 'frWk') { sfx('click'); wkStart(); return true; }
+  if (id === 'frWkR') { sfx('click'); frLoad(true); return true; }
+  if (id === 'frWkSh') { sfx('click'); if (SAVE.wk && SAVE.wk.k === wkKey() && SAVE.wk.best) shareCard('wk'); else { FRP.msg = 'ÖNCE BU HAFTANIN YOLUNU KOŞ'; FRP.msgT = 2; } return true; }
+  if (id === 'frDay') { sfx('click'); dayStart(); return true; }
+  if (id === 'frDaySh') { sfx('click'); shareCard('day'); return true; }
+  return true;
+}
+
+/* ---- the wiring ---- */
+function onButton(id) {
+  if (obaButton(id)) return;
+  if (frButton(id)) return;
+  if (stpButton(id)) return;
+  onButton__v36(id);
+  if (id === 'stOpen' || /^stSel\d+$/.test(id)) stpPickPart(STMAP.sel);
+}
+function drawPause() { if (OBA.open) { drawOba(); return; } drawPause__v36(); }
+function drawHUD() { drawHUD__v36(); stpHud(); obaHud(); }
+function drawOver() {
+  if (stpOverOwn()) { drawStpOver(); return; }
+  drawOver__v36();
+  stpOverAfter(); frOverStrip();
+}
+function update(dt) { update__v36(dt); v26aTick(); stpTick(); frTick(); }
+{ const mb = window.__pxMenuBack; window.__pxMenuBack = () => { if (OBA.open) return true; if (FRP.ui) { FRP.ui = false; return true; } return mb(); }; }
+setTimeout(() => { wkFlush(); }, 5000);
+window.__fr = { FRP, GATE, WK, DAY, OBA, STP, V26A };
 
 /* v3 · obstacle fit: each obstacle model is measured once (raycasts through the band the hero occupies) and its hitbox follows
    what the player sees: low/small = top of that band, high = underside above the lane; no model reaches into the next lane */

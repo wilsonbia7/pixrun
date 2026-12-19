@@ -15,7 +15,7 @@ const path = require('path');
   await step(30);
   // to the window: chapter 1 of the story, run fast without striking
   const toWindow = async () => {
-    await ev('toMenu()'); await step(4); await ev('SAVE.cheat = Object.assign(SAVE.cheat || {}, { boss: true })'); await ev('STMAP.open = true; STMAP.sel = 0'); await step(2); await press('stGo'); await step(10);
+    await ev('toMenu()'); await step(4); await ev('SAVE.cheat = Object.assign(SAVE.cheat || {}, { boss: true })'); await ev('STMAP.open = true; STMAP.sel = 0; STMAP.part = 2; stpFix(); SAVE.stW |= 3'); await step(2); await press('stGo'); await step(10);
     await press('stTap'); await press('stTap'); await step(175); await ev('PIXRUN.god(true)');
     const n = await page.evaluate(() => { const X = window.__px(); for (let i = 0; i < 40000; i++) { if (window.__ev("FIN.ph === 'win'")) return i; X.update(1 / 60); } return -1; });
     await step(1); return n >= 0 && await ev('SLC.on');

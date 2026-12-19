@@ -18,7 +18,7 @@ const path = require('path');
   await step(30);
   const toArena = async (manual) => {
     await ev('toMenu()'); await step(4); await ev(`window.__arnManual = ${!!manual}; SAVE.cheat = {}`);
-    await ev('STMAP.open = true; STMAP.sel = 0'); await step(2); await press('stGo'); await step(10);
+    await ev('STMAP.open = true; STMAP.sel = 0; STMAP.part = 2; stpFix(); SAVE.stW |= 3'); await step(2); await press('stGo'); await step(10);
     await press('stTap'); await press('stTap'); await step(175); await ev('PIXRUN.god(true)');
     return page.evaluate(() => { const X = window.__px(); for (let i = 0; i < 60000; i++) { if (window.__ev('ARN.on')) return i; X.update(1 / 60); } return -1; });
   };
@@ -80,7 +80,7 @@ const path = require('path');
   const hpA = await ev('ARN.hp');
   await ev(`tap(${sx + 120 > 380 ? sx - 120 : sx + 120}, ${sy + 90})`); await step(14); ok(await ev('ARN.hp') === hpA && await ev('ARN.open > 0'), 'a tap away from the eye misses');
   await ev(`tap(${sx}, ${sy})`); ok(await ev('ARN.open <= 0 && ARN.bolts.length === 1'), 'a tap on the eye sends the strike flying');
-  await step(14); ok(await ev('ARN.hp') === hpA - 17, 'the strike lands in the eye (−17)');
+  await step(14); { const want = await ev('Math.round(17 * (typeof v26Ranged === "function" && !v26Ranged() ? 1.25 : 1))'); ok(await ev('ARN.hp') === hpA - want, 'the strike lands in the eye (−' + want + '; bare hands and melee ×1.25 while open)'); }
   await shot('a20_4_hit');
   { const a0 = await ev('PL.anim'); await step(60); const a1 = await ev('PL.anim'); ok(a1 - a0 < 2, 'the hero stands in a stance, no stride (' + (a1 - a0).toFixed(2) + ' rad/s)'); }
   // 2 · the rest of the fight by the dodger

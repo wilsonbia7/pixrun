@@ -24,7 +24,8 @@ const { open } = require('./lib');
     const vis = await ev('ARN.bolts[0] ? ARN.bolts[0].obj.visible : true');
     await step(25);
     const r = await ev('({hp: ARN.hp, n: ARN.bolts.length, rings: ARN_FX.filter((x) => x.k === "ring").length})');
-    if (r.hp !== 100 - 17 || r.n !== 0 || !vis) { allHit = false; console.log('  hit', f, JSON.stringify(r), vis); }
+    const want0 = await ev('100 - Math.round(17 * (typeof v26Ranged === "function" && !v26Ranged() ? 1.25 : 1))');
+    if (r.hp !== want0 || r.n !== 0 || !vis) { allHit = false; console.log('  hit', f, JSON.stringify(r), vis); }
     if (!r.rings && !(await ev('ARN_POOL.ring && ARN_POOL.ring.length > 0'))) allRing = false;
   }
   ok(allSty, 'every weapon family throws its own strike');

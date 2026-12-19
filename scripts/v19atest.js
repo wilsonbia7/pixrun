@@ -58,7 +58,7 @@ const path = require('path');
 
   // 3 · the final blow (V20-A: Tepegöz fights in the arena, which plays itself under PIXRUN.god; the running duel of V19 is gone for him)
   const toHunt = async () => {
-    await ev('toMenu()'); await step(4); await ev('STMAP.open = true; STMAP.sel = 0'); await step(2); await press('stGo'); await step(10);
+    await ev('toMenu()'); await step(4); await ev('STMAP.open = true; STMAP.sel = 0; STMAP.part = 2; stpFix(); SAVE.stW |= 3'); await step(2); await press('stGo'); await step(10);
     await press('stTap'); await press('stTap'); await step(175); await ev('PIXRUN.god(true)');
     return (await until('ARN.on', 40000)) >= 0;
   };

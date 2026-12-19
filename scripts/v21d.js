@@ -103,7 +103,8 @@ function pgEnd() {
   pgEnd__v24();
   if (!was || !SAVE.yq) return;
   const Y = SAVE.yq;
-  for (let i = 0; i < 3; i++) if (Y.dn[i]) { const keep = Y.ids.filter((_, j) => j !== i); Y.ids[i] = yqPick(keep.concat([Y.ids[i]])); Y.dn[i] = false; }
+  const old = Y.ids.slice();   // (a mission done this run never comes straight back, in any slot)
+  for (let i = 0; i < 3; i++) if (Y.dn[i]) { const keep = Y.ids.filter((_, j) => j !== i); Y.ids[i] = yqPick(keep.concat(old)); Y.dn[i] = false; }
   writeSave();
 }
 // the counters that live in the arena and the power-ups
