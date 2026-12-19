@@ -32,7 +32,9 @@ const path = require('path');
     for (const h of ARN_HAZ) {
       if (h.k === 'rock' && !h.done && h.t > -0.5) land[h.lane] = Math.min(land[h.lane], h.tw + h.tf - h.t);
       if (h.k === 'charge' && !h.done) land[h.lane] = Math.min(land[h.lane], h.tw + h.tf - h.t);
-      if (h.k === 'strike' && !h.done && h.t > -0.6 && h.lanes) for (const l of h.lanes) land[l] = Math.min(land[l], h.tw + h.tf - h.t);   // the last breath (V24)
+      if (h.k === 'strike' && !h.done && h.t >= 0 && h.lanes && h.ok) { const tt = h.tw + h.tf - h.t; if (h.ok === 'jump' && tt < 0.24 && tt > 0.02 && !PL.air) doAction('up'); if (h.ok === 'roll' && tt < 0.4 && tt > 0.02 && PL.roll <= 0 && !PL.air) doAction('down'); continue; }   // V25: the ring and the low bar
+      if (h.k === 'strike' && !h.done && h.t > -0.6 && h.lanes && !h.ok) for (const l of h.lanes) land[l] = Math.min(land[l], h.tw + h.tf - h.t);   // the last breath (V24), the feints (V25)
+      if (h.k === 'strike' && h.done && h.v === 'pool' && h.t - h.t0 < h.linger) for (const l of h.lanes) land[l] = Math.min(land[l], 0.05);
       if (h.k === 'grab' && !h.done && h.lk) land[ln(h.mx)] = Math.min(land[ln(h.mx)], h.tw + h.tf - h.t);
       if (h.k === 'wave' && !h.done && h.t >= h.tw - 0.02) { const tt = h.obj ? (0.3 - h.z) / h.v : (h.tw - h.t) + (0.3 - (arnBz() + 2)) / h.v; if (tt < 0.3 && tt > 0.05 && !PL.air) doAction('up'); }
       if (h.k === 'log' && !h.done && h.t > 0) { const tt = h.tw + h.tf - h.t; if (tt < 0.42 && tt > 0.05 && PL.roll <= 0 && !PL.air) doAction('down'); }
@@ -104,6 +106,8 @@ const path = require('path');
   ok(await toArena(false) >= 0, 'third time, test mode');
   const a = await fight('none');
   const all = new Set((window_seen + ',' + a.seen).split(','));
+  // V25: his set is wider now, so one more fight if a move did not come up by chance
+  for (let r = 0; r < 2 && !['charge', 'grab', 'throw', 'roar', 'walk'].every((k) => all.has(k)); r++) if (await toArena(false) >= 0) (await fight('none')).seen.split(',').forEach((k) => all.add(k));
   ok(['charge', 'grab', 'throw', 'roar', 'walk'].every((k) => all.has(k)), 'he walks, roars, charges and grabs; a rock was hurled back (' + [...all].sort().join(',') + ')');
   ok(a.frames > 0 && a.frames < 60 * 90, 'with PIXRUN.god the arena resolves by itself (' + (a.frames / 60).toFixed(1) + ' s)');
   const er = errors(logs);
