@@ -19,7 +19,7 @@ Kontroller: sağa/sola kaydır = şerit değiştir, yukarı = zıpla, aşağı =
 Arkadaş sürümü `app/www/` klasöründe: oyunun aynısı, yalnızca **her canlanma 1 Kut tılsımı ister** (test çipi yok), three.js yanında gelir (internetsiz çalışır), ana ekran simgesi ve çevrimdışı önbellek vardır.
 
 - **Kurulum sayfası:** https://wilsonbia7.github.io/pixrun/indir.html (oyunun kendisi: https://wilsonbia7.github.io/pixrun/)
-  (Bu iki adres repo sahibi GitHub Pages'i bir kez açınca çalışır: Settings → Pages → Source: GitHub Actions, sonra Uygulama iş akışını yeniden koştur. 2026-12-11 itibarıyla henüz açılmadı; APK bağlantısı şimdiden çalışıyor.)
+  (GitHub Pages açık; her `app/` değişikliği push'lanınca "Uygulama" iş akışı siteyi günceller ve `v1.<çalıştırma no>` adıyla yeni bir APK yayınlar. Skor tablosu, canlı yarış ve çevrimiçi profil yalnızca bu adreslerde ve APK'da çalışır.)
 - **iPhone / iPad:** Safari ile aç → Paylaş → Ana Ekrana Ekle. Simgeden açınca tam ekran çalışır; bir kez açtıktan sonra internetsiz de olur.
 - **Android:** kurulum sayfasındaki "APK İNDİR" (en son APK: https://github.com/wilsonbia7/pixrun/releases/latest/download/pixrun.apk), indirince dokun, "bilinmeyen uygulamalar" iznini ver. İstersen Chrome → ⋮ → Ana ekrana ekle de olur.
 
@@ -40,8 +40,8 @@ git push                      # .github/workflows/uygulama.yml: app/www'yi GitHu
 | `work/index.pre_p6.html` | Derleme zincirinin başladığı taban dosya |
 | `work/index.html` | Derleme çıktısı (temiz, yayınlanan dosya) |
 | `work/index.v010.html`, `index.v011.html`, `index.pre_*.html` | Eski sürümlerin anlık görüntüleri (tarihçe) |
-| `scripts/mk_p6.py … mk_p40.py` | Sırayla uygulanan yamalar: her aşama bir yama |
-| `scripts/*.js` (builder/pose/v43a–e, v51 vb.) | Yamaların içine enjekte ettiği oyun kodu parçaları |
+| `scripts/mk_p6.py … mk_p89.py` | Sırayla uygulanan yamalar: her aşama bir yama |
+| `scripts/*.js` (builder/pose/v43a–e, v51, v11a … v28a vb.) | Yamaların içine enjekte ettiği oyun kodu parçaları |
 | `scripts/build_v2.sh` | Tam derleme: tabandan başlayıp bütün yamaları uygular |
 | `scripts/build_test.py` | Yerel test derlemesi (yerel three.js + `--debug` kancaları) |
 | `scripts/bot.js`, `botcore.js` | Adalet botu: her tuzağın kaçınılabilir olduğunu kanıtlar |
@@ -52,6 +52,8 @@ git push                      # .github/workflows/uygulama.yml: app/www'yi GitHu
 | `app/www/` | Arkadaş sürümü (PWA + APK içeriği), `scripts/mk_app.py` üretir; `app/src/` şablonlar, `app/ikon_kaynak/` ikonların kaynak görüntüleri |
 | `android/` | APK kabuğu (Java WebView, Gradle); `.github/workflows/uygulama.yml` derler |
 | `docs/DEVIR_NOTU.md` | **Projenin bütün hikâyesi, kararlar, kurallar, yol haritası. Önce bunu oku.** |
+| `docs/PLAN_V10.md` | V10'dan V28'e istekler, kararlar ve her aşamanın sonucu |
+| `docs/SUPABASE.md` | Çevrimiçi arka uç: tablolar, kurallar, proje sahibinin çalıştırdığı SQL blokları |
 | `docs/tasarim/` | Tasarım girdileri (Nebula 50 nesne listesi) |
 | `CLAUDE.md` | Claude Code bu repoda açılınca otomatik okur: çalışma kuralları + mimari |
 
@@ -60,6 +62,7 @@ git push                      # .github/workflows/uygulama.yml: app/www'yi GitHu
 ```bash
 bash scripts/build_v2.sh v5a      # work/index.html'i baştan üretir, build/v5a/ içine debug derleme koyar
 cp work/index.html index.html     # oynanabilir sürümü güncelle
+python3 scripts/mk_app.py         # arkadaş sürümünü (app/www) yeniden üret; push'tan önce şart
 ```
 
 Derleme deterministiktir: repodaki dosyalardan `work/index.html` birebir aynı çıkar (kontrol edildi).
@@ -77,6 +80,17 @@ node scripts/eqtest.js build/v12b                 # eşyalar: silah aileleri, z�
 node scripts/chesttest.js build/v12b              # sandıklar: olasılık, aile, seviye atlama, anahtar, görünüş
 node scripts/v13test.js build/v13c                # SENİN KAHRAMANIN, zırhın modelde görünmesi, XP, seviye, yetenek ağacı, sayfalar
 node scripts/v14test.js build/v14c                # yoldaşlar: her birinin gücü, satın alma, başarıyla kazanma, arkadaş sürümü, sayfa
+node scripts/v15ctest.js build/v28h              # V15-V19: bölüm sonu seçimleri, gölge ikiz, YILDIZ VADİSİ, yoldaş savaşçı, hayalet yarışı
+node scripts/v16test.js build/v28h; node scripts/v17ctest.js build/v28h; node scripts/v18atest.js build/v28h; node scripts/v18btest.js build/v28h; node scripts/v19atest.js build/v28h
+node scripts/v20atest.js build/v28h               # patron meydanı: giriş, saldırılar, yorgunluk penceresi, zayıf noktaya vuruş
+node scripts/v21btest.js build/v28h               # on patronun her biri meydanda baştan sona (v21a/c/d/e/f/g: diğer V21 parçaları)
+node scripts/v23atest.js build/v28h; node scripts/v23btest.js build/v28h   # çevrimiçi: skor, canlı yarış, profil (ağ sahte)
+node scripts/v24test.js build/v28h                # dövüş derinliği, öfke ve özel vuruş, zorluk ve ödül, PATRON MEYDANI modu
+node scripts/v25test.js build/v28h                # patronlara özel saldırılar
+node scripts/v26test.js build/v28h                # hikâye bölümleri, diyar kapısı, haftalık tohum
+node scripts/v27test.js build/v28h                # halka meydan: bükülen zemin, patronun çevresinde dönme
+node scripts/v28test.js build/v28h                # V28: yan açılarda görünürlük, giriş sineması, halka saldırıları, Albastı ve ZEMİN düzeltmeleri
+node scripts/monkey.js build/v28h 7 1500          # maymun testi: rastgele dokunuşlar, sayfa hatası / NaN / yığılma yok
 node scripts/revive.js build/v5a shots/r          # canlanma ve Kut tılsımı akışı: hepsi PASS
 node scripts/bot.js build/v5a 1 6 12500           # adalet botu: 6 tohum, 12,5 km; beklenen: hits 0
 node scripts/trapshots.js build/v5a shots/t1      # tuzak, Tepegöz ve ped sahneleri
@@ -109,7 +123,9 @@ GRID=6 NODROP=1 node scripts/coinprobe.js build/v5a 1 12000 out.json   # bot her
 ARC=1 node scripts/coinshot.js build/v5a shots/p 3  # atlanan engellerin üstündeki para kavisleri
 ```
 
-Son durum (V10–V14, 2026-12-18): geniş kamera ve uzaktan seçilen güçlendirmeler (V10); iki tökezleme kuralı yerine can barı, kovalayanın eşik saldırıları, dokunuşla vuruş, KUSURSUZ savuşturma ve patronu ekrana çizilen çizgiyle kesme (V11); 80 eşya (14 silah ailesi, 6 zırh yuvası, 4 nadirlik), efsunlar, TEÇHİZAT, PAZAR'da sandıklar ve koşuda sandık anahtarı (V12); SENİN KAHRAMANIN oluşturucusu (ad, ten, göz, saç, sakal, boy, yapı, giysi, boya ve dövme, takı; giyilen zırh bu kahramanın modelinde görünür), iki yeni hazır karakter, hesap seviyesi, SAVAŞÇI / KOŞUCU / KAM yetenek ağacı ve PROFİL sayfası (V13); yanında koşan ya da uçan, her birinin kendi gücü olan 11 yoldaş: kurt, şahin, ak geyik, tay, tilki, ayı, kuzgun, baykuş, kar parsı, kuğu ve Kut ruhu (V14). Plan ve kararlar: `docs/PLAN_V10.md`.
+Son durum (V15–V28, 2026-12-19): tüneller, gök yolları ve yeni 360° yollar, gölge ikiz patron, bölüm sonu seçimleri ve iki son, dokuzuncu diyar **YILDIZ VADİSİ**, sunucusuz hayalet yarışı (V15–V18); patronlarla üç evreli düello ve ayrı bir **patron meydanı**: on patronun her birinin kendi saldırıları, yorgunluk penceresi ve zayıf noktası (V19–V21, V25); Supabase üstünde çevrimiçi skor tablosu, canlı yarış, kupalar ve profil (V23); dövüş derinliği, öfke ve özel vuruş, zorluk kademeleri ve ödüller, **PATRON MEYDANI** modu (V24); hikâye bölümleri, diyar kapısı ve haftalık ortak tohum (V26); patronun çevresinde dönülen, zemini bükülen **halka meydan** (V27); yan açılarda patronun hep görünmesi, meydana girişte sinematik geçiş, halkada sıçrama/süpürme/kovalama saldırıları, Albastı ve zemin saldırısı düzeltmeleri, yazım denetimi (V28). Plan ve kararlar: `docs/PLAN_V10.md`.
+
+Önceki durum (V10–V14, 2026-12-18): geniş kamera ve uzaktan seçilen güçlendirmeler (V10); iki tökezleme kuralı yerine can barı, kovalayanın eşik saldırıları, dokunuşla vuruş, KUSURSUZ savuşturma ve patronu ekrana çizilen çizgiyle kesme (V11); 80 eşya (14 silah ailesi, 6 zırh yuvası, 4 nadirlik), efsunlar, TEÇHİZAT, PAZAR'da sandıklar ve koşuda sandık anahtarı (V12); SENİN KAHRAMANIN oluşturucusu (ad, ten, göz, saç, sakal, boy, yapı, giysi, boya ve dövme, takı; giyilen zırh bu kahramanın modelinde görünür), iki yeni hazır karakter, hesap seviyesi, SAVAŞÇI / KOŞUCU / KAM yetenek ağacı ve PROFİL sayfası (V13); yanında koşan ya da uçan, her birinin kendi gücü olan 11 yoldaş: kurt, şahin, ak geyik, tay, tilki, ayı, kuzgun, baykuş, kar parsı, kuğu ve Kut ruhu (V14). Plan ve kararlar: `docs/PLAN_V10.md`.
 
 Önceki durum (V9-F, para düzeni): paralar artık engellere göre dizilir. Atlanan bir engelin (kütük, çukur, araba…) hemen arkasına dizilmiş, ancak yere çakılarak alınabilen paralar kalktı; onların yerine doğal atlayışın üstünde bir kavis var, hızlandıkça uzar. Tren ve duvarların önündeki para dizileri burundan bir tepki mesafesi önce biter; engelin içine düşen para kalmadı. Ayrıntı: `docs/DEVIR_NOTU.md` ("Para düzeni").
 
