@@ -137,6 +137,8 @@ const FONT = {
   '←': '048v840', '*': '04lel40', '=': '00v0v00', '·': '0004000', '↔': '00ava00', '↑': '4elh444', '↓': '444hle4'
 };
 const DIAC = { 'Ç': ['C', 'ced'], 'Ş': ['S', 'ced'], 'Ğ': ['G', 'bar'], 'Ö': ['O', 'dots'], 'Ü': ['U', 'dots'], 'İ': ['I', 'dot'], 'Â': ['A', 'circ'] };
+// the bodies of the capitals that carry a mark above: shorter, so the mark stays within one row of the cap line
+const SQZ = { 'Ö': 'ehhhhe', 'Ü': 'hhhhhe', 'İ': 'e4444e', 'Ğ': 'ehgnhf', 'Â': 'ehvhh' };
 const GLYPHS = new Map();
 function glyph(ch, tone, scale) {
   const key = ch + tone + '|' + scale;
@@ -144,19 +146,19 @@ function glyph(ch, tone, scale) {
   if (c) return c;
   let base = ch, mark = null;
   if (DIAC[ch]) { base = DIAC[ch][0]; mark = DIAC[ch][1]; }
-  const code = FONT[base] || FONT['?'];
+  const code = SQZ[ch] || FONT[base] || FONT['?'], top = 9 - code.length;
   let g;
   [c, g] = makeCanvas(5 * scale, 11 * scale);
   g.fillStyle = TONES[tone];
-  for (let r = 0; r < 7; r++) {
+  for (let r = 0; r < code.length; r++) {
     const bits = B32.indexOf(code[r]);
-    for (let b = 0; b < 5; b++) if (bits & (16 >> b)) g.fillRect(b * scale, (r + 2) * scale, scale, scale);
+    for (let b = 0; b < 5; b++) if (bits & (16 >> b)) g.fillRect(b * scale, (r + top) * scale, scale, scale);
   }
-  if (mark === 'dots') { g.fillRect(scale, 0, scale, scale); g.fillRect(3 * scale, 0, scale, scale); }
-  else if (mark === 'dot') g.fillRect(2 * scale, 0, scale, scale);
-  else if (mark === 'bar') g.fillRect(scale, 0, 3 * scale, scale);
-  else if (mark === 'ced') { g.fillRect(2 * scale, 9 * scale, scale, scale); g.fillRect(scale, 10 * scale, scale, scale); }
-  else if (mark === 'circ') { g.fillRect(2 * scale, 0, scale, scale); g.fillRect(scale, scale, scale, scale); g.fillRect(3 * scale, scale, scale, scale); }
+  if (mark === 'dots') { g.fillRect(scale, scale, scale, scale); g.fillRect(3 * scale, scale, scale, scale); }
+  else if (mark === 'dot') g.fillRect(2 * scale, scale, scale, scale);
+  else if (mark === 'bar') g.fillRect(scale, scale, 3 * scale, scale);
+  else if (mark === 'ced') g.fillRect(2 * scale, 9 * scale, scale, scale);
+  else if (mark === 'circ') { g.fillRect(2 * scale, scale, scale, scale); g.fillRect(scale, 2 * scale, scale, scale); g.fillRect(3 * scale, 2 * scale, scale, scale); }
   GLYPHS.set(key, c);
   return c;
 }
@@ -168,16 +170,18 @@ function glyphPix(ch) {
   a = [];
   let base = ch, mark = null;
   if (DIAC[ch]) { base = DIAC[ch][0]; mark = DIAC[ch][1]; }
-  const code = FONT[base];
-  if (code) for (let r = 0; r < 7; r++) { const bits = B32.indexOf(code[r]); for (let b = 0; b < 5; b++) if (bits & (16 >> b)) a.push([b, r]); }
-  if (mark === 'dots') a.push([1, -2], [3, -2]);
-  else if (mark === 'dot') a.push([2, -2]);
-  else if (mark === 'bar') a.push([1, -2], [2, -2], [3, -2]);
-  else if (mark === 'ced') a.push([2, 7], [1, 8]);
-  else if (mark === 'circ') a.push([2, -2], [1, -1], [3, -1]);
+  const code = SQZ[ch] || FONT[base], top = code ? 7 - code.length : 0;
+  if (code) for (let r = 0; r < code.length; r++) { const bits = B32.indexOf(code[r]); for (let b = 0; b < 5; b++) if (bits & (16 >> b)) a.push([b, r + top]); }
+  if (mark === 'dots') a.push([1, -1], [3, -1]);
+  else if (mark === 'dot') a.push([2, -1]);
+  else if (mark === 'bar') a.push([1, -1], [2, -1], [3, -1]);
+  else if (mark === 'ced') a.push([2, 7]);
+  else if (mark === 'circ') a.push([2, -1], [1, 0], [3, 0]);
   GPIX.set(ch, a);
   return a;
 }
+// the whole text if it fits the room, else cut at a word with an ellipsis of dots
+function fitTxt(s, room) { s = String(s); if (textW(s, 1) <= room) return s; const n = Math.max(1, Math.floor((room + 1) / 6) - 3); let c = s.slice(0, n); const sp = c.lastIndexOf(' '); if (sp > n * 0.6) c = c.slice(0, sp); return c.replace(/[ ,:;.]+$/, '') + '...'; }
 function textW(str, scale) { return str.length ? str.length * 6 * scale - scale : 0; }
 function drawTextRaw(g, str, x, y, tone, scale) {
   for (let i = 0; i < str.length; i++) { const ch = str[i]; if (ch !== ' ') g.drawImage(glyph(ch, tone, scale), x + i * 6 * scale, y - 2 * scale); }
@@ -5445,11 +5449,16 @@ function dim() {
 }
 const PU_TONE = { magnet: 12, shield: 11, jetpack: 10, sjump: 13, x2: 9, ghost: 16 };
 function panel(x, y, w, h) { x = Math.round(x); y = Math.round(y); R(ctx, x + 3, y + 3, w, h, 8); R(ctx, x, y, w, h, 8); R(ctx, x + 1, y + 1, w - 2, h - 2, 18); R(ctx, x + 3, y + 3, w - 6, h - 6, 14); R(ctx, x + 3, y + 3, w - 6, 1, 18); }
+const BROW = new Map();
 function button(label, x, y, w, h, id, primary) {
   x = Math.round(x); y = Math.round(y);
   R(ctx, x + 2, y + 2, w, h, 8); R(ctx, x, y, w, h, 8); R(ctx, x + 1, y + 1, w - 2, h - 2, primary ? 10 : 18);
   R(ctx, x + 1, y + h - 4, w - 2, 3, primary ? 17 : 14); R(ctx, x + 2, y + 2, w - 4, 1, primary ? 9 : 16);
-  const sc = textW(label, 2) <= w - 8 ? 2 : 1;
+  const own = textW(label, 2) <= w - 8 ? 2 : 1, key = y + '|' + h;
+  let e = BROW.get(key);
+  if (!e) BROW.set(key, e = { t: time, cur: own, prev: 2, tp: -9 });
+  else if (e.t !== time) { e.prev = e.cur; e.tp = e.t; e.cur = own; e.t = time; } else e.cur = Math.min(e.cur, own);
+  const sc = Math.min(own, time - e.tp < 0.25 ? e.prev : 2);
   drawText(label, x + w / 2, y + Math.round((h - 3 - 7 * sc) / 2), primary ? 7 : 15, sc, 'center', 8);
   BTNS.push({ x, y, w, h, id });
 }
@@ -10374,7 +10383,7 @@ function drawUpPage() {
     const cost = UPG_COST[lv], ok = SAVE.coins >= cost;
     R(ctx, bx + 2, by + 2, bw, bh, 8); R(ctx, bx, by, bw, bh, 8); R(ctx, bx + 1, by + 1, bw - 2, bh - 2, ok ? 10 : 18); R(ctx, bx + 1, by + bh - 3, bw - 2, 2, ok ? 17 : 14);
     drawText('GELİŞTİR', bx + bw / 2, by + 4, ok ? 7 : 4, 1, 'center');
-    ctx.drawImage(SPR.coin[0], bx + 6, by + 12); drawText(fmtInt(cost), bx + 18, by + 13, ok ? 7 : 4, 1, 'left', ok ? 8 : -1);
+    { const pw = 14 + textW(fmtInt(cost), 1), px = Math.round(bx + bw / 2 - pw / 2); ctx.drawImage(SPR.coin[0], px, by + 12); } drawText(fmtInt(cost), Math.round(bx + bw / 2 - (14 + textW(fmtInt(cost), 1)) / 2) + 14, by + 13, ok ? 7 : 4, 1, 'left', ok ? 8 : -1);
     BTNS.push({ x: bx, y: by, w: bw, h: bh, id: 'up' + i });
   }
   button('GERİ', x + 14, y + h - 32, w - 28, 24, 'upClose', false);
@@ -15659,7 +15668,7 @@ function pgDrawToast() {
   const T = PGT[0]; T.t += frameDt || 1 / 60;
   if (T.t > T.D) { PGT.shift(); return; }
   const a = clamp(Math.min(T.t / 0.25, (T.D - T.t) / 0.35), 0, 1), sl = Math.round((1 - a) * -26);
-  const l1 = T.l1.length > 34 ? T.l1.slice(0, 33) + '.' : T.l1;
+  const l1 = fitTxt(T.l1, W - 60);
   const w = Math.min(W - 16, Math.max(150, textW(l1, 1) + 44, textW(T.l2 || '', 1) + 44)), h = T.l2 ? 40 : 30;
   const x = Math.round(W / 2 - w / 2), y = Math.round((STATE === 'menu' ? 8 : 62) + sl);
   ctx.globalAlpha = a;
@@ -15741,7 +15750,7 @@ function drawMisTab(x, top, w, bot) {
       drawText(pv + ' / ' + fmtInt(n), x + 16 + (w - 132) / 2, by + 1, 15, 1, 'center', 8);
     }
     const rx = x + w - 12;
-    ctx.drawImage(SPR.coin[0], rx - 106, by); drawText('+' + fmtInt(rw.g), rx - 94, by + 1, done ? 4 : 9, 1, 'left');
+    ctx.drawImage(SPR.coin[0], rx - 106, by); drawText('+' + fmtInt(rw.g), rx - 92, by + 1, done ? 4 : 9, 1, 'left');
     shardIco(rx - 40, by - 1); drawText('+' + rw.s, rx - 30, by + 1, done ? 4 : 16, 1, 'left');
   }
   drawText('YENİLERİ ' + untilMidnight() + ' SONRA', W / 2, bot - 14, 4, 1, 'center');
@@ -15759,8 +15768,8 @@ function drawAchTab(x, top, w, bot) {
     const a = e.a, ry = top + k * rh, [h, n] = a.f(), d = e.d;
     R(ctx, x + 6, ry, w - 12, rh - 4, d ? 19 : 18); R(ctx, x + 7, ry + 1, w - 14, rh - 6, 14);
     medal(x + 11, ry + Math.round((rh - 4) / 2) - 7, d);
-    drawText(a.t.length > 30 ? a.t.slice(0, 29) + '.' : a.t, x + 32, ry + 5, d ? 9 : 15, 1, 'left');
-    drawText(a.d.length > 38 ? a.d.slice(0, 37) + '.' : a.d, x + 32, ry + 15, d ? 4 : 11, 1, 'left');
+    drawText(fitTxt(a.t, w - 46), x + 32, ry + 5, d ? 9 : 15, 1, 'left');
+    drawText(fitTxt(a.d, w - 46), x + 32, ry + 15, d ? 4 : 11, 1, 'left');
     const rw = a.rw || {}, parts = [rw.g ? fmtInt(rw.g) + ' ALTIN' : '', rw.s ? rw.s + ' YILDIZ' : '', rw.outfit ? 'KIYAFET' : '', rw.trail ? 'İZ' : ''].filter(Boolean).join(' + ');
     if (d) { tick(x + 32, ry + 24, 13); drawText('KAZANILDI', x + 44, ry + 25, 13, 1, 'left'); }
     else if (n > 1) { pgBar(x + 32, ry + 24, 70, 8, h / n, 9); drawText(parts, x + w - 12, ry + 25, 9, 1, 'right'); }
@@ -15948,9 +15957,9 @@ function drawCharSel() {
   const w = Math.min(W - 64, 210), h = 22, x0 = Math.round(W / 2 - w / 2), y0 = Math.round(H - 96) - h - 8;
   R(ctx, x0 + 2, y0 + 2, w, h, 8); R(ctx, x0, y0, w, h, 8); R(ctx, x0 + 1, y0 + 1, w - 2, h - 2, OF.flashT > 0 ? 19 : 14);
   if (OF.flashT > 0) OF.flashT -= frameDt || 1 / 60;
-  for (let i = 0; i < OUTFITS.length; i++) R(ctx, x0 + 6 + i * 6, y0 + h - 5, 4, 2, i === k ? 9 : ofOwned(id, i) ? 15 : 5);
-  drawText('KIYAFET', x0 + 6, y0 + 4, 4, 1, 'left');
-  drawText(O.name, x0 + 52, y0 + 8, own ? 9 : 15, 1, 'left', 8);
+  for (let i = 0; i < OUTFITS.length; i++) R(ctx, x0 + 6 + i * 6, y0 + h - 6, 4, 2, i === k ? 9 : ofOwned(id, i) ? 15 : 5);
+  drawText('KIYAFET', x0 + 6, y0 + 5, 4, 1, 'left');
+  drawText(O.name, x0 + 54, y0 + 5, own ? 9 : 15, 1, 'left', 8);
   BTNS.push({ x: x0, y: y0, w, h, id: 'ofNext' });
   const bw = 80, bx = x0 + w - bw - 2, by = y0 + 2, bh = h - 4;
   if (own) {
@@ -15959,7 +15968,7 @@ function drawCharSel() {
     const ok = SAVE.coins >= O.cost;
     R(ctx, bx, by, bw, bh, 8); R(ctx, bx + 1, by + 1, bw - 2, bh - 2, ok ? 10 : 18); R(ctx, bx + 1, by + bh - 3, bw - 2, 2, ok ? 17 : 14);
     drawText('AL', bx + 6, by + 6, ok ? 7 : 4, 1, 'left');
-    ctx.drawImage(SPR.coin[0], bx + 22, by + 5); drawText(fmtInt(O.cost), bx + 34, by + 6, ok ? 7 : 4, 1, 'left', ok ? 8 : -1);
+    ctx.drawImage(SPR.coin[0], bx + 22, by + 5); drawText(fmtInt(O.cost), bx + 36, by + 6, ok ? 7 : 4, 1, 'left', ok ? 8 : -1);
     BTNS.push({ x: bx, y: by, w: bw, h: bh, id: 'ofBuy' });
   } else {
     lockIco(bx + 4, by + 3);
@@ -16059,7 +16068,7 @@ function drawShopPage__v12b() {
   const w = Math.min(W - 12, 300), h = Math.min(H - 16, 470), x = Math.round(W / 2 - w / 2), y = Math.max(8, Math.round(H / 2 - h / 2));
   panel(x, y, w, h);
   drawText('PAZAR', W / 2, y + 8, 9, 2, 'center', 8);
-  ctx.drawImage(SPR.coin[0], x + 10, y + 10); drawText(fmtInt(SAVE.coins), x + 22, y + 11, 9, 1, 'left');
+  ctx.drawImage(SPR.coin[0], x + 10, y + 10); drawText(fmtInt(SAVE.coins), x + 24, y + 11, 9, 1, 'left');
   shardIco(x + w - 12 - textW(fmtInt(SAVE.shards), 1) - 12, y + 9); drawText(fmtInt(SAVE.shards), x + w - 12, y + 11, 16, 1, 'right');
   const tw = Math.floor((w - 24) / 2);
   chip(x + 10, y + 30, tw, 20, 'shTab0', 'İZLER', '', SHOP.tab === 0, 9);
@@ -16077,7 +16086,7 @@ function drawTrailTab(x, top, w, bot) {
     trIcon(T, cx + 4, cy + 4, 18, 18, worn);
     const nm = T ? T.name : 'İZ YOK';
     const nl = textW(nm, 1) <= tw - 28 ? [nm] : nm.split(' ');
-    nl.slice(0, 2).forEach((l, j) => drawText(l, cx + 25, cy + 5 + j * 9, S.own ? 15 : 4, 1, 'left'));
+    nl.slice(0, 2).forEach((l, j) => drawText(l, cx + 25, cy + 5 + j * 10, S.own ? 15 : 4, 1, 'left'));
     const sy = cy + th - 12;
     if (worn) { tick(cx + 5, sy - 1, 13); drawText('TAKILI', cx + 16, sy, 13, 1, 'left'); }
     else if (S.own) drawText(T ? 'SENİN' : '', cx + 5, sy, 15, 1, 'left');
@@ -16103,7 +16112,7 @@ function drawTrailTab(x, top, w, bot) {
   } else if (S.a) {
     lockIco(x + 16, by + 4);
     const [hv, n] = S.a.f();
-    drawText(S.a.t, x + 30, by + 1, 11, 1, 'left'); drawText(S.a.d.length > 36 ? S.a.d.slice(0, 35) + '.' : S.a.d, x + 30, by + 11, 4, 1, 'left');
+    drawText(S.a.t, x + 30, by + 1, 11, 1, 'left'); drawText(fitTxt(S.a.d, w - 44), x + 30, by + 11, 4, 1, 'left');
   }
 }
 function drawKutTab(x, top, w, bot) {
@@ -16118,7 +16127,7 @@ function drawKutTab(x, top, w, bot) {
   ctx.drawImage(SPR.coin[0], bx + bw - 14 - textW(fmtInt(KUT_PRICE), 1) - 12, by + 10); drawText(fmtInt(KUT_PRICE), bx + bw - 12, by + 11, ok ? 7 : 4, 1, 'right', ok ? 8 : -1);
   BTNS.push({ x: bx, y: by, w: bw, h: bh, id: 'shKut' });
   if (SHOP.flashT > 0) { SHOP.flashT -= frameDt || 1 / 60; ctx.globalAlpha = clamp(SHOP.flashT / 0.4, 0, 1) * 0.6; drawKut(Math.round(W / 2 - 3.5 * s), top + 10 + bob, s); ctx.globalAlpha = 1; }
-  if (SAVE.testRev) drawText('GELİŞTİRME SÜRÜMÜ: HER ŞEY AÇIK, CANLANMA SINIRSIZ', W / 2, by + bh + 14, 4, 1, 'center');
+  if (SAVE.testRev) wrapText('GELİŞTİRME SÜRÜMÜ: HER ŞEY AÇIK, CANLANMA SINIRSIZ', w - 24, 1).forEach((l, j) => drawText(l, W / 2, by + bh + 14 + j * 11, 4, 1, 'center'));
 }
 function shopSel(i) {
   const L = [null, ...TRAILS];
@@ -17582,11 +17591,11 @@ const WFAM = {
   yay: { n: 'YAY', kind: 'ranged', reach: 16, cd: 0.95, side: 0, pierce: 1, pose: 'bow', d: 'UZAK MENZİL OK' },
   arbalet: { n: 'ARBALET', kind: 'ranged', reach: 20, cd: 1.25, side: 0, pierce: 3, pose: 'gun', d: 'YAVAŞ AMA OKU ÜÇ PARÇAYI DELER' },
   mizrak: { n: 'MIZRAK', kind: 'melee', reach: 8, cd: 0.9, side: 0, pierce: 2, pose: 'thrust', d: 'UZUN SAPLI: İKİ PARÇAYI ŞİŞLER' },
-  topuz: { n: 'TOPUZ', kind: 'melee', reach: 5.5, cd: 0.85, side: 0, pierce: 1, pose: 'blade', heal: 2, d: 'HER KIRIŞ +2 CAN' },
+  topuz: { n: 'TOPUZ', kind: 'melee', reach: 5.5, cd: 0.85, side: 0, pierce: 1, pose: 'blade', heal: 2, d: 'HER KIRDIĞINDA +2 CAN' },
   balta: { n: 'BALTA', kind: 'melee', reach: 5.5, cd: 0.95, side: 1, pierce: 1, pose: 'sweep', d: 'GENİŞ SAVURUŞ: YAN ŞERİTLER DE' },
   balyoz: { n: 'BALYOZ', kind: 'melee', reach: 6.5, cd: 1.3, side: 1, pierce: 2, pose: 'slam', d: 'AĞIR: ÜÇ ŞERİDİ BİRDEN EZER' },
   kamci: { n: 'KAMÇI', kind: 'melee', reach: 9, cd: 0.75, side: 0, pierce: 1, pose: 'whip', d: 'UZAĞA UZANIR, HIZLI DÖNER' },
-  tirpan: { n: 'TIRPAN', kind: 'melee', reach: 6, cd: 1.05, side: 1, pierce: 1, pose: 'sweep', heal: 1, d: 'YAN ŞERİTLER, HER KIRIŞ +1 CAN' },
+  tirpan: { n: 'TIRPAN', kind: 'melee', reach: 6, cd: 1.05, side: 1, pierce: 1, pose: 'sweep', heal: 1, d: 'YAN ŞERİTLER, HER KIRDIĞINDA +1 CAN' },
   sapan: { n: 'SAPAN', kind: 'ranged', reach: 14, cd: 0.55, side: 0, pierce: 1, pose: 'sling', d: 'HIZLI ATIŞ' },
   asa: { n: 'ASA', kind: 'ranged', reach: 12, cd: 0.9, side: 1, pierce: 1, pose: 'staff', d: 'ATEŞ YELPAZESİ: ÜÇ ŞERİT' },
   bumerang: { n: 'BUMERANG', kind: 'ranged', reach: 13, cd: 0.8, side: 0, pierce: 2, pose: 'sling', d: 'GİDER, İKİ PARÇA KIRAR, DÖNER' }
@@ -17606,7 +17615,7 @@ const EFS = {
   zehir: { n: 'ZEHİR', d: 'ŞERİTTEKİ KÜÇÜK DÜŞMAN ZEHİRLENİP DÜŞER' },
   donma: { n: 'DONDURMA', d: 'KUSURSUZ PENCERESİ GENİŞ, AĞIR ÇEKİM UZUN' },
   sersem: { n: 'SERSEMLETME', d: 'KOVALAYANIN SALDIRISI %40 SERSEMLER' },
-  kan: { n: 'KAN ÇEKME', d: 'HER KIRIŞ +2 CAN' },
+  kan: { n: 'KAN ÇEKME', d: 'HER KIRDIĞINDA +2 CAN' },
   yildirim: { n: 'YILDIRIM', d: 'VURUŞ YAN ŞERİTLERE SIÇRAR' },
   itme: { n: 'GERİ İTME', d: '25 SN\'DE BİR ÇARPMAYI HASARSIZ SAVAR' },
   hiz: { n: 'HIZ', d: 'TOPARLANMA %20 KISA' },
@@ -17935,7 +17944,7 @@ function drawEqPage__v12b() {
     const it = L[i], j = i - EQUI.scroll * cols, cx = x + 8 + (j % cols) * (tw + gap), cy = ly + Math.floor(j / cols) * (th + gap), worn = SAVE.eq[it.slot] === it.id;
     rarFrame(cx, cy, tw, th, it.r, EQUI.sel === i);
     itemIcon(it, cx + Math.round(tw / 2 - 8), cy + 3, 1);
-    const nm = it.n.split(' '); nm.slice(0, 2).forEach((l, k) => drawText(l.slice(0, Math.floor((tw - 2) / 6)), cx + tw / 2, cy + 21 + k * 8, RAR[it.r].tone, 1, 'center'));
+    const nm = it.n.split(' '); nm.slice(0, 2).forEach((l, k) => drawText(l.slice(0, Math.floor((tw - 2) / 6)), cx + tw / 2, cy + 21 + k * 10, RAR[it.r].tone, 1, 'center'));
     if (worn) { tick(cx + 3, cy + 3, 13); }
     if (invLv(it.id) > 1) drawText('+' + (invLv(it.id) - 1), cx + tw - 3, cy + 4, 9, 1, 'right');
     BTNS.push({ x: cx, y: cy, w: tw, h: th, id: 'eqSel' + i });
@@ -17953,7 +17962,7 @@ function drawEqPage__v12b() {
     drawText(it.n + (invLv(it.id) > 1 ? ' +' + (invLv(it.id) - 1) : ''), x + 56, dy + 8, RAR[it.r].tone, 1, 'left', 8);
     drawText(RAR[it.r].n + ' ' + (it.slot === 'silah' ? WFAM[it.fam].n : SLOTS.find((s) => s.k === it.slot).n), x + 56, dy + 19, 4, 1, 'left');
     let ln = 0;
-    for (const l of itemLines(it)) for (const wl of wrapText(l, w - 40, 1)) { if (ln < 8) drawText(wl, x + 16, dy + 46 + ln * 9, lnTone(l), 1, 'left'); ln++; }
+    for (const l of itemLines(it)) for (const wl of wrapText(l, w - 40, 1)) { if (ln < 8) drawText(wl, x + 16, dy + 46 + ln * 10, lnTone(l), 1, 'left'); ln++; }
     const worn = SAVE.eq[it.slot] === it.id, bw = 92, bh = 20, bx = x + w - 16 - bw, by = dy + 6;
     button(worn ? 'ÇIKAR' : 'KUŞAN', bx, by, bw, bh, worn ? 'eqOff' : 'eqOn', !worn);
   }
@@ -18116,7 +18125,7 @@ function drawShopPage() {
   const w = Math.min(W - 12, 300), h = Math.min(H - 16, 520), x = Math.round(W / 2 - w / 2), y = Math.max(8, Math.round(H / 2 - h / 2));
   panel(x, y, w, h);
   drawText('PAZAR', W / 2, y + 8, 9, 2, 'center', 8);
-  ctx.drawImage(SPR.coin[0], x + 10, y + 10); drawText(fmtInt(SAVE.coins), x + 22, y + 11, 9, 1, 'left');
+  ctx.drawImage(SPR.coin[0], x + 10, y + 10); drawText(fmtInt(SAVE.coins), x + 24, y + 11, 9, 1, 'left');
   shardIco(x + w - 12 - textW(fmtInt(SAVE.shards), 1) - 12, y + 9); drawText(fmtInt(SAVE.shards), x + w - 12, y + 11, 16, 1, 'right');
   const tw = Math.floor((w - 28) / 3);
   chip(x + 10, y + 30, tw, 20, 'shTab0', 'İZLER', '', SHOP.tab === 0, 9);
@@ -18145,7 +18154,7 @@ function drawChestTab(x, top, w, bot) {
   R(ctx, x + 8, dy, w - 16, dh, 8); R(ctx, x + 9, dy + 1, w - 18, dh - 2, 18);
   drawText(C.n, x + 16, dy + 6, C.gold ? 9 : 15, 1, 'left', 8);
   const fl = C.fams ? C.fams.map((f) => (WFAM[f] ? WFAM[f].n : SLOTS.find((q) => q.k === f).n)).join(', ') : 'HER AİLE: SİLAH, ZIRH, TILSIM';
-  wrapText(fl, w - 32, 1).slice(0, 2).forEach((l, j) => drawText(l, x + 16, dy + 18 + j * 9, 4, 1, 'left'));
+  wrapText(fl, w - 32, 1).slice(0, 2).forEach((l, j) => drawText(l, x + 16, dy + 18 + j * 10, 4, 1, 'left'));
   drawText('OLASILIK', x + 16, dy + 40, 15, 1, 'left');
   for (let r = 0; r < 4; r++) {
     const ry = dy + 52 + r * 11, bw = Math.round((w - 140) * C.odds[r] / 100);
@@ -18168,7 +18177,7 @@ function drawChestTab(x, top, w, bot) {
 // ---- weapon looks: bought with star shards, they repaint the held weapon (steel, trim, wood) ----
 const WSKIN = [
   { k: 'kemik', n: 'KEMİK', cost: 40, steel: 0xe8dcc0, steelD: 0xb0a080, trim: 0x6a4a30, wood: 0x8a6a4a },
-  { k: 'obsidyen', n: 'OBSİDYEN', cost: 60, steel: 0x3a3446, steelD: 0x1b1427, trim: 0xb02a3a, wood: 0x1b1427 },
+  { k: 'obsidyen', n: 'KARA', cost: 60, steel: 0x3a3446, steelD: 0x1b1427, trim: 0xb02a3a, wood: 0x1b1427 },
   { k: 'varak', n: 'ALTIN VARAK', cost: 80, steel: 0xffcf3a, steelD: 0xb8902a, trim: 0xfff0c0, wood: 0x6a1a22 },
   { k: 'ay', n: 'GÜMÜŞ AY', cost: 120, steel: 0xf6f0e2, steelD: 0xa2a2a2, trim: 0x8a5cff, wood: 0x2a2140 }
 ];
@@ -18505,7 +18514,7 @@ const TREE = [
   { n: 'SAVAŞÇI', tone: 12, nodes: [
     { id: 'w1', n: 'KESKİN GÖZ', max: 3, d: 'VURUŞ MENZİLİ +%5', fx: (S, k) => { S.rng += 5 * k; } },
     { id: 'w2', n: 'ÇEVİK EL', max: 3, d: 'TOPARLANMA SÜRESİ -%5', fx: (S, k) => { S.cd += 5 * k; } },
-    { id: 'w3', n: 'KAN BAĞI', max: 3, d: 'HER KIRIŞ +1 CAN', fx: (S, k) => { S.theal += k; } },
+    { id: 'w3', n: 'KAN BAĞI', max: 3, d: 'HER KIRDIĞINDA +1 CAN', fx: (S, k) => { S.theal += k; } },
     { id: 'w4', n: 'YILDIRIM DOKUNUŞU', max: 1, d: 'VURUŞ YAN ŞERİTLERE SEKER (YILDIRIM)', fx: (S) => { S.ef.yildirim = (S.ef.yildirim || 0) + 1; } },
     { id: 'w5', n: 'ALP ÖFKESİ', max: 1, d: 'VURUŞ BİR PARÇA DAHA DELER', fx: (S) => { S.tpierce += 1; } }
   ] },
@@ -18518,7 +18527,7 @@ const TREE = [
   ] },
   { n: 'KAM', tone: 16, nodes: [
     { id: 'm1', n: 'KUT IŞIĞI', max: 3, d: 'ALINAN HASAR -%4', fx: (S, k) => { S.def += 4 * k; } },
-    { id: 'm2', n: 'SANDIK AVCISI', max: 3, d: 'KIRIŞTA ANAHTAR ŞANSI +%25', fx: (S, k) => { S.tkey += k; } },
+    { id: 'm2', n: 'SANDIK AVCISI', max: 3, d: 'KIRILAN PARÇADA ANAHTAR ŞANSI +%25', fx: (S, k) => { S.tkey += k; } },
     { id: 'm3', n: 'RUH KALKANI', max: 1, d: 'ÇARPINCA ENGELİ İTERSİN (İTME)', fx: (S) => { S.ef.itme = (S.ef.itme || 0) + 1; } },
     { id: 'm4', n: 'ATA RUHU', max: 1, d: 'KOVALAYANI SERSEMLETİRSİN', fx: (S) => { S.ef.sersem = (S.ef.sersem || 0) + 1; } },
     { id: 'm5', n: 'ALBASTI LANETİ', max: 1, d: 'KÜÇÜK DÜŞMANLAR ZEHİRLENİR', fx: (S) => { S.ef.zehir = (S.ef.zehir || 0) + 1; } }
@@ -18606,7 +18615,7 @@ function drawTreePage() {
       R(ctx, bx, ny, bw, bh, sel ? 9 : 8); R(ctx, bx + 1, ny + 1, bw - 2, bh - 2, r ? 19 : open ? 14 : 18);
       if (r) R(ctx, bx + 1, ny + 1, 3, bh - 2, b.tone);
       const lines = wrapText(n.n, bw - 8, 1).slice(0, 2);
-      lines.forEach((l, j) => drawText(l, bx + bw / 2, ny + 4 + j * 8, r ? 9 : open ? 15 : 4, 1, 'center'));
+      lines.forEach((l, j) => drawText(l, bx + bw / 2, ny + (lines.length > 1 ? 3 : 4) + j * (nh >= 40 ? 10 : 9), r ? 9 : open ? 15 : 4, 1, 'center'));
       for (let q = 0; q < n.max; q++) R(ctx, bx + bw / 2 - n.max * 4 + q * 8 + 1, ny + bh - 7, 6, 4, q < r ? b.tone : 8);
       if (can) { R(ctx, bx + bw - 7, ny + 2, 5, 5, 13); R(ctx, bx + bw - 6, ny + 4, 3, 1, 8); R(ctx, bx + bw - 5, ny + 3, 1, 3, 8); }
       if (!open) lockIco(bx + bw - 13, ny + bh - 15);
@@ -18737,7 +18746,7 @@ const PETS = [
   { id: 'kuzgun', n: 'KUZGUN', k: 'KUZGUN', kind: 'bird', cost: 3000, pw: 'ALTIN %15 FAZLA',
     st: 'ERLİK\'İN YERALTINDAN KAÇAN KARA KUŞ. PARLAYAN ŞEYLERİ TOPLAR, BİR KISMINI SANA BIRAKIR.',
     m: { body: 0x1e1a22, belly: 0x2e2a34, wing: 0x16121a, tip: 0x3a3448, beak: 0x2a2a2a, size: 0.95 } },
-  { id: 'baykus', n: 'BAYKUŞ', k: 'BAYKUŞ', kind: 'bird', cost: 0, pw: 'KIRIŞLARDA SANDIK ANAHTARI ÜÇ KAT SIK DÜŞER', need: 'chests', needN: 5, needD: '5 SANDIK AÇ',
+  { id: 'baykus', n: 'BAYKUŞ', k: 'BAYKUŞ', kind: 'bird', cost: 0, pw: 'KIRILAN PARÇALARDAN SANDIK ANAHTARI ÜÇ KAT SIK DÜŞER', need: 'chests', needN: 5, needD: '5 SANDIK AÇ',
     st: 'GECENİN BEKÇİSİ BAYKUŞ. KİLİTLİ ŞEYLERİN SIRRINI BİLİR, ANAHTARIN NEREYE DÜŞTÜĞÜNÜ GÖRÜR.',
     m: { body: 0x8a7458, belly: 0xd8c8a8, wing: 0x6a563e, tip: 0x3a2e22, beak: 0x3a3028, size: 1.05, owl: 1 } },
   { id: 'bars', n: 'BARS', k: 'KAR PARSI', kind: 'quad', cost: 0, pw: 'VURUŞ TOPARLANMASI %20 KISA', need: 'bestDist', needN: 10000, needD: 'TEK KOŞUDA 10 KM',
@@ -18950,7 +18959,7 @@ function petView__v18a(dt) {
     }
   }
 }
-function ambientFx(dt) { ambientFx__v14a(dt); petView(dt); }
+function ambientFx__v42(dt) { ambientFx__v14a(dt); petView(dt); }
 
 /* ---- YOLDAŞLAR page ---- */
 const PTUI = { open: false, sel: 0, msg: '', msgT: 0 };
@@ -20933,7 +20942,7 @@ const PW = {
   kilic0: { n: 'ÜÇLÜ KESİŞ', d: 'HER 3. VURUŞTA TOPARLANMA YOK' },
   hancer0: { n: 'ÇEVİK EL', d: 'TOPARLANMA %15 KISA' },
   yay0: { n: 'HAVADAN ATIŞ', d: 'HAVADAYKEN MENZİL +%25' },
-  balta0: { n: 'ODUNCU', d: 'HER KIRIŞ +1 ALTIN' },
+  balta0: { n: 'ODUNCU', d: 'HER KIRDIĞINDA +1 ALTIN' },
   mizrak0: { n: 'UZUN SAP', d: 'MENZİL +%10' },
   migfer0: { n: 'KALIN KEÇE', d: 'CAN +12' },
   zirh0: { n: 'YAMALI ZIRH', d: 'ZIRH +%5' },
@@ -20957,11 +20966,11 @@ const PW = {
   yay2: { n: 'FIRTINA OKU', d: 'OKLAR YAN ŞERİTLERE DE GİDER' },
   bot2: { n: 'GÖLGE KAYIŞI', d: 'KAYARKEN 0,7 SN DOKUNULMAZ (5 SN\'DE BİR)' },
   zirh2: { n: 'DİKEN ÖRGÜ', d: 'ALINAN HASAR %25 AZ' },
-  balta2: { n: 'ÖFKE', d: 'CANIN YARIDAN AZSA TOPARLANMA %40 KISA, KIRIŞ +3 CAN' },
+  balta2: { n: 'ÖFKE', d: 'CANIN YARIDAN AZSA TOPARLANMA %40 KISA, KIRDIĞINDA +3 CAN' },
   mizrak2: { n: 'ATILIŞ', d: 'HER 6. VURUŞTA İLERİ ATILIR: 12 M KIRAR, KISA KORUMA' },
   migfer2: { n: 'ZAMAN BEKÇİSİ', d: 'DONDURMA EFSUNU' },
   arbalet2: { n: 'EJDER ATEŞİ', d: 'HER 4. ATIŞ ÜÇ ŞERİTTE 25 M YAKAR' },
-  topuz2: { n: 'RUH YÜKÜ', d: 'HER KIRIŞ BİR RUH: 10 RUHTA MENZİL +%30, TOPARLANMA %20 KISA' },
+  topuz2: { n: 'RUH YÜKÜ', d: 'HER KIRDIĞINDA BİR RUH: 10 RUHTA MENZİL +%30, TOPARLANMA %20 KISA' },
   kamci2: { n: 'DOLAYAN', d: 'YAN ŞERİTLERE DE UZANIR' },
   tirpan2: { n: 'BİÇEN', d: 'HER 3. VURUŞ ÜÇ ŞERİTTE 15 M BİÇER' },
   sapan2: { n: 'SEKEN TAŞ', d: 'VURUŞ BAŞINA +1 PARÇA' },
@@ -20982,7 +20991,7 @@ const PW = {
   yay3: { n: 'YILDIZ YAĞMURU', d: '15 SN\'DE BİR ÜÇ ŞERİTTE 40 M YILDIZ YAĞAR' },
   bot3: { n: 'TULPAR', d: 'HAVADA BİR KEZ DAHA ZIPLAR' },
   migfer3: { n: 'HER ŞEYİ GÖREN', d: 'BÜTÜN EFSUNLAR İKİ KAT, ALTIN +%30, ANAHTAR ÇİFT' },
-  topuz3: { n: 'YUTAN', d: 'HER KIRIŞ +4 CAN, 10 KIRIŞTA BİR KALKAN' },
+  topuz3: { n: 'YUTAN', d: 'KIRILAN HER PARÇA +4 CAN, 10 PARÇADA BİR KALKAN' },
   hancer3: { n: 'GÖLGE ADIM', d: 'HER KUSURSUZ VURUŞ 1 SN DOKUNULMAZ' },
   arbalet3: { n: 'GÖK GÜRLEMESİ', d: 'HER 3. ATIŞ ÜÇ ŞERİTTE 30 M ŞİMŞEK' },
   kamci3: { n: 'ŞİMŞEK ZİNCİRİ', d: 'HER 4. VURUŞ EN YAKIN 4 PARÇAYA SIÇRAR' },
@@ -21227,7 +21236,7 @@ function drawDevInv() {
     drawText(it.n, x + 16, dy + 6, RAR[it.r].tone, 1, 'left', 8);
     drawText(RAR[it.r].n + ' ' + (it.slot === 'silah' ? WFAM[it.fam].n : SLOTS.find((s) => s.k === it.slot).n), x + w - 16, dy + 6, 4, 1, 'right');
     const P = PW[it.id], lines = P ? wrapText('EŞSİZ GÜÇ ' + P.n + ': ' + P.d, w - 32, 1) : ['EŞSİZ GÜCÜ YOK'];
-    lines.slice(0, 3).forEach((l, j) => drawText(l, x + 16, dy + 20 + j * 9, P ? 16 : 4, 1, 'left'));
+    lines.slice(0, 3).forEach((l, j) => drawText(l, x + 16, dy + 19 + j * 10, P ? 16 : 4, 1, 'left'));
     const ef = it.ef.concat(PW_EF[it.id] || []);
     if (ef.length) drawText('EFSUN: ' + ef.map((e) => EFS[e].n).join(', '), x + 16, dy + 50, 9, 1, 'left');
   } else drawText('BİR EŞYAYA DOKUN', W / 2, dy + 30, 4, 1, 'center');
@@ -21467,9 +21476,9 @@ function drawPetPage() {
     const bx = x + 10 + i * (bw + 4), by = ty + 11, it = peqItem(s.k), n = ITEMS.filter((q) => q.slot === s.k && invHas(q.id)).length;
     if (it) rarFrame(bx, by, bw, 34, it.r, false); else { R(ctx, bx, by, bw, 34, 8); R(ctx, bx + 1, by + 1, bw - 2, 32, 18); }
     if (it) itemIcon(it, bx + 4, by + 9, 1); else { ctx.globalAlpha = 0.3; itemIcon({ fam: s.k, r: 0 }, bx + 4, by + 9, 1); ctx.globalAlpha = 1; }
-    drawText(it ? it.n.split(' ').slice(-2).join(' ').slice(0, Math.floor((bw - 26) / 6)) : s.n, bx + 23, by + 7, it ? RAR[it.r].tone : 4, 1, 'left');
-    const ln = it ? itemLines(it)[0] : (n ? n + ' TANE SENDE' : 'SANDIKTAN ÇIKAR');
-    drawText(ln.replace('YOLDAŞIN GÜCÜ', 'GÜÇ').replace(' (DAHA SIK, DAHA GÜÇLÜ)', '').slice(0, Math.floor((bw - 26) / 6)), bx + 23, by + 19, it ? 15 : 4, 1, 'left');
+    drawText(it ? fitTxt(it.n.split(' ').slice(-2).join(' '), bw - 26) : s.n, bx + 23, by + 7, it ? RAR[it.r].tone : 4, 1, 'left');
+    const ln = it ? itemLines(it)[0] : (n ? 'ELDE ' + n : 'YOK');
+    drawText(fitTxt(ln.replace('YOLDAŞIN GÜCÜ', 'GÜÇ').replace(' (DAHA SIK, DAHA GÜÇLÜ)', ''), bw - 26), bx + 23, by + 19, it ? 15 : 4, 1, 'left');
     BTNS.push({ x: bx, y: by, w: bw, h: 34, id: 'peq' + i });
   });
 }
@@ -27943,7 +27952,7 @@ function cinCam() {
   const L = (j) => (A[5] === 0 && j < 5 ? B[j] : B[5] === 0 && j < 5 ? A[j] : lerp(A[j], B[j], u));
   return { a: L(1), d: L(2), h: L(3), ly: L(4), w: lerp(A[5], B[5], u) };
 }
-function updateCamera(dt) {
+function updateCamera__v41(dt) {
   updateCamera__v38(dt);
   if (!RG.on || !(RG.s > 0)) { RG.lean = 0; return; }
   // the lean: the view tips a little into the run round the ring
@@ -27976,7 +27985,7 @@ function updateCamera(dt) {
 const _rgV = new THREE.Vector3(), _rgD = new THREE.Vector3(), _rgL = new THREE.Vector3();
 
 /* ---- the scene's HUD: black bars and the name ---- */
-function drawHUD() {
+function drawHUD__v41() {
   drawHUD__v38();
   if (!cinOn() || STATE !== 'run') return;
   const c = ARN.cin, k = smooth(clamp(c / 0.3, 0, 1)) * smooth(clamp((CIN.T - c) / 0.4, 0, 1)), bh = Math.round(H * 0.11 * k);
@@ -28143,14 +28152,14 @@ function runPose__v29(a, sf) {
   o.wind = -(0.18 + sf * 0.22); o.flare = 0.13 + sf * 0.06 + 0.04 * down; o.flut = 0.03 + 0.04 * sf; o.lanT = 0.35 * sf + 0.15 + (bob * 3.5);
   return o;
 }
-function runPose__v20a(a, sf) { return runPose__v29(a, sf); }
+function runPose__v20a(a, sf) { return runPose__v30(a, sf); }
 
 /* ---- the layers on top of every pose ---- */
 const V29 = { bx: 0, bv: 0, lastX: null, vx: 0, airT: 0, wasAir: false, landT: 9, landK: 0, stepN: -1, laneT0: 9, dustN: 0 };
 function v29Dust(x, z, n, side, up) {
   for (let i = 0; i < n; i++) addPart(x + rnd(-0.08, 0.08), (PL.ground || 0) + 0.05, z + rnd(-0.15, 0.1), side * rnd(0.6, 1.6) + rnd(-0.4, 0.4), rnd(0.25, 0.8) * (up || 1), rnd(-0.3, 0.6), rnd(0.28, 0.42), rnd(0.62, 0.82), rnd(0.05, 0.08), -2.5);
 }
-function moveLayer(dt, P, menu) {
+function moveLayer__v41b(dt, P, menu) {
   P = moveLayer__v40(dt, P, menu);
   if (menu || PL.dead || STATE !== 'run' && STATE !== 'arena') { V29.lastX = null; V29.bx = V29.bv = 0; V29.landT = 9; return P; }
   const ride = typeof RIDE === 'object' && RIDE.on, jet = hasPU('jetpack'), flipping = PL.flip > 0, rolling = PL.roll > 0;
@@ -28199,6 +28208,217 @@ function onLand(fs) {
   if (PL.dead) return;
   V29.landT = 0; V29.landK = clamp((fs - 2) / 11, 0.3, 1);   // (the dust ring is onLand__v5's)
 }
+
+/* ===== V30 · the action run: the V29 cycle pushed toward the cartoon/anime sprint =====
+   Posture: the whole body leans far into the run (the head still held level), the hips sit lower, the stride is longer,
+   the heel kicks higher and the arms pump wider. Timing: each step is warped so the foot strikes and leaves the ground fast
+   and the body hangs a moment in the air (the contact points, and so the footsteps, stay where they were).
+   The cape and the scarf flap harder. On top: speed lines on the screen's edges, an afterimage trailing the hero at speed,
+   and a small dip of the camera at every footfall. */
+const V30 = { k: 0.42, ghosts: [], gRig: null, gT: 0, gI: 0, lines: [], bump: 0, stepN: -1, sfE: 0 };
+function v30Eff(sf) { return 0.5 + 0.5 * sf; }   // the posture runs as if half way to full speed from the start
+function runPose__v30(a, sf) {
+  const uL = (a - V29_CONTACT) / (PI * 2), s2 = uL * 2, st = Math.floor(s2), v = s2 - st;
+  const vw = v + V30.k * Math.sin(PI * 2 * v) / (PI * 2);   // fast through the contact, slow through the flight
+  const aw = V29_CONTACT + PI * (st + vw), S = v30Eff(sf);
+  const o = runPose__v29(aw, S);
+  const fly = Math.exp(-Math.pow((vw - 0.5) / 0.22, 2));
+  o.hL = o.hL * 1.14 + 0.02; o.hR = o.hR * 1.14 + 0.02;
+  o.kL = Math.min(-0.08, o.kL * 1.1); o.kR = Math.min(-0.08, o.kR * 1.1);
+  o.sL *= 1.18; o.sR *= 1.18;
+  o.hipsY += -0.03 + 0.02 * fly;
+  const lean = 0.22 + 0.06 * sf;
+  o.torsoX -= lean; o.neckX += lean * 0.75;
+  o.torsoY *= 1.2; o.neckY = -(o.torsoY + o.hipRY) * 0.88;
+  o.wind *= 1.35; o.flut = o.flut * 2 + 0.03; o.flare += 0.05 + 0.04 * fly;
+  return o;
+}
+
+/* ---- the afterimage: two copies of the hero, posed where it was a moment ago, fading ---- */
+function v30GhostBuild() {
+  for (const g of V30.ghosts) { scene.remove(g.root); g.mat.dispose(); }
+  V30.ghosts = []; V30.gRig = RIG;
+  const live = []; RIG.root.traverse((o) => live.push(o));
+  for (let i = 0; i < 2; i++) {
+    const mat = new THREE.MeshBasicMaterial({ color: 0xffd7a0, transparent: true, opacity: 0, depthWrite: false, depthTest: true });
+    const root = RIG.root.clone(true), list = [];
+    root.traverse((o) => { list.push(o); if (o.isPoints || o.isSprite || o.isLine) o.userData.v30off = 1; else if (o.isMesh) { o.material = mat; o.castShadow = false; o.receiveShadow = false; o.renderOrder = 2; } });
+    root.visible = false; scene.add(root);
+    V30.ghosts.push({ root, list, live, mat, t: 9 });
+  }
+}
+function v30Ghosts(dt, on) {
+  if (!RIG || !RIG.root) return;
+  if (V30.gRig !== RIG) v30GhostBuild();
+  if (on) {
+    V30.gT += dt;
+    if (V30.gT > 0.07) {
+      V30.gT = 0; let cnt = 0; RIG.root.traverse(() => cnt++);
+      if (cnt !== V30.ghosts[0].live.length) v30GhostBuild();
+      const g = V30.ghosts[V30.gI++ % V30.ghosts.length];
+      const n = Math.min(g.list.length, g.live.length);
+      for (let i = 0; i < n; i++) { const a = g.live[i], b = g.list[i]; b.position.copy(a.position); b.quaternion.copy(a.quaternion); b.scale.copy(a.scale); b.visible = a.visible && !b.userData.v30off; }
+      g.root.position.z -= 0.2; g.t = 0;   // a hair behind the hero: hidden while it runs straight, seen where it has just been
+    }
+  }
+  for (const g of V30.ghosts) {
+    g.t += dt; const a = g.t < 0.22 ? 0.26 * (1 - g.t / 0.22) : 0;
+    g.mat.opacity = a; g.root.visible = a > 0.01 && RIG.root.visible;
+  }
+}
+
+/* ---- speed lines on the screen's edges ---- */
+function v30Lines(dt, k) {
+  const L = V30.lines;
+  if (k > 0.05) { const want = Math.round(10 * k); while (L.length < want) L.push({ t: Math.random() * 0.3, ang: Math.random() * PI * 2, r: 0.55 + Math.random() * 0.35, n: 0.12 + Math.random() * 0.15 }); }
+  for (let i = L.length - 1; i >= 0; i--) {
+    const s = L[i]; s.t += dt;
+    if (s.t > 0.3) { if (L.length > Math.round(10 * k)) { L.splice(i, 1); continue; } s.t = 0; s.ang = Math.random() * PI * 2; s.r = 0.55 + Math.random() * 0.35; s.n = 0.12 + Math.random() * 0.15; }
+  }
+}
+function v30DrawLines() {
+  if (!V30.lines.length || STATE !== 'run') return;
+  const cx = W / 2, cy = H * 0.46, R0 = Math.hypot(W, H) * 0.5;
+  ctx.save(); ctx.fillStyle = '#fff4e0';
+  for (const s of V30.lines) {
+    const u = s.t / 0.3, a = Math.sin(u * PI) * 0.45 * V30.sfE;
+    if (a < 0.02) continue;
+    ctx.globalAlpha = a;
+    const r1 = R0 * (s.r + u * 0.25), r2 = r1 + R0 * s.n, ca = Math.cos(s.ang), sa = Math.sin(s.ang);
+    const steps = Math.ceil((r2 - r1) / 2);
+    for (let j = 0; j < steps; j++) { const r = r1 + j * 2; ctx.fillRect(Math.round(cx + ca * r), Math.round(cy + sa * r), 1, 1); }
+  }
+  ctx.restore();
+}
+
+/* ---- every frame: drive the three, from the pose layer ---- */
+function moveLayer(dt, P, menu) {
+  P = moveLayer__v41b(dt, P, menu);
+  const run = !menu && STATE === 'run' && !PL.dead && menuK < 0.5;
+  const ride = typeof RIDE === 'object' && RIDE.on, sf = clamp(((speed || 14) - 12) / 18, 0, 1);
+  const dashing = camKick > 0.3;   // a turbo pad, a spring, a gate: the camera's kick says the run just got faster
+  V30.sfE = lerp(V30.sfE, run && !ride ? clamp(0.35 + sf * 0.65 + (dashing ? 0.4 : 0), 0, 1) : 0, Math.min(1, dt * 4));
+  v30Lines(Math.min(dt, 0.05), V30.sfE);
+  v30Ghosts(Math.min(dt, 0.05), run && !ride && QUAL.idx <= 1 && (sf > 0.55 || dashing || Math.abs(V29.vx) > 3 || PL.air) && !(PL.roll > 0));
+  if (typeof STEP === 'object' && STEP.n !== V30.stepN) { if (V30.stepN >= 0 && run && !PL.air && !ride) V30.bump = 1; V30.stepN = STEP.n; }
+  return P;
+}
+function updateCamera__v42(dt) {
+  updateCamera__v41(dt);
+  if (V30.bump > 0) {
+    V30.bump = Math.max(0, V30.bump - dt * 9);
+    const b = Math.sin(V30.bump * PI) * (0.6 + 0.4 * V30.sfE);
+    camera.position.y -= 0.028 * b; camera.rotation.x -= 0.006 * b;
+  }
+}
+function drawHUD() { v30DrawLines(); drawHUD__v41(); }
+
+/* ===== V30 · atmosphere and light, after the two painted reference scenes =====
+   Over the worlds already built: shafts of light falling from the upper corner of the sky (tinted by the sun, gone at night
+   and underground), two bands of low mist lying across the valley ahead (tinted by the fog, so a sunset turns them warm),
+   weather that drifts through every world (forest leaves, swamp spores, clock-tower dust, crystal glints, ash and embers on
+   the volcano, embers in the underworld, snow on the glacier, blown sand in the desert, falling star-glints in the valley),
+   columns of smoke rising far off beside the volcano and the underworld, and glints on the water of the forest, the swamp
+   and the glacier. Everything is a handful of quads and the shared particle pool; the low graphics tiers get less. */
+const ATM = { on: false, shafts: [], mist: [], acc: 0, gacc: 0, cols: [], t: 0 };
+//             0 forest  1 swamp  2 clock  3 crystal  4 ash mt  5 erlik  6 glacier  7 desert  8 star valley
+const ATM_SHAFT = [0.16, 0.08, 0.14, 0.12, 0.1, 0, 0.12, 0.15, 0.1];
+const ATM_MIST = [0.32, 0.45, 0.25, 0.22, 0.38, 0.3, 0.4, 0.18, 0.3];
+function atmTex(kind) {
+  const [c, g] = makeCanvas(32, 64);
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 32; x++) {
+    const u = (x + 0.5) / 32, v = (y + 0.5) / 64;
+    let a;
+    if (kind === 'shaft') a = Math.pow(Math.sin(u * PI), 2) * Math.pow(1 - v, 1.4);   // bright in the middle, fading down its length
+    else a = Math.pow(Math.sin(v * PI), 1.5) * (0.75 + 0.25 * Math.sin(u * PI * 6 + v * 3));   // a soft band, a little uneven
+    g.fillStyle = 'rgba(255,255,255,' + clamp(a, 0, 1).toFixed(3) + ')'; g.fillRect(x, y, 1, 1);
+  }
+  const t = new THREE.CanvasTexture(c); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter;
+  if (kind === 'mist') t.wrapS = THREE.RepeatWrapping;
+  return t;
+}
+function atmBuild() {
+  ATM.on = true;
+  const st = atmTex('shaft'), mt = atmTex('mist');
+  for (let i = 0; i < 3; i++) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: st, transparent: true, opacity: 0, depthWrite: false, depthTest: false, fog: false, blending: THREE.AdditiveBlending }));
+    m.frustumCulled = false; m.renderOrder = 5; m.visible = false; scene.add(m);
+    ATM.shafts.push({ m, ph: i * 2.1, x: -2.6 + i * 1.6, w: 0.9 + i * 0.35 });
+  }
+  for (let i = 0; i < 2; i++) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: mt, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+    m.frustumCulled = false; m.renderOrder = 1; m.visible = false; scene.add(m);
+    ATM.mist.push({ m, d: i ? 78 : 46, h: i ? 9 : 5, y: i ? 1.6 : 0.9 });
+  }
+}
+const _atmQ = new THREE.Quaternion(), _atmV = new THREE.Vector3(), _atmE = new THREE.Euler(), _atmC = new THREE.Color();
+function atmPlace(dt) {
+  const run = STATE === 'run' && menuK < 0.6 && !(typeof RIDE === 'object' && RIDE.on && RIDE.k === 'anka');
+  if (!ATM.on) { if (!run) return; atmBuild(); }
+  ATM.t += dt;
+  const th = curTheme | 0, day = 1 - clamp(nightF || 0, 0, 1), low = QUAL.idx >= 3;
+  // the shafts hang in front of the camera, slanting down from the upper left
+  const sk = run && !low ? (ATM_SHAFT[th] || 0) * day : 0;
+  _atmC.copy(sunL.color).lerp(_c1.set(0xfff0c8), 0.4);
+  for (const s of ATM.shafts) {
+    const a = sk * (0.65 + 0.35 * Math.sin(ATM.t * 0.5 + s.ph)) * (1 - Math.min(1, menuK * 2));
+    s.m.visible = a > 0.005;
+    if (!s.m.visible) continue;
+    s.m.material.opacity = a; s.m.material.color.copy(_atmC);
+    _atmV.set(s.x + Math.sin(ATM.t * 0.11 + s.ph) * 0.5, 4.2, -16).applyQuaternion(camera.quaternion).add(camera.position);
+    s.m.position.copy(_atmV);
+    s.m.quaternion.copy(camera.quaternion); _atmE.set(0, 0, 0.42); _atmQ.setFromEuler(_atmE); s.m.quaternion.multiply(_atmQ);
+    s.m.scale.set(s.w, 26, 1);
+  }
+  // the mist lies across the valley ahead, facing the camera, the colour of the fog
+  for (const b of ATM.mist) {
+    const a = run ? (ATM_MIST[th] || 0.3) * (low ? 0.7 : 1) : 0;
+    b.m.visible = a > 0.005;
+    if (!b.m.visible) continue;
+    b.m.material.opacity = a; b.m.material.color.copy(scene.fog.color).lerp(_c1.set(0xffffff), 0.12 * day);
+    b.m.position.set(camera.position.x, b.y + (typeof camLift === 'number' ? camLift * 0.3 : 0), camera.position.z - b.d);
+    b.m.rotation.set(0, 0, 0); b.m.scale.set(220, b.h, 1);
+    b.m.material.map.offset.x = (ATM.t * 0.004 + b.d * 0.01) % 1;
+  }
+}
+
+/* ---- the weather, from the shared particle pool ---- */
+const ATM_WX = [
+  { r: 9, f: () => addPart(rnd(-6, 6), rnd(4, 7), dist + rnd(6, 40), rnd(-0.9, 0.9), rnd(-0.9, -0.5), rnd(-0.3, 0.3), rnd(3, 4.5), pick([0xd89a3a, 0x9fb848, 0xe0782c, 0xc0a040]), rnd(0.05, 0.08), -0.25) },   // leaves
+  { r: 8, f: () => addPart(rnd(-6, 6), rnd(0.2, 1.5), dist + rnd(4, 35), rnd(-0.2, 0.2), rnd(0.15, 0.4), rnd(-0.2, 0.2), rnd(2.5, 4), pick([0xb8ff6a, 0xe8ffa0]), rnd(0.03, 0.05), 0.02, true) },   // spores
+  { r: 6, f: () => addPart(rnd(-5, 5), rnd(0.5, 4), dist + rnd(4, 30), rnd(-0.15, 0.15), rnd(-0.05, 0.08), rnd(-0.1, 0.1), rnd(3, 5), pick([0xffe0a0, 0xfff0d0]), rnd(0.025, 0.04), 0, true) },   // dust motes
+  { r: 8, f: () => addPart(rnd(-6, 6), rnd(0.5, 5), dist + rnd(4, 35), 0, rnd(-0.1, 0.1), 0, rnd(0.5, 1.1), pick([0x9ff6ff, 0xffffff, 0xd0b0ff]), rnd(0.03, 0.06), 0, true) },   // glints
+  { r: 14, f: () => Math.random() < 0.7
+      ? addPart(rnd(-7, 7), rnd(4, 7), dist + rnd(6, 40), rnd(-0.4, 0.4), rnd(-0.8, -0.4), rnd(-0.2, 0.2), rnd(3, 5), pick([0x7c7a78, 0x5c5a58, 0x9a9690]), rnd(0.04, 0.07), -0.15)
+      : addPart(rnd(-6, 6), rnd(0, 1), dist + rnd(6, 35), rnd(-0.3, 0.3), rnd(0.8, 1.6), rnd(-0.2, 0.2), rnd(1.5, 2.6), pick([0xff8a2a, 0xffc04a, 0xff5a1a]), rnd(0.03, 0.05), 0.05, true) },   // ash, embers
+  { r: 9, f: () => addPart(rnd(-6, 6), rnd(0, 1.5), dist + rnd(5, 35), rnd(-0.3, 0.3), rnd(0.6, 1.4), rnd(-0.2, 0.2), rnd(1.8, 3), pick([0xff4a2a, 0xff8a3a, 0xc02a1a]), rnd(0.03, 0.05), 0.05, true) },   // embers
+  { r: 22, f: () => addPart(rnd(-7, 7), rnd(4, 7.5), dist + rnd(4, 40), rnd(-0.5, 0.2), rnd(-1.1, -0.6), rnd(-0.2, 0.2), rnd(3.5, 5.5), pick([0xffffff, 0xeef6ff, 0xdde8ff]), rnd(0.035, 0.06), -0.1) },   // snow
+  { r: 16, f: () => addPart(rnd(-9, -3), rnd(0.1, 2.2), dist + rnd(3, 30), rnd(4, 7), rnd(-0.1, 0.3), rnd(-0.4, 0.4), rnd(1.2, 2), pick([0xe8c890, 0xd8b070, 0xf0dcb0]), rnd(0.025, 0.045), -0.4) },   // blown sand
+  { r: 7, f: () => addPart(rnd(-6, 6), rnd(5, 8), dist + rnd(8, 40), rnd(-0.2, 0.2), rnd(-0.7, -0.35), 0, rnd(2.5, 4), pick([0xffffff, 0xd8c8ff, 0xfff0c0]), rnd(0.03, 0.05), 0, true) }   // star-glints
+];
+function atmWeather(dt) {
+  if (STATE !== 'run' || PL.dead || menuK > 0.6) return;
+  const th = curTheme | 0, W8 = ATM_WX[th]; if (!W8) return;
+  const q = QUAL.idx >= 3 ? 0.4 : QUAL.idx >= 2 ? 0.7 : 1;
+  ATM.acc += dt * W8.r * q;
+  while (ATM.acc > 1) { ATM.acc -= 1; W8.f(); }
+  // smoke columns far off beside the volcano and the underworld
+  if (th === 4 || th === 5) {
+    if (ATM.cols.length < 2) ATM.cols = [{ x: -19, z: dist + 90 }, { x: 23, z: dist + 140 }];
+    for (const c of ATM.cols) {
+      if (c.z < dist + 35) { c.z = dist + rnd(110, 150); c.x = (Math.random() < 0.5 ? -1 : 1) * rnd(16, 26); }
+      c.acc = (c.acc || 0) + dt * 7 * q;
+      while (c.acc > 1) { c.acc -= 1; const k = Math.random(); addPart(c.x + rnd(-0.8, 0.8), rnd(0, 2), c.z + rnd(-0.8, 0.8), rnd(0.1, 0.6), rnd(1.2, 2.2), rnd(-0.2, 0.2), rnd(5, 7), th === 4 ? pick([0x4a4644, 0x5e5a56, 0x3a3634]) : pick([0x3a2a2a, 0x4a2e2a]), rnd(0.45, 0.85), 0.12 + k * 0.1); }
+    }
+  } else ATM.cols = [];
+  // glints on the water
+  if ((th === 0 || th === 1 || th === 6) && QUAL.idx < 3) {
+    ATM.gacc += dt * 7;
+    while (ATM.gacc > 1) { ATM.gacc -= 1; const sd = Math.random() < 0.5 ? -1 : 1; addPart(sd * rnd(2.4, 7), 0.04, dist + rnd(4, 30), 0, 0, 0, rnd(0.2, 0.4), th === 1 ? 0xd8ffb0 : 0xffffff, rnd(0.025, 0.04), 0, true); }
+  }
+}
+function ambientFx(dt) { ambientFx__v42(dt); atmWeather(Math.min(dt, 0.05)); }
+function updateCamera(dt) { updateCamera__v42(dt); atmPlace(Math.min(dt, 0.05)); }
 
 /* v3 · obstacle fit: each obstacle model is measured once (raycasts through the band the hero occupies) and its hitbox follows
    what the player sees: low/small = top of that band, high = underside above the lane; no model reaches into the next lane */
