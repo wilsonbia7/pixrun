@@ -15,9 +15,9 @@ if debug:
     pg = "  else { o = make(); o.userData.pk = key; scene.add(o); }"
     assert s.count(pg) == 1
     s = s.replace(pg, "  else { o = make(); o.userData.pk = key; scene.add(o); if (window.__lazyOn) (window.__lazy = window.__lazy || []).push('pool:' + key); }")
-    cg = "function cached(key, fn) { return GEO[key] || (GEO[key] = fn()); }"
+    cg = "function cached(key, fn) { return GEO[key] || (GEO[key] = (V31S[key] || fn)()); }"
     assert s.count(cg) == 1
-    s = s.replace(cg, "function cached(key, fn) { if (!GEO[key] && window.__lazyOn) (window.__lazy = window.__lazy || []).push('geo:' + key); return GEO[key] || (GEO[key] = fn()); }")
+    s = s.replace(cg, "function cached(key, fn) { if (!GEO[key] && window.__lazyOn) (window.__lazy = window.__lazy || []).push('geo:' + key); return GEO[key] || (GEO[key] = (V31S[key] || fn)()); }")
     for a, b in [
         ("function loop(ts) {\n  requestAnimationFrame(loop);", "function loop(ts) {\n  requestAnimationFrame(loop); if (window.__noLoop) return;"),
         ("    if (GOD || hasPU('ghost') || PL.inv > 0) continue;", "    if (window.__onHit) window.__onHit(hit, o);\n    if (GOD || hasPU('ghost') || PL.inv > 0) continue;"),

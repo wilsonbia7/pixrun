@@ -10,14 +10,15 @@ const { open, errors } = require('./lib');
     drawText = function (str, x, y, tone = 5, scale = 1, align = 'left', outline = -1, g = ctx) {
       str = String(str); const w = textW(str, scale), x0 = Math.round(align === 'center' ? x - w / 2 : align === 'right' ? x - w : x), y0 = Math.round(y);
       if (!ids.has(g)) ids.set(g, ++n); const t = g.getTransform ? g.getTransform() : { a: 1, d: 1, e: 0, f: 0 };
-      if (window.__TL.length < 6000 && g.globalAlpha > 0.05) window.__TL.push({ s: str, x: x0 * t.a + t.e, y: y0 * t.d + t.f, k: scale * t.a, g: ids.get(g), W: g === ctx ? W : g.canvas.width, a: g.globalAlpha, c: g === ctx, q: ++window.__TS });
+      const u = g === ctx ? cvs.width / W : 1;   // the UI canvas is backed at several pixels per layout pixel
+      if (window.__TL.length < 6000 && g.globalAlpha > 0.05) window.__TL.push({ s: str, x: (x0 * t.a + t.e) / u, y: (y0 * t.d + t.f) / u, k: scale * t.a / u, g: ids.get(g), W: g === ctx ? W : g.canvas.width, a: g.globalAlpha, c: g === ctx, q: ++window.__TS });
       return o.apply(this, arguments);
     };
     const op = panel; panel = function (x, y, w, h) { window.__TP.push({ x: Math.round(x), y: Math.round(y), w, h, q: ++window.__TS }); return op.apply(this, arguments); };
     // a panel painted later hides the text under it
     const P = CanvasRenderingContext2D.prototype, fr = P.fillRect;
     P.fillRect = function (x, y, w, h) {
-      if (this === ctx && w * h > 4000 && this.globalAlpha > 0.85 && window.__TL) { const t = this.getTransform(), X0 = x * t.a + t.e, Y0 = y * t.d + t.f, X1 = X0 + w * t.a, Y1 = Y0 + h * t.d;
+      if (this === ctx && w * h > 4000 && this.globalAlpha > 0.85 && window.__TL) { const t = this.getTransform(), u = cvs.width / W, X0 = (x * t.a + t.e) / u, Y0 = (y * t.d + t.f) / u, X1 = X0 + w * t.a / u, Y1 = Y0 + h * t.d / u;
         for (const r of window.__TL) if (!r.hid && r.c && r.x >= X0 - 1 && r.y - 2 * r.k >= Y0 - 1 && r.x + textW(r.s, r.k) <= X1 + 1 && r.y + 9 * r.k <= Y1 + 1) r.hid = 1; }
       return fr.apply(this, arguments);
     };
