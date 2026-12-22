@@ -7,7 +7,9 @@ def rep(a, b, n=1):
     assert s.count(a) == n, (s.count(a), a[:120]); s = s.replace(a, b)
 rd = lambda f: open(os.path.join(HERE, f), encoding='utf-8').read()
 b64 = lambda f: base64.b64encode(open(os.path.join(HERE, '..', 'art', 'fonts', f), 'rb').read()).decode()
-css = ''.join("@font-face{font-family:'%s';font-weight:%d;font-display:block;src:url(data:font/woff2;base64,%s) format('woff2');%s}\n" % (n, w, b64(f + '-' + r + '.woff2'), 'unicode-range:U+011E-011F,U+0130,U+015E-015F;' if r == 'latin-ext' else '') for n, w, f in (('PxB', 600, 'body'), ('PxT', 700, 'title')) for r in ('latin', 'latin-ext'))
+import json
+UF = json.load(open(os.path.join(HERE, '..', 'art', 'out', 'ui_fonts.json')))   # V36: art/uifont.py
+css = ''.join("@font-face{font-family:'%s';font-display:block;src:url(data:font/woff2;base64,%s) format('woff2')}\n" % (n, UF[k]) for n, k in (('PxT', 'T'), ('PxB', 'B'), ('PxS', 'S')))
 i = s.index('</style>'); s = s[:i] + '\n' + css + s[i:]
 # letters
 i = s.index('function textW(str, scale) {'); j = s.index('// y = top of capital letters. outline:')

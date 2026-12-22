@@ -1,4 +1,4 @@
-"""V35: the pages: painted backdrops (v35scn.js, from art/scenes.py) and every menu page anew (v35pages.js)."""
+"""V35: the pages: painted backdrops (v35scn.js, from art/scenes.py) and every menu page anew (v36pages.js)."""
 import io, sys, json, re
 P = 'work/index.html'; s = io.open(P, encoding='utf-8').read()
 J = lambda n: io.open('scripts/' + n, encoding='utf-8').read()
@@ -6,7 +6,7 @@ def rep(a, b, n=1):
     global s
     if s.count(a) != n: print('mk_p124: %d x %r' % (s.count(a), a[:90])); sys.exit(1)
     s = s.replace(a, b)
-N = J('v35pages.js'); new = re.findall(r'^function (\w+)\(', N, re.M)
+N = J('v36pages.js'); new = re.findall(r'^function (\w+)\(', N, re.M)
 for f in new:   # the page of the same name that stood before steps aside
     q = len(re.findall(r'^function %s\(' % re.escape(f), s, re.M))
     if q > 1: print('mk_p124: %d x function %s' % (q, f)); sys.exit(1)

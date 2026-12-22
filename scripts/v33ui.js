@@ -41,6 +41,7 @@ function chip(x, y, w, h, id, l1, l2, on, tone) {
 function rarFrame(x, y, w, h, r, sel) { const q = RBG[r]; ubx(x, y, w, h, 6, q[0], q[1], sel ? '#fff4c8' : RLN[r], sel ? 2 : 1); }
 // ---- small drawings, −1..1, filled even-odd
 const UII = {
+  ban: (g) => { g.arc(0, 0, 0.86, 0, 7); g.moveTo(0.68, 0); g.arc(0, 0, 0.68, 0, 7); g.moveTo(-0.6, 0.46); g.lineTo(0.46, -0.6); g.lineTo(0.6, -0.46); g.lineTo(-0.46, 0.6); g.closePath(); },   // nothing worn
   bag(g) { g.moveTo(-0.7, 0.8); g.lineTo(-0.8, -0.2); g.lineTo(0.8, -0.2); g.lineTo(0.7, 0.8); g.closePath(); g.moveTo(-0.45, -0.3); g.bezierCurveTo(-0.45, -1.1, 0.45, -1.1, 0.45, -0.3); g.lineTo(0.27, -0.3); g.bezierCurveTo(0.27, -0.8, -0.27, -0.8, -0.27, -0.3); g.closePath(); g.moveTo(0, 0.02); g.lineTo(0.22, 0.28); g.lineTo(0, 0.55); g.lineTo(-0.22, 0.28); g.closePath(); },
   anvil(g) { g.moveTo(-0.95, -0.35); g.lineTo(0.95, -0.35); g.lineTo(0.95, -0.12); g.quadraticCurveTo(0.45, -0.05, 0.3, 0.2); g.lineTo(0.3, 0.35); g.lineTo(0.6, 0.7); g.lineTo(-0.5, 0.7); g.lineTo(-0.2, 0.35); g.lineTo(-0.2, 0.2); g.quadraticCurveTo(-0.45, 0, -0.95, -0.35); g.closePath(); g.moveTo(-0.3, -0.95); g.lineTo(0.45, -0.95); g.lineTo(0.45, -0.55); g.lineTo(-0.3, -0.55); g.closePath(); },
   star(g) { for (let i = 0; i < 16; i++) { const a = i * PI / 8 - PI / 2, r = i % 2 ? 0.42 : 0.92; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); },
