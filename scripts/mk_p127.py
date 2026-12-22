@@ -21,6 +21,8 @@ rep('ly = C.ly + camLift * 0.8 + camKick * 0.5, lz = C.lz;', 'ly = C.ly + camLif
 rep("Math.max(PL.ground, PL.y * 0.7) * 0.78) + rideLift(), damp(PL.ground > camLift ? 5 : 3.5, dt));", "Math.max(PL.ground, PL.y * 0.42) * 0.78) + rideLift(), damp(PL.ground > camLift ? 5 : 3.2, dt));")
 rep("  if (dt > 0.05) dt = 0.05;\n", "  if (dt > 0.05) dt = 0.05;\n  dt = beatDt(dt);\n")
 rep("IDLEQ.length && STATE !== 'run' && STATE !== 'count') idleWarm(6);", "IDLEQ.length && STATE !== 'run' && STATE !== 'count') idleWarm(2);\n  bgTick(dt);")
+rep('  try { update(dt); render(dt); }', '  try { update(dt); renderUi(dt); }')
+rep("const ctx = cvs.getContext('2d');", "let ctx = cvs.getContext('2d');"); rep(", fxg = fxc.getContext('2d');", "; let fxg = fxc.getContext('2d');")
 rep('\nfunction renderFrame() {\n', '\nfunction renderFrame__v36() {\n')
 N = io.open('scripts/v36cam.js', encoding='utf-8').read()
 rep('function init() {\n  loadSave();', N + 'function init() {\n  loadSave();')

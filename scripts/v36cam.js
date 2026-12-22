@@ -44,3 +44,11 @@ function bgTick(dt) {
   if (!BGQ.q) BGQ.q = bgFill(); if (!BGQ.q.length || (IDLEQ.length && STATE === 'menu')) return; BGQ.t += dt; const busy = STATE === 'run' || STATE === 'dying'; if (BGQ.t < (busy ? 0.9 : 0.12)) return; BGQ.t = 0; if (FG.on && FG.ph === 'fight') return;
   try { BGQ.q.shift()(); } catch (e) { console.error(e); }
 }
+// on a fast screen (over 100 a second) words and plates are painted on every second frame: they fill the whole screen at its own
+// resolution, and nobody sees the difference. In between the drawing goes to a pen that writes nothing; timers and buttons run on.
+const UIH = { odd: false, st: '', a: null, b: null };
+function mutePen(r) { const o = { canvas: r.canvas }, P = Object.getOwnPropertyDescriptors(Object.getPrototypeOf(r)), nop = () => {}; for (const k in P) { if (k === 'constructor' || k === 'canvas') continue; if (typeof P[k].value === 'function') o[k] = /^(create|get|measure|is)/.test(k) ? r[k].bind(r) : nop; else if (P[k].get) o[k] = r[k]; } return o; }
+function renderUi(dt) {
+  const half = dt > 0 && dt < 0.0099 && STATE === UIH.st && !UIH.odd; UIH.st = STATE; UIH.odd = half; if (!half) { render(dt); return; }
+  const a = ctx, b = fxg; ctx = UIH.a || (UIH.a = mutePen(a)); fxg = UIH.b || (UIH.b = mutePen(b)); try { render(dt); } finally { ctx = a; fxg = b; }
+}
