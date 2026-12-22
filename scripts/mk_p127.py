@@ -10,6 +10,8 @@ rep('  menuK = mt > menuK ? Math.min(1, menuK + dt * 1.6) : Math.max(0, menuK - 
 rep('const sw = Math.sin(time * 0.25) * 0.4;', 'const sw = 0.12;', 2)
 # no hop of the whole view on every footfall
 rep('V30.bump = 1; V30.stepN = STEP.n;', 'V30.bump = 0; V30.stepN = STEP.n;')
+# the step of the grid: never so big that the pages get narrower than 318 units (an iPhone's 1170 dots gave 292, now 390)
+rep('  SCALE = Math.max(1, Math.round(devW / 330));', '  SCALE = Math.max(1, Math.round(devW / 330)); if (SCALE > 1 && devW / SCALE < 318) SCALE--;')
 # shakes: one sway instead of random jumps
 rep("  if (shake > 0.15) { shakeX = rnd(-shake, shake); shakeY = rnd(-shake, shake); shake *= Math.pow(0.002, dt); }\n  else { shake = 0; shakeX = 0; shakeY = 0; }", '  shakeStep(dt);')
 rep('  if (shake > 0.15) { shakeX = rnd(-shake, shake); shakeY = rnd(-shake, shake); shake *= Math.pow(0.002, dt); } else shake = shakeX = shakeY = 0;', '  shakeStep(dt);')

@@ -27,6 +27,6 @@ a = s.index("  { const g = ctx.createLinearGradient(0, y0 - 8, 0, xh);"); b = s.
 rep("ctx.fillStyle = '#ffe2a0'; ctx.beginPath(); ctx.moveTo(x + 12 + q * 4, y + 5.5); ctx.lineTo(x + 12 - q * 4, y); ctx.lineTo(x + 12 - q * 4, y + 11); ctx.fill();", "pxBit(q < 0 ? 'l' : 'r', x + 10, y + 2, '#ffdf94', true);")
 rep("  ubx(-4, xh, W + 8, H - xh + 10, 0, '#2a2233', '#16111c'); ctx.fillStyle = '#c89a54'; ctx.fillRect(0, xh, W, 1.2);", "  ctx.fillStyle = '#120e1e'; ctx.fillRect(0, xh, W, H - xh); pxFill(0, Math.round(xh), W, Math.round(H - xh), [], '#241b36', '#120e1e'); kilim(Math.round(xh), true);")
 a = s.index("{ const g = ctx.createRadialGradient(px + ps / 2, py + ps / 2, 4,"); b = s.index("ctx.fillRect(px - 8, py - 8, ps + 16, ps + 16); }", a); s = s[:a] + "bkBox('demirci', x + 1, y + 1, w - 2, ps + 20, 60); pxGlow(px + ps / 2, py + ps / 2, ps * 0.62, RLN[it.r], 0.75);" + s[b + len("ctx.fillRect(px - 8, py - 8, ps + 16, ps + 16); }"):]
-rep("ctx.fillStyle = '#ffc24a'; ctx.beginPath(); ctx.moveTo(nx + o, y + 44); ctx.lineTo(nx + o + 12, y + 52); ctx.lineTo(nx + o, y + 60); ctx.fill();", "ut('▸', nx + o + 2, y + 45, 22, '#ffc24a', 'l', true);")
+rep("ctx.fillStyle = '#ffc24a'; ctx.beginPath(); ctx.moveTo(nx + o, y + (lo ? 35 : 44)); ctx.lineTo(nx + o + 12, y + (lo ? 43 : 52)); ctx.lineTo(nx + o, y + (lo ? 51 : 60)); ctx.fill();", "ut('▸', nx + o + 2, y + (lo ? 36 : 45), 22, '#ffc24a', 'l', true);")
 rep('function init() {\n  loadSave();', N + 'function init() {\n  loadSave();')
 io.open(P, 'w', encoding='utf-8').write(s); print('mk_p124 ok')
