@@ -15,7 +15,7 @@ function pxF(k) {
 function pxTint(F, col, out, band) {
   const k = F.k + (out ? 'o' : 'm') + (band ? 'b' : '') + col; let c = PXTC.get(k); if (c) { PXTC.delete(k); PXTC.set(k, c); return c; }
   c = document.createElement('canvas'); c.width = 512; c.height = F.h; const g = c.getContext('2d'); g.drawImage(out ? F.o : F.m, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, 512, F.h);
-  if (band) { g.globalCompositeOperation = 'source-atop'; const a = Math.round(F.cap * 0.4), b = Math.max(1, Math.round(F.cap * 0.27)); for (let y = 0; y < F.h; y += F.rh) { g.fillStyle = 'rgba(255,255,255,0.38)'; g.fillRect(0, y, 512, F.asc - F.cap + a); g.fillStyle = 'rgba(70,10,50,0.26)'; g.fillRect(0, y + F.asc - b, 512, F.rh); } }
+  if (band) { g.globalCompositeOperation = 'source-atop'; const a = Math.round(F.cap * 0.4), b = Math.max(1, Math.round(F.cap * 0.27)); for (let y = 0; y < F.h; y += F.rh) { g.fillStyle = 'rgba(255,255,255,0.38)'; g.fillRect(0, y, 512, F.asc - F.cap + a); g.fillStyle = 'rgba(70,10,50,0.26)'; g.fillRect(0, y + F.asc - b, 512, F.rh - F.asc + b); } }
   PXTC.set(k, c); if (PXTC.size > 90) PXTC.delete(PXTC.keys().next().value); return c;
 }
 const pxFace = (e) => (e < 13.6 ? ['f7', 1] : e < 19.8 ? ['f10', 1] : e < 26.5 ? ['f14', 1] : e < 37 ? ['f19', 1] : e < 52 ? ['f14', 2] : e < 66 ? ['f19', 2] : ['f19', 3]);

@@ -4,3 +4,6 @@ logs*/
 node_modules/
 *.log
 art/rig/
+art/out/scn/*_raw.png
+art/out/scn/*_x3.png
+art/out/scn/L*.png
