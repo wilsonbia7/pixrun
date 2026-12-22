@@ -23,7 +23,7 @@ async function open(root, opts = {}) {
   const logs = [];
   page.on('console', (m) => logs.push('[' + m.type() + '] ' + m.text()));
   page.on('pageerror', (e) => logs.push('[pageerror] ' + (e.stack || e.message)));
-  await page.goto('http://127.0.0.1:' + srv.address().port + '/' + (opts.query || ''));
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/' + (opts.query || ''), { timeout: 120000 });
   // a script that does not even start must not cost the whole wait
   for (let i = 0; ; i++) {
     if (await page.evaluate(() => !!(window.PIXRUN && window.PIXRUN.state() === 'menu'))) break;

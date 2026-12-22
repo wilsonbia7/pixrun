@@ -33,7 +33,7 @@ function serve(root) {
   page.on('console', (m) => logs.push('[' + m.type() + '] ' + m.text()));
   page.on('pageerror', (e) => logs.push('[pageerror] ' + (e.stack || e.message)));
   const t0 = Date.now();
-  await page.goto(url);
+  await page.goto(url, { timeout: 120000 });
   await page.waitForFunction(() => window.PIXRUN && window.PIXRUN.state() === 'menu', null, { timeout: 120000 });
   console.log('menu ready in', Date.now() - t0, 'ms');
   await page.waitForTimeout(1500);

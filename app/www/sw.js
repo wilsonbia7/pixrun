@@ -1,9 +1,9 @@
 // Pixrun service worker: the game keeps working offline once it has been opened.
 // index.html is network-first (a new build shows up on the next online launch), everything else cache-first.
-const V = 'pixrun-64d7bdf4e8';
+const V = 'pixrun-ce8aa7d542';
 const CORE = ['./', 'index.html', 'three.min.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
 // models and pictures: the name carries a hash, so one an older build already keeps is taken over and not downloaded again
-const VERI = ['veri/model-f3ec142d08.js', 'veri/yaratik-0979254f0a.js', 'veri/resim-d37ad0c737.js'];
+const VERI = ['veri/model-f3ec142d08.js', 'veri/yaratik-0979254f0a.js', 'veri/resim-808a1104f4.js'];
 const take = (c, u) => caches.match(u).then((hit) => hit ? c.put(u, hit) : c.add(u));
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(V).then((c) => c.addAll(CORE).then(() => Promise.all(VERI.map((u) => take(c, u))))).then(() => self.skipWaiting()));

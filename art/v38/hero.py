@@ -6,7 +6,11 @@ from mathutils import Vector, Matrix, noise
 from mathutils.bvhtree import BVHTree
 from scenes import *; from body import *; from poses import STAND
 import tex
-V3 = Vector; rnd = random.Random(7)
+V3 = Vector; rnd = random.Random(7); PH = 0.0   # PH: where the wind's round stands, 0 to 1 (the last picture runs into the first)
+def gusty(A, amp, kv=1.15, ku=.45, hold=.12):   # simulated cloth with a wave running down it
+    nv, nu = A.shape[0], A.shape[1]; v, u = np.mgrid[0:nv, 0:nu]; v = v / (nv - 1); u = u / (nu - 1); du = np.gradient(A, axis=1); dv = np.gradient(A, axis=0); N = np.cross(du, dv); N /= np.maximum(1e-9, np.linalg.norm(N, axis=2, keepdims=True)); w = np.clip((v - hold) / (1 - hold), 0, 1) ** 1.4; g = 2 * math.pi
+    h = np.sin(g * (PH - kv * v - ku * u)) + .45 * np.sin(g * (2 * PH - 1.9 * kv * v + .8 * u) + 1) - (np.sin(g * (-kv * v - ku * u)) + .45 * np.sin(g * (-1.9 * kv * v + .8 * u) + 1)) * .35
+    return A + N * (w * h * amp)[..., None] + np.stack([w * h * amp * .35, 0 * w, w * h * amp * .30], 2)
 def nz(p, f, s=0): return noise.fractal(V3((p[0] * f + s, p[1] * f - s, p[2] * f + 2 * s)), 1, 2, 3)
 
 # ---- materials: every one has a name, the pixel version draws each with its own ramp
@@ -66,7 +70,7 @@ def tail(root, d, L, r, m, wind=(0, 0, 0), n=26, sp=.25, seed=0, k=9, grav=1.0):
     rd = random.Random(seed); root, d, w = V3(root), V3(d).normalized(), V3(wind)
     for i in range(n):
         q = V3((rd.gauss(0, 1), rd.gauss(0, 1), rd.gauss(0, 1))) * sp; p = root + V3((rd.uniform(-1, 1), rd.uniform(-1, 1), rd.uniform(-1, 1))) * r; v = (d + q * .5).normalized(); P, R = [p.copy()], [r * .3]; l = L * rd.uniform(.75, 1.05); ph = rd.uniform(0, 6)
-        for j in range(1, k): t = j / (k - 1); v = (v + (w * (.55 + .5 * t) + V3((0, 0, -.42 * grav)) + q * .12) * .55 + V3((0, 0, .10 * math.sin(6 * t + ph)))).normalized(); p = p + v * l / k; P.append(p.copy()); R.append(r * .34 * (1 - t ** 2.2) + .0006)
+        for j in range(1, k): t = j / (k - 1); g_ = 5.2 * t - 2 * PI * PH + ph * .16 + seed; v = (v + (w * (.55 + .5 * t) + V3((0, 0, -.42 * grav)) + q * .12) * .55 + V3((0, 0, .10 * math.sin(6 * t + ph) + .30 * w.length * min(1, t * 1.6) * math.sin(g_))) + V3((.12, .16, 0)) * w.length * t * math.sin(g_ + 1.3)).normalized(); p = p + v * l / k; P.append(p.copy()); R.append(r * .34 * (1 - t ** 2.2) + .0006)
         sweep(P, R, m, 5)
 
 # ---- casting onto the body: where armour, straps and trims lie
@@ -133,10 +137,11 @@ def drape(name, A, m, thick, sub=1, flip=False):   # the simulated cloth, with i
     o = obj(me, m, smooth=True); s = o.modifiers.new('s', 'SUBSURF'); s.levels = s.render_levels = sub; t = o.modifiers.new('t', 'SOLIDIFY'); t.thickness = thick; t.offset = 0; return o
 
 def hero(sim=None):
-    P, G, J, R = body(SHAPE, STAND); P0, _, J0, _ = body(SHAPE, {}); sim = sim or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'w/sim.npz')
+    rnd.seed(7); P, G, J, R = body(SHAPE, STAND); P0, _, J0, _ = body(SHAPE, {}); sim = sim or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'w/sim.npz')
     S = {k: np.load(sim.replace('.npz', '_' + k + '.npz'))[k] for k in ('skirt', 'cape') if os.path.exists(sim.replace('.npz', '_' + k + '.npz'))}
     if len(S) < 2: print('KUMASSIZ'); S = {'skirt': S.get('skirt', RESTSK(J)), 'cape': S.get('cape')}
     W = V3((.75, .45, .1))   # the wind
+    S0 = S['skirt']; S = {'skirt': gusty(S['skirt'], .010, 1.0, 2.0, .45), 'cape': S['cape'] if S['cape'] is None else gusty(S['cape'], .042)}
     used = lambda fs: sorted({i for f in fs for i in f})
     def part(fs, m, off=0.0, fold=0.0, ff=9, sub=1, seed=0, sq=(1, 1, 1), name='p', V=None):   # a garment cut from the body's own surface
         V = P if V is None else V; ids = used(fs); ix = {v: i for i, v in enumerate(ids)}; me = bpy.data.meshes.new(name); me.from_pydata([V[i] for i in ids], [], [[ix[i] for i in f] for f in fs]); me.update(); o = obj(me, m, smooth=True)
@@ -205,7 +210,7 @@ def hero(sim=None):
     B.done(GOLD()); p, nn = V3(Q[0]), V3(N_[0]); o = disc(p + nn * .012, nn.to_track_quat('Z', 'Y').to_euler(), .036)
     Q2 = [V3(p) + V3(n_) * .010 + V3((0, 0, -.030 - .045 * max(0, math.sin(2 * PI * i / n)) )) for i, (p, n_) in enumerate(zip(Q, N_))]; belt(Q2, N_, .024, .005, LEA())
     # lamellar skirts: over the hips, open before and behind
-    A = S['skirt']; sF = [(j * A.shape[1] + i, j * A.shape[1] + i + 1, (j + 1) * A.shape[1] + i + 1, (j + 1) * A.shape[1] + i) for j in range(A.shape[0] - 1) for i in range(A.shape[1] - 1)]; ss = Skin(A.reshape(-1, 3), sF); T1, T2 = Bag(), Bag(); pl2 = plate(.0265, .056, .006); pc = V3((J['spine05.head'][0], J['spine05.head'][1], 0))
+    A = S0; sF = [(j * A.shape[1] + i, j * A.shape[1] + i + 1, (j + 1) * A.shape[1] + i + 1, (j + 1) * A.shape[1] + i) for j in range(A.shape[0] - 1) for i in range(A.shape[1] - 1)]; ss = Skin(A.reshape(-1, 3), sF); T1, T2 = Bag(), Bag(); pl2 = plate(.0265, .056, .006); pc = V3((J['spine05.head'][0], J['spine05.head'][1], 0))
     for s in (-1, 1):
         n = 40; RR = {}
         for k, z in enumerate(np.arange(.700, 1.045, .038)):
