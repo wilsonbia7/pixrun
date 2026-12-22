@@ -51,5 +51,5 @@ function itPic(fam, r, big) {
   try { ITICO[k] = wp ? itShot(itKey(fam, r), big ? 256 : 128, IT_VIEW[fam], 0.35, 0, true, long) : itShot(itKey(fam, r), big ? 256 : 128, 0, fam === 'bot' ? 0.75 : fam === 'eldiven' ? 0.3 : -0.32, 0.12); } catch (e) { console.warn('itPic', fam, e); ITICO[k] = null; }
   return ITICO[k];
 }
-function matPic(i) { const k = 'mt' + i; if (ITICO[k] === undefined) { try { ITICO[k] = itShot('mt:' + i, 96, 0, 0.5, 0.35); } catch (e) { console.warn('matPic', e); ITICO[k] = null; } } return ITICO[k]; }
+function matPic(i) { const k = 'mt' + i; if (ITICO[k] === undefined) { try { const c = ITICO[k] = itShot('mt:' + i, 96, 0, 0.5, 0.35); if (c && !i) { const g = c.getContext('2d'); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(58,66,84,0.55)'; g.fillRect(0, 0, 96, 96); g.globalCompositeOperation = 'source-over'; } } catch (e) { console.warn('matPic', e); ITICO[k] = null; } } return ITICO[k]; }
 function hdIcon(it) { return it && BLM[itKey(it.fam, it.r)] ? itPic(it.fam, it.r, false) : hdIcon__v32(it); }

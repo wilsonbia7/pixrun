@@ -2,8 +2,9 @@
    - level (to 60): experience from the road and from bosses → 3 attribute points and 1 tree point each
    - attributes: GÜÇ, ÇEVİKLİK, DAYANIKLILIK, KUT
    - gear: every piece has its own numbers, 1–4 extra properties, a tamga (sets of 2 and 4) and an enchantment that works in a fight
-   - the smith: +0 … +15 for iron, kut stone and boss essence. Up to +5 it never fails; a failure costs only the material and raises
-     the next chance by 15 points; nothing ever breaks or falls
+   - the smith: +0 … +15 for iron, kut stone and boss essence. The level belongs to the PLACE (weapon, helmet …), so a better find is
+     better at once and no work is lost. Up to +5 it never fails; a failure costs only the material and raises the next chance by 15
+     points; nothing ever breaks or falls
    - three schools of skills; three skills are carried
    - bosses have fixed levels, so growing is felt; each win offers three pieces, one is taken
    Saved in SAVE.fg. ASSET SLOT (numbers): GBASE, GSUB, TMG, ATTR, SMITH, MEYL ===== */
@@ -33,7 +34,7 @@ const GSTN = { atk: 'SALDIRI', hp: 'CAN', def: 'SAVUNMA', crit: 'KRİTİK ŞANSI
 const GFLAT = new Set(['atk', 'hp', 'def']);
 const GSUB = { atkP: 4, hpP: 5, defP: 6, crit: 2.6, critD: 8, atkS: 2.8, sk: 6, cdr: 2.6, ls: 0.7, stg: 7, rage: 7 }, GSK = Object.keys(GSUB);   // the extra properties, at their best for a common piece
 const gsHash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296; };
-const itUp = (id) => gsI(gs().up[id], 15), itSubN = (it) => it.r + 1;
+const itUp = (id) => (ITEM[id] ? gsI(gs().up[ITEM[id].slot], 15) : 0), itSubN = (it) => it.r + 1;
 function itSubs(it) {   // [[key, quality 0–1], …]: the piece's own, until re-rolled at the smith
   const f = gs(), o = f.sb[it.id]; if (Array.isArray(o) && o.length === itSubN(it) && o.every((q) => GSUB[q[0]])) return o;
   const L = [], P = GSK.slice(); for (let i = 0; i < itSubN(it); i++) L.push([P.splice(Math.floor(gsHash(it.id + 'k' + i) * P.length), 1)[0], Math.round((0.35 + 0.65 * gsHash(it.id + 'q' + i)) * 100) / 100]); return L;
@@ -53,7 +54,7 @@ const TMK = Object.keys(TMG), itTam = (it) => (TMG[gs().tm[it.id]] ? gs().tm[it.
 // ---- the sum of the hero. ov: { slot: item id } to try something on
 function gsCalc(ov, over) {
   const L = gsLv(), A = over && over.at || gs().at, t = (id) => treeRank(id), S = { hp: 900 + 28 * (L - 1) + 22 * A[2], atk: 40 + 1.6 * (L - 1) + 1.5 * A[0], def: 20 + 2 * (L - 1) + 3 * A[2], crit: 5 + 0.35 * A[1], critD: 50 + 0.6 * A[1], spd: 0.25 * A[1], cdr: 0.4 * A[3], ls: 0, stg: 0, atkS: 0, sk: 1.2 * A[3], rage: 0, dr: 0, atkP: 0, hpP: 0, defP: 0 }, tm = {}, ef = {}, on = {};
-  for (const sl of SLOTS) { const id = ov && sl.k in ov ? ov[sl.k] : SAVE.eq[sl.k], it = id && ITEM[id]; if (!it || !(invHas(id) || ov)) continue; on[sl.k] = it; const I = itStats(it, over && over.up && over.up[id]); for (const k in I) S[k] = (S[k] || 0) + I[k]; const g = itTam(it); tm[g] = (tm[g] || 0) + 1; for (const e of it.ef || []) ef[e] = (ef[e] || 0) + 1; }
+  for (const sl of SLOTS) { const id = ov && sl.k in ov ? ov[sl.k] : SAVE.eq[sl.k], it = id && ITEM[id]; if (!it || !(invHas(id) || ov)) continue; on[sl.k] = it; const I = itStats(it, over && over.up && over.up[sl.k]); for (const k in I) S[k] = (S[k] || 0) + I[k]; const g = itTam(it); tm[g] = (tm[g] || 0) + 1; for (const e of it.ef || []) ef[e] = (ef[e] || 0) + 1; }
   const s2 = (k) => (tm[k] || 0) >= 2, s4 = (k) => (tm[k] || 0) >= 4;
   if (s2('kurt')) S.atkP += 8; if (s2('kartal')) S.crit += 8; if (s4('kartal')) S.critD += 40; if (s2('ayi')) S.hpP += 12; if (s4('ayi')) S.dr += 12; if (s2('yilan')) S.cdr += 8; if (s4('yilan')) S.sk += 30; if (s2('anka')) S.ls += 1.5; if (s2('geyik')) S.spd += 6; if (s4('geyik')) S.rage += 35;
   S.atkP += 3 * t('w1'); S.atkS += 4 * t('w2') + 6 * (ef.hiz || 0); S.ls += 0.8 * t('w3') + 1.0 * (ef.kan || 0); S.rage += 25 * t('w5'); S.hpP += 5 * t('k1'); S.spd += 3 * t('k2'); S.reg = 0.25 * t('k4'); S.dr += 3 * t('m1') + 4 * (ef.direnc || 0); S.stg += 20 * t('m4'); S.crit += 2 * t('k3');
@@ -71,8 +72,8 @@ function gsStats() {   // what the fight reads
 const MEYL = { tg: 1, evren: 4, albasti: 6, karakus: 9, yelbegen: 12, atesdevi: 15, elci: 18, buzcan: 21, kumcin: 24, golge: 27, kokboz: 30 };
 const bsH = (L) => 1 + 0.1 * (L - 1) + 0.0078 * (L - 1) * (L - 1), bsA = (L) => 1 + 0.09 * (L - 1) + 0.007 * (L - 1) * (L - 1);
 const gsBossHp = (L) => 9000 * bsH(L), gsBossAtk = (L) => 110 * bsA(L), powRec = (L) => Math.round(500 * Math.sqrt(bsH(L) * bsA(L)) / 10) * 10;
-function powLv(p) { let L = 1; while (L < 99 && powRec(L + 1) <= p) L++; return L; }
-const meyLv = (k, d) => (MEYL[k] || 1) + [0, 10, 22][d | 0];
+function powLv(p) { let L = 1; while (L < 120 && powRec(L + 1) <= p) L++; return L; }
+const meyLv = (k, d) => Math.max((MEYL[k] || 1) + [0, 10, 22][d | 0], d === 2 ? Math.round(powLv(gsPow()) * 0.85 + (MEYL[k] || 1) * 0.15) : 1);   // TENGRİ grows with the hero
 function gsBossLv(kind) {
   if (MEY.on) return meyLv(kind, MEY.diff); if (stOn()) return 1 + 3 * clamp(STORY.ch | 0, 0, 9);
   const w = Math.floor(Math.max(0, dist) / WORLD_LEN), mid = LND.dbl.has(w) && kind !== 'golge'; return Math.max(1, 1 + 3 * w - (mid ? 1 : 0), Math.round(powLv(gsPow()) * 0.5));
@@ -80,12 +81,12 @@ function gsBossLv(kind) {
 // ---- the smith
 const SMITH = {
   ch: [100, 100, 100, 100, 100, 90, 80, 70, 60, 50, 40, 34, 28, 22, 16], pity: 15,
-  cost(it, u) { const r = 1 + 0.5 * it.r; return { m: [Math.ceil((u < 5 ? 3 + 2 * u : u < 10 ? 8 + 3 * (u - 5) : 14 + 4 * (u - 10)) * r), u < 5 ? 0 : [1, 1, 2, 2, 3, 3, 4, 4, 5, 6][u - 5], u < 10 ? 0 : [1, 1, 2, 2, 3][u - 10]], g: 60 * (u + 1) * (1 + it.r) }; }
+  cost(it, u) { return { m: [u < 5 ? 4 + 3 * u : u < 10 ? 14 + 5 * (u - 5) : 40 + 9 * (u - 10), u < 5 ? 0 : [2, 2, 3, 4, 5, 6, 7, 9, 11, 14][u - 5], u < 10 ? 0 : [1, 2, 3, 4, 6][u - 10]], g: 80 * (u + 1) }; }
 };
-const smCh = (it, u) => Math.min(100, SMITH.ch[u] + SMITH.pity * gsI(gs().pt[it.id], 9));
+const smCh = (it, u) => Math.min(100, SMITH.ch[u] + SMITH.pity * gsI(gs().pt[it.slot], 9));
 const canPay = (c) => mats().every((v, i) => v >= (c.m[i] || 0)) && SAVE.coins >= (c.g || 0);
 function pay(c) { if (!canPay(c)) return false; c.m.forEach((v, i) => { mats()[i] -= v; }); SAVE.coins = Math.floor(SAVE.coins) - (c.g || 0); return true; }
-function smithUp(it) { const f = gs(), u = itUp(it.id); if (u >= 15) return 'max'; const ch = smCh(it, u); if (!pay(SMITH.cost(it, u))) return 'poor'; const ok = Math.random() * 100 < ch; if (ok) { f.up[it.id] = u + 1; delete f.pt[it.id]; } else f.pt[it.id] = gsI(f.pt[it.id], 9) + 1; gsSaved(); return ok ? 'ok' : 'fail'; }
+function smithUp(it) { const f = gs(), u = itUp(it.id); if (u >= 15) return 'max'; const ch = smCh(it, u); if (!pay(SMITH.cost(it, u))) return 'poor'; const ok = Math.random() * 100 < ch; if (ok) { f.up[it.slot] = u + 1; delete f.pt[it.slot]; } else f.pt[it.slot] = gsI(f.pt[it.slot], 9) + 1; gsSaved(); return ok ? 'ok' : 'fail'; }
 const TAMC = { m: [0, 2, 0], g: 400 }, subC = (it) => ({ m: [4 + 2 * it.r, 1 + it.r, 0], g: 300 * (1 + it.r) });
 function smithTam(it, k) { if (!TMG[k] || itTam(it) === k || !pay(TAMC)) return false; gs().tm[it.id] = k; gsSaved(); return true; }
 function smithSub(it) { if (!pay(subC(it))) return false; const P = GSK.slice(), L = []; for (let i = 0; i < itSubN(it); i++) L.push([P.splice(Math.floor(Math.random() * P.length), 1)[0], Math.round(Math.random() * 100) / 100]); gs().sb[it.id] = L; gsSaved(); return true; }
@@ -118,17 +119,19 @@ function gsLast() {   // a killing blow: what still holds
   if (GFT.anka > 0) { GFT.anka--; fxBoom(h.x, h.z, 4, 'fire', 1.4); return up(0.4, 'KÜLLERİNDEN DOĞDU!', '#ffb04a'); } if (GFT.nefes > 0) { GFT.nefes--; return up(0.25, 'İKİNCİ NEFES!', '#fff0b0'); } return false;
 }
 // ---- the spoils
-const GLODDS = [[55, 35, 9, 1], [20, 45, 28, 7], [0, 40, 42, 18]], GLB = [0.08, 0.16, 0.28];
+const GLODDS = [[64, 31, 4.6, 0.4], [36, 46, 15.5, 2.5], [10, 52, 31, 7]], GLB = [0.08, 0.16, 0.28];
 const GL_ = { on: false, t: 0, opts: [], sel: -1, m: [0, 0, 0], xp: 0, done: false };
-function glRar(L, d) { const O = GLODDS[d].slice(), q = Math.min(1, (L - 1) / 45), mv = O[0] * 0.55 * q; O[0] -= mv; O[1] += mv * 0.5; O[2] += mv * 0.36; O[3] += mv * 0.14; let u = Math.random() * 100, r = 0; for (; r < 3; r++) { if (u < O[r]) break; u -= O[r]; } return r; }
+function glRar(L, d) { const O = GLODDS[d].slice(), q = Math.min(1, (L - 1) / 45), mv = O[0] * 0.5 * q; O[0] -= mv; O[1] += mv * 0.62; O[2] += mv * 0.32; O[3] += mv * 0.06; if (L < 12) { O[2] += O[3]; O[3] = 0; } let u = Math.random() * 100, r = 0; for (; r < 3; r++) { if (u < O[r]) break; u -= O[r]; } return r; }
 function glRoll(kind, L, d) {
-  const out = [], bk = pgId(kind); if (ITEM[bk] && Math.random() < GLB[d]) out.push(ITEM[bk]);
+  const out = [], bk = pgId(kind); if (ITEM[bk] && ((d > 0 && !(SAVE.inv[bk] > 0)) || Math.random() < GLB[d])) out.push(ITEM[bk]);
   const want = ['silah', pick(['migfer', 'zirh', 'eldiven', 'bot', 'pelerin', 'tilsim']), pick(SLOTS).k];
   for (let g = 0; g < 60 && out.length < 3; g++) { const sl = want[out.length], r = glRar(L, d), P = ITEMS.filter((it) => !it.boss && it.r === r && it.slot === sl && !out.includes(it) && !(it.slot === 'silah' && out.some((o) => o.slot === 'silah'))); if (P.length) out.push(P[Math.floor(Math.random() * P.length)]); else want[out.length] = pick(SLOTS).k; }
+  // when none of the three would help, the last one is drawn again among what would; after three such wins the rarity steps up too
+  const p0 = gsPow(), up = (it) => gsCalc({ [it.slot]: it.id }).pw > p0 + 1, f = gs(), dry = f.dry | 0, r = dry >= 3 ? Math.min(d ? 3 : 2, 1 + Math.min(...SLOTS.map((s) => (eqItem(s.k) || { r: -1 }).r))) : glRar(L, d); f.dry = 0; if (!out.some(up)) { const P = ITEMS.filter((it) => !it.boss && it.r === r && !out.includes(it) && it.slot !== 'silah' && up(it)), W_ = ITEMS.filter((it) => !it.boss && it.r === r && !out.includes(it) && it.slot === 'silah' && it.fam === (eqItem('silah') || {}).fam && up(it)), Q = P.concat(W_); if (Q.length) { const q = Q[Math.floor(Math.random() * Q.length)], j = q.slot === 'silah' && out[0].slot === 'silah' ? 0 : out.length - 1; out[j] = q; } else f.dry = dry + 1; }
   return out;
 }
 function gsBossWin(kind, L, d) {
-  const f = gs(), k = 1 + 0.15 * treeRank('m2'); f.kl[kind] = (f.kl[kind] | 0) + 1; GL_.m = [Math.round((5 + L / 2) * (1 + 0.5 * d) * k), Math.round((1 + L / 12 + d) * k), 1 + d + Math.floor(L / 20)]; GL_.m.forEach((n, i) => matAdd(i, n)); GL_.lv0 = gsLv(); GL_.xp = Math.round((220 + 45 * L) * (1 + 0.5 * d)); xpGain(GL_.xp); GL_.lv1 = gsLv(); gsSaved();
+  const f = gs(), k = 1 + 0.15 * treeRank('m2'); f.kl[kind] = (f.kl[kind] | 0) + 1; GL_.m = [Math.round((5 + L / 2) * (1 + 0.5 * d) * k), Math.round((1 + L / 12 + d) * k), 1 + d + Math.floor(L / 20)]; GL_.m.forEach((n, i) => matAdd(i, n)); GL_.g = Math.round((60 + 14 * L) * (1 + 0.5 * d)); SAVE.coins = Math.floor(SAVE.coins) + GL_.g; GL_.lv0 = gsLv(); GL_.xp = Math.round((220 + 45 * L) * (1 + 0.5 * d)); xpGain(GL_.xp); GL_.lv1 = gsLv(); gsSaved();
 }
 function gsLootOpen(kind, L, d) { Object.assign(GL_, { on: true, t: 0, kind, L, d, opts: glRoll(kind, L, d), sel: -1, done: false }); GL_.pw0 = gsPow(); GL_.dp = GL_.opts.map((it) => glDelta(it)); FG.num.length = 0; FTXT.length = 0; BIGQ.length = 0; sfx('gong'); sfx('ach'); }
 function glDelta(it) { const n = SAVE.inv[it.id] | 0, o = SAVE.inv[it.id]; SAVE.inv[it.id] = Math.min(5, n + 1); const p = gsCalc({ [it.slot]: it.id }).pw - GL_.pw0; if (n) SAVE.inv[it.id] = o; else delete SAVE.inv[it.id]; return p; }
@@ -141,6 +144,6 @@ function glButton(id) { if (/^glSel\d$/.test(id)) { if (GL_.t < 0.5) return true
 // ---- the first steps of a new hero, and old saves
 function gsFix() {
   gs(); const f = SAVE.fg; mats(); f.at = f.at.map((x) => gsI(x, 999)); if (atSum() > 3 * (gsLv() - 1)) f.at = [0, 0, 0, 0];
-  for (const k in f.up) if (!ITEM[k]) delete f.up[k]; else f.up[k] = gsI(f.up[k], 15);
+  for (const k in f.up) if (!GBASE[k]) delete f.up[k]; else f.up[k] = gsI(f.up[k], 15);
   if (!Object.keys(SAVE.inv).length) { SAVE.inv.kilic0 = 1; if (!SAVE.eq.silah) SAVE.eq.silah = 'kilic0'; } GSC = null;
 }

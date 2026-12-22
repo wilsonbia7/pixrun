@@ -12,7 +12,7 @@ i = s.index('</style>'); s = s[:i] + '\n' + css + s[i:]
 # letters
 i = s.index('function textW(str, scale) {'); j = s.index('// y = top of capital letters. outline:')
 s = s[:i] + rd('v33font.js') + '''function textW(str, scale) { str = String(str); return str.length ? uiW(str, txPx(str, scale), scale >= 2) : 0; }
-function drawTextRaw(g, str, x, y, tone, scale, st) { const t = scale >= 2, px = txPx(str, scale); g.font = uiFont(px, t); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; const b = y + 7 * scale; if (st) { g.lineJoin = 'round'; g.lineWidth = st; g.strokeStyle = TONES[tone]; g.strokeText(str, x, b); } else { g.fillStyle = TONES[tone]; g.fillText(str, x, b); } }
+function drawTextRaw(g, str, x, y, tone, scale, st) { const t = scale >= 2, px = txPx(str, scale); g.font = uiFont(px, t); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; const b = y + 7 * scale - (t ? 0.8 * scale : 0); if (st) { g.lineJoin = 'round'; g.lineWidth = st; g.strokeStyle = TONES[tone]; g.strokeText(str, x, b); } else { g.fillStyle = g === ctx && tone === 4 ? '#b6aa98' : g === ctx && tone === 11 ? '#8fdcec' : TONES[tone]; g.fillText(str, x, b); } }
 ''' + s[j:]
 i = s.index("  const x0 = Math.round(align === 'center' ? x - w / 2"); j = s.index("  drawTextRaw(g, str, x0, y0, tone, scale);\n  return w;")
 s = s[:i] + '''  const x0 = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x, y0 = Math.round(y);
