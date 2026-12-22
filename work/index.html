@@ -26156,10 +26156,10 @@ const YQ_POOL = [
   { id: 'horse', tx: 'TEK KOŞUDA {n} KEZ ATA BİN', n: [1, 1, 2] },
   { id: 'boss', tx: 'TEK KOŞUDA {n} PATRON YEN', n: [1, 2, 3] },
   { id: 'bclean', tx: '{n} PATRONU HİÇ DARBE ALMADAN YEN', n: [1, 1, 2] },
-  { id: 'anear', tx: 'ARENADA {n} KEZ KIL PAYI KAÇ', n: [3, 6, 10] },
-  { id: 'weak', tx: 'PATRONUN ZAYIFLIĞIYLA {n} KEZ VUR', n: [2, 4, 8] },
-  { id: 'crit', tx: '{n} CESUR VURUŞ YAP (3 KIL PAYI, SONRA VUR)', n: [1, 2, 3] },
-  { id: 'rock', tx: 'KAYAYI GERİ FIRLATIP {n} KEZ VUR', n: [1, 2, 4] }
+  { id: 'anear', tx: 'SAVAŞTA {n} KEZ TAM ANINDA YUVARLAN', n: [2, 4, 8] },
+  { id: 'weak', tx: 'SAVAŞTA {n} VURUŞLUK SERİ YAP', n: [15, 25, 40] },
+  { id: 'crit', tx: 'SAVAŞTA {n} YETENEK KULLAN', n: [4, 8, 15] },
+  { id: 'rock', tx: 'PATRONU {n} KEZ SERSEMLET', n: [1, 2, 4] }
 ];
 const YQ_RANK = ['ÇIRAK', 'YOLCU', 'ER', 'ALP', 'BAHADIR', 'BEY', 'TARHAN', 'HAN', 'KAĞAN', 'TENGRİ OKU'];
 function yqRankName(lv) { return lv < YQ_RANK.length ? YQ_RANK[lv] : YQ_RANK[YQ_RANK.length - 1] + ' ' + (lv - YQ_RANK.length + 2); }
@@ -28220,7 +28220,7 @@ function meyHud() {
 
 /* ---- the wiring ---- */
 function menuPlain() { return menuPlain__v34() && !MEY.ui; }
-function yqTick() { if (MEY.on) return; yqTick__v34(); }   // road missions are about runs, the Meydan does not farm them
+function yqTick__v33() { if (MEY.on) return; yqTick__v34(); }   // road missions are about runs, the Meydan does not farm them
 function chtBare() { return chtBare__v34() && !MEY.ui; }
 function drawMenu__v36() {
   if (MEY.ui) { drawMenu__v34(); drawMeyPage(); return; }
@@ -28737,7 +28737,7 @@ function stpStarN(m) { return (m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1); }
 function stpTotal() { stpFix(); let n = 0; for (const m of SAVE.stS) n += stpStarN(m); return n; }
 function stpChStars(ch) { let n = 0; for (let p = 0; p < 3; p++) n += stpStarN(stpStars(ch, p)); return n; }
 function stpOn() { return stOn() && STORY.part >= 0; }
-function stpLand(ch) { return stTheme(ch) * WORLD_LEN; }
+function stpLand(ch) { return stTheme(ch) * 3000; }
 function stpWhole(ch) { return ch === ST_LAST() && stKara(); }   // the dark road's last chapter: part III is the whole land
 STORY.part = -1;
 
@@ -30956,10 +30956,10 @@ function arnStart(who) {
   if (!arnFor(who)) return false;
   const kind = arnKind(who), D = BOS[kind]; if (!D) return false;
   bdEnd(); fgEnsure();
-  Object.assign(ARN, { on: true, who, kind, ph: 'in', t: 0, hp: 100, max: 100, st: 1, key: arnKey(who), diff: clamp(ARN.diffNext | 0, 0, 2), diffNext: 0, recd: false, loot: null, taken: 0, hits: 0, fT: 0, open: 0, rec: 0, stag: 0, hitT: 0, roarT: 0, chg: 0, walkK: 0, wph: 0, bi: 0, wh: null, grab: null, cur: null, fake: null, bx: 0, combo: 0, comboMax: 0, perf: 0, near: 0, gasp: false, cz: dist, wk: arnWkInfo() });
+  Object.assign(ARN, { on: true, who, kind, ph: 'in', t: 0, hp: 100, max: 100, st: 1, key: arnKey(who), diff: clamp(ARN.diffNext | 0, 0, 2), diffNext: 0, recd: false, loot: null, taken: 0, hits: 0, fT: 0, open: 0, rec: 0, stag: 0, hitT: 0, roarT: 0, chg: 0, walkK: 0, wph: 0, bi: 0, wh: null, grab: null, cur: null, fake: null, bx: 0, combo: 0, comboMax: 0, perf: 0, near: 0, skN: 0, brN: 0, gasp: false, cz: dist, wk: arnWkInfo() });
   ARN.auto = GOD && !cht('god') && !cht('fast') && !window.__arnManual;
   if (hasPU('jetpack')) { ACTIVE.jetpack = 0; onPUEnd('jetpack'); }
-  FG.on = true; FG.t = 0; FG.ph = 'in'; FG.th = fgTheme(kind); FG.slow = 1; FG.slowT = 0; FG.hs = 0; FG.dark = FG.darkT = 0; FG.fade = 1; FG.flashT = 0; FG.say = null; FG.num.length = 0; FG.end = 0; FG.x0 = PL.x; FG.y0 = PL.y;
+  FG.on = true; FG.n0 = (FG.n0 | 0) + 1; FG.t = 0; FG.ph = 'in'; FG.th = fgTheme(kind); FG.slow = 1; FG.slowT = 0; FG.hs = 0; FG.dark = FG.darkT = 0; FG.fade = 1; FG.flashT = 0; FG.say = null; FG.num.length = 0; FG.end = 0; FG.x0 = PL.x; FG.y0 = PL.y;
   fgArena(FG.th); FG.g.visible = true;
   const S = fgStats(), L = fgLevel(kind), df = ARN_DIFF[ARN.diff];
   Object.assign(FH, { x: 0, z: 8.5, y: 0, vy: 0, vx: 0, vz: 0, yaw: 0, st: 'move', t: 0, mv: 0, step: -1, cmbT: 0, inv: 0, rollCd: 0, rollN: 2, rollT: 0, hurtT: 0, slowT: 0, S, max: S.hp, hp: Math.max(1, Math.round(S.hp * clamp(HP.v / HP.max, 0.35, 1))), lag: 0, rage: pw(pgId('atesdevi')) ? 50 : 0, combo: 0, comboT: 0, comboMax: 0, perfT: 0, ctr: 0, buffs: {}, cd: [0, 0, 0], cdM: [1, 1, 1], root: 0, spin: 0, wp: FG_WP[FG_CLS[EQS.fam] || 'blade'], cls: FG_CLS[EQS.fam] || 'blade', P: {}, tele: 0, tgt: null, dead: false, shield: 0, dpsT: 0, dealt: 0 });
@@ -31011,7 +31011,7 @@ function fgFrame(dt) {
   fgFlow(sd, rd);
   fxVisTick(sd); fxpTick(sd);
   for (let i = FG.num.length - 1; i >= 0; i--) { const n = FG.num[i]; n.t += rd; if (n.t > n.T) FG.num.splice(i, 1); }
-  meyTick();
+  meyTick(); yqTick();
 }
 function fgFlow(dt, rd) {
   const A = ARN;
@@ -31497,7 +31497,7 @@ function fgPick(id) {   // all of the boss's attacks go round before one comes b
 }
 function fgRunEnd() { const B = FB; for (const f of B.bag) f(); B.bag.length = 0; B.run = null; B.cur = null; B.T = {}; B.vis = B.hit = true; B.solid = true; B.noStg = false; B.gap = (B.D.gap || 0.95) * (B.ph === 3 ? 0.6 : B.ph === 2 ? 0.8 : 1) * B.sp; FG.darkT = 0; }
 function fgBreak() {   // the guard breaks: he kneels, takes ×1.5
-  const B = FB; fgRunEnd(); for (let i = FG.haz.length - 1; i >= 0; i--) { const h = FG.haz[i]; if (!h.pool && !h.mine) { if (h.o) h.o.visible = false; if (h.end) h.end(h); FG.haz.splice(i, 1); } } for (const v of FG.tl.slice()) { v.dead = true; } B.brk = 4.2 + (FH.S.brk || 0); B.T = { kneel: 1 }; B.guard = 0; B.wph = 0; FH.rage = Math.min(100, FH.rage + 10);
+  const B = FB; fgRunEnd(); ARN.brN = (ARN.brN | 0) + 1; for (let i = FG.haz.length - 1; i >= 0; i--) { const h = FG.haz[i]; if (!h.pool && !h.mine) { if (h.o) h.o.visible = false; if (h.end) h.end(h); FG.haz.splice(i, 1); } } for (const v of FG.tl.slice()) { v.dead = true; } B.brk = 4.2 + (FH.S.brk || 0); B.T = { kneel: 1 }; B.guard = 0; B.wph = 0; FH.rage = Math.min(100, FH.rage + 10);
   FG.slowT = 0.45; FG.slowK = 0.25; fgHitStop(0.12); fgShake(9); buzz([40, 30, 80]); sfx('crack'); sfx('boulder'); sfx('gong'); fgNum(B.x, Math.min(5, B.D.h), B.z, 'SAVUNMASI KIRILDI!', '#ffd84a', 1.3); fxRing(B.x, 1.4, B.z, 1, 8, 0.5, 0xffe08a); fxSpark(B.x, 2, B.z, 30, 0xfff6d0, 0xffc030, 11, 0.22);
 }
 function* fgPhase() {   // at two thirds and one third: a roar that throws you back, and new attacks
@@ -31827,7 +31827,7 @@ const SKD = {
 const SK_ID = Object.keys(SKD);
 const skLv = (id) => (typeof gsSkLv === 'function' ? gsSkLv(id) : 1), skK = (id) => 1 + 0.18 * (skLv(id) - 1);
 function skSlots() { return typeof gsSlots === 'function' ? gsSlots() : ['gok', 'kasirga', 'sifa']; }
-function fgSkill(i) { const id = skSlots()[i], h = FH; if (!id || h.cd[i] > 0) { if (id) sfx('deny'); return; } h.cdM[i] = h.cd[i] = SKD[id].cd; h.st = 'sk'; h.t = 0; h.step = -1; h.sk = SKF[id](h, skK(id)); h.sk.next(0); fgNum(h.x, 2.7, h.z, SKD[id].n, SKD[id].c[0], 0.95); h.skId = id; }
+function fgSkill(i) { const id = skSlots()[i], h = FH; if (!id || h.cd[i] > 0) { if (id) sfx('deny'); return; } h.cdM[i] = h.cd[i] = SKD[id].cd; ARN.skN = (ARN.skN | 0) + 1; h.st = 'sk'; h.t = 0; h.step = -1; h.sk = SKF[id](h, skK(id)); h.sk.next(0); fgNum(h.x, 2.7, h.z, SKD[id].n, SKD[id].c[0], 0.95); h.skId = id; }
 const _kp = (a, b, u) => fgPoseAt([[0, a], [0.5, b], [1, b]], u, FST0);
 const PZ_UP = { sR: 3.0, sRz: -0.2, eR: 0.4, sL: 2.6, eL: 0.6, tX: 0.25, tY: 0, hL: 1.1, kL: -1.6, hR: 0.5, kR: -1.5 }, PZ_SL = { sR: 0.8, eR: 0, sL: 0.7, tX: -0.95, tY: 0, hL: 1.1, kL: -1.4, hR: -0.6, kR: -0.8, hY: -0.26 }, PZ_CAST = { sR: 2.6, sRz: -0.6, eR: 0.3, sL: 2.4, sLz: 0.6, eL: 0.3, tX: 0.2, tY: 0, hY: -0.04 }, PZ_PUSH = { sR: 1.6, eR: 0.05, sL: 1.6, eL: 0.05, tX: -0.35, tY: 0.2, hL: 0.9, kL: -0.8, hR: -0.6 };
 const skAim = () => { const t = fgTarget(20); if (t) FH.yaw = Math.atan2(-(t.x - FH.x), -(t.z - FH.z)); return t; };
@@ -32783,6 +32783,12 @@ function drawOver() {
 function drawPause() { if (OBA.open) { drawPause__v33(); return; } uscale(() => drawPause__v33()); }
 function drawRevive() { uscale(() => drawRevive__v33()); }
 function onButton(id) { if (STATE === 'over' && (id === 'uiEq' || id === 'uiSm' || id === 'uiAt' || id === 'uiSk')) toMenu(); return onButton__v33(id); }
+// the road's missions that live in a fight: a roll at the last moment, a long combo, skills, a staggered boss
+function yqTick() {
+  yqTick__v33(); const r = YQ.r; if (!r || !FG.on || !ARN.on) { YQ.fk = ''; return; }
+  const k = ARN.key + '|' + FG.n0; if (YQ.fk !== k) { YQ.fk = k; YQ.f0 = [0, 0, 0]; }
+  const n = [ARN.perf | 0, ARN.skN | 0, ARN.brN | 0]; ['anear', 'crit', 'rock'].forEach((q, i) => { if (n[i] > YQ.f0[i]) { r[q] += n[i] - YQ.f0[i]; YQ.f0[i] = n[i]; } }); r.weak = Math.max(r.weak, ARN.comboMax | 0);
+}
 function startRun() { FG.loss = null; return startRun__v33(); }
 function calibrateObs() {
   const rc = new THREE.Raycaster(), dn = new THREE.Vector3(0, -1, 0), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3();

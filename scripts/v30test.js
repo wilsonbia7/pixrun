@@ -24,7 +24,6 @@ const { open, errors } = require('./lib');
   ok(['hL', 'kL', 'hR', 'kR'].every((k) => Math.abs(R.a[0][k] - R.a[400][k]) < 1e-6), 'the cycle closes on itself');
   ok(R.a.every((p) => p.kL <= 0 && p.kR <= 0), 'the knees never bend backwards');
   ok(R.a[0].hL > R.a[0].hR, 'the contact still falls on the footstep (left leg ahead at contact)');
-  ok(await ev("runPose.toString().includes('arnStill')"), 'the arena keeps its fighting stance');
   // 2. in the run: speed lines, the afterimage after a lane change, the camera's dip at each footfall
   await ev('PIXRUN.god(true); PIXRUN.start()'); await step(90);
   await ev('speed = 26'); await step(60);
@@ -51,7 +50,7 @@ const { open, errors } = require('./lib');
   ok(wx > 0, 'the weather keeps falling (' + wx + ' new in 1.5 s)');
   ok(!(await ev('Object.values(V30).some((v) => typeof v === "number" && !Number.isFinite(v))')), 'no NaN in the run layers');
   // 4. back in the menu nothing of it shows
-  await ev('PL.dead = true; STATE = "menu"; menuK = 1'); await step(30);
+  await ev('toMenu()'); await step(30);
   ok(+(await ev('ATM.shafts.filter((s) => s.m.visible).length + ATM.mist.filter((s) => s.m.visible).length + V30.ghosts.filter((g) => g.root.visible).length')) === 0, 'the menu shows no shafts, mist or afterimage');
   // 5. the font: the marks stay within one row above the cap line and one below the base line
   const gp = JSON.parse(await ev("JSON.stringify(['Ç','Ş','Ğ','Ö','Ü','İ','Â'].map((c) => glyphPix(c)))"));

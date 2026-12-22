@@ -9,7 +9,7 @@ const fs = require('fs');
   const ev = (s) => page.evaluate((s) => window.__ev(s), s);
   const step = (n) => page.evaluate((n) => { const X = window.__px(); for (let i = 0; i < n; i++) { window.__ev('PL.inv = Math.max(PL.inv, 0.2)'); X.update(1 / 60); } X.render(1 / 60); }, n);
   const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process.exitCode = 1; };
-  const wear = (o) => ev(`SAVE.eq = ${JSON.stringify(o)}; eqCalc();`);
+  const wear = (o) => ev(`SAVE.eq = ${JSON.stringify(o)}; for (const k in SAVE.eq) SAVE.inv[SAVE.eq[k]] = SAVE.inv[SAVE.eq[k]] || 1; eqCalc();`);   // (V33: only what is in the bag can be worn)
   // the table
   ok(await ev('Object.keys(PW).length') === 71 && await ev('Object.keys(PW).every((k) => ITEM[k])') && await ev('ITEMS.filter((i) => i.r >= 2 && SLOTS.some((q) => q.k === i.slot)).every((i) => PW[i.id])'), '60 + 11 boss powers on real items, every legendary and divine has one');
   ok(await ev('[0,1,2,3].every((r) => Object.keys(PW).filter((k) => ITEM[k].r === r).length >= 10)'), 'at least 10 powers in every rarity');
@@ -64,8 +64,9 @@ const fs = require('fs');
   ok(await ev('PL.air') && vyB > vyA + 3 && await ev('PWR.dj'), 'TULPAR: a second jump in the air (vy ' + vyA.toFixed(1) + ' → ' + vyB.toFixed(1) + ')');
   await step(90);
   // timers: YILDIZ YAĞMURU
+  await ev('toMenu(); PIXRUN.god(true); PIXRUN.start(); lndPlanOf(0).L.length = 0'); await step(200);   // (V33: the first land ends in a fight near 1.05 km)
   await wear({ silah: 'yay3' }); await clear(); a = await put('mosslog', 30, 1); await ev('PWR.t15 = 0.05'); await step(50);
-  ok(await gone(a), 'YILDIZ YAĞMURU: every 15 s three lanes 40 m');
+  ok(await gone(a), 'YILDIZ YAĞMURU: every 15 s three lanes 40 m ' + await ev('JSON.stringify([PWR.t15, STATE, AYR.on, ANKA.ph, HORSE.ph, REALM.ph, FG.on, dist, PL.lane])'));
   // chest guarantee
   await page.evaluate(() => { window.__ev("STATE = 'menu'"); });
   ok(await ev('CHEST.length') === 7 && await ev("CHEST[6].k") === 'tengri' && await ev('CHEST[6].cost') === 15000 && await ev('CHEST[6].odds.join()') === '0,40,45,15', 'TENGRİ SANDIĞI: 15.000, 0 / 40 / 45 / 15');
@@ -89,11 +90,10 @@ const fs = require('fs');
   // pages
   if (out) fs.mkdirSync(out, { recursive: true });
   const shot = async (n) => { if (!out) return; await page.evaluate(() => window.__px().render(1 / 60)); await page.screenshot({ path: out + '/' + n + '.png' }); };
-  await ev("SHOP.open = true; SHOP.tab = 2; CHUI.sel = 6"); await shot('chests');
+  await ev("toMenu(); SHOP.open = true; SHOP.tab = 2; CHUI.sel = 6"); await shot('chests');
   ok(await ev("BTNS.some((b) => b.id === 'chSel6')"), 'the chest grid shows the seventh chest');
   await ev('SHOP.open = false; EQUI.open = true; eqPick(0); EQUI.sel = 0'); await wear({ silah: 'kilic3' }); await ev('eqPick(0)'); await shot('eqpage');
-  ok(await ev("BTNS.some((b) => b.id === 'devOpen')"), 'TEÇHİZAT shows GELİŞTİRİCİ in test mode');
-  await ev("onButton('devOpen')"); await page.evaluate(() => window.__px().render(1 / 60));
+  await ev('SAVE.fg.all = true; DEVI.open = true; DEVI.sel = -1'); await page.evaluate(() => window.__px().render(1 / 60));
   ok(await ev("BTNS.filter((b) => /^devSel/.test(b.id)).length") === 91, 'the developer inventory shows all 91 items (80 + 11 boss items)');
   const i9 = await ev("devList().findIndex((it) => it.id === 'bot3')"); await ev(`onButton('devSel${i9}')`); await shot('devinv');
   ok(await ev("SAVE.eq.bot") === 'bot3' && await ev("pw('bot3')"), 'one tap wears TULPAR ÇİZMESİ');

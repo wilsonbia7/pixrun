@@ -92,7 +92,7 @@ const CORE = fs.readFileSync(path.join(__dirname, 'botcore.js'), 'utf8');
   }
   ok(kinds.slice(1, 6).join() === kinds2.slice(1, 6).join(), 'the same attacks in a second race: ' + kinds.join(' ') + ' / ' + kinds2.join(' '));
   // the race road (with its boss) is the same at another frame rate
-  const sig = async (dt) => { await race(); await ev("window.__C = []; window.__z = 0; if (!window.__tp) { window.__tp = tgPlan__v16a; tgPlan__v16a = function (z0, nb) { const p = window.__z; window.__C.push(Math.round(p * 10) + ':' + OBS.filter((o) => o.z1 >= p - 0.01 && o.z1 < z0 - 0.01).map((o) => o.type + o.lane + (/^ch_/.test(o.kind || '') ? o.kind : '')).sort().join(',')); window.__z = z0; return window.__tp(z0, nb); }; }");
+  const sig = async (dt) => { await race(); await ev("window.__C = []; window.__z = 0; if (!window.__tp) { window.__tp = landPlan; landPlan = function (z0, nb) { const p = window.__z; window.__C.push(Math.round(p * 10) + ':' + OBS.filter((o) => o.z1 >= p - 0.01 && o.z1 < z0 - 0.01).map((o) => o.type + o.lane + (/^ch_/.test(o.kind || '') ? o.kind : '')).sort().join(',')); window.__z = z0; return window.__tp(z0, nb); }; }");
     return page.evaluate((dt) => { const X = window.__px(); for (let i = 0; i < 300000 && window.__ev('dist') < 2900; i++) { window.__ev('PL.inv = Math.max(PL.inv, 0.3); HP.v = 100'); X.update(dt); } return window.__ev('window.__C.slice()'); }, dt); };
   const sA = (await sig(1 / 60)).filter((q) => +q.split(':')[0] > 4800), sB = (await sig(1 / 50)).filter((q) => +q.split(':')[0] > 4800);
   const SB = new Set(sB), same = sA.filter((q) => SB.has(q)).length / Math.max(sA.length, sB.length), chs = sA.filter((q) => q.indexOf('ch_') >= 0).length;

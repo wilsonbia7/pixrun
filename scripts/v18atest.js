@@ -27,7 +27,7 @@ const fs = require('fs');
   await ev("PTUI.open = false");
   // the trinkets
   ok(await ev('ITEMS.filter((i) => /^y(bag|nazar|cin)/.test(i.fam)).length') === 12 && await ev("CHEST.find((C) => C.k === 'tilsim').fams.includes('ybag')"), '12 trinkets, in the TILSIM SANDIĞI');
-  await ev("SAVE.pet = 'bori'; SAVE.peq = {}; eqCalc()"); const k0 = await ev('petK()');
+  await ev("for (const i of ITEMS) SAVE.inv[i.id] = SAVE.inv[i.id] || 1; SAVE.pet = 'bori'; SAVE.peq = {}; eqCalc()"); const k0 = await ev('petK()');
   await ev("SAVE.peq = { ybag: 'ybag3', ynazar: 'ynazar3', ycin: 'ycin3' }; eqCalc()"); const k3 = await ev('petK()'), def = await ev('EQS.def'), gold = await ev('EQS.gold');
   ok(k0 === 1 && k3 > 1.3 && def >= 8 && gold >= 13, 'KUT BAĞI ×' + k3.toFixed(2) + ', NAZARLIK zırh %' + Math.round(def) + ', ÇINGIRAK altın %' + Math.round(gold));
   await ev("SAVE.pet = ''; eqCalc()"); ok(await ev('petK()') === 1 && await ev('EQS.def') < def, 'without a companion the trinkets do nothing');

@@ -10,7 +10,7 @@ const SKD = {
 const SK_ID = Object.keys(SKD);
 const skLv = (id) => (typeof gsSkLv === 'function' ? gsSkLv(id) : 1), skK = (id) => 1 + 0.18 * (skLv(id) - 1);
 function skSlots() { return typeof gsSlots === 'function' ? gsSlots() : ['gok', 'kasirga', 'sifa']; }
-function fgSkill(i) { const id = skSlots()[i], h = FH; if (!id || h.cd[i] > 0) { if (id) sfx('deny'); return; } h.cdM[i] = h.cd[i] = SKD[id].cd; h.st = 'sk'; h.t = 0; h.step = -1; h.sk = SKF[id](h, skK(id)); h.sk.next(0); fgNum(h.x, 2.7, h.z, SKD[id].n, SKD[id].c[0], 0.95); h.skId = id; }
+function fgSkill(i) { const id = skSlots()[i], h = FH; if (!id || h.cd[i] > 0) { if (id) sfx('deny'); return; } h.cdM[i] = h.cd[i] = SKD[id].cd; ARN.skN = (ARN.skN | 0) + 1; h.st = 'sk'; h.t = 0; h.step = -1; h.sk = SKF[id](h, skK(id)); h.sk.next(0); fgNum(h.x, 2.7, h.z, SKD[id].n, SKD[id].c[0], 0.95); h.skId = id; }
 const _kp = (a, b, u) => fgPoseAt([[0, a], [0.5, b], [1, b]], u, FST0);
 const PZ_UP = { sR: 3.0, sRz: -0.2, eR: 0.4, sL: 2.6, eL: 0.6, tX: 0.25, tY: 0, hL: 1.1, kL: -1.6, hR: 0.5, kR: -1.5 }, PZ_SL = { sR: 0.8, eR: 0, sL: 0.7, tX: -0.95, tY: 0, hL: 1.1, kL: -1.4, hR: -0.6, kR: -0.8, hY: -0.26 }, PZ_CAST = { sR: 2.6, sRz: -0.6, eR: 0.3, sL: 2.4, sLz: 0.6, eL: 0.3, tX: 0.2, tY: 0, hY: -0.04 }, PZ_PUSH = { sR: 1.6, eR: 0.05, sL: 1.6, eL: 0.05, tX: -0.35, tY: 0.2, hL: 0.9, kL: -0.8, hR: -0.6 };
 const skAim = () => { const t = fgTarget(20); if (t) FH.yaw = Math.atan2(-(t.x - FH.x), -(t.z - FH.z)); return t; };

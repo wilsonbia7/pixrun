@@ -30,6 +30,9 @@ async function open(root, opts = {}) {
     if (i > 720 || (i > 8 && logs.some((l) => l.startsWith('[pageerror]')) && !(await page.evaluate(() => !!window.PIXRUN)))) { await browser.close(); srv.close(); throw new Error('no menu: ' + logs.filter((l) => l.startsWith('[pageerror]')).slice(0, 3).join(' | ')); }
     await page.waitForTimeout(250);
   }
+  // FAST=n: the whole frame's logic runs as always, but only every n-th frame is drawn by the (software) GPU
+  if (+process.env.FAST > 1) await page.evaluate((n) => { const px = window.__px; if (!px) return; const R = px().renderer, draw = R.render; let k = 0, skip = false; R.render = function (...a) { if (!skip) return draw.apply(this, a); };
+    window.__px = () => { const X = px(), rr = X.render; X.render = (d) => { skip = ++k % n !== 0; try { return rr(d); } finally { skip = false; } }; return X; }; }, +process.env.FAST);
   return { page, logs, close: async () => { await browser.close(); srv.close(); } };
 }
 // run the game logic fast: n fixed steps of dt, render every `renderEvery` steps

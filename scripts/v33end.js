@@ -51,4 +51,10 @@ function drawOver() {
 function drawPause() { if (OBA.open) { drawPause__v33(); return; } uscale(() => drawPause__v33()); }
 function drawRevive() { uscale(() => drawRevive__v33()); }
 function onButton(id) { if (STATE === 'over' && (id === 'uiEq' || id === 'uiSm' || id === 'uiAt' || id === 'uiSk')) toMenu(); return onButton__v33(id); }
+// the road's missions that live in a fight: a roll at the last moment, a long combo, skills, a staggered boss
+function yqTick() {
+  yqTick__v33(); const r = YQ.r; if (!r || !FG.on || !ARN.on) { YQ.fk = ''; return; }
+  const k = ARN.key + '|' + FG.n0; if (YQ.fk !== k) { YQ.fk = k; YQ.f0 = [0, 0, 0]; }
+  const n = [ARN.perf | 0, ARN.skN | 0, ARN.brN | 0]; ['anear', 'crit', 'rock'].forEach((q, i) => { if (n[i] > YQ.f0[i]) { r[q] += n[i] - YQ.f0[i]; YQ.f0[i] = n[i]; } }); r.weak = Math.max(r.weak, ARN.comboMax | 0);
+}
 function startRun() { FG.loss = null; return startRun__v33(); }

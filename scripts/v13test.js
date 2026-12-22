@@ -24,7 +24,7 @@ const { open } = require('./lib');
   await ev("onButton('creDone')"); ok(!(await ev("CRE.open")), 'TAMAM closes');
   // armour shows on this hero only
   await ev("SAVE.me.hair = 2; SAVE.me.beard = 2; SAVE.me.acc = 0; switchChar(meIdx())"); const m1 = await meshes();
-  await ev("for (const s of ['migfer','zirh','pelerin','eldiven','bot']) SAVE.eq[s] = ITEMS.find((i) => i.slot === s && i.r === 3).id; eqRebuild()");
+  await ev("for (const s of ['migfer','zirh','pelerin','eldiven','bot']) { const it = ITEMS.find((i) => i.slot === s && i.r === 3); SAVE.inv[it.id] = 1; SAVE.eq[s] = it.id; } eqRebuild()");
   const m2 = await meshes();
   ok(m2 > m1 + 3000, 'worn armour adds parts to SENİN KAHRAMANIN (' + m1 + ' → ' + m2 + ')');
   await ev("switchChar(0)"); const k1 = await meshes(); await ev("const e = SAVE.eq; SAVE.eq = {}; eqCalc(); switchChar(0); window.__k = e"); const k0 = await meshes();
@@ -37,19 +37,19 @@ const { open } = require('./lib');
   await ev("switchChar(CHARS.findIndex((c) => c.id === 'umay'))"); const u1 = await meshes();
   ok(b1 > 3000 && u1 > 3000, 'BÖRÜ ALP (' + b1 + ') and UMAY KAMI (' + u1 + ') build');
   // levels
-  ok(await ev("lvOf(0).L") === 1 && await ev("lvOf(449).L") === 1 && await ev("lvOf(450).L") === 2 && await ev("lvOf(1e9).L") === 30, 'levels: 450 XP to level 2, cap 30');
+  ok(await ev("lvOf(0).L") === 1 && await ev("lvOf(449).L") === 1 && await ev("lvOf(450).L") === 2 && await ev("lvOf(1e9).L") === 60, 'levels: 450 XP to level 2, cap 60');
   await ev("SAVE.eq = {}; SAVE.xp = 0; SAVE.tree = {}; eqCalc(); switchChar(0)");
   ok(await ev("treePts()") === 0 && !(await ev("treeBuy('w1')")), 'level 1: no points, nothing to buy');
   await ev("SAVE.xp = lvOf(0).need + xpNeed(2) + xpNeed(3)"); // level 4: 3 points
   ok(await ev("lvOf(SAVE.xp).L") === 4 && await ev("treePts()") === 3, 'level 4: 3 points');
-  ok(!(await ev("treeBuy('w2')")), 'the second node needs the first');
+  ok(!(await ev("treeBuy('w2')")), 'a deeper node needs points in its school first');
   const r0 = await ev("wStat().reach"); await ev("treeBuy('w1'); treeBuy('w1')");
   ok(Math.abs(await ev("wStat().reach") / r0 - 1.1) < 1e-6, 'KESKİN GÖZ 2: reach +10%');
   await ev("treeBuy('w2')"); ok(await ev("treePts()") === 0 && !(await ev("treeBuy('k1')")), 'out of points');
   await ev("SAVE.xp += 1e6"); await ev("treeBuy('k1'); treeBuy('k1'); treeBuy('k1')"); ok(await ev("HP.max") === 130, 'SAĞLAM BEDEN 3: health 130');
-  await ev("SAVE.eq = { zirh: ITEMS.find((i) => i.slot === 'zirh' && i.r === 0).id }; eqCalc()");
+  await ev("SAVE.eq = { zirh: ITEMS.find((i) => i.slot === 'zirh' && i.r === 0).id }; SAVE.inv[SAVE.eq.zirh] = 1; eqCalc()");
   ok(await ev("HP.max") === 130 + await ev("Math.round(ASTAT.zirh.hp)"), 'the tree adds on top of the armour');
-  for (const id of ['w3', 'w4', 'w5']) await ev(`treeBuy('${id}'); treeBuy('${id}'); treeBuy('${id}')`);
+  for (const id of ['s_gok', 's_gok', 'w2', 'w3', 'w4', 's_kasirga', 's_kasirga', 'w5']) await ev(`treeBuy('${id}'); treeBuy('${id}'); treeBuy('${id}')`);
   ok(await ev("EQS.ef.yildirim") === 1 && await ev("wStat().pierce") === 2 && await ev("wStat().heal") === 3, 'YILDIRIM, ALP ÖFKESİ (pierce 2), KAN BAĞI 3 (+3 a break)');
   ok(await ev("treeRank('w4')") === 1, 'a one-rank node stops at 1');
   await ev("SAVE.coins = 400"); ok(!(await ev("treeReset()")), 'SIFIRLA needs 500 gold');
@@ -63,9 +63,8 @@ const { open } = require('./lib');
 const x0 = await ev("SAVE.xp"); await ev("xpGain(300)"); ok(await ev("SAVE.xp") === x0 + 300, 'a boss: +300');
   await page.evaluate(() => PIXRUN.god(false));
   // the pages
-  await ev("STATE = 'menu'; onButton('trOpen')"); ok(await ev("TRUI.open"), 'AĞAÇ opens'); await ev("onButton('trBack')");
-  await ev("onButton('prOpen')"); ok(await ev("PRUI.open"), 'PROFİL opens'); await ev("onButton('prTree')"); ok(await ev("TRUI.open && !PRUI.open"), 'PROFİL → YETENEK AĞACI');
-  ok(await ev("window.__pxMenuBack()") && !(await ev("TRUI.open")), 'back closes the tree');
+  await ev("toMenu(); onButton('trOpen')"); ok(await ev("EQUI.open && HUB.tab === 'sk'"), 'YETENEK opens KAHRAMAN on its tree tab');
+  ok(await ev("window.__pxMenuBack()") && !(await ev("EQUI.open")), 'back closes KAHRAMAN');
   const errs = logs.filter((l) => /error/i.test(l)); ok(!errs.length, 'no errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await close();
 })();

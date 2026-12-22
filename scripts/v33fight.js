@@ -41,10 +41,10 @@ function arnStart(who) {
   if (!arnFor(who)) return false;
   const kind = arnKind(who), D = BOS[kind]; if (!D) return false;
   bdEnd(); fgEnsure();
-  Object.assign(ARN, { on: true, who, kind, ph: 'in', t: 0, hp: 100, max: 100, st: 1, key: arnKey(who), diff: clamp(ARN.diffNext | 0, 0, 2), diffNext: 0, recd: false, loot: null, taken: 0, hits: 0, fT: 0, open: 0, rec: 0, stag: 0, hitT: 0, roarT: 0, chg: 0, walkK: 0, wph: 0, bi: 0, wh: null, grab: null, cur: null, fake: null, bx: 0, combo: 0, comboMax: 0, perf: 0, near: 0, gasp: false, cz: dist, wk: arnWkInfo() });
+  Object.assign(ARN, { on: true, who, kind, ph: 'in', t: 0, hp: 100, max: 100, st: 1, key: arnKey(who), diff: clamp(ARN.diffNext | 0, 0, 2), diffNext: 0, recd: false, loot: null, taken: 0, hits: 0, fT: 0, open: 0, rec: 0, stag: 0, hitT: 0, roarT: 0, chg: 0, walkK: 0, wph: 0, bi: 0, wh: null, grab: null, cur: null, fake: null, bx: 0, combo: 0, comboMax: 0, perf: 0, near: 0, skN: 0, brN: 0, gasp: false, cz: dist, wk: arnWkInfo() });
   ARN.auto = GOD && !cht('god') && !cht('fast') && !window.__arnManual;
   if (hasPU('jetpack')) { ACTIVE.jetpack = 0; onPUEnd('jetpack'); }
-  FG.on = true; FG.t = 0; FG.ph = 'in'; FG.th = fgTheme(kind); FG.slow = 1; FG.slowT = 0; FG.hs = 0; FG.dark = FG.darkT = 0; FG.fade = 1; FG.flashT = 0; FG.say = null; FG.num.length = 0; FG.end = 0; FG.x0 = PL.x; FG.y0 = PL.y;
+  FG.on = true; FG.n0 = (FG.n0 | 0) + 1; FG.t = 0; FG.ph = 'in'; FG.th = fgTheme(kind); FG.slow = 1; FG.slowT = 0; FG.hs = 0; FG.dark = FG.darkT = 0; FG.fade = 1; FG.flashT = 0; FG.say = null; FG.num.length = 0; FG.end = 0; FG.x0 = PL.x; FG.y0 = PL.y;
   fgArena(FG.th); FG.g.visible = true;
   const S = fgStats(), L = fgLevel(kind), df = ARN_DIFF[ARN.diff];
   Object.assign(FH, { x: 0, z: 8.5, y: 0, vy: 0, vx: 0, vz: 0, yaw: 0, st: 'move', t: 0, mv: 0, step: -1, cmbT: 0, inv: 0, rollCd: 0, rollN: 2, rollT: 0, hurtT: 0, slowT: 0, S, max: S.hp, hp: Math.max(1, Math.round(S.hp * clamp(HP.v / HP.max, 0.35, 1))), lag: 0, rage: pw(pgId('atesdevi')) ? 50 : 0, combo: 0, comboT: 0, comboMax: 0, perfT: 0, ctr: 0, buffs: {}, cd: [0, 0, 0], cdM: [1, 1, 1], root: 0, spin: 0, wp: FG_WP[FG_CLS[EQS.fam] || 'blade'], cls: FG_CLS[EQS.fam] || 'blade', P: {}, tele: 0, tgt: null, dead: false, shield: 0, dpsT: 0, dealt: 0 });
@@ -96,7 +96,7 @@ function fgFrame(dt) {
   fgFlow(sd, rd);
   fxVisTick(sd); fxpTick(sd);
   for (let i = FG.num.length - 1; i >= 0; i--) { const n = FG.num[i]; n.t += rd; if (n.t > n.T) FG.num.splice(i, 1); }
-  meyTick();
+  meyTick(); yqTick();
 }
 function fgFlow(dt, rd) {
   const A = ARN;

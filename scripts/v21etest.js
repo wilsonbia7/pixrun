@@ -46,8 +46,8 @@ const path = require('path');
   ok(await ev(`AYR.choice === 'S' && PL.lane === ${-ds3}`), 'the middle lane is thrown to the safe half');
   await until('!AYR.on', 2500);
   // natural: the road lays it once in a land
-  await ev('PIXRUN.jump(1300); __px().resetSpawner(1370)');
-  ok(await until('AYR.on || AYR.done.size > 0', 400), 'the road lays a split on its own ' + JSON.stringify(await ev('[...AYR.done]')));
+  await ev('PIXRUN.god(true); PIXRUN.start()');   // (V33: the first land always has one, near 330 m)
+  ok(await until('AYR.on || AYR.done.size > 0', 2500), 'the road lays a split on its own ' + JSON.stringify(await ev('[...AYR.done]')));
   ok(errs.length === 0, 'no page errors ' + errs.slice(0, 3).join(' | '));
   await close();
 })();

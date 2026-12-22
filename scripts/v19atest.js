@@ -62,20 +62,9 @@ const path = require('path');
     await press('stTap'); await press('stTap'); await step(175); await ev('PIXRUN.god(true)');
     return (await until('ARN.on', 40000)) >= 0;
   };
-  ok(await toHunt(), 'the hunt ends in the arena');
+  ok(await toHunt(), 'the hunt ends in the fight');
   ok(!(await ev('BD.on')), 'no running duel for a boss with an arena');
-  const fw = await until("FIN.ph === 'win'", 40000); await step(1);
-  ok(fw >= 0 && (await ev('SLC.on')), 'the arena won: the slicing duel opens');
-  await ev('tap(20, 760)'); await step(1);
-  ok((await ev("FIN.ph")) === 'win', 'a tap anywhere does not strike');
-  const fp = JSON.parse(await ev('(() => { const s = toScreen(FIN.wp.x, FIN.wp.y, FIN.wp.z); return JSON.stringify(s); })()'));
-  await ev(`tap(${fp[0]}, ${fp[1]})`);
-  ok((await ev("FIN.ph")) === 'strike', 'a tap on the weak point strikes');
-  // the window with a finger down
-  ok(await toHunt(), 'second hunt');
-  await until("FIN.ph === 'win'", 40000);
-  await ev('ptr = { id: 1 }; doAction("left")'); ok((await ev("FIN.ph")) === 'win', 'a swipe does not strike');
-  await ev('ptr = null; doAction("left")'); ok((await ev("FIN.ph")) === 'strike', 'a key strikes');
+  // (V33: the slicing duel after the arena is gone, the fight itself ends the hunt: v33test.js)
   await ev('SAVE.cheat = {}');
   const e = errors(logs); ok(!e.length, 'no page errors ' + e.slice(0, 2).join(' | '));
   await close();

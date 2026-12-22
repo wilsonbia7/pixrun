@@ -91,10 +91,10 @@ const path = require('path');
   // ---- 6. the endless run untouched
   await ev('PIXRUN.god(true); PIXRUN.start()');
   ok(await ev("STATE === 'run' && !stOn() && dist < 1 && speedFor(0) === 14"), 'the endless run starts at 0 as before');
-  ok(await ev('JSON.stringify(CR_SLOTS[1]) === JSON.stringify([[300, "evren"], [1800, "albasti"]])'), 'the endless bosses keep their places');
-  const e2 = await page.evaluate(() => { const X = window.__px(), seen = []; for (let i = 0; i < 30000 && window.__ev('dist < 5200'); i++) { const k = window.__ev("CR.on ? CR.kind : TG.on ? 'tg' : REALM.ph !== 'off' ? 'realm' : ANKA.ph !== 'off' ? 'anka' : ''"); if (k && seen[seen.length - 1] !== k) seen.push(k + '@' + Math.round(window.__ev('dist'))); if (window.__ev("FIN.ph === 'win'")) window.__ev('finAct()'); X.update(1 / 60); } return seen; });
+  ok(await ev('LND_BOSS[1].join() === "evren,albasti" && lndKind(0) === "tg"'), 'the endless lands keep their bosses');
+  const e2 = await page.evaluate(() => { const X = window.__px(), E = window.__ev, seen = []; window.__fgBot = 1; for (let i = 0; i < 40000 && E('dist < 3050'); i++) { const k = E("FG.on ? ARN.kind : REALM.ph !== 'off' ? 'realm' : ANKA.ph !== 'off' ? 'anka' : ''"); if (k && !seen.some((s) => s.startsWith(k + '@'))) seen.push(k + '@' + Math.round(E('dist'))); if (E("FG.on && FG.ph === 'loot' && GL_.t > 1.5")) { E("glButton('glSel0')"); E("onButton('glWear')"); } X.update(1 / 60); } return seen; });
   console.log('endless events', e2.join(' '));
-  ok(e2.some((k) => k.startsWith('tg@')) && e2.some((k) => k.startsWith('evren@')), 'the endless run still meets Tepegöz and Evren');
+  ok(e2.some((k) => k.startsWith('tg@')) && e2.some((k) => /^(evren|albasti)@/.test(k)), 'the endless run meets Tepegöz at the end of the first land, the swamp\'s boss at the end of the second');
   await step(10); await shot('50_endless');
 
   const er = errors(logs);

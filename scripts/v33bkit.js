@@ -131,7 +131,7 @@ function fgPick(id) {   // all of the boss's attacks go round before one comes b
 }
 function fgRunEnd() { const B = FB; for (const f of B.bag) f(); B.bag.length = 0; B.run = null; B.cur = null; B.T = {}; B.vis = B.hit = true; B.solid = true; B.noStg = false; B.gap = (B.D.gap || 0.95) * (B.ph === 3 ? 0.6 : B.ph === 2 ? 0.8 : 1) * B.sp; FG.darkT = 0; }
 function fgBreak() {   // the guard breaks: he kneels, takes ×1.5
-  const B = FB; fgRunEnd(); for (let i = FG.haz.length - 1; i >= 0; i--) { const h = FG.haz[i]; if (!h.pool && !h.mine) { if (h.o) h.o.visible = false; if (h.end) h.end(h); FG.haz.splice(i, 1); } } for (const v of FG.tl.slice()) { v.dead = true; } B.brk = 4.2 + (FH.S.brk || 0); B.T = { kneel: 1 }; B.guard = 0; B.wph = 0; FH.rage = Math.min(100, FH.rage + 10);
+  const B = FB; fgRunEnd(); ARN.brN = (ARN.brN | 0) + 1; for (let i = FG.haz.length - 1; i >= 0; i--) { const h = FG.haz[i]; if (!h.pool && !h.mine) { if (h.o) h.o.visible = false; if (h.end) h.end(h); FG.haz.splice(i, 1); } } for (const v of FG.tl.slice()) { v.dead = true; } B.brk = 4.2 + (FH.S.brk || 0); B.T = { kneel: 1 }; B.guard = 0; B.wph = 0; FH.rage = Math.min(100, FH.rage + 10);
   FG.slowT = 0.45; FG.slowK = 0.25; fgHitStop(0.12); fgShake(9); buzz([40, 30, 80]); sfx('crack'); sfx('boulder'); sfx('gong'); fgNum(B.x, Math.min(5, B.D.h), B.z, 'SAVUNMASI KIRILDI!', '#ffd84a', 1.3); fxRing(B.x, 1.4, B.z, 1, 8, 0.5, 0xffe08a); fxSpark(B.x, 2, B.z, 30, 0xfff6d0, 0xffc030, 11, 0.22);
 }
 function* fgPhase() {   // at two thirds and one third: a roar that throws you back, and new attacks

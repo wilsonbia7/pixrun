@@ -28,16 +28,7 @@ const path = require('path');
   ok(await ev('SAVE.coins') > c0 && Math.abs((await ev('mult()')) - m0 * 1.1) < 1e-6, 'a rank pays gold and +10 % score');
   ok(await ev("yqRankName(1) === 'YOLCU' && yqRankName(12) === 'TENGRİ OKU 4'"), 'rank names');
   await ev("STATE = 'pause'"); await step(2); await shot('yq_pause'); await ev("STATE = 'run'");
-  // the arena missions
-  await ev(`(() => { window.__arnManual = true; const k='evren'; const R = crEnsure(k); Object.assign(CR, { on: true, kind: k, D: CRS[k], R, zA: dist - 10, zF: dist + 400, zB: dist + 500, side: 1, atk: [], st: 1, ph: 0, end: true, U: 15, th: curTheme }); R.root.visible = true; R.root.position.set(7, 0, -10); return arnStart('cr'); })()`);
-  for (let _i = 0; _i < 80 && (await ev('ARN.ph')) !== 'fight'; _i++) await step(10); await step(2);
-  await ev("ARN.near += 2"); await step(2);
-  await ev("ARN.wkHit = true; arnHitTxt('eye'); ARN.critHit = true; arnHitTxt('eye'); arnHitTxt('rock')");
-  await ev("ARN.st = 4; ARN.hp = 1; arnHit(5, 'eye')"); await step(10);   // V24: the fourth stage ends in the last breath, then he goes down
-  for (let i = 0; i < 40 && (await ev("ARN.ph")) !== 'down'; i++) { await ev('PL.inv = 9'); await step(15); }
-  const r = await ev('({...YQ.r})');
-  ok(r.anear === 2 && r.weak === 1 && r.crit === 1 && r.rock === 1, 'arena close calls, weak, brave and rock strikes are counted ' + JSON.stringify(r));
-  ok(r.boss === 1 && r.bclean === 1, 'a boss beaten without a scratch is counted');
+  // (the missions that live in a fight are checked by v33test.js)
   await step(900);
   await ev("PIXRUN.god(false)"); await ev("die('crash')"); await step(400);
   const st = await ev('STATE');
