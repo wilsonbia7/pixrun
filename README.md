@@ -37,7 +37,7 @@ git push                      # .github/workflows/uygulama.yml: app/www'yi GitHu
 
 | Yol | Ne |
 |---|---|
-| `index.html` | Oynanabilir son sürüm (= `work/index.html`) |
+| `index.html`, `veri/` | Oynanabilir son sürüm (`work/index.html`, modelleri ve resimleri ayrılmış; ikisi yan yana durmalı) |
 | `work/index.pre_p6.html` | Derleme zincirinin başladığı taban dosya |
 | `work/index.html` | Derleme çıktısı (temiz, yayınlanan dosya) |
 | `work/index.v010.html`, `index.v011.html`, `index.pre_*.html` | Eski sürümlerin anlık görüntüleri (tarihçe) |
@@ -63,7 +63,7 @@ git push                      # .github/workflows/uygulama.yml: app/www'yi GitHu
 
 ```bash
 bash scripts/build_v2.sh v5a      # work/index.html'i baştan üretir, build/v5a/ içine debug derleme koyar
-cp work/index.html index.html     # oynanabilir sürümü güncelle
+python3 scripts/split.py work/index.html .     # oynanabilir sürümü güncelle (index.html + veri/)
 python3 scripts/mk_app.py         # arkadaş sürümünü (app/www) yeniden üret; push'tan önce şart
 ```
 

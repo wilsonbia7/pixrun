@@ -74,7 +74,7 @@ Aşamalar:
 
 Önerilen sıra (V7 sonrası): önce 1 (V7'nin büyük olayları ve 15 karakter telefonda nasıl duruyor), sonra 2 ve 3, sonra 7'nin kalanı ve 8. Hangisiyle başlanacağını proje sahibine sor; büyük tasarım kararlarını sormadan alma.
 
-**Her yeni sürümde:** `bash scripts/build_v2.sh <ad>` → testler (en az `errs`, `bot` 6 tohum, `revive`, `smoke`) → `cp work/index.html index.html` → `python3 scripts/mk_app.py` → commit + push. Push sonrası APK (`v1.<n>`) ve site kendiliğinden güncellenir; arkadaşlar APK'yı yeniden indirip eskisinin üstüne kurar, PWA kendini yeniler.
+**Her yeni sürümde:** `bash scripts/build_v2.sh <ad>` → testler (en az `errs`, `bot` 6 tohum, `revive`, `smoke`) → `python3 scripts/split.py work/index.html .` → `python3 scripts/mk_app.py` → commit + push. Push sonrası APK (`v1.<n>`) ve site kendiliğinden güncellenir; arkadaşlar APK'yı yeniden indirip eskisinin üstüne kurar, PWA kendini yeniler.
 
 ## Ne yapıyoruz
 

@@ -1,4 +1,5 @@
 /build/
+art/v38/w/
 shots/
 logs*/
 node_modules/
@@ -11,3 +12,4 @@ art/out/gear.pkl
 # raw renders of V37 (the packed pictures are in scripts/v37*.js)
 art/out/oba/
 art/out/ui/
+scripts/__pycache__/

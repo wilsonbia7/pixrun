@@ -27,7 +27,8 @@ if debug:
         assert s.count(a) == 1, a
         s = s.replace(a, b)
 os.makedirs(out, exist_ok=True)
-open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(s)
+from split import split
+split(s, out)   # as it ships: the page and its veri/ files
 tj = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'vendor', 'three', 'package', 'build', 'three.min.js')
 shutil.copyfile(tj, os.path.join(out, 'three.min.js'))
 print('built', out, 'debug' if debug else '')

@@ -188,4 +188,11 @@ Arayüzle ilgili üç madde (ızgara, sayfalar, koşu içi ekranlar) V36'da değ
 - **Blender notu:** bpy ortamında PIL yok; çizim bpy ile, `--cut` / `--pack` sistemin `python3`'ü ile. Ham resimler (`art/out/oba`, `art/out/ui`) depoya girmez.
 - **Ölü kod (`scripts/strip.js`, `build_v2.sh` içinde son adım):** hiçbir yerden çağrılmayan üst düzey fonksiyonlar derlemede sayfadan çıkar (319 fonksiyon, 247 KB). Adı bir testte geçen fonksiyona dokunmaz. Eski bir sürümü geri istersen onu çağırman yeter, kaynağı `scripts/` içinde durur.
 - **Yarışın yolu:** hayalet, karşısına çıktığı koşunun yolunda koşar. Yola yalnız normal koşuda bir şey ekleyen plan (gizli tamga gibi) yarışta da aynı engelleri ve aynı rastgele sayıları kullanmalı, yalnız ödülü koymamalı; yoksa sonraki bütün parçalar kayar (V33'te olmuştu, V37'de düzeldi). `v16test.js` bunu ölçer. `v24test.js` içindeki beş madde (dikkatli oyuncu, dördüncü evre, öfke vuruşu, kombo) V33'ten önceki dövüş kurallarını ölçer ve düşer; bugünkü dövüşü `v33test.js` ölçer.
-- **Sayfa boyu:** 16.617.924 bayt; sınır 16.777.216, boş yer yaklaşık 155 KB. Yeni resim eklemeden önce yer aç.
+- **Sayfa boyu:** V38'de çözüldü, aşağıya bak.
+
+## V38 (2026-12-22): YENİ TASARIM (adım adım)
+
+Proje sahibinin onayladığı yön: `art/v38/README.md` ve `art/v38/ornek/` (A = gerçek piksel çizim, 3 = klasik atari harfi).
+
+- **Yükler ayrı dosyada (`scripts/split.py`):** `work/index.html` eskisi gibi tek parça derlenir; yayınlanan sayfa (kökteki `index.html`, `build/<ad>/index.html`) model ve resimleri `veri/model-*.js`, `veri/yaratik-*.js`, `veri/resim-*.js` dosyalarından okur (`PXV`). Sayfa 16,6 MB yerine ~3 MB. Yeni bir gömülü yük (4000 harften uzun base64) kendiliğinden ayrılır; `BLB` ile `HZB` dışında bir yere model koyarsan `split.py` durur ve yerini sorar. Dosya adında özet var: değişmeyen dosya telefona yeniden inmez.
+- **Yayın:** `bash scripts/build_v2.sh <ad>` → testler → `python3 scripts/split.py work/index.html .` → `python3 scripts/mk_app.py` → `node scripts/prod.js app/www` → commit (kökteki ve `app/www` içindeki `veri/` dahil). Artifact'a `index.html` ile `veri/*.js` birlikte gider (dosya başına 32 MiB, bir seferde 64 MiB), eski özetli dosyalar silinir.

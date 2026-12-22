@@ -8,10 +8,11 @@ Differences from the dev build:
   * hooks for the Android shell: back button pauses / resumes, app to background pauses and silences audio
 The dev build (index.html, the artifact) is not touched.
 
-usage: python3 scripts/mk_app.py
+usage: python3 scripts/split.py work/index.html . && python3 scripts/mk_app.py
 """
 import hashlib
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -79,11 +80,15 @@ if os.path.isdir(OUT):
 os.makedirs(OUT)
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(s)
 shutil.copyfile(THREE, os.path.join(OUT, 'three.min.js'))
+VERI = re.findall(r'<script src="(veri/[\w.-]+)"></script>', s)   # models and pictures (scripts/split.py)
+assert len(VERI) >= 3, 'run scripts/split.py first'
+os.makedirs(os.path.join(OUT, 'veri'))
+for v in VERI: shutil.copyfile(os.path.join(ROOT, v), os.path.join(OUT, v))
 shutil.copyfile(os.path.join(APP, 'src', 'manifest.webmanifest'), os.path.join(OUT, 'manifest.webmanifest'))
 shutil.copyfile(os.path.join(APP, 'src', 'indir.html'), os.path.join(OUT, 'indir.html'))
 sw = open(os.path.join(APP, 'src', 'sw.js'), encoding='utf-8').read()
-assert sw.count('__BUILD__') == 1
-open(os.path.join(OUT, 'sw.js'), 'w', encoding='utf-8').write(sw.replace('__BUILD__', build))
+assert sw.count('__BUILD__') == 1 and sw.count('__VERI__') == 1
+open(os.path.join(OUT, 'sw.js'), 'w', encoding='utf-8').write(sw.replace('__BUILD__', build).replace('__VERI__', ', '.join("'%s'" % v for v in VERI)))
 open(os.path.join(OUT, 'surum.txt'), 'w').write(build + '\n')
 subprocess.check_call([sys.executable, os.path.join(ROOT, 'scripts', 'mk_icons.py')])
 print('app/www ok, build', build, 'index', len(s.encode('utf-8')), 'bytes')
