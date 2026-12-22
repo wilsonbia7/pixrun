@@ -1,0 +1,8 @@
+// shim.js <build> : share of pixels that jump and jump back between three frames 1/120 s apart (flicker) in every land, percent
+const { open } = require('./lib');
+(async () => { const B = process.argv[2], L = (process.argv[3] || '0,2,4,6,8').split(',').map(Number); const { page, close } = await open(B, { dpr: 3, w: 360, h: 780 });
+  await page.evaluate(() => { window.requestAnimationFrame = () => 0; PIXRUN.god(true); PIXRUN.start(); window.__ev('tutorialT=0'); }); if (process.env.EV) await page.evaluate((c) => window.__ev(c), process.env.EV); const o = [];
+  for (const l of L) o.push(await page.evaluate((l) => { const X = window.__px(), E = window.__ev; PIXRUN.jump(l * E('WORLD_LEN') + 500); for (let i = 0; i < 60; i++) X.update(1 / 60); const c = document.createElement('canvas'); c.width = 360; c.height = 780; const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = false; const F = []; let fl = 0, mv = 0, n = 0;
+    for (let i = 0; i < 8; i++) { X.update(1 / 120); X.render(1 / 120); g.drawImage(document.getElementById('g'), 0, 0, 360, 780); F.push(g.getImageData(0, 0, 360, 780).data); }
+    for (let i = 2; i < 8; i++) for (let p = 360 * 60 * 4; p < F[0].length; p += 4) { const a = F[i - 2][p] + F[i - 2][p + 1] + F[i - 2][p + 2], b = F[i - 1][p] + F[i - 1][p + 1] + F[i - 1][p + 2], d = F[i][p] + F[i][p + 1] + F[i][p + 2]; n++; if (Math.abs(a - b) > 60) mv++; if (Math.abs(a - b) > 60 && Math.abs(a - d) < 15) fl++; } return l + ': flicker ' + (100 * fl / n).toFixed(2) + ' change ' + (100 * mv / n).toFixed(1); }, l));
+  console.log(B, process.env.EV || '', o.join(' | ')); await close(); })().catch((e) => { console.log('FAIL', e.message.slice(0, 500)); process.exit(1); });

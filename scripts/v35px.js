@@ -5,7 +5,7 @@
    ASSET SLOT (look): PXK, the palettes in PAL ===== */
 const PXK = { line: 1, hi: 1, crease: 1, dith: 0.016, soft: 0.8, shaft: 1 };
 let PXR = null;
-postMat.uniforms.lineK = { value: PXK.line }; postMat.uniforms.hiK = { value: PXK.hi }; postMat.uniforms.dith = { value: PXK.dith }; postMat.uniforms.lutK = { value: 1 };
+postMat.uniforms.lineK = { value: PXK.line }; postMat.uniforms.hiK = { value: PXK.hi }; postMat.uniforms.dith = { value: PXK.dith }; postMat.uniforms.lutK = { value: 0.75 };   // three parts palette, one part light: full palette jumps between dark tones while the road moves
 postMat.fragmentShader = `
 uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 res; uniform float cNear; uniform float cFar; uniform sampler2D tBloom1; uniform sampler2D tBloom2; uniform float bloomK;
 uniform float flash; uniform vec3 inkCol; uniform sampler2D tLut; uniform float lutA; uniform float lutB; uniform float lutMix; uniform float dith; uniform float gradeK; uniform float satK; uniform vec3 shTint; uniform vec3 liTint; uniform float expo; uniform vec3 liftCol; uniform float lineK; uniform float hiK; uniform float lutK;

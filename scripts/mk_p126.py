@@ -21,5 +21,13 @@ rep('else if (FB.vis) h.yaw += angD(', 'else if (FB.vis && !FG.nf) h.yaw += angD
 rep('tx += s * o * 0.8; tz += q * o * 0.8;', 'const e = Math.min(o * 0.8, Math.max(0, (px - tx) * s + (pz - tz) * q - 4.4)); tx += s * e; tz += q * e;')
 # Tepegöz's eye grew away from his face: it grows in place now
 rep('R.eye.scale.setScalar(1 + (B.brk > 0 ? 0.5 : 0) + 0.9 * W_ + 0.15 * W_ * Math.sin(time * 20));', '{ const e = 1 + (B.brk > 0 ? 0.3 : 0) + 0.9 * W_ + 0.15 * W_ * Math.sin(time * 20); R.eye.scale.setScalar(e); R.eye.position.set(0, 1.15 * (1 - e), 0.96 * (1 - e)); }')
+# narrow phones: the buttons stand closer, the great blow never over the hero; his head under the bars on short screens too
+rep("""{ id: 'roll', x: r - 68, y: b + 22, r: 25 }, { id: 'sk0', x: r - 74, y: b - 38, r: 22 }, { id: 'sk1', x: r - 38, y: b - 74, r: 22 }, { id: 'sk2', x: r + 14, y: b - 82, r: 22 }]""", """...(W < 330 ? [{ id: 'roll', x: r - 62, y: b + 27, r: 23 }, { id: 'sk0', x: r - 57, y: b - 28, r: 21 }, { id: 'sk1', x: r - 31, y: b - 65, r: 21 }, { id: 'sk2', x: r + 14, y: b - 78, r: 21 }] : [{ id: 'roll', x: r - 68, y: b + 22, r: 25 }, { id: 'sk0', x: r - 74, y: b - 38, r: 22 }, { id: 'sk1', x: r - 38, y: b - 74, r: 22 }, { id: 'sk2', x: r + 14, y: b - 82, r: 22 }])]""")
+rep("L.push({ id: 'ult', x: r - 74, y: b - 104, r: 27 })", "L.push({ id: 'ult', x: r - 20, y: b - (W < 330 ? 118 : 127), r: 27 })")
+rep("fw = clamp((aT - aH) / 0.69, FG_CAM.fov, 76); const f = fw / 2; let A = Math.max(A0, aT - f * 0.74);", "const kT = clamp(1 - 215 / H, 0.62, 0.74); fw = clamp((aT - aH) * 2 / (kT + 0.64), FG_CAM.fov, H < 700 ? 83 : 78); const f = fw / 2; let A = Math.max(A0, aT - f * kT);")
+# fine grain finer than an art pixel only flickers: read one step softer
+s = s.replace('texture(uN3, p * 3.7 + 0.71).r', 'texture(uN3, p * 3.7 + 0.71, 1.0).r').replace('texture(uN3, vOP * 3.7 + 0.71).r', 'texture(uN3, vOP * 3.7 + 0.71, 1.0).r')
+THREEBIAS = "THREE.ShaderChunk.map_fragment = THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'texture2D( map, vMapUv, 0.7 )');\n"
+rep("THREE.ShaderChunk.opaque_fragment += '", THREEBIAS + "THREE.ShaderChunk.opaque_fragment += '")
 rep('function init() {\n  loadSave();', N + 'function init() {\n  loadSave();')
 io.open(P, 'w', encoding='utf-8').write(s); print('mk_p126 ok')

@@ -213,7 +213,7 @@ function finImpact() { finImpact__v17c(); if (pw('tilsim2')) keyDrop__v17c('KUT 
 /* ---- jump and slide ---- */
 function doAction(a) {
   const vy = PL.vy, air = PL.air, roll = PL.roll || 0;
-  if (a === 'up' && air && STATE === 'run' && !PL.dead && pw('bot3') && !PWR.dj && !hasPU('jetpack') && HORSE.ph === 'off' && ANKA.ph === 'off' && PL.vy < JUMP_V * 0.6) {
+  if (a === 'up' && air && STATE === 'run' && !PL.dead && pw('bot3') && !PWR.dj && !hasPU('jetpack') && (HORSE.ph === 'off' || HORSE.ph === 'wait') && (ANKA.ph === 'off' || ANKA.ph === 'wait') && PL.vy < JUMP_V * 0.6) {
     PWR.dj = true; PL.vy = JUMP_V; PL.stretch = 1.2; sfx('jump');
     sparks(PL.x, PL.y + 0.2, dist, 14, [0xffffff, 0xfff0c0, 0xd8c8a8], 4, 0.4, 0.08, 1); pwSay('TULPAR');
     return;

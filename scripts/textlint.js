@@ -1,84 +1,21 @@
-// Text lint: every page the menu opens (and the tabs in it), plus the run's HUD, the pause menu and the end screens.
-// It listens to drawText and reports, per screen: lines whose ink touches (Turkish marks included: the dots, the bar and the
-// circumflex above, the cedilla below), strings that overlap, strings that run off the screen, and characters the pixel font
-// does not have. node scripts/textlint.js build/<name> [--quiet]
-const { open, errors } = require('./lib');
-(async () => {
-  const root = process.argv[2], quiet = process.argv.includes('--quiet');
-  const HOOK = `(() => { if (window.__TLon) return; window.__TLon = 1; window.__TL = []; window.__TP = []; window.__TS = 0; const ids = new WeakMap(); let n = 0;
-    const o = drawText;
-    drawText = function (str, x, y, tone = 5, scale = 1, align = 'left', outline = -1, g = ctx) {
-      str = String(str); const w = textW(str, scale), x0 = Math.round(align === 'center' ? x - w / 2 : align === 'right' ? x - w : x), y0 = Math.round(y);
-      if (!ids.has(g)) ids.set(g, ++n); const t = g.getTransform ? g.getTransform() : { a: 1, d: 1, e: 0, f: 0 };
-      const u = g === ctx ? cvs.width / W : 1;   // the UI canvas is backed at several pixels per layout pixel
-      if (window.__TL.length < 6000 && g.globalAlpha > 0.05) window.__TL.push({ s: str, x: (x0 * t.a + t.e) / u, y: (y0 * t.d + t.f) / u, k: scale * t.a / u, g: ids.get(g), W: g === ctx ? W : g.canvas.width, a: g.globalAlpha, c: g === ctx, q: ++window.__TS });
-      return o.apply(this, arguments);
-    };
-    const op = panel; panel = function (x, y, w, h) { window.__TP.push({ x: Math.round(x), y: Math.round(y), w, h, q: ++window.__TS }); return op.apply(this, arguments); };
-    // a panel painted later hides the text under it
-    const P = CanvasRenderingContext2D.prototype, fr = P.fillRect;
-    P.fillRect = function (x, y, w, h) {
-      if (this === ctx && w * h > 4000 && this.globalAlpha > 0.85 && window.__TL) { const t = this.getTransform(), u = cvs.width / W, X0 = (x * t.a + t.e) / u, Y0 = (y * t.d + t.f) / u, X1 = X0 + w * t.a / u, Y1 = Y0 + h * t.d / u;
-        for (const r of window.__TL) if (!r.hid && r.c && r.x >= X0 - 1 && r.y - 2 * r.k >= Y0 - 1 && r.x + textW(r.s, r.k) <= X1 + 1 && r.y + 9 * r.k <= Y1 + 1) r.hid = 1; }
-      return fr.apply(this, arguments);
-    };
-  })()`;
-  const ANALYSE = `(() => {
-    const L = window.__TL, out = [], TOP = 'ÜÖİĞÂ', CED = 'ÇŞ';
-    const miss = new Set(); for (const t of L) for (const ch of t.s) if (ch !== ' ' && !FONT[ch] && !DIAC[ch]) miss.add(ch + ' in "' + t.s + '"');
-    for (const m of miss) out.push('MISSING GLYPH ' + m);
-    // de-duplicate (the same string drawn twice in one frame, e.g. a shadow)
-    const seen = new Set(), T = L.filter((t) => { if (t.hid) return false; const k = t.g + '|' + t.s + '|' + Math.round(t.x) + '|' + Math.round(t.y); if (seen.has(k)) return false; seen.add(k); return true; });
-    for (const t of T) if (t.x < -1 || t.x + textW(t.s, t.k) > t.W + 1) out.push('OFF SCREEN "' + t.s + '" x ' + Math.round(t.x) + '..' + Math.round(t.x + textW(t.s, t.k)) + ' of ' + t.W);
-    for (const t of T) { if (!t.c) continue; let P = null; for (const p of window.__TP) if (p.q < t.q && t.y >= p.y && t.y < p.y + p.h && t.x < p.x + p.w && t.x + textW(t.s, t.k) > p.x) P = p;
-      if (P && (t.x < P.x + 2 || t.x + textW(t.s, t.k) > P.x + P.w - 2)) out.push('OUT OF PANEL "' + t.s + '" x ' + Math.round(t.x) + '..' + Math.round(t.x + textW(t.s, t.k)) + ' panel ' + P.x + '..' + (P.x + P.w)); }
-    const cells = (t) => [...t.s].map((ch, i) => ({ ch, x0: t.x + i * 6 * t.k, x1: t.x + i * 6 * t.k + 5 * t.k })).filter((c) => c.ch !== ' ');
-    for (let i = 0; i < T.length; i++) for (let j = 0; j < T.length; j++) {
-      const A = T[i], B = T[j]; if (i === j || A.g !== B.g || B.y < A.y || (B.y === A.y && j < i)) continue;
-      if (B.y - A.y > 12 * Math.max(A.k, B.k)) continue;
-      if (A.s === B.s && Math.abs(A.x - B.x) <= 2 * A.k && Math.abs(A.y - B.y) <= 2 * A.k) continue;
-      const ax1 = A.x + textW(A.s, A.k), bx1 = B.x + textW(B.s, B.k); if (bx1 <= A.x || B.x >= ax1) continue;
-      let worst = null;
-      for (const ca of cells(A)) for (const cb of cells(B)) {
-        if (cb.x1 <= ca.x0 || cb.x0 >= ca.x1) continue;
-        const aBot = A.y + (CED.includes(ca.ch) ? 8 : 7) * A.k, bTop = B.y - (TOP.includes(cb.ch) ? 1 : 0) * B.k;
-        const gap = bTop - aBot;   // blank pixels between the two inks
-        if (gap < Math.min(A.k, B.k) && (worst === null || gap < worst.gap)) worst = { gap, a: ca.ch, b: cb.ch };
-      }
-      if (worst) out.push((worst.gap < 0 ? 'OVERLAP ' : 'TOUCH ') + '"' + A.s + '" / "' + B.s + '" (' + worst.a + ' over ' + worst.b + ', gap ' + worst.gap.toFixed(1) + ')');
-    }
-    return [...new Set(out)];
-  })()`;
-  const boot = async () => { const o = await open(root, { dpr: 1 }); await o.page.evaluate(() => { window.requestAnimationFrame = () => 0; window.__noLoop = true; }); await o.page.evaluate((h) => window.__ev(h), HOOK); return o; };
-  const step = (page, n) => page.evaluate((n) => { const X = window.__px(); for (let i = 0; i < n; i++) { X.update(1 / 60); X.render(1 / 60); } }, n);
-  const ev = (page, s) => page.evaluate((s) => window.__ev(s), s);
-  const ids = async (page) => [...new Set(JSON.parse(await ev(page, 'JSON.stringify(BTNS.map((b) => b.id))')))];
-  const report = {}, ALL = new Set();
-  const look = async (page, name) => {
-    await ev(page, 'window.__TL = []; window.__TP = []'); await step(page, 1);
-    const r = JSON.parse(await ev(page, 'JSON.stringify(' + ANALYSE + ')'));
-    if (process.env.TLDUMP) for (const t of JSON.parse(await ev(page, 'JSON.stringify(window.__TL.filter((t) => !t.hid).map((t) => t.s))'))) ALL.add(t);
-    if (r.length) report[name] = r;
-  };
-  let o = await boot(); await step(o.page, 40); await look(o.page, 'menu');
-  const top = (await ids(o.page)).filter((id) => /Open$/.test(id));
-  await o.close();
-  for (const id of top) {
-    o = await boot(); await step(o.page, 30);
-    await ev(o.page, `onButton(${JSON.stringify(id)})`); await step(o.page, 30);
-    await look(o.page, id);
-    const inner = (await ids(o.page)).filter((x) => /Tab\d|Next$|Sel\d$|Slot\d$|Edit$|Tree$|Sel_|^ch(Sel|P)\d|Open$/.test(x) && x !== id && !/^(chNext|chPrev|ofNext|ofPrev)$/.test(x) && !top.includes(x)).slice(0, 14);
-    for (const x of inner) { await ev(o.page, `onButton(${JSON.stringify(x)})`); await step(o.page, 20); await look(o.page, id + ' > ' + x); }
-    const e = errors(o.logs); if (e.length) report[id + ' errors'] = e.slice(0, 3);
-    await o.close();
-  }
-  // the run: the HUD, a pause, a death, the end screen
-  o = await boot(); await step(o.page, 30);
-  await ev(o.page, 'PIXRUN.god(true); PIXRUN.start()'); await step(o.page, 240); await look(o.page, 'run HUD');
-  await ev(o.page, '(() => { const b = BTNS.find((b) => b.id === "pause"); if (b) tap(b.x + b.w / 2, b.y + b.h / 2); })()'); await step(o.page, 20); await look(o.page, 'pause');
-  await o.close();
-  if (process.env.TLDUMP) require('fs').writeFileSync(process.env.TLDUMP, [...ALL].join('\n'));
-  let n = 0; for (const k in report) { console.log('== ' + k); for (const l of report[k]) { console.log('  ' + l); n++; } }
-  console.log('textlint: ' + n + ' problems on ' + Object.keys(report).length + ' screens');
-  process.exit(n ? 1 : 0);
-})().catch((e) => { console.error('FAIL', e); process.exit(2); });
+// textlint.js <build> [w h] [part 0-3] : every letter the interface draws, on every page and in-run screen (V35 bitmap letters, exact pixels):
+// letters that touch or cover another line, run off the screen or out of their plate, characters the faces lack, and lines cut with dots.
+const { open, errors } = require('./lib'); const { S, R, D } = require('./screens');
+const HOOK = `(() => { window.__TL = []; window.__B = []; window.__q = 0; const o = pxRun; pxRun = function (g, F, m, str, X, Y, col, out, band) { if (!out && g === ctx && g.globalAlpha > 0.25 && window.__TL.length < 4000) window.__TL.push({ s: str, F, m, X, Y, q: ++window.__q, w: pxW(F, str) * m }); return o.apply(this, arguments); };
+  const u = ubx; ubx = function (x, y, w, h) { window.__B.push({ x, y, w, h, q: ++window.__q }); return u.apply(this, arguments); }; const p = pnl; pnl = function (x, y, w, h) { window.__B.push({ x, y, w, h, q: ++window.__q }); return p.apply(this, arguments); };
+  const f = CanvasRenderingContext2D.prototype.fillRect; CanvasRenderingContext2D.prototype.fillRect = function (x, y, w, h) { if (this === ctx && w * h > 4000 && this.globalAlpha > 0.85) window.__B.push({ x, y, w, h, q: ++window.__q, f: 1 }); return f.apply(this, arguments); };
+  const c = cutPx; cutPx = function (s, px, w) { const r = c(s, px, w); if (r !== String(s)) window.__CUT.add(String(s) + ' -> ' + r); return r; }; window.__CUT = new Set(); })()`;
+const ANALYSE = `(() => { const out = [], L = window.__TL, B = window.__B, sheet = {}; const px = (F) => sheet[F.k] || (sheet[F.k] = F.m.getContext('2d').getImageData(0, 0, 512, F.h).data);
+  const ink = (t) => { if (t.k) return t.k; const S = new Set(); let X = t.X, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const ch of t.s) { if (ch === ' ') { X += t.F.sp * t.m; continue; } const [f, q, k] = pxG(t.F, ch), n = k * t.m, d = px(f); if (q === t.F.g.get('?') && ch !== '?') out.push('MISSING "' + ch + '" in "' + t.s + '"'); for (let j = 0; j < f.rh; j++) for (let i = 0; i < q[4]; i++) if (d[((q[3] + j) * 512 + q[2] + i) * 4 + 3] > 0) for (let v = 0; v < n; v++) for (let u = 0; u < n; u++) { const a = X + (q[1] - 1 + i) * n + u, b = t.Y - f.asc * n + j * n + v; S.add(b * 4096 + a); x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); } X += q[0] * n; } t.b = [x0, y0, x1, y1]; return t.k = S; };
+  const seen = new Set(), T = L.filter((t) => { ink(t); if (!t.k.size) return false; const k = t.s + t.X + ',' + t.Y; if (seen.has(k)) return false; seen.add(k); const [a, b, c, d] = t.b, mx = (a + c) / 2, my = (b + d) / 2; return !B.some((p) => p.q > t.q && mx > p.x && mx < p.x + p.w && my > p.y && my < p.y + p.h); });
+  for (const t of T) { const [a, b, c, d] = t.b; if (a < 1 || c > W - 2) out.push('OFF SCREEN "' + t.s + '" ' + a + '..' + c + ' of ' + W); let P = null; for (const p of B) if (!p.f && p.q < t.q && (a + c) / 2 > p.x && (a + c) / 2 < p.x + p.w && (b + d) / 2 > p.y && (b + d) / 2 < p.y + p.h) P = p; if (P && t.s.length > 2 && (a < P.x + 1 || c > P.x + P.w - 2)) out.push('OUT OF PLATE "' + t.s + '" ' + a + '..' + c + ' plate ' + Math.round(P.x) + '..' + Math.round(P.x + P.w)); if (P && (b < P.y || d > P.y + P.h - 1)) out.push('OVER THE EDGE "' + t.s + '" ' + b + '..' + d + ' plate ' + Math.round(P.y) + '..' + Math.round(P.y + P.h)); }
+  for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) { const A = T[i], C = T[j], a = A.b, c = C.b; if (a[0] > c[2] + 1 || c[0] > a[2] + 1 || a[1] > c[3] + 1 || c[1] > a[3] + 1) continue; let hit = 0, near = 0; for (const p of A.k) { if (C.k.has(p)) { hit++; continue; } if (C.k.has(p + 4096) || C.k.has(p - 4096) || C.k.has(p + 1) || C.k.has(p - 1)) near++; } if ((hit || near) && A.s !== C.s) out.push((hit ? 'OVERLAP ' : 'TOUCH ') + '"' + A.s + '" / "' + C.s + '"'); }
+  return { out: [...new Set(out)], n: T.length }; })()`;
+(async () => { const [, , root, w, h, pt] = process.argv, mine = (i) => pt === undefined || i % 4 === +pt; const { page, logs, close } = await open(root, { dpr: 1, w: +(w || 360), h: +(h || 780) }); let bad = 0, n = 0, sc = 0;
+  await page.evaluate((h) => { window.requestAnimationFrame = () => 0; window.__ev("SAVE.coins=48250;SAVE.kut=14;SAVE.shards=220;SAVE.keys=3;SAVE.xp=9000;SAVE.bestDist=12480;SAVE.best=48210;gs().m=[140,36,5];{let n=0;for(const it of ITEMS)if(n++%3===0)SAVE.inv[it.id]=1;for(const s of SLOTS){const c=ITEMS.filter((q)=>q.slot===s.k&&SAVE.inv[q.id]);if(c.length)SAVE.eq[s.k]=c[Math.min(c.length-1,2)].id;}GSC=null;eqRebuild();}"); window.__ev(h); }, HOOK);
+  const ev = (c) => page.evaluate((c) => { window.__ev(c); }, c), step = (k) => page.evaluate((k) => { const X = window.__px(); for (let i = 0; i < k; i++) { X.update(1 / 60); if (i > k - 3) X.render(1 / 60); } }, k);
+  const look = async (name) => { const r = await page.evaluate((a) => { window.__TL.length = 0; window.__B.length = 0; window.__CUT.clear(); window.__px().render(1 / 60); const r = window.__ev(a); r.cut = [...window.__CUT]; return r; }, ANALYSE); sc++; n += r.n; if (!r.n) { bad++; console.log('FAIL ' + name + ': no letters at all'); } for (const x of r.out) { bad++; console.log('FAIL ' + name + ': ' + x); } for (const x of r.cut) console.log('cut  ' + name + ': ' + x); };
+  await step(60); for (const [i, [k, c]] of [...S, ...D].entries()) { if (!mine(i)) continue; try { await ev('pagesOff();UIX.set=false;CHT.open=false;CHO.on=false;LIVE.kpOn=false;' + c); await step(40); await look(k); } catch (e) { bad++; console.log('FAIL ' + k + ' ' + e.message.slice(0, 200)); } }
+  await ev('pagesOff();CHO.on=false'); for (const [i, [k, a, na, b, nb]] of [...R, ['run', RUN_(), 200, '', 40]].entries()) { if (!mine(i)) continue; await ev("if(FG.on)arnEnd(true);if(STATE!=='menu')toMenu();" + a); await step(na); await ev(b || '0'); await step(nb); await look(k); }
+  const e = errors(logs); if (e.length) { bad++; console.log('FAIL errors', e.slice(0, 3).map((x) => String(x).slice(0, 300))); } console.log(`textlint ${w || 360}x${h || 780} part ${pt || 'all'}: ${sc} screens, ${n} lines, ${bad} bad`); await close(); process.exit(bad ? 1 : 0); })().catch((e) => { console.log('FAIL', e.message.slice(0, 900)); process.exit(1); });
+function RUN_() { return 'PIXRUN.god(true); PIXRUN.start(); tutorialT = 0'; }

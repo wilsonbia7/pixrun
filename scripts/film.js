@@ -1,0 +1,6 @@
+// film.js <build> <out.png> <boss> <w> <h> [t0] [dt] [n] : frames of a fight fought by the bot in one strip
+const { open } = require('./lib'); const fs = require('fs');
+(async () => { const [, , B, out, boss, w, h, t0, dt, n] = process.argv; const { page, close } = await open(B, { dpr: 3, w: +w, h: +h });
+  const d = await page.evaluate(({ boss, t0, dt, n }) => { window.requestAnimationFrame = () => 0; const X = window.__px(), E = window.__ev; PIXRUN.god(true); PIXRUN.start(); E('tutorialT=0'); for (let i = 0; i < 10; i++) X.update(1 / 60); PIXRUN.fight(boss, 0); const W = E('W'), H = E('H'), o = document.createElement('canvas'); o.width = (W + 4) * n; o.height = H; const g = o.getContext('2d'); g.imageSmoothingEnabled = false; const st = (s) => { for (let i = 0; i < s * 60; i++) { X.update(1 / 60); E('FG.on&&fgView(1/60)'); } }; st(t0);
+    for (let k = 0; k < n; k++) { X.render(1 / 600); for (const id of ['g', 'c', 'fx']) { const c = document.getElementById(id); if (c && getComputedStyle(c).display !== 'none') g.drawImage(c, k * (W + 4), 0, W, H); } st(dt); } return o.toDataURL('image/png'); }, { boss, t0: +(t0 || 6), dt: +(dt || 1.3), n: +(n || 7) });
+  fs.writeFileSync(out, Buffer.from(d.split(',')[1], 'base64')); await close(); })().catch((e) => { console.log('FAIL', e.message.slice(0, 500)); process.exit(1); });

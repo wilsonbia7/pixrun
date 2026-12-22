@@ -59,9 +59,9 @@ const fs = require('fs');
   await wear({ silah: 'tirpan3' }); await ev('PWR.moon = false; HP.v = 40; PL.inv = 0'); await ev('hpDamage(15)');
   ok(await ev('PL.inv') > 4, 'AY IŞIĞI: below 30 health, 5 s untouchable');
   // TULPAR: a second jump in the air
-  await wear({ bot: 'bot3' }); await ev("ACTIVE.jetpack = 0"); await step(120); for (let i = 0; i < 200 && await ev('PL.air || PL.onRoof || DOVES.ph !== "off" || ANKA.ph !== "off" || HORSE.ph !== "off"'); i++) await step(15); await ev('PL.inv = 1'); await ev("PWR.dj = false; doAction('up')"); await step(18);
+  await wear({ bot: 'bot3' }); await ev("ACTIVE.jetpack = 0"); await step(120); for (let i = 0; i < 200 && await ev('FG.on || PL.air || PL.onRoof || DOVES.ph !== "off" || ANKA.ph !== "off" || HORSE.ph !== "off"'); i++) await step(15); await ev('PL.inv = 1'); await ev("PWR.dj = false; doAction('up')"); await step(18);
   const vyA = await ev('PL.vy'); await ev("doAction('up')"); const vyB = await ev('PL.vy');
-  ok(await ev('PL.air') && vyB > vyA + 3 && await ev('PWR.dj'), 'TULPAR: a second jump in the air (vy ' + vyA.toFixed(1) + ' → ' + vyB.toFixed(1) + ')');
+  ok(await ev('PL.air') && vyB > vyA + 3 && await ev('PWR.dj'), 'TULPAR: a second jump in the air (vy ' + vyA.toFixed(1) + ' → ' + vyB.toFixed(1) + ') ' + await ev('[STATE, FG.on, CR.on, Math.round(dist)].join()'));
   await step(90);
   // timers: YILDIZ YAĞMURU
   await ev('toMenu(); PIXRUN.god(true); PIXRUN.start(); lndPlanOf(0).L.length = 0'); await step(200);   // (V33: the first land ends in a fight near 1.05 km)

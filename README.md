@@ -1,6 +1,6 @@
 # Pixrun
 
-Telefonda dikey oynanan, yüksek çözünürlüklü 3D bir sonsuz koşu oyunu. Ana menüden 18 hazır karakterden biri (maskeli Kıpçak savaşçısı, Hun okçusu, Kaan, Viking, Agojie, firavun, Börü Alp, Umay Kamı…) ya da oyuncunun kendi yaptığı SENİN KAHRAMANIN seçilir; karanlık fantastik dünyalarda koşuyor, tuzaklardan ve yaratıklardan kaçıyor, Zümrüdüanka'nın sırtında uçuyor, Kırat'la dörtnala gidiyor, bir halkadan geçip altın ya da gölge âleme düşüyor ve yolun kendi etrafında döndüğü burgudan geçiyor. Toplanan altınla güçlendirmeler YETENEKLER sayfasından 5 seviyeye kadar uzatılıyor; her gün üç yeni görev, 56 başarım, karakter başına üç kıyafet, PAZAR'da izler ve Kut tılsımı var. Her dünyanın kendi makamında bir chiptune parçası (Hüseyni, Saba, Kürdi, Nihavend, Hicaz, pentatonik, 9/8 aksak), kendi ortam sesleri ve zemine göre adım sesleri var. Tek dosya HTML + Three.js r159; bütün modeller kodla yapılıyor (GLB yok).
+Telefonda dikey oynanan bir sonsuz koşu ve patron savaşı oyunu. 3D aydınlanan dünya piksel sanatı olarak çizilir (HD-2D): eski oyunların görüntüsü, bugünün ışığı ve akıcılığı. Ana menüden 18 hazır karakterden biri (maskeli Kıpçak savaşçısı, Hun okçusu, Kaan, Viking, Agojie, firavun, Börü Alp, Umay Kamı…) ya da oyuncunun kendi yaptığı SENİN KAHRAMANIN seçilir; karanlık fantastik dünyalarda koşuyor, tuzaklardan ve yaratıklardan kaçıyor, Zümrüdüanka'nın sırtında uçuyor, Kırat'la dörtnala gidiyor, bir halkadan geçip altın ya da gölge âleme düşüyor ve yolun kendi etrafında döndüğü burgudan geçiyor. Toplanan altınla güçlendirmeler YETENEKLER sayfasından 5 seviyeye kadar uzatılıyor; her gün üç yeni görev, 56 başarım, karakter başına üç kıyafet, PAZAR'da izler ve Kut tılsımı var. Her dünyanın kendi makamında bir chiptune parçası (Hüseyni, Saba, Kürdi, Nihavend, Hicaz, pentatonik, 9/8 aksak), kendi ortam sesleri ve zemine göre adım sesleri var. Tek dosya HTML + Three.js r159; bütün modeller kodla yapılıyor (GLB yok).
 
 ![Kıpçak savaşçısı](docs/ekran/kahraman.png)
 ![Orman tuzakları](docs/ekran/final_traps.png)
@@ -41,7 +41,7 @@ git push                      # .github/workflows/uygulama.yml: app/www'yi GitHu
 | `work/index.html` | Derleme çıktısı (temiz, yayınlanan dosya) |
 | `work/index.v010.html`, `index.v011.html`, `index.pre_*.html` | Eski sürümlerin anlık görüntüleri (tarihçe) |
 | `art/*.py`, `art/out/` | Blender (bpy) ile üretilen modeller ve paketlenmiş çıktıları (V33, V34: patron ve kahraman heykelleri) |
-| `scripts/mk_p6.py … mk_p110.py` | Sırayla uygulanan yamalar: her aşama bir yama |
+| `scripts/mk_p6.py … mk_p126.py` | Sırayla uygulanan yamalar: her aşama bir yama |
 | `scripts/*.js` (builder/pose/v43a–e, v51, v11a … v29a vb.) | Yamaların içine enjekte ettiği oyun kodu parçaları |
 | `scripts/build_v2.sh` | Tam derleme: tabandan başlayıp bütün yamaları uygular |
 | `scripts/build_test.py` | Yerel test derlemesi (yerel three.js + `--debug` kancaları) |
@@ -53,7 +53,7 @@ git push                      # .github/workflows/uygulama.yml: app/www'yi GitHu
 | `app/www/` | Arkadaş sürümü (PWA + APK içeriği), `scripts/mk_app.py` üretir; `app/src/` şablonlar, `app/ikon_kaynak/` ikonların kaynak görüntüleri |
 | `android/` | APK kabuğu (Java WebView, Gradle); `.github/workflows/uygulama.yml` derler |
 | `docs/DEVIR_NOTU.md` | **Projenin bütün hikâyesi, kararlar, kurallar, yol haritası. Önce bunu oku.** |
-| `docs/PLAN_V10.md` | V10'dan V28'e istekler, kararlar ve her aşamanın sonucu |
+| `docs/PLAN_V10.md` | V10'dan V35'e istekler, kararlar ve her aşamanın sonucu |
 | `docs/SUPABASE.md` | Çevrimiçi arka uç: tablolar, kurallar, proje sahibinin çalıştırdığı SQL blokları |
 | `docs/tasarim/` | Tasarım girdileri (Nebula 50 nesne listesi) |
 | `CLAUDE.md` | Claude Code bu repoda açılınca otomatik okur: çalışma kuralları + mimari |
@@ -81,6 +81,9 @@ node scripts/eqtest.js build/v12b                 # eşyalar: silah aileleri, z�
 node scripts/chesttest.js build/v12b              # sandıklar: olasılık, aile, seviye atlama, anahtar, görünüş
 node scripts/vistest.js build/<ad>                      # V34: gizli sanılıp çizilen parça var mı (yol + 11 patron)
 FAST=30 node scripts/v33test.js build/<ad> shots/v33   # V33: diyar düzeni, zincir kaydırma, yeni savaş, 66 saldırının farklılığı, ganimet, demirci, hikâye
+node scripts/taptest.js build/<ad> 360 780              # V35: her sayfada her düğmeye gerçek dokunuş (293 639 ile de)
+node scripts/bossx.js build/<ad> 0                      # V35: saldırı karşılama ve altın parçalar (patronlar 0-3 dörtte bir)
+node scripts/fin.js build/<ad> tg,evren                 # V35: son öfkeler: kazanılır, kaybedilir, kendi akar
 node scripts/v13test.js build/v13c                # SENİN KAHRAMANIN, zırhın modelde görünmesi, XP, seviye, yetenek ağacı, sayfalar
 node scripts/v14test.js build/v14c                # yoldaşlar: her birinin gücü, satın alma, başarıyla kazanma, arkadaş sürümü, sayfa
 node scripts/v15ctest.js build/v28h              # V15-V19: bölüm sonu seçimleri, gölge ikiz, YILDIZ VADİSİ, yoldaş savaşçı, hayalet yarışı
@@ -124,7 +127,9 @@ GRID=6 NODROP=1 node scripts/coinprobe.js build/v5a 1 12000 out.json   # bot her
 ARC=1 node scripts/coinshot.js build/v5a shots/p 3  # atlanan engellerin üstündeki para kavisleri
 ```
 
-Son durum (V34, 2026-12-22): 10 patronun gövdesi Blender'da tek deri olarak yontuldu; 19 kahramanın kıyafeti, çizmesi, kolu ve gövdesi heykelden geçti, gölgeleri Blender'da pişirildi (kıyafet renkleri değişmeden). Kahramanın çizim yükü beşte bire indi. Dokuz diyarın kovalayanı küp bulutundan gerçek yaratığa döndü. Oyunun belleği üçte bir, ormandaki üçgen yükü yarı yarıya azaldı. Tepegöz'ün savaşlarda hep kapalı duran gözü düzeltildi.
+Son durum (V35, 2026-12-22): oyunun görüntüsü HD-2D oldu: 3D aydınlanan dünya diyarın kendi paletiyle piksel ızgarasına çizilir, üstüne yumuşak ışık biner. Arayüz baştan: piksel yazılar, Blender'dan çıkan arka resimler, altta beş yer (PAZAR, KAHRAMAN, YOL, MEYDAN, YURT), yeni pazar, envanter, demirci, sandık açılışı ve koşu içi ekranlar. Patron savaşları derinleşti: kızıl parıltıda saldırı karşılama, her patronda kırılınca bir saldırısını götüren iki altın parça, patron başına ayrı bir son öfke sahnesi, BİTİR! son vuruşu ve üç nişan.
+
+Önceki durum (V34, 2026-12-22): 10 patronun gövdesi Blender'da tek deri olarak yontuldu; 19 kahramanın kıyafeti, çizmesi, kolu ve gövdesi heykelden geçti, gölgeleri Blender'da pişirildi (kıyafet renkleri değişmeden). Kahramanın çizim yükü beşte bire indi. Dokuz diyarın kovalayanı küp bulutundan gerçek yaratığa döndü. Oyunun belleği üçte bir, ormandaki üçgen yükü yarı yarıya azaldı. Tepegöz'ün savaşlarda hep kapalı duran gözü düzeltildi.
 
 Önceki durum (V33, 2026-12-22): engeller, yol kenarı, meydanlar, eşyalar ve efekt gövdeleri Blender ile baştan yapıldı. Diyarlar 1,5 km oldu ve her biri patronuyla bitiyor; patron savaşı serbest hareketli, kombolu ve yetenekli yeni bir motorda, 11 patronun 66 saldırısı birbirinden farklı. Kazanınca üç eşyadan biri seçiliyor; seviye, nitelik, yetenek ağacı, demirci ve takımlarla kahraman gelişiyor. Koşuda parmağı kaldırmadan art arda hareket edilebiliyor.
 
