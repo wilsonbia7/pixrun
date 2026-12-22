@@ -10,7 +10,7 @@ Telefonda dikey oynanan, yüksek çözünürlüklü 3D bir sonsuz koşu oyunu. A
 
 `index.html` dosyasını bir tarayıcıda aç (Three.js CDN'den yüklendiği için internet gerekir). En iyisi telefonda dikey ekranda denemek. Masaüstünde ok tuşları da çalışır.
 
-Kontroller: sağa/sola kaydır = şerit değiştir, yukarı = zıpla, aşağı = kay (havadayken aşağı = hızlı iniş), çift dokunuş = hızlan. Ölünce "CANLAN" (geliştirme sürümünde test modu: sınırsız; arkadaş sürümünde her canlanma 1 Kut). Sağ üstteki FPS göstergesi ve kalite kademesi telefon testinde rapor edilecek değerlerdir.
+Kontroller: sağa/sola kaydır = şerit değiştir, yukarı = zıpla, aşağı = kay (havadayken aşağı = hızlı iniş); hareketler parmağı kaldırmadan art arda da yapılır. Patron savaşında sol başparmak yürür, sağdaki düğmeler vurur, yuvarlanır ve yetenek kullanır, çift dokunuş = hızlan. Ölünce "CANLAN" (geliştirme sürümünde test modu: sınırsız; arkadaş sürümünde her canlanma 1 Kut). Sağ üstteki FPS göstergesi ve kalite kademesi telefon testinde rapor edilecek değerlerdir.
 
 ## Arkadaşlarla oyna (telefona kur)
 
@@ -40,7 +40,8 @@ git push                      # .github/workflows/uygulama.yml: app/www'yi GitHu
 | `work/index.pre_p6.html` | Derleme zincirinin başladığı taban dosya |
 | `work/index.html` | Derleme çıktısı (temiz, yayınlanan dosya) |
 | `work/index.v010.html`, `index.v011.html`, `index.pre_*.html` | Eski sürümlerin anlık görüntüleri (tarihçe) |
-| `scripts/mk_p6.py … mk_p93.py` | Sırayla uygulanan yamalar: her aşama bir yama |
+| `art/*.py`, `art/out/` | Blender (bpy) ile üretilen modeller ve paketlenmiş çıktıları (V33) |
+| `scripts/mk_p6.py … mk_p110.py` | Sırayla uygulanan yamalar: her aşama bir yama |
 | `scripts/*.js` (builder/pose/v43a–e, v51, v11a … v29a vb.) | Yamaların içine enjekte ettiği oyun kodu parçaları |
 | `scripts/build_v2.sh` | Tam derleme: tabandan başlayıp bütün yamaları uygular |
 | `scripts/build_test.py` | Yerel test derlemesi (yerel three.js + `--debug` kancaları) |
@@ -78,22 +79,17 @@ node scripts/stktest.js build/v11b                # dokunuşla vuruş, KUSURSUZ,
 node scripts/slctest.js build/v11c                # patron kesme: iki set, PARÇALANDI, kısmi kesik, kaçış, tuş
 node scripts/eqtest.js build/v12b                 # eşyalar: silah aileleri, zırh, efsunlar, TEÇHİZAT, arkadaş sürümü
 node scripts/chesttest.js build/v12b              # sandıklar: olasılık, aile, seviye atlama, anahtar, görünüş
+FAST=30 node scripts/v33test.js build/<ad> shots/v33   # V33: diyar düzeni, zincir kaydırma, yeni savaş, 66 saldırının farklılığı, ganimet, demirci, hikâye
 node scripts/v13test.js build/v13c                # SENİN KAHRAMANIN, zırhın modelde görünmesi, XP, seviye, yetenek ağacı, sayfalar
 node scripts/v14test.js build/v14c                # yoldaşlar: her birinin gücü, satın alma, başarıyla kazanma, arkadaş sürümü, sayfa
 node scripts/v15ctest.js build/v28h              # V15-V19: bölüm sonu seçimleri, gölge ikiz, YILDIZ VADİSİ, yoldaş savaşçı, hayalet yarışı
 node scripts/v16test.js build/v28h; node scripts/v17ctest.js build/v28h; node scripts/v18atest.js build/v28h; node scripts/v18btest.js build/v28h; node scripts/v19atest.js build/v28h
-node scripts/v20atest.js build/v28h               # patron meydanı: giriş, saldırılar, yorgunluk penceresi, zayıf noktaya vuruş
-node scripts/v21btest.js build/v28h               # on patronun her biri meydanda baştan sona (v21a/c/d/e/f/g: diğer V21 parçaları)
 node scripts/v23atest.js build/v28h; node scripts/v23btest.js build/v28h   # çevrimiçi: skor, canlı yarış, profil (ağ sahte)
-node scripts/v24test.js build/v28h                # dövüş derinliği, öfke ve özel vuruş, zorluk ve ödül, PATRON MEYDANI modu
-node scripts/v25test.js build/v28h                # patronlara özel saldırılar
 node scripts/v26test.js build/v28h                # hikâye bölümleri, diyar kapısı, haftalık tohum
-node scripts/v27test.js build/v28h                # halka meydan: bükülen zemin, patronun çevresinde dönme
 node scripts/v29test.js build/v29a                # V29: anahtar pozlu koşu döngüsü, ayak sesi-temas eşleşmesi, şerit yatışı, kalkış, iniş, toz
 node scripts/v30test.js build/v30a                # V30: aksiyon koşusu, hız çizgileri, ardıl görüntü, ışık huzmesi, sis, hava, Türkçe işaretler
 node scripts/textlint.js build/v30a               # menü ve koşu ekranlarında değen/taşan yazı, eksik harf (0 olmalı)
 node scripts/animsheet.js build/v29a shots/an 0; python3 scripts/animsheet.py shots/an an.png   # koşu, şerit, zıplama, kayma kare şeritleri
-node scripts/v28test.js build/v28h                # V28: yan açılarda görünürlük, giriş sineması, halka saldırıları, Albastı ve ZEMİN düzeltmeleri
 node scripts/monkey.js build/v28h 7 1500          # maymun testi: rastgele dokunuşlar, sayfa hatası / NaN / yığılma yok
 node scripts/revive.js build/v5a shots/r          # canlanma ve Kut tılsımı akışı: hepsi PASS
 node scripts/bot.js build/v5a 1 6 12500           # adalet botu: 6 tohum, 12,5 km; beklenen: hits 0
@@ -127,7 +123,9 @@ GRID=6 NODROP=1 node scripts/coinprobe.js build/v5a 1 12000 out.json   # bot her
 ARC=1 node scripts/coinshot.js build/v5a shots/p 3  # atlanan engellerin üstündeki para kavisleri
 ```
 
-Son durum (V32, 2026-12-22): Patron Meydanı'ndan bütün patronlarla doğrudan savaşılabiliyor; koşu animasyonu, orman dekoru ve patron saldırı nesneleri yenilendi.
+Son durum (V33, 2026-12-22): engeller, yol kenarı, meydanlar, eşyalar ve efekt gövdeleri Blender ile baştan yapıldı. Diyarlar 1,5 km oldu ve her biri patronuyla bitiyor; patron savaşı serbest hareketli, kombolu ve yetenekli yeni bir motorda, 11 patronun 66 saldırısı birbirinden farklı. Kazanınca üç eşyadan biri seçiliyor; seviye, nitelik, yetenek ağacı, demirci ve takımlarla kahraman gelişiyor. Koşuda parmağı kaldırmadan art arda hareket edilebiliyor.
+
+Önceki durum (V32, 2026-12-22): Patron Meydanı'ndan bütün patronlarla doğrudan savaşılabiliyor; koşu animasyonu, orman dekoru ve patron saldırı nesneleri yenilendi.
 
 Son durum (V31, 2026-12-21): piksel görünümü bırakıldı, oyun yüksek çözünürlüklü 3D çiziliyor; 10 boss, bütün karakterler, yoldaşlar, silah/eşya modelleri ve ikonlar, altın, ay, bulutlar ve uzak dağlar yeniden modellendi.
 

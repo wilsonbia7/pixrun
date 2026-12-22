@@ -36,7 +36,7 @@ const { open, errors } = require('./lib');
   i = await put('mn_toad', 4.5); await ev('strike()'); await step(10); ok(await ev(`window.__T[${i}].gone`) === true, 'a small enemy falls to a strike');
   await step(60); await clear();
   // ranged: a bow character hits at 12 m, a blade one does not
-  const bowIdx = await ev("CHARS.findIndex((c) => FIN_CLS[c.id] === 'bow')"); await ev('SAVE.char = ' + bowIdx);
+  const bowIdx = await ev("CHARS.findIndex((c) => FIN_CLS[c.id] === 'bow')"); await ev('SAVE.eq = {}; eqCalc(); SAVE.char = ' + bowIdx);   // (V33: a new hero starts with a plain sword, and a worn weapon comes before the hero's own)
   i = await put('mosslog', 12); await ev('strike()'); await step(20); ok(await ev(`window.__T[${i}].gone`) === true, 'bow (' + await ev('stkCls()') + ') hits at 12 m');
   await step(60); await clear(); await ev('SAVE.char = 0');
   i = await put('mosslog', 12); await ev('strike()'); await step(8); ok(!(await ev(`window.__T[${i}].gone`)), 'blade does not reach 12 m');

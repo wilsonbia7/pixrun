@@ -18,5 +18,6 @@ rep("tx: 'KAYAYI GERİ FIRLATIP {n} KEZ VUR', n: [1, 2, 4]", "tx: 'PATRONU {n} K
 rep('function yqTick() {', 'function yqTick__v33() {')
 # a chapter's land is always 3 km (the open road's are 1.5): the place was counted before the length was set
 rep('function stpLand(ch) { return stTheme(ch) * WORLD_LEN; }', 'function stpLand(ch) { return stTheme(ch) * 3000; }')
+rep("drawText(PU_NAME[u.t], x + 30, ry + 5, 7, 1, 'left');", "drawText(PU_NAME[u.t], x + 30, ry + 4, 7, 1, 'left');")   # Ş over E
 a = "function calibrateObs() {"; rep(a, open(os.path.join(HERE, 'v33end.js'), encoding='utf-8').read() + a)
 open(W, 'w', encoding='utf-8').write(s); print('mk_p110 ok')

@@ -9,7 +9,7 @@ const { open, errors } = require('./lib');
   const ev = (s) => page.evaluate((s) => window.__ev(s), s);
   const step = (n) => page.evaluate((n) => { const X = window.__px(); for (let i = 0; i < n; i++) { window.__ev('PL.inv = Math.max(PL.inv, 0.2)'); X.update(1 / 60); } X.render(1 / 60); }, n);
   const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process.exitCode = 1; };
-  const wear = (o) => ev(`SAVE.eq = ${JSON.stringify(o)}; eqCalc();`);
+  const wear = (o) => ev(`SAVE.eq = ${JSON.stringify(o)}; for (const k in SAVE.eq) SAVE.inv[SAVE.eq[k]] = SAVE.inv[SAVE.eq[k]] || 1; eqCalc();`);
   // nothing worn
   await ev('SAVE.char = 0'); await wear({});
   ok(await ev('wStat().reach') === 5.5 && await ev('wStat().cd') === 0.85 && await ev('HP.max') === 100, 'nothing worn: reach 5.5, recovery 0.85, health 100 (as before)');

@@ -90,7 +90,7 @@ const fs = require('fs');
   // pages
   if (out) fs.mkdirSync(out, { recursive: true });
   const shot = async (n) => { if (!out) return; await page.evaluate(() => window.__px().render(1 / 60)); await page.screenshot({ path: out + '/' + n + '.png' }); };
-  await ev("toMenu(); SHOP.open = true; SHOP.tab = 2; CHUI.sel = 6"); await shot('chests');
+  await ev('toMenu()'); await step(3); await ev("SHOP.open = true; SHOP.tab = 2; CHUI.sel = 6"); await step(1); await shot('chests');
   ok(await ev("BTNS.some((b) => b.id === 'chSel6')"), 'the chest grid shows the seventh chest');
   await ev('SHOP.open = false; EQUI.open = true; eqPick(0); EQUI.sel = 0'); await wear({ silah: 'kilic3' }); await ev('eqPick(0)'); await shot('eqpage');
   await ev('SAVE.fg.all = true; DEVI.open = true; DEVI.sel = -1'); await page.evaluate(() => window.__px().render(1 / 60));

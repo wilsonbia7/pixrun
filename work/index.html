@@ -12645,7 +12645,7 @@ function drawUpPage() {
     const u = UPG[i], lv = upLv(u), ry = y + 54 + i * rh, flash = UPUI.flash === i && UPUI.flashT > 0;
     R(ctx, x + 5, ry, w - 10, rh - 4, flash ? 17 : 18); R(ctx, x + 5, ry, w - 10, 1, 8);
     R(ctx, x + 9, ry + 5, 16, 16, 8); R(ctx, x + 10, ry + 6, 14, 14, 14); ctx.drawImage(SPR.puIcon[u.t], x + 11, ry + 7);
-    drawText(PU_NAME[u.t], x + 30, ry + 5, 7, 1, 'left');
+    drawText(PU_NAME[u.t], x + 30, ry + 4, 7, 1, 'left');
     drawText(u.desc, x + 30, ry + 14, 15, 1, 'left');
     for (let k = 0; k < UPG_MAX; k++) { R(ctx, x + 30 + k * 11, ry + 25, 9, 6, 8); R(ctx, x + 31 + k * 11, ry + 26, 7, 4, k < lv ? 9 : 14); }
     const d = upDur(u, lv), sec = (v) => (Math.round(v * 10) / 10).toString().replace('.', ',');
