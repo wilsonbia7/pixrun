@@ -81,7 +81,7 @@ function landPlan(z0, nb) {
 }
 // the three hidden tamgas of the land
 function lndTam(z0, w0, P) {
-  if (MEY.on || raceLive()) return false;
+  if (MEY.on) return false;
   for (let i = 0; i < 3; i++) {
     if (P.laid[i] || z0 < w0 + P.tz[i]) continue;
     const free = [-1, 0, 1].filter((l) => laneFree(l, z0) && laneFree(l, z0 + 0.1)); if (!free.length) return false;
@@ -90,7 +90,7 @@ function lndTam(z0, w0, P) {
       if (i === 0) { addObs(pick(OB_KINDS.low[th].filter((k) => OBK[k].t === 'low' && k !== 'meteor' && k !== 'rollog')), lane, zc, th); y = 2.75; }
       else if (i === 1) { addObs('crate', lane, zc - 3.2, th); for (const l of [-1, 0, 1]) if (l !== lane) for (let d = -4; d < 6; d += 1.5) addCoin(l, zc + d, 0.7); }
       else for (const l of [-1, 0, 1]) if (l !== lane) for (let d = -6; d < 8; d += 1.5) addCoin(l, zc + d, 0.7);
-      LND.T.push({ i, w: P.w, z: zc, lane, y, got: false });
+      if (!raceLive()) LND.T.push({ i, w: P.w, z: zc, lane, y, got: false });   // a race has no tamgas to find, but it must lay the same road as the run it is against
       for (let k = 0; k < 3; k++) SP.busy[k] = Math.max(SP.busy[k], zc + 8 + U * 0.3);
       SP.cursor = Math.max(SP.cursor, zc + 10 + U * 0.3); SP.minNext = Math.max(SP.minNext || 0, SP.cursor); return true;
     });

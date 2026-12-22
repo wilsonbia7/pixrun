@@ -1,5 +1,5 @@
 """python3 art/uifont.py → art/out/ui_fonts.json: the interface's letters, cut down to what the game writes.
-Titles: El Messiri (OFL), weight 640. Text: Commissioner (OFL), flared ends, weights 500 and 660. Digits share one width, so counters do not shake.
+Titles: Cinzel (OFL), weight 780, always in capitals. Text: Commissioner (OFL), flared ends, weights 500 and 660. Digits share one width, so counters do not shake.
 Signs the fonts lack (arrows, stars, triangles) are drawn here from polygons."""
 import os, io, json, base64, math
 from fontTools.ttLib import TTFont
@@ -36,7 +36,7 @@ def make(src, axes, name, flar=None):
             if t.isUnicode(): t.cmap[ord(c)] = n
     f['maxp'].numGlyphs = len(order); left = [c for c in miss if c not in S]; f.flavor = 'woff2'; b = io.BytesIO(); f.save(b); print(name, axes, len(order), 'glyphs', len(b.getvalue()), 'bytes; cap', H_ / up, 'digit', W / up, 'missing', left); return base64.b64encode(b.getvalue()).decode(), H_ / up
 R = {}
-R['T'], ct = make('ElMessiri-wght.ttf', {'wght': 640}, 'PxT')
+R['T'], ct = make('Cinzel-wght.ttf', {'wght': 780}, 'PxT')
 R['B'], cb = make('Commissioner-var.ttf', {'wght': 520, 'FLAR': 60, 'VOLM': 0, 'slnt': 0}, 'PxB')
 R['S'], cs = make('Commissioner-var.ttf', {'wght': 680, 'FLAR': 60, 'VOLM': 0, 'slnt': 0}, 'PxS')
 R['cap'] = [round(ct, 3), round(cb, 3)]; json.dump(R, open(H + '/out/ui_fonts.json', 'w')); print(sum(len(R[k]) for k in 'TBS') // 1024, 'KB as text')

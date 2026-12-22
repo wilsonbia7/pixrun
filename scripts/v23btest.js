@@ -22,14 +22,14 @@ const path = require('path');
   const until = async (fn, tries = 120) => { for (let i = 0; i < tries; i++) { if (await fn()) return true; await both(1); } return false; };
   for (const P of [A, B]) { await P.step(10); await P.ev("SAVE.me = SAVE.me || {}; PIXRUN.god(true)"); }
   await A.ev("SAVE.me.name = 'ALP'"); await B.ev("SAVE.me.name = 'BÖRÜ'");
-  ok(!!(await A.btn('lvOpen')), 'the menu has CANLI YARIŞ');
+  await A.press('nvYurt'); await A.step(2); ok(!!(await A.btn('lvOpen')), 'YURT has CANLI YARIŞ');
   ok(await A.press('lvOpen') && await A.ev('LIVE.ui'), 'the room page opens');
   await A.shot('home');
   // a room with a code no player would have: 4 random digits are fine for a test, the channel is empty
   const code = String(1000 + Math.floor(Math.random() * 9000));
   await A.ev(`lvConnect('${code}', true)`);
   // B types the code on the keypad
-  await B.press('lvOpen'); ok(await B.press('lvJoin') && await B.ev('LIVE.kpOn'), 'ODAYA GİR opens the keypad');
+  await B.press('nvYurt'); await B.step(2); await B.press('lvOpen'); ok(await B.press('lvJoin') && await B.ev('LIVE.kpOn'), 'ODAYA GİR opens the keypad');
   await B.shot('keypad');
   for (const d of code + '5') await B.press('lvKey' + d);
   await B.press('lvKeySİL'); await B.press('lvKey' + code[3]);

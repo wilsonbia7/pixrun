@@ -6,7 +6,9 @@ Bu not, projeyi kendi Claude Code ortamından devralacak kişi için yazıldı. 
 
 Proje sahibi geliştirmeye başka bir bilgisayar ve Claude Code hesabından devam ediyor. Önceki oturumun Claude hafızası oraya taşınmaz; bilinmesi gereken her şey bu notta, `CLAUDE.md`'de ve `docs/V6_NOTES.md`'de.
 
-**Son durum (V36, 2026-12-22):** titreme, sarsıntı ve kasma giderildi; koşu animasyonu, yazı tipleri ve bütün sayfa düzenleri yenilendi; kahraman başları, zırh parçaları ve GÖLGE patronu Blender'dan geçti. Ayrıntı `CLAUDE.md` V36 bölümünde. Açık: arkadaşlardan geri bildirim, kayıt dışa aktarma, gerçek iOS uygulaması, olası motor taşıması; sayfa boyu sınıra çok yakın.
+**Son durum (V37, 2026-12-22):** proje sahibi menüyü kötü bulduğu için menü baştan yapıldı: arka plan Blender'da kurulup ışığı hesaplanmış bir gece obası, düğme, levha, simge ve logo Blender'da modellendi, düzen tek ana düğmeye indi, sayfa resimleri yenilendi, derlemeye ölü kod temizliği eklendi. Ayrıntı `CLAUDE.md` V37 bölümünde. Açık: arkadaşlardan geri bildirim, kayıt dışa aktarma, gerçek iOS uygulaması, olası motor taşıması.
+
+**Önceki (V36, 2026-12-22):** titreme, sarsıntı ve kasma giderildi; koşu animasyonu, yazı tipleri ve bütün sayfa düzenleri yenilendi; kahraman başları, zırh parçaları ve GÖLGE patronu Blender'dan geçti. Ayrıntı `CLAUDE.md` V36 bölümünde.
 
 **V35 (2026-12-22):** V33 bütün modelleri Blender'a, savaşı serbest harekete, gelişimi MMORPG düzenine taşıdı; V34 patron ve kahraman gövdelerini Blender heykelinden geçirdi. V35'te proje sahibi dört örnek görsel gönderdi (HD piksel sanatı) ve görüntü HD-2D oldu: 3D ışık, piksel ızgarası; bütün arayüz piksel yazı ve yeni sayfalarla baştan tasarlandı; patron savaşına karşılama, kırılan altın parçalar, son öfkeler, BİTİR! ve nişanlar geldi. Ayrıntı `CLAUDE.md` V33, V34, V35 bölümlerinde.
 

@@ -165,34 +165,11 @@ def demirci():
     tube([(x, 2.6, 4.2 - 0.9 * math.sin(PI * (x + 7) / 6.2)) for x in [-7 + 0.31 * i for i in range(21)]], 0.03, mat(0x4a4a58, 0.4, metal=0.8)); lantern(-4.7, 2.2, 2.9, s=1.2, e=30)
     cam((0, -6.2, 2.0), (0, 1, 1.6), 33)
 def yurt():
-    """the camp at night: felt tents with light in them, a fire, tug standards, a wide sky"""
-    sky([(0, 0x5a3450), (0.16, 0xb05a5a), (0.26, 0x7a4a7a), (0.42, 0x37356e), (0.7, 0x1a2048), (1, 0x0e1230)], 60, -4, 30); rd = random.Random(2)
-    for i in range(90): ball(rd.uniform(-42, 42), 58, 6 + 24 * rd.random() ** 0.7, rd.choice([0.07, 0.07, 0.11]), mat(rd.choice([0xfff4d8, 0xcfe0ff, 0xffd8a0]), em=6), n=4)
-    ball(17, 57, 19, 2.6, mat(0xfff0c8, em=2.2), n=20); ball(15.9, 54, 19.8, 2.35, mat(0x1c224c, em=1), n=20); hills(55, 0x3a3462, 9, 13); hills(48, 0x28264c, 6, 21, 0.18); hills(42, 0x1a1a38, 3.6, 8, 0.3)
-    for x, z, s, q in [(-19, 14, 2.4, 3), (4, 10, 1.6, 5), (30, 13, 2, 6)]: puff(x, z, s, 46, 0x5a4a86, q)
-    sun(math.radians(52), math.radians(150), 0.9, 0x8a9cff); grid(lambda u, v: (-22 + 44 * u, -4 + 40 * v, 0.14 * math.sin(u * 30) * math.sin(v * 21)), mat(0x3a4a3c, 1, c2=0x25303a, sc=4, bump=0.8), 60, 50)
-    def ger(x, y, s, lit=True, rot=0):
-        lathe(x, y, 0, [(1.5, 0), (1.52, 1.1), (1.62, 1.12), (0.98, 1.72), (0.34, 2.06), (0.3, 2.12), (0, 2.13)], mat(0xe0d0b4, 1, c2=0xb8a488, sc=8), 32, sc=s)
-        for h, r in [(0.3, 1.53), (0.95, 1.54)]: lathe(x, y, 0, [(r, h), (r + 0.02, h + 0.05), (r, h + 0.1)], mat(0xa83a34, 1), 32, sc=s)
-        lathe(x, y, 0, [(1.64, 1.1), (1.66, 1.17), (1.55, 1.24)], mat(0x2a5a7a, 1), 32, sc=s); cyl(x, y, 2.16 * s, 0.32 * s, 0.1 * s, WOOD(), 0.26 * s)
-        box(x, y - 1.5 * s, 0.56 * s, 0.8 * s, 0.12 * s, 1.12 * s, WOOD(0x8a3a2a)); box(x, y - 1.55 * s, 0.53 * s, 0.6 * s, 0.1 * s, 0.98 * s, mat(0xff9a3c, em=1.05) if lit else WOOD(0x6a3a24))
-        if lit:
-            for q in (-0.15, 0.15): box(x + q * s, y - 1.61 * s, 0.53 * s, 0.03 * s, 0.03, 0.98 * s, WOOD())
-            for h in (0.25, 0.53, 0.8): box(x, y - 1.61 * s, h * s, 0.6 * s, 0.03, 0.03 * s, WOOD())
-            lamp(x, y - 2.1 * s, 0.7 * s, 60 * s, 0xff9a40)
-    ger(-2.7, 3.2, 1.2); ger(3.2, 4.4, 1.25); ger(-7.6, 7, 1.2); ger(8.6, 8, 1.2); ger(0.6, 10, 1.1)
-    for i in range(6): a = i * PI / 3; tube([(0.2 + 0.42 * math.cos(a), 0.2 + 0.42 * math.sin(a), 0.03), (0.2 - 0.1 * math.cos(a), 0.2 - 0.1 * math.sin(a), 0.32)], 0.06, WOOD(0x4a2e1c)); 
-    for i in range(10): a = i * PI / 5; rock(0.2 + 0.7 * math.cos(a), 0.2 + 0.7 * math.sin(a), 0.08, 0.15, STONE(), seed=i)
-    fire(0.2, 0.2, 0.12, 1.05, 4); lamp(0.2, -0.3, 0.9, 260, 0xff8a34, 0.3); lamp(0.2, 0.3, 1.5, 70, 0xffa850)
-    for i in range(22): ball(0.2 + rd.uniform(-0.5, 0.6), 0.2 + rd.uniform(-0.3, 0.3), 1.1 + 2.6 * rd.random(), rd.uniform(0.012, 0.024), mat(0xffb050, em=1.7), n=5)
-    person(-1.3, 0.7, -0.35, 1.02, 0x3a5a7a, arm=[(-0.3, -0.35, 0.7), (0.4, -0.3, 0.72)]); person(1.8, 0.6, -0.32, 1.0, 0x8a3a34, 0x6a4a34, arm=[(-0.4, -0.3, 0.7), (0.3, -0.3, 0.7)]); person(2.6, 1.4, 0, 1.05, 0x4a4a3a, 0xb89a6a)
-    for x, y, h in [(-4.9, 1.6, 3.6), (5.4, 2.2, 3.8)]:
-        cyl(x, y, h / 2, 0.05, h, WOOD()); ball(x, y, h + 0.08, 0.13, mat(0xd8a040, 0.3, metal=0.8), n=8)
-        for q in range(3): lathe(x + (q - 1) * 0.26, y, h - 0.9, [(0.02, 0.75), (0.09, 0.62), (0.13, 0.2), (0.03, -0.15)], mat([0x2a2028, 0xe0d0b8, 0x2a2028][q], 1), 10)
-        box(x, y, h - 0.12, 0.72, 0.05, 0.05, WOOD())
-    pot(-0.75, -0.7, 0, 0.6, 0x7a4a34); chest(-3.4, 0.2, 0, 0.9, rot=-0.3); rug((1.4, -0.4, 0.04), (3.3, 0.4, 0.05), 0.9, [0x7a1c2c, 0xd8a050, 0x2a3a5a])
-    for i in range(46): x = rd.uniform(-9, 9); y = rd.uniform(-2.6, -1.0); [tube([(x + rd.uniform(-.1, .1), y, 0), (x + rd.uniform(-.2, .2), y, rd.uniform(0.2, 0.5))], 0.015, mat(0x141a24, 1)) for _ in range(4)]
-    cam((0, -7.4, 1.75), (0, 2, 1.95), 32)
+    """inside the great tent (V37): a picture of its own, see art/otag.py"""
+    import otag; otag.yurt()
+def oba():
+    """the camp of the menu, seen from another side (V37)"""
+    import otag; otag.oba()
 def meydan():
     """the gate of the arena: two horned stone wardens, crimson banners, a red hour"""
     sky([(0, 0x3a1020), (0.18, 0xc83a2a), (0.3, 0xf0803a), (0.44, 0x8a2a3a), (0.66, 0x3a1c40), (1, 0x160e28)], 60, -4, 32); hills(55, 0x541a2a, 8, 5); hills(47, 0x341426, 5, 12, 0.2); rd = random.Random(8)
@@ -316,7 +293,7 @@ def kita():
     c = bpy.data.cameras.new('c'); c.type = 'ORTHO'; c.ortho_scale = 14.2; o = bpy.data.objects.new('c', c); bpy.context.scene.collection.objects.link(o); at = Vector((0, 0.25, 0)); o.location = at + Vector((0, -9, 16)); o.rotation_euler = (at - o.location).to_track_quat('-Z', 'Y').to_euler(); bpy.context.scene.camera = o
     from bpy_extras.object_utils import world_to_camera_view as wv
     import json; bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y = SIZE['kita'][0], SIZE['kita'][1]; bpy.context.view_layer.update(); json.dump([[round(q.x, 4), round(1 - q.y, 4)] for q in (wv(bpy.context.scene, o, Vector((px, py, max(0, hgt(px, py))))) for px, py in P)], open(os.path.join(OUT, 'kita.json'), 'w'))
-SIZE = {'pazar': (420, 210), 'demirci': (420, 180), 'yurt': (420, 210), 'meydan': (420, 210), 'magara': (420, 210), 'kita': (400, 680)}
+SIZE = {'pazar': (420, 210), 'demirci': (420, 180), 'yurt': (420, 210), 'oba': (420, 210), 'meydan': (420, 210), 'magara': (420, 210), 'kita': (400, 680)}
 CHS = (100, 84)
 def render(name, smp=96):
     bpy.ops.wm.read_factory_settings(use_empty=True); MATS.clear(); sc = bpy.context.scene; w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = hexc(0x2a2450); w.node_tree.nodes['Background'].inputs[1].default_value = 0.35
@@ -328,7 +305,7 @@ def cutA(name, sz=None, out=None):   # a figure with a clear ground: few tones, 
     import numpy as np
     im = Image.open(os.path.join(OUT, name + '_raw.png')).convert('RGBA'); C_ = sz or CHS; s = im.resize(C_, Image.BOX); A = np.asarray(s, float).copy(); al = A[..., 3] > 120; s = Image.fromarray(A.astype('uint8')).convert('RGB'); s = ImageEnhance.Contrast(ImageEnhance.Color(s).enhance(1.2)).enhance(1.12); q = s.quantize(28, Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert('RGB'); O = np.zeros((C_[1], C_[0], 4), 'uint8'); O[..., :3] = np.asarray(q); O[..., 3] = al * 255; P = np.pad(al, 1); e = (P[:-2, 1:-1] | P[2:, 1:-1] | P[1:-1, :-2] | P[1:-1, 2:]) & ~al; O[e] = (11, 8, 20, 255); O[~al & ~e] = 0; Image.fromarray(O).save(os.path.join(OUT, (out or name) + '.webp'), lossless=True, quality=100, method=6)
 def cut(name, cols=0):
-    cols = cols or (120 if name == 'kita' else 72)   # to art pixels: shrink, a little more contrast, few colours, light dither
+    cols = cols or {'kita': 120, 'yurt': 96, 'oba': 88}.get(name, 72)   # to art pixels: shrink, a little more contrast, few colours, light dither
     from PIL import Image, ImageEnhance, ImageFilter
     import numpy as np
     im = Image.open(os.path.join(OUT, name + '_raw.png')).convert('RGB'); W, H = SIZE[name]

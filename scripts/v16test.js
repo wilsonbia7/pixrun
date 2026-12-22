@@ -27,7 +27,7 @@ const path = require('path');
   await step(30);
 
   // ---- 1. the menu and the page
-  ok(!!(await btn('ghOpen')), 'the menu has YARIŞ'); await shot('01_menu');
+  await press('nvYurt'); await step(2); ok(!!(await btn('ghOpen')), 'YURT has HAYALET YARIŞI'); await shot('01_menu');
   await press('ghOpen'); ok(await ev('RACE.ui'), 'YARIŞ opens'); await step(2); await shot('02_page_empty');
   ok(!(await btn('ghShareBest')) && !!(await btn('ghPaste')), 'no run yet: nothing to share, a code can be pasted');
   await press('ghNone'); ok(await ev("RACE.ui && STATE === 'menu'"), 'a tap beside the buttons does not start a run');
@@ -54,7 +54,7 @@ const path = require('path');
   await press('ghGo'); await step(2);
   ok(await ev("RACE.on && STATE === 'run' && RUN8.seed === " + seedA), 'the race starts on the rival\'s seed');
   await ev('PIXRUN.god(true)');
-  await runTo(300, 1 / 50);
+  const sigB0 = await runTo(300, 1 / 50);   // the pieces planned on the way count too
   await ev('runTime += 1.6; if (typeof RPW !== "undefined") { RACE.pen = 0; RPW.fx = []; }'); await step(8);   // the ghost a little ahead, to see it
   const vis = await J('{ v: !!(RACE.R && RACE.R.root.visible), lead: Math.round(RACE.lead), z: RACE.R ? +RACE.R.root.position.z.toFixed(1) : 0 }');
   console.log('ghost', JSON.stringify(vis));
@@ -62,7 +62,7 @@ const path = require('path');
   await shot('05_race_ghost_ahead');
   await ev('runTime -= 3.2'); await step(4); ok(await ev('RACE.lead > 0'), 'ahead of it again'); await shot('06_race_ahead');
   await ev('runTime += 1.6');
-  const sigB = (await runTo(1800, 1 / 50));
+  const sigB = sigB0.concat(await runTo(1800, 1 / 50));
   // (from 1.35 km on a race keeps the stretch of its first race boss, so the road of a race is compared up to there)
   const inA = (s) => +s.split(':')[0] > 1200 && +s.split(':')[0] < 9000;   // V33: a land is 1.5 km and its boss begins near 1050 m; a race has no land boss there   // (a piece planned in the last 150 m before the stretch may already differ: the race skips an event that would run into it)
   const ov = overlap(sigA.filter(inA), sigB.filter(inA));

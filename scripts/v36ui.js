@@ -1,18 +1,18 @@
-/* ===== V36 · the interface's bricks, at the screen's resolution. Night-blue glass, hairlines of light, one warm gold for what matters.
-   Corners are cut, not rounded (the notch of a tamga); a plate is dark and see-through, its edge a thread that fades. One filled colour per
-   screen: the thing to press. pxC/pxMix colours · ubx box · pnl plate · pxFade/pxGlow light · uic/pxIcon signs · pxImg pictures · ubt buttons
+/* ===== V37 · the interface's bricks, at the screen's resolution. Dark hide in a bronze rim, one plate of beaten gold for the thing to press.
+   Corners are bitten out like the fittings of a chest. What is pressed is a picture modelled in Blender (UIA, art/ui.py), stretched in its
+   middle only; what is read lies on a drawn plate with the same outline. plate() pictures · pxC/pxMix colours · ubx box · pnl plate · pxFade/pxGlow light · uic/pxIcon signs · pxImg pictures · ubt buttons
    ASSET SLOT (interface): UC, RBG/RLN, UK_ tokens, PXB small signs, UBTP buttons ===== */
 const PXCC = new Map(), PXMC = new Map();
 function pxC(c) { let q = PXCC.get(c); if (q) return q; if (c[0] === '#') { const h = c.length < 6 ? c.slice(1).replace(/./g, '$&$&') : c.slice(1); q = [0, 2, 4].map((i) => parseInt(h.substr(i, 2), 16)); q.push(h.length > 6 ? parseInt(h.substr(6, 2), 16) / 255 : 1); } else { q = c.slice(c.indexOf('(') + 1).split(',').map(parseFloat); if (q.length < 4) q.push(1); } if (PXCC.size > 900) PXCC.clear(); PXCC.set(c, q); return q; }
 const pxS_ = (m) => 'rgba(' + Math.round(m[0]) + ',' + Math.round(m[1]) + ',' + Math.round(m[2]) + ',' + (+m[3].toFixed(3)) + ')';
 function pxMix(a, b, t) { const k = a + b + t; let s = PXMC.get(k); if (s) return s; const p = pxC(a), q = pxC(b); s = pxS_([0, 1, 2, 3].map((i) => p[i] + (q[i] - p[i]) * t)); if (PXMC.size > 1500) PXMC.clear(); PXMC.set(k, s); return s; }
 const pxA = (c, a) => { const k = c + '@' + a; let s = PXMC.get(k); if (!s) { const q = pxC(c); s = pxS_([q[0], q[1], q[2], q[3] * a]); PXMC.set(k, s); } return s; };
-const UK_ = { bg0: '#141b36', bg1: '#090c1a', a0: 'rgba(30,38,72,0.80)', a1: 'rgba(13,17,36,0.86)', sel0: 'rgba(232,194,124,0.30)', sel1: 'rgba(232,194,124,0.07)', ln: 'rgba(174,188,226,0.20)', gl: 'rgba(232,198,134,0.42)', on: '#f3d9a4', tr: 'rgba(4,6,16,0.66)' };
+const UK_ = { bg0: '#141b36', bg1: '#090c1a', a0: 'rgba(36,37,74,0.84)', a1: 'rgba(16,16,36,0.90)', sel0: 'rgba(232,194,124,0.30)', sel1: 'rgba(232,194,124,0.07)', ln: 'rgba(196,154,100,0.46)', gl: 'rgba(232,198,134,0.42)', on: '#f3d9a4', tr: 'rgba(4,6,16,0.66)' };
 const uK = () => cvs.width / W;
 function pxCv(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
 function pxKeep(M, k, c, n) { M.set(k, c); if (M.size > n) M.delete(M.keys().next().value); return c; }
 const pxCut_ = (r, w, h) => Math.min(r < 1.5 ? 0 : r < 3.5 ? 2 : r < 6 ? 3.5 : r < 8.5 ? 5 : 7, w * 0.25, h * 0.25);
-function pxPath(g, x, y, w, h, c) { g.beginPath(); if (c < 0.3) { g.rect(x, y, w, h); return; } g.moveTo(x + c, y); g.lineTo(x + w - c, y); g.lineTo(x + w, y + c); g.lineTo(x + w, y + h - c); g.lineTo(x + w - c, y + h); g.lineTo(x + c, y + h); g.lineTo(x, y + h - c); g.lineTo(x, y + c); g.closePath(); }
+function pxPath(g, x, y, w, h, c) { g.beginPath(); if (c < 0.3) { g.rect(x, y, w, h); return; } g.moveTo(x + c, y); g.lineTo(x + w - c, y); g.arc(x + w, y, c, PI, PI / 2, true); g.lineTo(x + w, y + h - c); g.arc(x + w, y + h, c, -PI / 2, PI, true); g.lineTo(x + c, y + h); g.arc(x, y + h, c, 0, -PI / 2, true); g.lineTo(x, y + c); g.arc(x, y, c, PI / 2, 0, true); g.closePath(); }
 const pxLG = (y0, y1, a, b) => { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
 const PXIN = [[], [1], [2, 1], [3, 1, 1]], pxIns = (r) => PXIN[r < 1.5 ? 0 : r < 4.5 ? 1 : r < 9.5 ? 2 : 3];
 function pxRing(x, y, w, h, q, c, lw) { pxPath(ctx, x + 0.5, y + 0.5, w - 1, h - 1, q && q.length ? pxCut_(q[0] * 2.4, w, h) : 0); ctx.strokeStyle = c; ctx.lineWidth = lw || 1; ctx.lineJoin = 'miter'; ctx.stroke(); }
@@ -72,10 +72,10 @@ function pxPic(src, w, h, o) {
 function pxImg(src, x, y, w, h, o) { const c = pxPic(src, w, h, o); if (c) ctx.drawImage(c, x, y, w, h); return !!c; }
 function bimg(i, x, y, w, h) { pxImg(i, x, y, w, h); }
 // ---- plates, frames, heads
-const PN = { a: [UK_.a0, UK_.a1, UK_.ln], b: ['rgba(20,26,52,0.72)', 'rgba(9,12,28,0.80)', 'rgba(174,188,226,0.14)'], c: ['rgba(50,40,62,0.84)', 'rgba(20,16,36,0.88)', UK_.ln], r: ['rgba(96,30,46,0.82)', 'rgba(34,12,26,0.88)', 'rgba(255,150,130,0.36)'], g: ['rgba(96,72,34,0.76)', 'rgba(32,24,20,0.86)', UK_.gl] };
-function pnl(x, y, w, h, k, o) {   // o.cor: gold corners and a thread of light on top; o.line: another edge
-  o = o || {}; const q = PN[k || 'a'], c = pxCut_(9, w, h); pxPath(ctx, x, y, w, h, c); ctx.fillStyle = pxLG(y, y + h, q[0], q[1]); ctx.fill(); pxPath(ctx, x + 0.4, y + 0.4, w - 0.8, h - 0.8, c); ctx.strokeStyle = o.line ? pxA(o.line, 0.75) : q[2]; ctx.lineWidth = 0.8; ctx.stroke();
-  hline(x + c, y + 0.4, w - 2 * c, o.line || (o.cor || k === 'g' ? '#f0d29a' : 'rgba(210,220,250,0.42)')); if (o.cor && h > 60) { const l = 'rgba(240,210,154,0.75)'; ctx.strokeStyle = l; ctx.lineWidth = 0.8; ctx.beginPath(); for (const [a, b, i, j] of [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]]) { ctx.moveTo(a + i * 3.5, b + j * (c + 9)); ctx.lineTo(a + i * 3.5, b + j * (c + 2.4)); ctx.lineTo(a + i * (c + 2.4), b + j * 3.5); ctx.lineTo(a + i * (c + 9), b + j * 3.5); } ctx.stroke(); }
+const PN = { a: [UK_.a0, UK_.a1, UK_.ln], b: ['rgba(22,24,52,0.80)', 'rgba(10,11,28,0.88)', UK_.ln], c: ['rgba(74,56,62,0.88)', 'rgba(30,22,36,0.92)', UK_.ln], r: ['rgba(96,30,46,0.82)', 'rgba(34,12,26,0.88)', 'rgba(255,150,130,0.36)'], g: ['rgba(96,72,34,0.76)', 'rgba(32,24,20,0.86)', UK_.gl] };
+function pnl(x, y, w, h, k, o) {   // o.cor: a second thread of gold inside; o.line: another edge
+  o = o || {}; const q = PN[k || 'a'], c = pxCut_(9, w, h), e = o.line, big = h > 34 && w > 60; pxPath(ctx, x, y, w, h, c); ctx.fillStyle = pxLG(y, y + h, q[0], q[1]); ctx.fill(); pxPath(ctx, x + 0.8, y + 0.8, w - 1.6, h - 1.6, c); ctx.strokeStyle = e ? pxLG(y, y + h, pxMix(e, '#ffffff', 0.18), pxMix(e, '#1a1024', 0.45)) : pxLG(y, y + h, '#bd9058', '#5c3e26'); ctx.lineWidth = big ? 1.6 : 1.2; ctx.stroke();
+  hline(x + c, y + 0.5, w - 2 * c, e || '#f6dca4'); if (big) { pxPath(ctx, x + 3.6, y + 3.6, w - 7.2, h - 7.2, c); ctx.strokeStyle = o.cor ? 'rgba(240,206,144,0.44)' : 'rgba(240,206,144,0.17)'; ctx.lineWidth = 0.7; ctx.stroke(); }
 }
 function panel(x, y, w, h) { pnl(x, y, w, h, 'a', { cor: h > 44 && w > 60 }); }
 function uorn() {}
@@ -85,15 +85,26 @@ function R(g, x, y, w, h, t) {
   if (g === ctx) { w = Math.max(1, w); h = Math.max(1, h); if (UIX !== undefined && w > 16 && h > 9 && w < W - 2) { const q = UTNP[t]; pxPath(ctx, x, y, w, h, pxCut_(h > 20 ? 7 : 4, w, h)); ctx.fillStyle = q ? (q[1] ? pxLG(y, y + h, q[0], q[1]) : q[0]) : utn(t, g); ctx.fill(); return; } g.fillStyle = utn(t, g); g.fillRect(x, y, w, h); return; }
   g.fillStyle = TONES[t]; g.fillRect(x, y, w, h);
 }
-// buttons. p: the one filled with gold · s: glass · r: battle · g: go on · v: spirit · x: not now
+// ---- modelled parts: kept as whole pictures at the size asked for
+const UIAI = {}, PL9 = new Map(), PLT = { g: 'rgba(34,122,86,0.62)', v: 'rgba(98,66,188,0.52)' }, UBTA = { p: 'gold', s: 'dark', x: 'dark', g: 'dark', v: 'dark', r: 'red' }; for (const n in UIA) { UIAI[n] = new Image(); UIAI[n].src = 'data:image/webp;base64,' + UIA[n][2]; }
+const uiA = (n) => { const i = UIAI[n]; return i && i.complete && i.naturalWidth ? i : null; };
+function uart(n, x, y, w) { const i = uiA(n); if (i) pxImg(i, x, y, w, w * UIA[n][1] / UIA[n][0]); return !!i; }
+function plate(n, x, y, w, h, orn, tk) {
+  const im = uiA(n); if (!im) return false; const K = uK(), a = Math.round(w * K), b = Math.round(h * K), t = PLT[tk], key = n + a + 'x' + b + (orn ? 'o' : '') + (t ? tk : ''); let c = PL9.get(key);
+  if (!c) {
+    c = pxCv(a, b); const g = c.getContext('2d'), S = 3, au = n === 'gold', m = au ? 4 : 3, pw = au ? 162 : 78, ph = au ? 54 : 58, k = au ? b / ph : clamp(h / 52, 0.42, 1) * K, e = au ? (orn ? 34 : 9.6) : 13.4, q = Math.min(Math.round(e * k), a >> 1), v = au ? 0 : Math.min(q, b >> 1), I = au ? 38 : 16; g.imageSmoothingQuality = 'high';
+    const X = [[m, e, 0, q], [m + I, pw - 2 * I, q, a - 2 * q], [m + pw - e, e, a - q, q]], Y = au ? [[m, ph, 0, b]] : [[m, e, 0, v], [m + I, ph - 2 * I, v, b - 2 * v], [m + ph - e, e, b - v, v]]; for (const [sx, sw, dx, dw] of X) for (const [sy, sh, dy, dh] of Y) if (dw > 0 && dh > 0) g.drawImage(im, sx * S, sy * S, sw * S, sh * S, dx, dy, dw, dh);
+    if (t) { const i = 5 * k; g.fillStyle = t; pxPath(g, i, i, a - 2 * i, b - 2 * i, 5 * k); g.fill(); } pxKeep(PL9, key, c, 90);
+  } ctx.drawImage(c, x, y, w, h); return true;
+}
+// buttons. p: the one of gold · s: hide · r: battle · g: go on · v: spirit · x: not now
 const UBTP = { p: ['#fbe0a0', '#d79a48', '#fff4d4', '#2c1708'], s: ['rgba(44,54,98,0.82)', 'rgba(20,26,54,0.88)', 'rgba(232,206,150,0.50)', '#f3eee2'], r: ['#c8453e', '#7c1c2c', '#ffb49a', '#fff2e4'], g: ['#5fa884', '#2c6450', '#c4f0d4', '#f4fff6'], x: ['rgba(34,40,66,0.62)', 'rgba(20,25,46,0.66)', 'rgba(150,164,204,0.20)', '#75809f'], v: ['#7a5cc4', '#3c2a78', '#d6c4ff', '#f8f4ff'] };
-function ubt(label, x, y, w, h, id, k, o) {   // o: sub, px, ic(x, y, r)
-  o = o || {}; k = k || 's'; const q = UBTP[k], p = upK(id) > 0, d = p ? 1.2 : 0; x += d; y += d * 0.6; const X = x, Y = y, w_ = w - d * 2, h_ = h - d * 1.2, c = pxCut_(h_ > 40 ? 9 : 7, w_, h_), fl = k !== 's' && k !== 'x';
-  if (fl) { pxPath(ctx, X - 0.5, Y + 1.8, w_ + 1, h_, c); ctx.fillStyle = 'rgba(4,6,16,0.45)'; ctx.fill(); } pxPath(ctx, X, Y, w_, h_, c); ctx.fillStyle = pxLG(Y, Y + h_, q[0], q[1]); ctx.fill(); if (p) { ctx.fillStyle = 'rgba(8,8,24,0.22)'; ctx.fill(); }
-  pxPath(ctx, X + 0.45, Y + 0.45, w_ - 0.9, h_ - 0.9, c); ctx.strokeStyle = fl ? pxA(q[2], 0.85) : q[2]; ctx.lineWidth = 0.9; ctx.stroke(); if (fl && h_ > 26) { pxPath(ctx, X + 3, Y + 3, w_ - 6, h_ - 6, Math.max(1, c - 1)); ctx.strokeStyle = k === 'p' ? 'rgba(110,60,14,0.42)' : pxA(q[2], 0.32); ctx.lineWidth = 0.7; ctx.stroke(); } if (!fl && k === 's') hline(X + c, Y + 0.45, w_ - 2 * c, '#f6dfae');
-  label = String(label); const ih = Math.min(13, h_ * 0.3), iw = o.ic ? ih * 2 + 7 : 0, room = w_ - 16 - iw, px = fitPx(label, o.px || clamp(h_ * 0.46, 12, 22), room), t = cutPx(label, px, room), tw = uiW(t, px), sb = o.sub ? cutPx(o.sub, 11.5, w_ - 14) : '', cx = X + w_ / 2 + iw / 2, cy = Y + h_ / 2 - (sb ? Math.min(8, h_ * 0.15) : 0);
-  if (o.ic) o.ic(cx - tw / 2 - ih - 5, Y + h_ / 2, ih); ut(t, cx, cy - px * 0.35, px, q[3], 'c', false); if (sb) ut(sb, cx, cy + px * 0.36 + 3, 11.5, k === 'p' ? '#6e3f14' : k === 'x' ? '#66718f' : pxMix(q[3], q[1], 0.28), 'c');
-  BTNS.push({ x: x - d, y: y - d * 0.6, w, h, id });
+function ubt(label, x, y, w, h, id, k, o) {   // o: sub, px, ic(x, y, r), orn: the ram's horns at the ends of the gold plate
+  o = o || {}; k = k || 's'; const q = UBTP[k], p = upK(id) > 0, d = p ? 1.4 : 0, X = x + d, Y = y + d * 0.7, w_ = w - d * 2, h_ = h - d * 1.4, c = pxCut_(h_ > 40 ? 9 : 7, w_, h_), au = k === 'p' || k === 'x' ? 0 : 1; pxPath(ctx, X - 0.5, Y + 2.2, w_ + 1, h_, c); ctx.fillStyle = 'rgba(4,5,14,0.42)'; ctx.fill();
+  if (k === 'x') ctx.globalAlpha *= 0.62; const got = plate(UBTA[k], X, Y, w_, h_, o.orn, k); if (k === 'x') ctx.globalAlpha /= 0.62; if (!got) { pxPath(ctx, X, Y, w_, h_, c); ctx.fillStyle = pxLG(Y, Y + h_, q[0], q[1]); ctx.fill(); ctx.strokeStyle = q[2]; ctx.lineWidth = 0.9; ctx.stroke(); } if (p) { pxPath(ctx, X, Y, w_, h_, c); ctx.fillStyle = k === 'p' ? 'rgba(90,40,8,0.26)' : 'rgba(255,214,150,0.16)'; ctx.fill(); }
+  label = String(label); const ih = o.pic ? h_ * 0.34 : Math.min(13, h_ * 0.3), iw = o.ic ? ih * 2 + 7 : 0, room = w_ - (o.orn ? h_ * 1.2 : 20) - iw, sz = o.px || clamp(h_ * 0.46, 12, 22), px = fitPx(label, sz, room), t = cutPx(label, px, room), sb = o.sub ? cutPx(o.sub, o.spx || 11.5, room) : '', tw = Math.max(uiW(t, px), sb && iw ? uiW(sb, o.spx || 11.5) : 0), cx = X + w_ / 2 + iw / 2, big = px > 24, cy = Y + h_ / 2 - (sb ? Math.min(big ? 11 : 9, h_ * (big ? 0.185 : 0.16)) : 0);
+  if (o.ic) o.ic(cx - tw / 2 - ih - 5, Y + h_ / 2, ih); if (k === 'p' && px > 12) ut(t, cx, cy - px * 0.35 + 0.9, px, 'rgba(255,246,206,0.75)', 'c'); ut(t, cx, cy - px * 0.35, px, q[3], 'c', false); if (sb) ut(sb, cx, cy + px * 0.36 + (big ? 8.5 : 3.5), o.spx || 11.5, k === 'p' ? '#6a3a10' : k === 'x' ? '#7a7c98' : '#cdb48c', 'c');
+  BTNS.push({ x, y, w, h, id });
 }
 function button(label, x, y, w, h, id, primary) { ubt(label, x, y, w, h, id, primary ? 'p' : 's', { px: h >= 26 ? 16 : 12 }); }
 function selBox(x, y, w, h, on, r) { ubx(x, y, w, h, r === undefined ? 6 : r, on ? UK_.sel0 : UK_.a0, on ? UK_.sel1 : UK_.a1, on ? UK_.on : UK_.ln, on ? 1.2 : 1); }   // a thing that can be chosen
@@ -124,6 +135,6 @@ function powD(x, y, px, al, v) { const s = fmtInt(v === undefined ? gsPow() : v)
 // a page's head: the way back, the name over a thread of gold, the purse
 function uhead(t, back, o) {
   o = o || {}; const h = 46; pxFade(0, 0, W, h + 18, '#070a18', 0.92, 0); const rw = o.gold === false ? 0 : 22 + uiW(fmtInt(SAVE.coins), 12), room = W - 2 * Math.max(48, rw + 12), px = fitPx(t, 21, room); ut(t, W / 2, 21 - px * 0.35, px, '#ffe9bf', 'c', false, true); hline(W * 0.12, 38.5, W * 0.76, 'rgba(236,204,142,0.75)'); dia(W / 2, 38.5, 3.4, '#0b1022'); dia(W / 2, 38.5, 2.3, '#f3d9a4');
-  if (rw) goldC(W - rw - 6, 14.5, SAVE.coins); const p = upK(back) > 0; if (p) pxGlow(24, 21, 20, '#ffe0a0', 0.5); pxBit('back', 18, 17.5, p ? '#fff' : '#f3d9a4', true); BTNS.push({ x: 0, y: 0, w: 60, h: 46, id: back });
+  if (rw) goldC(W - rw - 6, o.sh ? 7 : 14.5, SAVE.coins); if (o.sh) { const t = fmtInt(SAVE.shards), a = W - 7 - uiW(t, 12); ut(t, a, 24, 12, '#d8ccff'); shardIco(a - 13, 24); } const p = upK(back) > 0; if (p) pxGlow(23, 21, 26, '#ffcf80', 0.6); uart('ring', 6, 4, 34); pxBit('back', 19.4, 17.5, p ? '#fff' : '#ffe9bf', true); BTNS.push({ x: 0, y: 0, w: 60, h: 46, id: back });
 }
-function uarr(x, y, s, d, id) { const p = upK(id) > 0, r = s / 2; udisc(x + r, y + r, r, p ? 'rgba(232,194,124,0.5)' : 'rgba(34,42,80,0.72)', 'rgba(10,14,32,0.72)', 'rgba(232,206,150,0.55)'); pxBit(d < 0 ? 'l' : 'r', x + r - 2 - (d < 0 ? 0.6 : -0.6), y + r - 3.5, '#ffe9bf', true); BTNS.push({ x: x - 6, y: y - 4, w: s + 12, h: s + 8, id }); }
+function uarr(x, y, s, d, id) { const p = upK(id) > 0, r = s / 2; if (p) pxGlow(x + r, y + r, s, '#ffcf80', 0.6); if (!uart('ring', x - s * 0.06, y - s * 0.06, s * 1.12)) udisc(x + r, y + r, r, 'rgba(34,42,80,0.72)', 'rgba(10,14,32,0.72)', 'rgba(232,206,150,0.55)'); pxBit(d < 0 ? 'l' : 'r', x + r - 2 - (d < 0 ? 0.6 : -0.6), y + r - 3.5, '#ffe9bf', true); BTNS.push({ x: x - 6, y: y - 4, w: s + 12, h: s + 8, id }); }

@@ -90,7 +90,7 @@ const path = require('path');
   await ev('ENDP.open = false; toMenu()'); await step(5);
 
   // ---- 6. ANSİKLOPEDİ
-  ok(!!(await btn('encOpen')), 'the menu has ANSİKLOPEDİ');
+  await press('nvYurt'); await step(2); ok(!!(await btn('encOpen')), 'YURT has ANSİKLOPEDİ');
   await shot('09_menu');
   const enc = await J('{ L: SAVE.encL, S: SAVE.encS, B: SAVE.encB, n: encCount() }');
   console.log('enc', JSON.stringify(enc));

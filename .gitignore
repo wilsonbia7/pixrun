@@ -8,3 +8,6 @@ art/out/scn/*_raw.png
 art/out/scn/*_x3.png
 art/out/scn/L*.png
 art/out/gear.pkl
+# raw renders of V37 (the packed pictures are in scripts/v37*.js)
+art/out/oba/
+art/out/ui/

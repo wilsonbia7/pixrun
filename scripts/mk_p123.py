@@ -6,7 +6,7 @@ def rep(a, b, n=1):
     global s
     if s.count(a) != n: print('mk_p123: %d x %r' % (s.count(a), a[:90])); sys.exit(1)
     s = s.replace(a, b)
-rep("const UIB = '\"PxB\"", J('v36text.js') + J('v36ui.js') + "const UIB = '\"PxB\"")
+rep("const UIB = '\"PxB\"", J('v37uiart.js') + J('v36text.js') + J('v36ui.js') + "const UIB = '\"PxB\"")
 # the old letters and bricks step aside. Sentinels keep the new ones (which stand first in the file) untouched
 OLD = ['uiFont(px, title)', 'uiW(str, px, title)', 'ut(str, x, y, px, col, al, o, title, g)', 'textW(str, scale)', 'drawTextRaw(g, str, x, y, tone, scale, st)', 'fitTxt(s, room)', 'fxText(str, x, y, px, alpha, cols, rot)',
        'ubx(x, y, w, h, r, a, b, line, lw)', 'R(g, x, y, w, h, t)', 'dim()', 'uorn(x, y, w, h)', 'panel(x, y, w, h)', 'ubt(label, x, y, w, h, id, k, o)', 'button(label, x, y, w, h, id, primary)', 'chip(x, y, w, h, id, l1, l2, on, tone)', 'rarFrame(x, y, w, h, r, sel)',

@@ -1,19 +1,20 @@
 /* ===== V36 · letters. The world stays on its pixel grid; words, plates and icons are drawn at the screen's own resolution over it.
-   Two families (art/uifont.py, OFL): El Messiri for names and titles, Commissioner for everything read. The size alone picks the face:
+   Two families (art/uifont.py, OFL): Cinzel for names and titles (always capitals), Commissioner for everything read. The size alone picks the face:
    from 20 units up the title face, below it the text face, in capitals a heavier cut with open spacing. y is the top of the line as before.
    ASSET SLOT (letters): UIFD in v36font.js, ufc() sizes and spacing ===== */
 const INK = '#070a16', UFT = '"PxT", Georgia, serif', UFB = '"PxB", system-ui, sans-serif', UFS = '"PxS", system-ui, sans-serif', UFWC = new Map(), UFLOW = /[a-zçğıöşüâîûé]/;
 const UFLS = typeof CanvasRenderingContext2D !== 'undefined' && 'letterSpacing' in CanvasRenderingContext2D.prototype;
 // [family, size, spacing in em, height of a capital]
-const ufc = (str, px) => (px > 19 ? [UFT, px * 1.02, 0.035, 0.66] : UFLOW.test(str) ? [UFB, px * (px < 14 ? 0.98 : 0.95), 0.004, 0.713] : [UFS, px * (px < 14 ? 0.9 : 0.92), /[A-ZÇĞİÖŞÜÂÎÛ]/.test(str) ? 0.045 : 0.01, 0.713]);
+const ufc = (str, px) => (px > 19 ? [UFT, px * 0.9, 0.02, 0.7] : UFLOW.test(str) ? [UFB, px * (px < 14 ? 0.98 : 0.95), 0.004, 0.713] : [UFS, px * (px < 14 ? 0.9 : 0.92), /[A-ZÇĞİÖŞÜÂÎÛ]/.test(str) ? 0.045 : 0.01, 0.713]);
+const UPTC = new Map(), UPT = (s) => { let q = UPTC.get(s); if (!q) { if (UPTC.size > 300) UPTC.clear(); UPTC.set(s, q = s.toLocaleUpperCase('tr-TR')); } return q; };
 function uiFont(px, title) { return px + 'px ' + (title ? UFT : UFB); }
 function uiW(str, px) {
-  str = String(str); if (!str) return 0; const [f, s, l] = ufc(str, px), k = f[3] + str; let w = UFWC.get(k);
+  str = String(str); if (!str) return 0; if (px > 19 && UFLOW.test(str)) str = UPT(str); const [f, s, l] = ufc(str, px), k = f[3] + str; let w = UFWC.get(k);
   if (w === undefined) { const o = ctx.font; if (UFLS) ctx.letterSpacing = '0px'; ctx.font = '100px ' + f; w = ctx.measureText(str).width / 100; ctx.font = o; if (UFWC.size > 4000) UFWC.clear(); UFWC.set(k, w); } return (w + (UFLS ? l * (str.length - 1) : 0)) * s;
 }
 if (typeof document !== 'undefined' && document.fonts) for (const f of ['PxT', 'PxB', 'PxS']) document.fonts.load('20px "' + f + '"', 'AĞİŞığ1').then(() => UFWC.clear()).catch(() => {});
 function ut(str, x, y, px, col, al, o, title, g) {
-  g = g || ctx; str = String(str); if (!str) return; const [f, s, l, cap] = ufc(str, px), b = y + px * 0.35 + cap * s / 2, c = col || UC.txt; g.font = s + 'px ' + f; if (UFLS) g.letterSpacing = (l * s).toFixed(2) + 'px'; g.textBaseline = 'alphabetic'; g.textAlign = al === 'c' ? 'center' : al === 'r' ? 'right' : 'left'; if (UFLS && al) x += al === 'c' ? l * s / 2 : l * s;
+  g = g || ctx; str = String(str); if (!str) return; if (px > 19 && UFLOW.test(str)) str = UPT(str); const [f, s, l, cap] = ufc(str, px), b = y + px * 0.35 + cap * s / 2, c = col || UC.txt; g.font = s + 'px ' + f; if (UFLS) g.letterSpacing = (l * s).toFixed(2) + 'px'; g.textBaseline = 'alphabetic'; g.textAlign = al === 'c' ? 'center' : al === 'r' ? 'right' : 'left'; if (UFLS && al) x += al === 'c' ? l * s / 2 : l * s;
   if (o) { g.lineJoin = 'round'; g.strokeStyle = o === true || o[0] === 'r' ? 'rgba(7,10,22,0.62)' : o; g.lineWidth = Math.max(2, s * 0.17); g.strokeText(str, x, b); }
   if (title && px > 19 && g === ctx) { const q = ctx.createLinearGradient(0, b - s * 0.7, 0, b + s * 0.06); q.addColorStop(0, pxMix(c, '#ffffff', 0.5)); q.addColorStop(0.5, c); q.addColorStop(1, pxMix(c, '#7a4a1c', 0.3)); g.fillStyle = q; } else g.fillStyle = c;
   g.fillText(str, x, b); if (UFLS) g.letterSpacing = '0px';
@@ -37,7 +38,7 @@ function drawText(str, x, y, tone = 5, scale = 1, align = 'left', outline = -1, 
 }
 // ---- big words over the scene, on the fine canvas
 function pxBig(g, str, x, y, px, cols, rot, al) {   // x, y: the middle, device pixels; px: letter size in units
-  const k = fxc.width / W, s = px * k * 0.96, c = Array.isArray(cols) ? cols[1] : cols; g.save(); g.translate(x, y); if (rot) g.rotate(rot); g.font = s + 'px ' + UFT; if (UFLS) g.letterSpacing = (s * 0.04).toFixed(1) + 'px'; g.textAlign = al === 'l' ? 'left' : 'center'; g.textBaseline = 'alphabetic'; const b = s * 0.33; g.lineJoin = 'round';
+  const k = fxc.width / W, s = px * k * 0.86, c = Array.isArray(cols) ? cols[1] : cols; g.save(); g.translate(x, y); if (rot) g.rotate(rot); g.font = s + 'px ' + UFT; if (UFLS) g.letterSpacing = (s * 0.04).toFixed(1) + 'px'; g.textAlign = al === 'l' ? 'left' : 'center'; g.textBaseline = 'alphabetic'; const b = s * 0.33; g.lineJoin = 'round';
   g.strokeStyle = 'rgba(6,8,20,0.30)'; g.lineWidth = s * 0.34; g.strokeText(str, 0, b + s * 0.03); g.strokeStyle = 'rgba(6,8,20,0.78)'; g.lineWidth = s * 0.15; g.strokeText(str, 0, b); const q = g.createLinearGradient(0, b - s * 0.7, 0, b + s * 0.05); q.addColorStop(0, pxMix(c, '#ffffff', 0.72)); q.addColorStop(0.55, c); q.addColorStop(1, pxMix(c, '#5a2a10', 0.28)); g.fillStyle = q; g.fillText(str, 0, b); if (UFLS) g.letterSpacing = '0px'; g.restore();
 }
 function fxText(str, x, y, px, alpha, cols, rot) { if (alpha <= 0) return; const k = fxc.width / W, g = fxg; g.save(); g.globalAlpha = alpha; pxBig(g, String(str), x * k, y * k, px, cols[1], rot); g.restore(); }

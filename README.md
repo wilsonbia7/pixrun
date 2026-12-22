@@ -2,12 +2,12 @@
 
 Telefonda dikey oynanan bir sonsuz koşu ve patron savaşı oyunu. 3D aydınlanan dünya piksel sanatı olarak çizilir (HD-2D): eski oyunların görüntüsü, bugünün ışığı ve akıcılığı. Ana menüden 18 hazır karakterden biri (maskeli Kıpçak savaşçısı, Hun okçusu, Kaan, Viking, Agojie, firavun, Börü Alp, Umay Kamı…) ya da oyuncunun kendi yaptığı SENİN KAHRAMANIN seçilir; karanlık fantastik dünyalarda koşuyor, tuzaklardan ve yaratıklardan kaçıyor, Zümrüdüanka'nın sırtında uçuyor, Kırat'la dörtnala gidiyor, bir halkadan geçip altın ya da gölge âleme düşüyor ve yolun kendi etrafında döndüğü burgudan geçiyor. Toplanan altınla güçlendirmeler YETENEKLER sayfasından 5 seviyeye kadar uzatılıyor; her gün üç yeni görev, 56 başarım, karakter başına üç kıyafet, PAZAR'da izler ve Kut tılsımı var. Her dünyanın kendi makamında bir chiptune parçası (Hüseyni, Saba, Kürdi, Nihavend, Hicaz, pentatonik, 9/8 aksak), kendi ortam sesleri ve zemine göre adım sesleri var. Tek dosya HTML + Three.js r159; bütün modeller kodla yapılıyor (GLB yok).
 
-<img src="docs/ekran/v36_menu.png" width="31%" alt="Ana menü">
+<img src="docs/ekran/v37_menu.png" width="31%" alt="Ana menü">
 <img src="docs/ekran/v36_kosu.png" width="31%" alt="Koşu: Harabe Ormanı">
 <img src="docs/ekran/v36_buzul.png" width="31%" alt="Koşu: Ak Buzul">
-<img src="docs/ekran/v36_patron.png" width="31%" alt="Patron savaşı: Tepegöz">
-<img src="docs/ekran/v36_envanter.png" width="31%" alt="Kahraman sayfası">
-<img src="docs/ekran/v36_pazar.png" width="31%" alt="Pazar">
+<img src="docs/ekran/v37_patron.png" width="31%" alt="Patron savaşı: Tepegöz">
+<img src="docs/ekran/v37_envanter.png" width="31%" alt="Kahraman sayfası">
+<img src="docs/ekran/v37_yurt.png" width="31%" alt="Yurt">
 
 ## Hemen oyna
 
@@ -54,7 +54,7 @@ git push                      # .github/workflows/uygulama.yml: app/www'yi GitHu
 | `app/www/` | Arkadaş sürümü (PWA + APK içeriği), `scripts/mk_app.py` üretir; `app/src/` şablonlar, `app/ikon_kaynak/` ikonların kaynak görüntüleri |
 | `android/` | APK kabuğu (Java WebView, Gradle); `.github/workflows/uygulama.yml` derler |
 | `docs/DEVIR_NOTU.md` | **Projenin bütün hikâyesi, kararlar, kurallar, yol haritası. Önce bunu oku.** |
-| `docs/PLAN_V10.md` | V10'dan V36'ya istekler, kararlar ve her aşamanın sonucu |
+| `docs/PLAN_V10.md` | V10'dan V37'ye istekler, kararlar ve her aşamanın sonucu |
 | `docs/SUPABASE.md` | Çevrimiçi arka uç: tablolar, kurallar, proje sahibinin çalıştırdığı SQL blokları |
 | `docs/tasarim/` | Tasarım girdileri (Nebula 50 nesne listesi) |
 | `CLAUDE.md` | Claude Code bu repoda açılınca otomatik okur: çalışma kuralları + mimari |
@@ -128,7 +128,9 @@ GRID=6 NODROP=1 node scripts/coinprobe.js build/v5a 1 12000 out.json   # bot her
 ARC=1 node scripts/coinshot.js build/v5a shots/p 3  # atlanan engellerin üstündeki para kavisleri
 ```
 
-Son durum (V36, 2026-12-22): menü titremesi ve koşudaki sarsıntı kaynağında giderildi, kare başına iş yarıdan aza indi. Koşu, ayağın yoldaki izinden başlayarak yeniden canlandırıldı. Arayüzün yazıları (El Messiri başlıklar, Commissioner metin) ve bütün sayfaların düzeni yenilendi. Kahraman başları, miğferler, zırh parçaları ve GÖLGE patronu Blender'dan çıkıyor; GÖLGE'nin artık kendi gövdesi var.
+Son durum (V37, 2026-12-22): ana menü baştan yapıldı. Arka plan, Blender'da kurulup ışığı hesaplanan bir gece obası: ateş gerçekten sahneyi aydınlatır, kahraman kilimin üstünde durur. Logo, düğmeler, levhalar ve simgeler de modellendi; ana sayfada tek büyük düğme, altta beş yer var. Başlık yazısı Cinzel.
+
+Önceki durum (V36, 2026-12-22): menü titremesi ve koşudaki sarsıntı kaynağında giderildi, kare başına iş yarıdan aza indi. Koşu, ayağın yoldaki izinden başlayarak yeniden canlandırıldı. Arayüzün yazıları (El Messiri başlıklar, Commissioner metin) ve bütün sayfaların düzeni yenilendi. Kahraman başları, miğferler, zırh parçaları ve GÖLGE patronu Blender'dan çıkıyor; GÖLGE'nin artık kendi gövdesi var.
 
 Önceki durum (V35, 2026-12-22): oyunun görüntüsü HD-2D oldu: 3D aydınlanan dünya diyarın kendi paletiyle piksel ızgarasına çizilir, üstüne yumuşak ışık biner. Arayüz baştan: piksel yazılar, Blender'dan çıkan arka resimler, altta beş yer (PAZAR, KAHRAMAN, YOL, MEYDAN, YURT), yeni pazar, envanter, demirci, sandık açılışı ve koşu içi ekranlar. Patron savaşları derinleşti: kızıl parıltıda saldırı karşılama, her patronda kırılınca bir saldırısını götüren iki altın parça, patron başına ayrı bir son öfke sahnesi, BİTİR! son vuruşu ve üç nişan.
 

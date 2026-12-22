@@ -17,7 +17,7 @@ const path = require('path');
   if (OUT) require('fs').mkdirSync(OUT, { recursive: true });
   await step(10);
   ok(await ev('NET.off') === false, 'the network is on with ?net=1');
-  ok(!!(await btn('netOpen')), 'the menu has SIRALAMA');
+  await press('nvYurt'); await step(2); ok(!!(await btn('netOpen')), 'YURT has SIRALAMA');
   ok(await press('netOpen') && await ev('NET.ui'), 'SIRALAMA opens');
   ok(await wait('Array.isArray(NET.data[0])'), 'this week\'s board loads (' + await ev('NET.err') + ')');
   ok(!!(await ev('SAVE.net.uid')) && !!(await ev('SAVE.net.rt')), 'an anonymous account was made and kept');
