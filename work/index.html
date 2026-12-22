@@ -5465,7 +5465,7 @@ function collide(prevDist) {
       case 'low': if (pb + (PL.air ? 0.16 : 0) < o.h1) hit = lat < o.hw - 0.1 ? 'crash' : 'side'; break;
       case 'high': if (pt > o.h0 && pb < o.h1) hit = 'crash'; break;
       case 'wall': if (pb < o.h1) hit = lat < o.hw - 0.1 ? 'crash' : 'side'; break;
-      case 'small': if (pb + (PL.air ? 0.16 : 0) < o.h1) { if ((o.kind === 'crate' || o.kind === 'corecrate') && (PL.roll > 0 || DASH.t > 0 || (PL.air && PL.vy < 0))) { crateBreak(o, true); continue; } hit = 'stumble'; } break;
+      case 'small': if (pb + (PL.air ? 0.16 : 0) < o.h1) { if (isBrk(o)) { crateBreak(o, true); continue; } hit = 'stumble'; } break;
       case 'pad': if (!o.used && pb < 0.35 && lat < o.hw) { o.used = true; padTrigger(o); } break;
       case 'pit': if (pb < 0.05 && lat < o.hw - 0.15 && pz > o.z1 + 0.35 && pz < o.z2 - 0.35) hit = 'fall'; break;
       default: break;
@@ -5474,7 +5474,7 @@ function collide(prevDist) {
     if (DASH.t > 0 && hit !== 'fall') { smash(o); continue; }
     if (GOD || hasPU('ghost') || PL.inv > 0) continue;
     o.hitOnce = true;
-    if (hit === 'stumble') { o.gone = true; if (o.kind === 'crate' || o.kind === 'corecrate') crateBreak(o, false); else if (o.kind === 'beartrap') trapSnap(o); else burst(o); stumble(); continue; }
+    if (hit === 'stumble') { o.gone = true; if (o.kind === 'beartrap') trapSnap(o); else burst(o); stumble(); continue; }
     if (hit === 'side') { o.cd = runTime + 0.45; bounceBack(); stumble(); continue; }
     if (hasPU('shield')) { usePU('shield'); PL.inv = 1.3; addShake(6); if (hit === 'fall') { PL.vy = 11; PL.air = true; } continue; }
     if (horseSave(hit)) continue;
@@ -5998,18 +5998,6 @@ NEW_OB.bounceshroom = () => {
   return m.done();
 };
 let hitStop = 0;
-function crateBreak(o, reward) {
-  o.gone = true; o.hitOnce = true;
-  const x = laneX(o.lane), wz = (o.z1 + o.z2) / 2;
-  for (let i = 0; i < 14; i++) addPart(x + rnd(-0.35, 0.35), rnd(0.15, 0.8), wz, rnd(-3.5, 3.5), rnd(2.5, 6.5), rnd(1, 6), rnd(0.5, 0.9), pick(o.kind === 'corecrate' ? NEB_CRATE_C : [0xc08850, 0x7a4a2e, 0xd8a83a, 0xa06a3a]), rnd(0.08, 0.17), -16);
-  if (o.obj) { poolPut(o.obj); o.obj = null; }
-  sfx('crate'); addShake(reward ? 2.5 : 1.5);
-  if (!reward) return;
-  hitStop = 0.05;
-  for (let i = 0; i < 6; i++) COINS.push({ lane: o.lane, z: wz, y: 0.6, taken: false, mag: 0.001 + i * 0.05, mx: x + rnd(-0.9, 0.9), my: rnd(0.8, 2.4), mz: wz + rnd(0.2, 1.6), x, yy: 0.6 });
-  sparks(x, 0.6, wz, 16, [0xffd23a, 0xffe98a, 0xffffff], 4.5, 0.5, 0.09, 2);
-  score += 30 * mult(); if (o.kind === 'corecrate') coreShards(o, x, wz); else floatText('SANDIK!', W / 2, H * 0.4, 1.1, 0.8);
-}
 // link the blue mushrooms of one pattern: each hops to the next, the last one to the end of the stretch; coins trace each hop
 function linkChain(pads, endZ) {
   pads.sort((a, b) => a.z1 - b.z1);
@@ -19004,7 +18992,7 @@ function stepOffline(kind, n) { return auOffline(n * 0.3 + 0.5, () => { for (let
    ASSET SLOT (coins): coinTidy() ===== */
 const COIN_TP = JUMP_V / GRAV, COIN_PEAK = (JUMP_V * JUMP_V) / (2 * GRAV);
 const coinMover = (o) => o.kind === 'spikelog' || o.kind === 'rollog' || o.kind === 'shifter' || !!o.sh;
-const coinCrate = (o) => o.kind === 'crate' || o.kind === 'corecrate';
+const coinCrate = (o) => isBrk(o);
 const coinJumpOb = (o) => (o.type === 'low' || o.type === 'pit' || (o.type === 'small' && !coinCrate(o))) && !coinMover(o);
 const coinRunH = (y, base) => { const yb = y - base; return yb > 0.3 && yb < 0.95; };   // a coin at running height on that floor
 function coinInside(lane, z, y) {
@@ -30702,6 +30690,34 @@ function updateCamera(dt) { updateCamera__v42(dt); atmPlace(Math.min(dt, 0.05));
 /* v3 · obstacle fit: each obstacle model is measured once (raycasts through the band the hero occupies) and its hitbox follows
    what the player sees: low/small = top of that band, high = underside above the lane; no model reaches into the next lane */
 const OBFIT = {}, OB_YOFF = { spikelog: 0.48, rollog: 0.48 };
+/* ===== V33 · breakables: every "small" thing in the lane wears a gold seal, breaks on contact and leaves material. It never trips the runner.
+   Breaking it on purpose (roll, dash, landing on it) doubles the find. Materials: 0 DEMİR, 1 KUT TAŞI, 2 PATRON ÖZÜ → the smithy (V33 gear) ===== */
+Object.assign(OBK, { fo_urn: { t: 'small', h1: 0.85, d: 0.8, hw: 0.5 } });
+OB_KINDS.small[0] = ['crate', 'fo_urn', 'crate'];
+const MAT_N = ['DEMİR', 'KUT TAŞI', 'PATRON ÖZÜ'], MAT_C = ['#d8dce8', '#8ae0ff', '#ff9a5a'], MAT_X = [0xb8bcc8, 0x8ae0ff, 0xff7a3a];
+const isBrk = (o) => o.type === 'small' && o.kind !== 'beartrap';
+const mats = () => (Array.isArray(SAVE.mat) && SAVE.mat.length === 3 ? SAVE.mat : (SAVE.mat = [0, 0, 0]));
+const RUNM = [0, 0, 0];   // found in this run
+function matAdd(i, n) { if (!(n > 0)) return; mats()[i] += n; RUNM[i] += n; if (typeof saveSoon === 'function') saveSoon(); }
+const BRK_C = [[0xc08850, 0x7a4a2e, 0xb06a3a], [0xb8a060, 0x6a5228, 0xe0c878], [0xb08040, 0x7a4e22, 0xe8d8b0], [0x9a78c8, 0x5a3a88, 0xe0b0ff], [0x4a4248, 0xff8a30, 0xffc050], [0xd8ccb0, 0x6a5a7a, 0x3a3048], [0xc0e8fa, 0x6aaad0, 0xc8a884], [0x3a8a94, 0xc87e4c, 0xb0703c], [0xd8dcec, 0x3a4a8a, 0xfff0c0]];
+const BRKQ = [];   // material tokens flying to the hero
+function crateBreak(o, reward) {
+  if (o.gone) return;
+  o.gone = true; o.hitOnce = true;
+  const x = laneX(o.lane), wz = (o.z1 + o.z2) / 2, th = o.theme ?? themeAt(wz), hard = PL.roll > 0 || DASH.t > 0 || PL.air, C = BRK_C[th % BRK_C.length];
+  for (let i = 0; i < 18; i++) addPart(x + rnd(-0.35, 0.35), rnd(0.15, 0.9), wz + rnd(-0.2, 0.3), rnd(-4.2, 4.2), rnd(2.5, 7), rnd(2, 9), rnd(0.45, 0.95), pick(C), rnd(0.08, 0.2), -17);
+  for (let i = 0; i < 5; i++) addPart(x + rnd(-0.3, 0.3), rnd(0.3, 0.9), wz, rnd(-2, 2), rnd(3, 6), rnd(4, 9), 0.7, 0xffd23a, 0.1, -12);
+  if (o.obj) { poolPut(o.obj); o.obj = null; }
+  sfx('crate'); addShake(hard ? 2.2 : 1.2);
+  if (!reward) return;
+  if (hard) hitStop = Math.max(hitStop, 0.04);
+  const n = (hard ? 2 : 1), kut = Math.random() < (hard ? 0.3 : 0.15) ? 1 : 0;
+  for (let i = 0; i < 3 + (hard ? 3 : 0); i++) COINS.push({ lane: o.lane, z: wz, y: 0.6, taken: false, mag: 0.001 + i * 0.05, mx: x + rnd(-0.9, 0.9), my: rnd(0.8, 2.4), mz: wz + rnd(0.2, 1.6), x, yy: 0.6 });
+  matAdd(0, n); if (kut) matAdd(1, 1);
+  sparks(x, 0.6, wz, 12, [0xffd23a, 0xffe98a, 0xffffff], 4.5, 0.45, 0.08, 2);
+  score += 30 * mult(); if (o.kind === 'corecrate') coreShards(o, x, wz);
+  floatText('+' + n + ' ' + MAT_N[0] + (kut ? '   +1 ' + MAT_N[1] : ''), W / 2, H * 0.42, 1, 0.7, kut ? MAT_C[1] : '#ffe9a8');
+}
 function calibrateObs() {
   const rc = new THREE.Raycaster(), dn = new THREE.Vector3(0, -1, 0), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3();
   for (const k in OBK) {

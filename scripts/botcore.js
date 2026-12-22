@@ -114,7 +114,7 @@ window.__botInstall = function () {
         case 'low': if (pb + (s.air ? 0.16 : 0) < o.h1) hit = lat < o.hw - 0.1 ? 'crash' : 'side'; break;
         case 'high': if (pt > o.h0 && pb < o.h1) hit = 'crash'; break;
         case 'wall': if (pb < o.h1) hit = lat < o.hw - 0.1 ? 'crash' : 'side'; break;
-        case 'small': if (pb + (s.air ? 0.16 : 0) < o.h1) { if ((o.kind === 'crate' || o.kind === 'corecrate') && (s.roll > 0 || s.dashT > 0 || (s.air && s.vy < 0))) { o.gone = true; continue; } hit = 'stumble'; } break;
+        case 'small': if (pb + (s.air ? 0.16 : 0) < o.h1) { if (o.kind !== 'beartrap') { o.gone = true; continue; } hit = 'stumble'; } break;
         case 'pad': if (!o.used && pb < 0.35 && lat < o.hw) { o.used = true; if (o.kind === 'boostpad' || o.kind === 'magpad') s.boostT = 1.8; else if (o.kind === 'bounceshroom' || o.kind === 'springpad') { const T = Math.max(0.3, (o.tz - s.dist) / Math.max(8, v)); s.vy = 0.5 * GRAV * T; s.air = true; s.roll = 0; s.springAir = true; s.hopTz = o.tz; } else if (o.kind === 'gravvent') { s.vy = 13; s.air = true; s.roll = 0; s.springAir = true; s.hopTz = null; s.glideT = 2.0; } else { s.vy = 17.5; s.air = true; s.roll = 0; s.springAir = true; s.hopTz = null; } } break;
         case 'pit': if (pb < 0.05 && lat < o.hw - 0.15 && pz > o.z1 + 0.35 && pz < o.z2 - 0.35) hit = 'fall'; break;
         default: break;
@@ -212,7 +212,7 @@ window.__botInstall = function () {
         case 'low': if (pb + (s.air ? 0.16 : 0) < o.h1) hit = lat < o.hw - 0.1 ? 'crash' : 'side'; break;
         case 'high': if (pt > o.h0 && pb < o.h1) hit = 'crash'; break;
         case 'wall': if (pb < o.h1) hit = lat < o.hw - 0.1 ? 'crash' : 'side'; break;
-        case 'small': if (pb + (s.air ? 0.16 : 0) < o.h1) { if ((o.kind === 'crate' || o.kind === 'corecrate') && (s.roll > 0 || s.dashT > 0 || (s.air && s.vy < 0))) { fl = fl.slice(0, j) + 'g' + fl.slice(j + 1); continue; } hit = 'stumble'; } break;
+        case 'small': if (pb + (s.air ? 0.16 : 0) < o.h1) { if (o.kind !== 'beartrap') { fl = fl.slice(0, j) + 'g' + fl.slice(j + 1); continue; } hit = 'stumble'; } break;
         case 'pad': if (f !== 117 && !o.used && pb < 0.35 && lat < o.hw) { fl = fl.slice(0, j) + 'u' + fl.slice(j + 1); if (o.kind === 'boostpad' || o.kind === 'magpad') s.boostT = 1.8; else if (o.kind === 'bounceshroom' || o.kind === 'springpad') { const T = Math.max(0.3, (o.tz - s.dist) / Math.max(8, v)); s.vy = 0.5 * GRAV * T; s.air = true; s.roll = 0; s.springAir = true; s.hopTz = o.tz; } else if (o.kind === 'gravvent') { s.vy = 13; s.air = true; s.roll = 0; s.springAir = true; s.hopTz = null; s.glideT = 2.0; } else { s.vy = 17.5; s.air = true; s.roll = 0; s.springAir = true; s.hopTz = null; } } break;
         case 'pit': if (pb < 0.05 && lat < o.hw - 0.15 && pz > o.z1 + 0.35 && pz < o.z2 - 0.35) hit = 'fall'; break;
         default: break;
