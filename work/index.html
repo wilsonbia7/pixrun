@@ -34540,6 +34540,36 @@ function poseRig(dt) {
   R.hips.position.x += STATE === 'menu' ? R36.mx || 0 : -0.020 * cL;
   // the legs stand under the hips even when these shift and tilt: the boots stay where they are
   if (STATE === 'menu') { const q = -(R36.mx || 0) / 0.62 - R.hips.rotation.z; R.hpL.rotation.z = -0.035 + q; R.hpR.rotation.z = 0.035 + q; if (R.ftL) { R.ftL.rotation.z = R.ftR.rotation.z = -q * 0.9; } } else if (R.ftL) R.ftL.rotation.z = R.ftR.rotation.z = 0;
+  robeClear(R);
+}
+
+/* ---- the cloth lies over the legs: every column of the skirt is pushed out along its own direction until it is past thigh and shin.
+   Everything is measured in the hips' space, so it also holds for the splayed, tilted legs of the menu, the saddle and the fight ---- */
+const RC36 = { d: null, a: null, b: null, q: null };
+function capsExit(px, py, pz, dx, dz, a, b, r) {   // the way from a point along (dx, 0, dz) to the far side of the capsule a-b (0: not in the way)
+  const bx = b.x - a.x, by = b.y - a.y, bz = b.z - a.z, ox = px - a.x, oy = py - a.y, oz = pz - a.z, bb = bx * bx + by * by + bz * bz, bd = bx * dx + bz * dz, bo = bx * ox + by * oy + bz * oz, od = ox * dx + oz * dz, oo = ox * ox + oy * oy + oz * oz;
+  const A = bb - bd * bd, B = bb * od - bo * bd, h = B * B - A * (bb * oo - bo * bo - r * r * bb);
+  if (h > 0 && A > 1e-7) { const q = Math.sqrt(h), t = (q - B) / A, y = bo + t * bd; if (y > 0 && y < bb) return t * clamp(q / A / (r * 0.4), 0, 1); }
+  let best = 0; for (const e of [a, b]) { const x = px - e.x, y = py - e.y, z = pz - e.z, k = x * dx + z * dz, g = k * k - (x * x + y * y + z * z - r * r); if (g > 0) { const q = Math.sqrt(g); best = Math.max(best, (q - k) * clamp(q / (r * 0.4), 0, 1)); } }
+  return best;
+}
+function robeClear(R) {
+  if (!ROBE.g || !ROBE.me || !ROBE.me.visible || ROBE.me.parent !== R.hips || PL.roll > 0 || Math.abs(R.spin.rotation.x) > 0.02) return;
+  const C = ROBE.C, N = ROBE.R, P = ROBE.g.attributes.position.array, D = RC36.d || (RC36.d = new Float32Array(C * N)), q = RC36.q || (RC36.q = new THREE.Quaternion()), S = [], long = ROBE.L > 0.42;
+  for (const s of ['L', 'R']) {
+    const hp = R['hp' + s], kn = R['kn' + s], a = hp.position, b = new THREE.Vector3(0, -0.33, 0).applyQuaternion(hp.quaternion).add(a); S.push([a, b, 0.084]);
+    if (long) {
+      const e = new THREE.Vector3(0, -ANK36, 0).applyQuaternion(q.copy(hp.quaternion).multiply(kn.quaternion)).add(b); S.push([b, e, 0.078]);
+      if (R['ft' + s]) { q.multiply(R['ft' + s].quaternion); S.push([new THREE.Vector3(0, -0.035, 0.045).applyQuaternion(q).add(e), new THREE.Vector3(0, -0.035, -0.12).applyQuaternion(q).add(e), 0.088]); }   // the boot
+    }
+  }
+  let any = false;
+  for (let j = 0; j < C; j++) { const th = PI / 2 + (j / C) * PI * 2, cs = Math.cos(th), sn = Math.sin(th); let up = 0;
+    for (let r = 1; r < N; r++) { const i = (j * N + r) * 3; let d = 0; for (const [a, b, w] of S) { const t = capsExit(P[i], P[i + 1], P[i + 2], cs, sn, a, b, w); if (t > 0) d = Math.max(d, t + 0.012); } d = Math.min(d, long ? 0.26 : 0.17); up = Math.max(d, up * 0.85); D[j * N + r] = up; if (up > 0) any = true; } }
+  if (!any) return;
+  for (let j = 0; j <= C; j++) { const jj = j % C, th = PI / 2 + (jj / C) * PI * 2, cs = Math.cos(th), sn = Math.sin(th), l = ((jj + C - 1) % C) * N, n = ((jj + 1) % C) * N;
+    for (let r = 1; r < N; r++) { const d = Math.max(D[jj * N + r], 0.6 * D[l + r], 0.6 * D[n + r], r < N - 1 ? 0.5 * D[jj * N + r + 1] : 0), i = (j * N + r) * 3; P[i] += cs * d; P[i + 2] += sn * d; } }
+  ROBE.g.attributes.position.needsUpdate = true; ROBE.g.computeVertexNormals();
 }
 
 /* ===== V36-D · GÖLGE has a body of its own (Blender: art/golge.py). It is still the hero's shadow: it fights with his class's combo and, in the

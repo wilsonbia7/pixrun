@@ -1,8 +1,8 @@
-// every page the menu opens, and the tabs inside it, as screenshots: node scripts/menucrawl.js build/<name> <outdir> [dpr]
+// every page the menu opens, and the tabs inside it, as screenshots: node scripts/menucrawl.js build/<name> <outdir> [dpr] [part of parts, e.g. 0/3: run the parts side by side]
 const { open, errors } = require('./lib');
 const path = require('path');
 (async () => {
-  const [root, OUT, dpr] = process.argv.slice(2);
+  const [root, OUT, dpr, pt] = process.argv.slice(2), [part, parts] = (pt || '0/1').split('/').map(Number);
   require('fs').mkdirSync(OUT, { recursive: true });
   const boot = async () => {
     const o = await open(root, { dpr: +(dpr || 2) });
@@ -18,8 +18,8 @@ const path = require('path');
   await o.close();
   const skip = /^(music|sfx|vib|qual|fps|fpscap|lit|testrev|play|start|go)$/;
   let n = 0;
-  for (const id of top) {
-    if (skip.test(id)) continue;
+  for (const [i, id] of top.entries()) {
+    if (skip.test(id) || i % parts !== part) continue;
     o = await boot(); await step(o.page, 30);
     await o.page.evaluate((id) => window.__ev(`onButton(${JSON.stringify(id)})`), id); await step(o.page, 25);
     if ((await o.page.evaluate(() => window.__ev('STATE'))) === 'run') { await o.close(); continue; }
