@@ -363,7 +363,7 @@ class Model:
         return s
 
     def grass(s, x, z, n=14, h=0.3, r=0.2, c=0x4a7a34, c2=0x8aa848, sd=0, y=0):
-        g = blade_tuft(n, h, r, sd); return s.add(g.at(x, y, z), c, c2, wear=0, ang=180, fn=lambda V, N, y=y, h=h, c=c, c2=c2: mix(c, c2, np.clip((V[:, 1] - y) / h, 0, 1)[:, None]) * (0.55 + 0.5 * np.clip((V[:, 1] - y) / h, 0, 1))[:, None])
+        g = blade_tuft(n, h, r, sd); return s.add(g.at(x, y, z), c, c2, wear=0, ang=180, fn=lambda V, N, y=y, h=h, c=c, c2=c2: mix(c, c2, np.clip((V[:, 1] - y) / h, 0, 1)[:, None]) * (0.7 + 0.4 * np.clip((V[:, 1] - y) / h, 0, 1))[:, None])
 
     def moss(s, g, c=0x5a7a34, c2=0x3a5a28, thick=0.03, noise=0.55, up=0.45, sd=3, tris=260, f=2.2): return s.add(capof(g, thick, up, sd, noise, f, tris), c, c2, gr=0.4, f=(8, 8, 8), wear=0.2)
     def snow(s, g, thick=0.07, noise=0.85, up=0.35, sd=3, tris=340): return s.add(capof(g, thick, up, sd, noise, 1.6, tris), 0xf4f8ff, 0xc8d8f0, gr=0.12, f=(3, 3, 3), wear=0.1, spec=0.08)
