@@ -27,15 +27,15 @@ def _(m):   # the giant's anvil
 
 @model('ob:kd_slag')
 def _(m):   # cooled crust over a live heart
-    core = remesh([rock(1.12, 0.78, 0.55, 5, 4, 3).at(0, 0.12, 0)], 0.09, 4, 420).floor(-0.04); m.glow(core.copy().sc(0.95, 0.96, 0.95), LV, LV2, 0.4)
+    core = remesh([rock(1.12, 0.78, 0.55, 5, 4, 3).at(0, 0.12, 0)], 0.09, 4, 420).floor(-0.04); m.glow(core.copy().sc(0.9, 0.9, 0.9), 0xff9a30, LV2, 0.4)
     q = rs(9); V = sphere(1, 2).V; V = V[(V[:, 1] > -0.1)]
     for i, v in enumerate(V):
         if i % 2 and v[2] < 0: continue
-        p = np.array([v[0] * 1.02, 0.12 + v[1] * 0.75, v[2] * 0.5]); m.add(rock(0.2, 0.2, 0.12, i, 7, 1, 0.08).rot(0, math.atan2(v[0], v[2] + 0.01), 0).at(*p), BS, BS2, wear=1.0, spec=0.15)
+        p = np.array([v[0] * 1.02, 0.12 + v[1] * 0.75, v[2] * 0.5]); m.add(rock(0.265, 0.235, 0.14, i, 7, 1, 0.08).rot(0, math.atan2(v[0], v[2] + 0.01), 0).at(*p), BS, BS2, wear=1.0, spec=0.15)
     m.danger(-1.14, 1.14, 0.92, 0.2, 0.075, sd=7)
 
 def ironpost(m, s, h=2.5, r=0.12):
-    m.add(block(0.48, 0.3, 0.56, 3 + s, 0.05).at(s * 1.02, 0.14, 0), BS, BS2, wear=1); m.add(cube(0.22, h, 0.26, 0.03).at(s * 1.08, h / 2, 0), RI, RI2, wear=1, spec=0.35, gr=0.3)
+    m.add(block(0.48, 0.3, 0.56, int(3 + s), 0.05).at(s * 1.02, 0.14, 0), BS, BS2, wear=1); m.add(cube(0.22, h, 0.26, 0.03).at(s * 1.08, h / 2, 0), RI, RI2, wear=1, spec=0.35, gr=0.3)
     for y in (0.6, 1.2, 1.9): m.add(cube(0.3, 0.12, 0.34, 0.025).at(s * 1.08, y, 0), IR, IR2, wear=1, spec=0.4)
     m.rivets([(s * 1.08 + dx, y, 0.18) for y in (0.6, 1.2, 1.9) for dx in (-0.09, 0.09)], 0.026)
 

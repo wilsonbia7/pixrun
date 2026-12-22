@@ -406,7 +406,7 @@ class Model:
                         r = tree.ray_cast(org, Vector(d), s.reach)
                         if r[0] is not None: h += 1 - r[3] / s.reach * 0.75
                     ao[i] = h / rays
-                k = np.clip(1 - 1.05 * s.ao * ao, 0.16, 1); C = C * (k ** 1.05)[:, None] * (1 + (1 - k)[:, None] * np.array([-0.06, -0.05, 0.1]))
+                k = np.clip(1 - 1.05 * s.ao * ao, p.get('mn', 0.16), 1); C = C * (k ** 1.05)[:, None] * (1 + (1 - k)[:, None] * np.array([-0.06, -0.05, 0.1]))
             if LP is not None:
                 d = LP[None] - V[:, None]; r2 = np.sum(d * d, 2) + 0.012; w = np.clip(np.sum(d * N[:, None], 2) / np.sqrt(r2) * 0.8 + 0.2, 0, 1) / r2; C = C + np.minimum(0.75, (w @ LC) * 0.5) * (0.3 + C)
             L.append(dict(V=V, T=T, C=np.clip(C, 0, 1), S=p['spec'], ang=p['ang']))
