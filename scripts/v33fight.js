@@ -54,7 +54,7 @@ function arnStart(who) {
   FG.vis.length = 0; FG.haz.length = 0; FG.sol.length = 0; FG.mins.length = 0; FXP.length = 0; FG.force = { x: 0, z: 0 }; FG.wind = null; FG.ice = FG.iceT = 0;
   for (const k in FXPOOL) for (const o of FXPOOL[k]) o.visible = false;
   for (const k in FGPROP) for (const o of FGPROP[k]) o.visible = false;
-  if (D.init) D.init();
+  if (D.init) D.init(); gsFightStart();
   FTXT.length = 0; BIGQ.length = 0; SLINES.length = 0; HINTQ.length = 0; PL.roll = 0; PL.air = false; PL.vy = 0; PL.y = 0; PL.stumbleT = 0; DASH.t = 0; ptr = null; Object.assign(FG.inp, { mx: 0, my: 0, atk: false, buf: '', bufT: 0 }); FGI.p = {}; FGI.joy = null;
   FG.cam.a = 0; FG.cam.d = FG_CAM.d; FG.cin = 0; FG.cin0 = 0;
   sfx('roar'); sfx('rumble'); buzz([40, 60, 40]); if (typeof arnDrum === 'function') arnDrum('D', 1);
@@ -102,7 +102,7 @@ function fgFlow(dt, rd) {
   const A = ARN;
   if (FG.ph === 'in') { fgIntro(rd); return; }
   if (FG.ph === 'fight') {
-    A.fT += rd; fgInput(rd); fgHero(dt); fgBoss(dt); fgHazTick(dt); fgMins(dt); fgSolids(dt);
+    A.fT += rd; fgInput(rd); fgHero(dt); fgBoss(dt); fgHazTick(dt); fgMins(dt); fgSolids(dt); gsFightTick(dt);
     if (FH.hp <= 0 && !A.auto) { fgFall(); return; }
     if (FB.hp <= 0) fgSlay();
     return;
@@ -147,10 +147,11 @@ function fgLeave() {   // back to the road: the reward chain of the road (score,
   bigText('YOL AÇILDI!', 1.0);
 }
 function fgFall() {
+  if (typeof gsLast === 'function' && gsLast()) return;
   FH.hp = 0; if (PL.dead) return; if (hasPU('shield')) { usePU('shield'); FH.hp = Math.round(FH.max * 0.25); FH.inv = 1.5; return; }
   HP.v = 0; die('crash'); FH.dead = true; FG.slow = 0.3;
 }
-function fgRevived() { fgClear(); FH.dead = false; FH.hp = FH.lag = FH.max; FH.inv = 2.5; FH.st = 'move'; FH.x = 0; FH.z = 9; FB.x = FB.z * 0; FB.z = -5; FB.gap = 1.6; FB.brk = 0; FB.st = 'idle'; FB.vis = FB.hit = true; FB.oy = 0; FB.T = {}; FG.ph = ARN.ph = 'fight'; HP.v = HP.max; PL.y = 0; PL.dead = false; floatText('KALK! SAVAŞ SÜRÜYOR', W / 2, H * 0.4, 1, 1.4); }
+function fgRevived() { fgClear(); GFT.rev = (GFT.rev | 0) + 1; FH.dead = false; FH.hp = FH.lag = FH.max; FH.inv = 2.5; FH.st = 'move'; FH.x = 0; FH.z = 9; FB.x = FB.z * 0; FB.z = -5; FB.gap = 1.6; FB.brk = 0; FB.st = 'idle'; FB.vis = FB.hit = true; FB.oy = 0; FB.T = {}; FG.ph = ARN.ph = 'fight'; HP.v = HP.max; PL.y = 0; PL.dead = false; floatText('KALK! SAVAŞ SÜRÜYOR', W / 2, H * 0.4, 1, 1.4); }
 const fgShake = (v) => { addShake(v); };
 function fgHitStop(t) { FG.hs = Math.max(FG.hs, t); }
 function fgNum(x, y, z, s, c, k) { FG.num.push({ x: x + rnd(-0.5, 0.5), y: y + rnd(-0.2, 0.4), z, s, c, k: k || 1, t: 0, T: 0.85 + 0.25 * (k || 1), vx: rnd(-0.7, 0.7) }); if (FG.num.length > 40) FG.num.shift(); }
@@ -318,7 +319,7 @@ function fgHurtBoss(m, g, o) {
   const B = FB, h = FH, S = h.S; o = o || {}; if (B.hp <= 0 || !B.vis) return;
   let d = S.atk * m * rnd(0.92, 1.08), c = Math.random() < S.crit + (B.brk > 0 ? 0.15 : 0); if (c) d *= S.critD; if (B.brk > 0) d *= 1.5; if (h.buffs.kurt) d *= 1.2; if (o.sk) d *= 1 + (S.sk || 0); if (B.D.arm) d *= B.D.arm(o); if (B.guard > 0) d *= 0.25; if (ARN.wk && ARN.wk.fam) d *= 1.25;
   if (h.ctr > 0 && o.big) { d *= 1.6; h.ctr = 0; fgNum(B.x, Math.min(B.D.h, 4.6), B.z, 'KARŞI VURUŞ!', '#8ae8ff', 1.1); }
-  d *= 1 + Math.min(0.4, h.combo * 0.01); d = Math.max(1, Math.round(d)); B.hp = Math.max(0, B.hp - d); h.dealt += d; ARN.hits++; ARN.hp = 100 * B.hp / B.max;
+  d *= 1 + Math.min(0.4, h.combo * 0.01) + (S.cmb && h.combo >= 10 ? S.cmb : 0); d = Math.max(1, Math.round(d)); B.hp = Math.max(0, B.hp - d); h.dealt += d; ARN.hits++; ARN.hp = 100 * B.hp / B.max;
   if (S.ls > 0) h.hp = Math.min(h.max, h.hp + d * S.ls);
   h.combo++; h.comboT = 2.6; ARN.comboMax = Math.max(ARN.comboMax, h.combo); if (!o.ult) h.rage = Math.min(100, h.rage + (o.big ? 3.2 : 1.5) * (1 + (S.rage || 0)) * (pw(pgId('karakus')) ? 1.3 : 1));
   if (B.brk <= 0 && !B.noStg) { B.stg += (g || 0) * S.stg * 1.05; if (B.stg >= B.stgM) fgBreak(); }
@@ -339,7 +340,7 @@ function fgHit(m, o) {
   const h = FH; o = o || {}; if (FG.ph !== 'fight' || h.dead || h.hp <= 0) return false;
   if (h.inv > 0) { if (h.st === 'roll' && !h.rolled && h.t < 0.3 && !o.dot) fgPerfect(); return false; }
   let d = FB.atk * m * rnd(0.94, 1.06); const S = h.S, K = 90 + 26 * FB.L; d *= K / (K + S.def); d *= 1 - Math.min(0.5, S.dr || 0); if (h.buffs.kalkan) d *= 0.35; if (pw(pgId('evren'))) d *= 0.85;
-  d = Math.max(1, Math.round(d)); if (ARN.auto) d = 0;
+  d = Math.max(1, Math.round(d)); if (ARN.auto) d = 0; if (typeof GFT === 'object' && GFT.block > 0 && !o.dot && d > 0) { GFT.block--; h.inv = 0.6; fgNum(h.x, 2.1, h.z, 'SAVDI!', '#ffe08a', 1.1); fxRing(h.x, 1, h.z, 0.8, 2.2, 0.35, 0xffe08a); sfx('shield'); return false; }
   if (h.shield > 0) { const q = Math.min(h.shield, d); h.shield -= q; d -= q; if (!(d > 0)) { fgNum(h.x, 2, h.z, 'KALKAN', '#ffe08a', 0.9); h.inv = 0.4; fxRing(h.x, 1, h.z, 0.8, 1.8, 0.3, 0xffe08a); return true; } }
   h.hp = Math.max(0, h.hp - d); ARN.taken++; if (!o.dot) { h.combo = 0; h.rage = Math.min(100, h.rage + 4); }
   if (d > 0) fgNum(h.x, 2.1, h.z, '-' + fmtInt(d), '#ff5a4a', o.dot ? 0.75 : 1.1);

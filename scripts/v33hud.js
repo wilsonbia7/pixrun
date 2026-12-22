@@ -5,7 +5,7 @@ const FGI = { p: {}, joy: null, press: {} };
 const FGB = () => { const b = H - 74, r = W - 56, L = [{ id: 'atk', x: r, y: b, r: 35 }, { id: 'roll', x: r - 68, y: b + 22, r: 25 }, { id: 'sk0', x: r - 74, y: b - 38, r: 22 }, { id: 'sk1', x: r - 38, y: b - 74, r: 22 }, { id: 'sk2', x: r + 14, y: b - 82, r: 22 }]; if (FH.rage >= 100) L.push({ id: 'ult', x: r - 74, y: b - 104, r: 27 }); return L; };
 const fgCtl = () => FG.on && STATE === 'run' && FG.ph === 'fight';
 function fgDownEv(e) {
-  if (!FG.on || STATE !== 'run' || FG.ph === 'loot') return false; const p = toCanvas(e); audioInit();
+  if (!FG.on || STATE !== 'run') return false; const p = toCanvas(e); audioInit();
   for (const b of BTNS) if (b.fg && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) { onButton(b.id); return true; }
   if (FG.ph === 'in') { FG.skip = true; return true; } if (FG.ph !== 'fight') return true;
   let q = null, d = 1e9; for (const b of FGB()) { const l = Math.hypot(p.x - b.x, p.y - b.y) - b.r; if (l < 9 && l < d) { d = l; q = b.id; } }
