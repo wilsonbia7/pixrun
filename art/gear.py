@@ -259,17 +259,22 @@ def hat_umay(m):   # Umay: a gold circlet with rays and swan feathers, long temp
 def helm0(m):   # a felt börk with a leather brim
     m.mold([dome(spl2([(0.146, 0.196), (0.148, 0.245), (0.128, 0.315), (0.090, 0.380), (0.046, 0.432), (0.012, 0.458), (0.003, 0.462)], 3), 30, 1.05, 0.004)], 'st', 460, 0.008, 1, [st([on(0.150, 0.157, k * TAU / 4 + 0.4, 0.25), on(0.096, 0.10, k * TAU / 4 + 0.4, 0.38), on(0.01, 0.01, k * TAU / 4, 0.46)], 0.007, -0.005, -0.35) for k in range(4)], felt); m.mold([ring(0.214, 0.140, 0.148, 0.050, 0.020, 36, 0.004, 0.9, solid=True)], 'sd', 420, 0.006, 1, relief=fur); m.add(ell(0, 0.468, 0.004, 0.018, 0.018, 0.018, sub=2), 'tr', 1.1, 0)
 def helm1(m): helm(m, 'st', 'sd', 'tr'); m.add(prism([(-0.009, 0.065), (0.009, 0.065), (0.013, -0.030), (0, -0.044), (-0.013, -0.030)], 0.010, 0.003).rot(-0.12, 0, 0).at(0, 0.150, -0.160), 'sd', 1.15, 0.05); aventail(m, 'sd', 'sd', 0.190, 0.04, 0.147, 0.170, 1.35, 8)
-def plume(m, c, n=9):   # a horsehair crest from the brow to the nape
+def plume(m, c, hd, h, n=17):   # a horsehair crest in a metal comb, standing on the bowl itself from over the brow to the nape
+    pr = spl2([(0.148, 0.225), (0.140, 0.262), (0.118, 0.302), (0.084, 0.340), (0.048, 0.372), (0.024, 0.398), (0.012, h)], 6); R = lambda y: float(np.interp(y, [q[1] for q in pr], [q[0] for q in pr]))
+    W = np.array([(y, 0.004 - 1.045 * R(y)) for y in np.linspace(0.272, h, 26)] + [(y, 0.004 + 1.045 * R(y)) for y in np.linspace(h, 0.232, 34)]); D = np.r_[0, np.cumsum(np.hypot(*np.diff(W, axis=0).T))]; at = lambda t: np.array([np.interp(t * D[-1], D, W[:, 0]), np.interp(t * D[-1], D, W[:, 1])])
     P = []
-    for k in range(n): t = k / (n - 1); a = -0.9 + t * 2.5; b = (0.0, 0.225 + 0.165 * math.cos(a * 0.92), 0.02 + 0.155 * math.sin(a)); d = np.array([0, math.cos(a), math.sin(a) + 0.42]); d /= np.linalg.norm(d); L = 0.10 + 0.05 * math.sin(t * PI); P.append(lock([b, tuple(np.array(b) + d * L * 0.6), tuple(np.array(b) + d * L + [0, -0.012, 0.022])], 0.024, 0.6, 0.3, 7, 3))
-    m.mold(P, c, 520, 0.0065, 1, relief=lambda V, N, u: (0.0026 * np.sin(np.arctan2(V[:, 1] - 0.2, V[:, 2]) * 40), 1 + 0.34 * np.sin(np.arctan2(V[:, 1] - 0.2, V[:, 2]) * 40)))
+    for k in range(n):
+        t = k / (n - 1); b = at(t); g = at(min(1, t + 0.04)) - at(max(0, t - 0.04)); g /= np.hypot(*g); o = np.array([-g[1], g[0]]); o = o if o @ (b - np.array([0.25, 0.004])) > 0 else -o; d = o + g * 0.55; d /= np.hypot(*d); L = 0.062 + 0.050 * math.sin(min(1, t * 1.25) * PI) ** 0.8; q = [b - o * 0.010, b + d * L * 0.55, b + d * L + g * 0.020]
+        P.append(lock([(0, float(a), float(z)) for a, z in q], 0.026, 0.55, 0.3, 7, 3))
+    m.mold(P, c, 620, 0.0065, 1, relief=lambda V, N, u: (0.0026 * np.sin(np.arctan2(V[:, 1] - 0.2, V[:, 2]) * 46), 1 + 0.30 * np.sin(np.arctan2(V[:, 1] - 0.2, V[:, 2]) * 46)))
+    m.add(tube([(0, *map(float, at(t))) for t in np.linspace(0, 1, 16)], 0.011, 6), hd, 1.08, 0.05)
 def cheek(m, c, tr):
     for s in (1, -1): P = [[on(0.147 + 0.004 * v, 0.155 + 0.002 * v, s * (0.86 + 0.30 * v * (1 - u) + 0.52 * u), 0.196 - (0.165 - 0.05 * abs(u - 0.4)) * v, 0, 0.004) for u in np.linspace(0, 1, 6)] for v in np.linspace(0, 1, 6)]; g = sheet(P, 0.008); m.add(g, c, 1.02, 0.08).add(ell(*on(0.158, 0.166, s * 1.18, 0.135, 0, 0.004), 0.013, 0.013, 0.009, sub=2), tr, 1.15, 0)
 def helm2(m):   # the eagle: a visor drawn to a beak, winged cheeks, a red crest
-    helm(m, 'st', 'sd', 'tr', h=0.40); cheek(m, 'st', 'tr'); plume(m, 'tr'); m.mold([musc([(0, 0.246, -0.150), (0, 0.224, -0.186), (0, 0.186, -0.200), (0, 0.160, -0.186)], [0.022, 0.021, 0.013, 0.003], 10)] + pair(lambda s: musc([(s * 0.008, 0.222, -0.166), (s * 0.060, 0.226, -0.150), (s * 0.116, 0.246, -0.094)], [0.010, 0.013, 0.004], 9)), 'sd', 380, 0.005, 1, b=1.1)
+    helm(m, 'st', 'sd', 'tr', h=0.40); cheek(m, 'st', 'tr'); plume(m, 'tr', 'sd', 0.40); m.mold([musc([(0, 0.246, -0.150), (0, 0.224, -0.186), (0, 0.186, -0.200), (0, 0.160, -0.186)], [0.022, 0.021, 0.013, 0.003], 10)] + pair(lambda s: musc([(s * 0.008, 0.222, -0.166), (s * 0.060, 0.226, -0.150), (s * 0.116, 0.246, -0.094)], [0.010, 0.013, 0.004], 9)), 'sd', 380, 0.005, 1, b=1.1)
     for s in (1, -1): m.add(ell(s * 0.022, 0.216, -0.182, 0.007, 0.006, 0.006, sub=1), 'tr', 1.5, 0, wear=0)
 def helm3(m):   # Tengri's: gold, a sun disc at the brow, a pair of white wings, a white crest
-    helm(m, 'st', 'sd', 'tr', h=0.41); cheek(m, 'st', 'tr'); plume(m, 0xf6f0e2)
+    helm(m, 'st', 'sd', 'tr', h=0.41); cheek(m, 'st', 'tr'); plume(m, 0xf6f0e2, 'sd', 0.41)
     m.add(lathe([(0.004, -0.006), (0.030, -0.006), (0.036, 0), (0.030, 0.007), (0.018, 0.009), (0.012, 0.014), (0.003, 0.016)], 20).rot(-PI / 2, 0, 0).at(0, 0.236, -0.166), 'tr', 1.1, 0)
     for k in range(8): a = k * TAU / 8; m.add(prism([(0, 0.060), (0.008, 0.034), (-0.008, 0.034)], 0.007, 0).rot(0, 0, a).at(0, 0.236, -0.166), 'st', 1.2, 0, wear=0)
     for s in (1, -1):
