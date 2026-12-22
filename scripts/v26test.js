@@ -83,38 +83,8 @@ const path = require('path');
   ok(await ev("!OBA.open && STATE === 'count'"), 'leaving the oba counts the run back in');
   await ev('window.__obaTest = false; toMenu()');
 
-  // 8 · the arena: weapons and enchantments
+  // 8 · weapons (the old arena's counter, chip and enchantment checks left with it: the fight is tested in v33test.js)
   ok(await ev("!!FONT['×']"), 'the × glyph exists');
-  ok(await ev("(() => { const a = v26PowOf({ r: 0, id: 'zz' }), b = v26PowOf({ r: 4, id: 'zz' }); return a === 1 && b >= 1.4; })()"), 'weapon rarity raises arena power');
-  await ev("PIXRUN.god(false); meyStart(['atesdevi'], 0)"); await step(260);
-  ok(await ev("ARN.on && ARN.ph === 'fight'"), 'an arena fight is on');
-  const clear = "arnClearHaz(); ARN.cur = null; ARN.gap = 99; ARN.open = 0; PL.inv = 0; ARN.iT = 0; HP.v = HP.max; ARN.bolts.length = 0";
-  // the counter: a perfect dodge opens it, a tap on the closed weak point fires it
-  await ev(clear); await ev('arnOnPerfect()');
-  ok(await ev('V26A.ctrT > 0'), 'a perfect dodge opens the counter window');
-  const h0 = await ev('ARN.hp');
-  ok(await ev('v26Counter()'), 'the counter fires while the weak point is closed');
-  for (let i = 0; i < 60 && await ev('ARN.bolts.length > 0'); i++) await step(1);
-  ok(await ev('ARN.hp') < h0, 'the counter hurts the boss (' + h0 + ' -> ' + await ev('ARN.hp') + ')');
-  ok(await ev('ARN.open === 0'), 'the counter does not open the weak point');
-  // the ranged chip: only with a ranged weapon, never across a stage
-  await ev(clear); await ev("V26A.chipCd = 0; window.__rg = v26Ranged; v26Ranged = () => true");
-  const c0 = await ev('ARN.hp');
-  ok(await ev('v26ChipShot()'), 'a ranged weapon can chip the closed weak point');
-  await step(30);
-  ok(await ev('ARN.hp') < c0 && await ev('ARN.hp') >= await ev('v26Floor()'), 'the chip hurts but never crosses a stage');
-  ok(!(await ev('v26ChipShot()')), 'the chip has a cooldown');
-  await ev('v26Ranged = window.__rg; V26A.chipCd = 0');
-  ok(!(await ev('v26ChipShot()')), 'no chip with a melee weapon');
-  // the enchantments
-  await ev(clear); await ev("EQS.ef = { yakma: 1 }; V26A.dots = []");
-  await ev("arnHit(5, 'eye')");
-  ok(await ev('V26A.dots.length > 0'), 'yakma burns on in the arena');
-  await ev("EQS.ef = { altin: 1 }; window.__g = SAVE.coins + coinsRun"); await ev("arnHit(5, 'eye')");
-  ok(await ev('SAVE.coins + coinsRun > window.__g'), 'altın pays gold on a hit');
-  await ev("eqCalc()");
-  await shot('v26_arena');
-  await ev("PIXRUN.god(true); toMenu()");
   // the item card says what the weapon does in the arena
   ok(await ev("(() => { const id = Object.keys(ITEM).find((k) => ITEM[k].slot === 'silah'); return id ? itemLines(ITEM[id]).join(' ').includes('MEYDANDA') : true; })()"), 'a weapon card tells its arena power');
   await close();

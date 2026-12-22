@@ -374,9 +374,9 @@ function fgSolBreak(o) { if (o.dead) return; o.dead = true; fxBoom(o.x, o.z, o.r
 function fgCover(x0, z0, x1, z1) { const dx = x1 - x0, dz = z1 - z0, L = Math.max(1e-3, dx * dx + dz * dz); for (const s of FG.sol) { if (s.soft || s.t < 0.15) continue; const u = ((s.x - x0) * dx + (s.z - z0) * dz) / L; if (u > 0.02 && u < 0.98 && D2(s.x, s.z, x0 + dx * u, z0 + dz * u) < s.r * 0.95) return s; } return null; }
 // ---------- moving dangers ----------
 function fgHaz(h) { FG.haz.push(h); return h; }
-function fgHazTick(dt) { for (let i = FG.haz.length - 1; i >= 0; i--) { const h = FG.haz[i]; if (h.dead || h.tick(h, dt) === false) { if (h.o) h.o.visible = false; if (h.end) h.end(h); const j = FG.haz.indexOf(h); if (j >= 0) FG.haz.splice(j, 1); } } }
+function fgHazTick(dt) { for (let i = FG.haz.length - 1; i >= 0; i--) { const h = FG.haz[i]; if (!h) continue; /* the blow before it may have ended the fight and cleared the list */ if (h.dead || h.tick(h, dt) === false) { if (h.o) h.o.visible = false; if (h.end) h.end(h); const j = FG.haz.indexOf(h); if (j >= 0) FG.haz.splice(j, 1); } } }
 function fgMins(dt) {
-  for (let i = FG.mins.length - 1; i >= 0; i--) { const m = FG.mins[i]; if (m.dead) { m.o.visible = false; FG.mins.splice(i, 1); continue; } m.t += dt; m.hitT = Math.max(0, m.hitT - dt); m.kx = lerp(m.kx, 0, damp(7, dt)); m.kz = lerp(m.kz, 0, damp(7, dt)); m.x += m.kx * dt; m.z += m.kz * dt; m.ai(m, dt); m.o.position.set(m.x, m.y || 0, m.z); const s = m.s * (m.hitT > 0 ? 1.15 : 1) * Math.min(1, m.t / 0.25); m.o.scale.setScalar(s); }
+  for (let i = FG.mins.length - 1; i >= 0; i--) { const m = FG.mins[i]; if (!m) continue; if (m.dead) { m.o.visible = false; FG.mins.splice(i, 1); continue; } m.t += dt; m.hitT = Math.max(0, m.hitT - dt); m.kx = lerp(m.kx, 0, damp(7, dt)); m.kz = lerp(m.kz, 0, damp(7, dt)); m.x += m.kx * dt; m.z += m.kz * dt; m.ai(m, dt); m.o.position.set(m.x, m.y || 0, m.z); const s = m.s * (m.hitT > 0 ? 1.15 : 1) * Math.min(1, m.t / 0.25); m.o.scale.setScalar(s); }
 }
 function fgMin(key, x, z, o) { const m = Object.assign({ o: fgProp(key), x, z, t: 0, hp: FH.S.atk * 2.2, r: 0.5, h: 1, s: 1, el: 'soul', hitT: 0, kx: 0, kz: 0, y: 0 }, o); m.max = m.hp; FG.mins.push(m); return m; }
 

@@ -40,7 +40,7 @@ git push                      # .github/workflows/uygulama.yml: app/www'yi GitHu
 | `work/index.pre_p6.html` | Derleme zincirinin başladığı taban dosya |
 | `work/index.html` | Derleme çıktısı (temiz, yayınlanan dosya) |
 | `work/index.v010.html`, `index.v011.html`, `index.pre_*.html` | Eski sürümlerin anlık görüntüleri (tarihçe) |
-| `art/*.py`, `art/out/` | Blender (bpy) ile üretilen modeller ve paketlenmiş çıktıları (V33) |
+| `art/*.py`, `art/out/` | Blender (bpy) ile üretilen modeller ve paketlenmiş çıktıları (V33, V34: patron ve kahraman heykelleri) |
 | `scripts/mk_p6.py … mk_p110.py` | Sırayla uygulanan yamalar: her aşama bir yama |
 | `scripts/*.js` (builder/pose/v43a–e, v51, v11a … v29a vb.) | Yamaların içine enjekte ettiği oyun kodu parçaları |
 | `scripts/build_v2.sh` | Tam derleme: tabandan başlayıp bütün yamaları uygular |
@@ -79,6 +79,7 @@ node scripts/stktest.js build/v11b                # dokunuşla vuruş, KUSURSUZ,
 node scripts/slctest.js build/v11c                # patron kesme: iki set, PARÇALANDI, kısmi kesik, kaçış, tuş
 node scripts/eqtest.js build/v12b                 # eşyalar: silah aileleri, zırh, efsunlar, TEÇHİZAT, arkadaş sürümü
 node scripts/chesttest.js build/v12b              # sandıklar: olasılık, aile, seviye atlama, anahtar, görünüş
+node scripts/vistest.js build/<ad>                      # V34: gizli sanılıp çizilen parça var mı (yol + 11 patron)
 FAST=30 node scripts/v33test.js build/<ad> shots/v33   # V33: diyar düzeni, zincir kaydırma, yeni savaş, 66 saldırının farklılığı, ganimet, demirci, hikâye
 node scripts/v13test.js build/v13c                # SENİN KAHRAMANIN, zırhın modelde görünmesi, XP, seviye, yetenek ağacı, sayfalar
 node scripts/v14test.js build/v14c                # yoldaşlar: her birinin gücü, satın alma, başarıyla kazanma, arkadaş sürümü, sayfa
@@ -123,7 +124,9 @@ GRID=6 NODROP=1 node scripts/coinprobe.js build/v5a 1 12000 out.json   # bot her
 ARC=1 node scripts/coinshot.js build/v5a shots/p 3  # atlanan engellerin üstündeki para kavisleri
 ```
 
-Son durum (V33, 2026-12-22): engeller, yol kenarı, meydanlar, eşyalar ve efekt gövdeleri Blender ile baştan yapıldı. Diyarlar 1,5 km oldu ve her biri patronuyla bitiyor; patron savaşı serbest hareketli, kombolu ve yetenekli yeni bir motorda, 11 patronun 66 saldırısı birbirinden farklı. Kazanınca üç eşyadan biri seçiliyor; seviye, nitelik, yetenek ağacı, demirci ve takımlarla kahraman gelişiyor. Koşuda parmağı kaldırmadan art arda hareket edilebiliyor.
+Son durum (V34, 2026-12-22): 10 patronun gövdesi Blender'da tek deri olarak yontuldu; 19 kahramanın kıyafeti, çizmesi, kolu ve gövdesi heykelden geçti, gölgeleri Blender'da pişirildi (kıyafet renkleri değişmeden). Kahramanın çizim yükü beşte bire indi. Dokuz diyarın kovalayanı küp bulutundan gerçek yaratığa döndü. Oyunun belleği üçte bir, ormandaki üçgen yükü yarı yarıya azaldı. Tepegöz'ün savaşlarda hep kapalı duran gözü düzeltildi.
+
+Önceki durum (V33, 2026-12-22): engeller, yol kenarı, meydanlar, eşyalar ve efekt gövdeleri Blender ile baştan yapıldı. Diyarlar 1,5 km oldu ve her biri patronuyla bitiyor; patron savaşı serbest hareketli, kombolu ve yetenekli yeni bir motorda, 11 patronun 66 saldırısı birbirinden farklı. Kazanınca üç eşyadan biri seçiliyor; seviye, nitelik, yetenek ağacı, demirci ve takımlarla kahraman gelişiyor. Koşuda parmağı kaldırmadan art arda hareket edilebiliyor.
 
 Önceki durum (V32, 2026-12-22): Patron Meydanı'ndan bütün patronlarla doğrudan savaşılabiliyor; koşu animasyonu, orman dekoru ve patron saldırı nesneleri yenilendi.
 

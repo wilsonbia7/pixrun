@@ -8,7 +8,7 @@ def rep(a, b, n=1):
     c = s.count(a)
     if c != n: raise SystemExit('mk_p101: %d× %r' % (c, a[:90]))
     s = s.replace(a, b)
-order = ['land0', 'land1', 'land2', 'land3', 'land4', 'land5', 'land6', 'land7', 'land8', 'pits', 'blocks', 'traps', 'decora', 'decorb', 'decorc', 'decord', 'coll', 'fxm', 'arena', 'items']
+order = ['land0', 'land1', 'land2', 'land3', 'land4', 'land5', 'land6', 'land7', 'land8', 'pits', 'blocks', 'traps', 'decora', 'decorb', 'decorc', 'decord', 'coll', 'fxm', 'arena', 'items', 'coin', 'chase']
 blobs = []
 for n in order:
     p = 'art/out/%s.bin' % n

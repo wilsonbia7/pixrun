@@ -6,7 +6,7 @@ const FGB = () => { const b = H - 74, r = W - 56, L = [{ id: 'atk', x: r, y: b, 
 const fgCtl = () => FG.on && STATE === 'run' && FG.ph === 'fight';
 function fgDownEv(e) {
   if (!FG.on || STATE !== 'run') return false; const p = toCanvas(e); audioInit();
-  for (const b of BTNS) if (b.fg && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) { onButton(b.id); return true; }
+  for (let i = BTNS.length - 1; i >= 0; i--) { const b = BTNS[i]; if (b.fg && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) { onButton(b.id); return true; } }   // the last drawn lies on top: a backdrop never swallows what stands on it
   if (FG.ph === 'in') { FG.skip = true; return true; } if (FG.ph !== 'fight') return true;
   let q = null, d = 1e9; for (const b of FGB()) { const l = Math.hypot(p.x - b.x, p.y - b.y) - b.r; if (l < 9 && l < d) { d = l; q = b.id; } }
   const f = { role: q || (p.x < W * 0.56 || SAVE.fg && SAVE.fg.auto ? 'joy' : 'free'), x0: p.x, y0: p.y, x: p.x, y: p.y, t: performance.now() }; if (f.role === 'joy' && FGI.joy) f.role = 'free'; FGI.p[e.pointerId] = f; const I = FG.inp;
