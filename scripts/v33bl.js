@@ -58,6 +58,9 @@ function blGeo(R, lit) {
 }
 function blModel(key) { const M = BLM[key]; return { lit: M.lit ? blGeo(M.lit, true) : null, glow: M.glow ? blGeo(M.glow, false) : null, win: null }; }
 for (const b of BLB) blLoad(b);
+// jointed creatures (art/rig.py): one blob per creature, inflated when its first part is asked for
+const BLR = [/*BLR*/];
+for (const r of BLR) for (const k of r.k) V31S[k] = () => { if (r.b) { blLoad(r.b); r.b = ''; } return blModel(k); };
 for (const k in BLM) V31S[k] = () => blModel(k);
 const BLA = { 'prop:mush4': 'prop:mush1', 'prop:mush5': 'prop:mush2', 'prop:mush6': 'prop:mush3', 'prop:bigm3': 'prop:bigm1', 'prop:bigm4': 'prop:bigm2', 'prop:bigm5': 'prop:bigm1', 'prop:bigm6': 'prop:bigm2', 'prop:palm2': 'prop:palm1', 'prop:palm3': 'prop:palm1', 'prop:palm4': 'prop:palm1', 'prop:neb_palm2': 'prop:neb_palm1' };
 for (const k in BLA) if (BLM[BLA[k]]) V31S[k] = () => cached(BLA[k]);

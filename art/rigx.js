@@ -1,0 +1,13 @@
+// node rigx.js <build> <outdir>: every boss part, by cache key, with the matrix it has at rest → <boss>.json + <boss>.bin (float32 pos, col, spec)
+const { open } = require('../scripts/lib'); const fs = require('fs');
+(async () => { const { page, close } = await open(process.argv[2], { dpr: 0.3 }); await page.evaluate(() => { window.requestAnimationFrame = () => 0; });
+  const ks = await page.evaluate(() => window.__ev('ENC_BOSS.slice()'));
+  for (const k of ks) { const r = await page.evaluate((k) => window.__ev(`(() => { const k = '${k}'; let R; if (k === 'tg') { tgEnsure(); R = TG.R || TG; } else R = crEnsure(k); const root = R.root || TG.obj; root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert();
+      const rev = new Map(); for (const q in GEO) { const G = GEO[q]; if (G && G.lit) rev.set(G.lit, [q, 'lit']); if (G && G.glow) rev.set(G.glow, [q, 'glow']); if (G && G.isBufferGeometry) rev.set(G, [q, 'geo']); }
+      const head = [], F = []; let o = 0; const put = (a) => { const s = o; for (let i = 0; i < a.length; i++) F.push(a[i]); o += a.length; return [s, a.length]; }; const done = new Map();
+      root.traverse((m) => { if (!m.isMesh || !m.geometry.attributes.position) return; const e = rev.get(m.geometry) || ['?', '?'], mw = inv.clone().multiply(m.matrixWorld).elements.slice(), id = e.join('|'); const mt = Object.keys(MAT).find((q) => MAT[q] === m.material) || m.material.type; let par = []; for (let p = m; p && p !== root; p = p.parent) par.push(p.name || ''); 
+        if (done.has(m.geometry)) { head.push({ key: e[0], part: e[1], mw, same: done.get(m.geometry), mt, vis: m.visible }); return; } const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry; done.set(m.geometry, head.length); head.push({ key: e[0], part: e[1], mw, mt, vis: m.visible, P: put(g.attributes.position.array), C: g.attributes.color ? put(g.attributes.color.array) : null, S: g.attributes.aSpec ? put(g.attributes.aSpec.array) : null, at: Object.keys(g.attributes) }); });
+      const f = new Float32Array(F), u = new Uint8Array(f.buffer); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return { head, b: btoa(s) }; })()`), k);
+    fs.writeFileSync(`${process.argv[3]}/${k}.json`, JSON.stringify(r.head)); fs.writeFileSync(`${process.argv[3]}/${k}.bin`, Buffer.from(r.b, 'base64'));
+    console.log(k, r.head.map((h) => h.key + '|' + h.part + (h.same != null ? '=' + h.same : ':' + (h.P[1] / 9 | 0)) + (h.mt === 'vcOb' || h.mt === 'glow' ? '' : '!' + h.mt)).join('  ').slice(0, 1500)); }
+  await close(); })().catch((e) => { console.log('FAIL', e.message.slice(0, 900)); process.exit(1); });

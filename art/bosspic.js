@@ -1,6 +1,6 @@
 // node bosspic.js <build> <outdir> <keys csv>: portraits of the bosses with a clear background
 const { open, errors } = require('/home/user/pixrun/scripts/lib'); const fs = require('fs');
-const VW = { tg: [0.5, 0.52, 0.8], evren: [0.7, 0.6, 0.72], albasti: [0.45, 0.65, 0.66], karakus: [0.6, 0.5, 0.75], yelbegen: [0.5, 0.5, 0.85], atesdevi: [0.5, 0.55, 0.8], elci: [0.45, 0.6, 0.65], buzcan: [0.6, 0.55, 0.8], kumcin: [0.5, 0.6, 0.7], golge: [0.5, 0.68, 0.7], kokboz: [0.7, 0.55, 0.75] };
+const VW = { tg: [0.5, 0.52, 0.8], evren: [0.7, 0.6, 0.72], albasti: [0.45, 0.65, 0.66], karakus: [0.6, 0.5, 0.75], yelbegen: [0.5, 0.5, 0.85], atesdevi: [0.5, 0.55, 0.8], elci: [0.45, 0.6, 0.65], buzcan: [0.6, 0.55, 0.8], kumcin: [0.5, 0.6, 0.7], golge: [3.65, 0.66, 0.72], kokboz: [0.7, 0.55, 0.75] };
 (async () => { const [, , B, out, ks] = process.argv; const { page, logs, close } = await open(B, { dpr: 0.5 });
   await page.evaluate(() => { window.requestAnimationFrame = () => 0; });
   for (const k of ks.split(',')) {

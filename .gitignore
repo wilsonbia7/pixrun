@@ -3,3 +3,4 @@ shots/
 logs*/
 node_modules/
 *.log
+art/rig/

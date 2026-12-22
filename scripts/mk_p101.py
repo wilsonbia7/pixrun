@@ -13,7 +13,15 @@ blobs = []
 for n in order:
     p = 'art/out/%s.bin' % n
     if os.path.exists(p): blobs.append("'" + base64.b64encode(open(p, 'rb').read()).decode() + "'")
-js = io.open('scripts/v33bl.js', encoding='utf-8').read().replace('/*BLB*/', '\n' + ',\n'.join(blobs) + '\n')
+import zlib, json, glob, struct
+rigs = []
+if not os.environ.get('NORIG'):
+    for p in sorted(glob.glob('art/out/rig_*.bin')):
+        z = open(p, 'rb').read(); raw = zlib.decompress(z[4:], -15); n = struct.unpack('<I', raw[:4])[0]; ks = []
+        for h in json.loads(raw[28:28 + n]):
+            if h[0] not in ks: ks.append(h[0])
+        rigs.append("{ k: %s, b: '%s' }" % (json.dumps(ks, separators=(',', ':')), base64.b64encode(z).decode()))
+js = io.open('scripts/v33bl.js', encoding='utf-8').read().replace('/*BLB*/', '\n' + ',\n'.join(blobs) + '\n').replace('/*BLR*/', '\n' + ',\n'.join(rigs) + '\n')
 rep('function cached(key, fn) { return', js + '\nfunction cached(key, fn) { return')
 # surface: real relief from the 3D noise (stone, bark, cloth) and a soft fill on the sides that face the camera, so nothing in the lane is a dark blob
 rep("U.uDet = { value: 1 }; U.uObK = { value: 1 };", "U.uDet = { value: 1 }; U.uObK = { value: 1 }; U.uBump = { value: 0.03 }; U.uFill = { value: new THREE.Color(0x6a6670) };")

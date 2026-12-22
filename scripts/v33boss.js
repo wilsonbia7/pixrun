@@ -33,7 +33,7 @@ BOS.tg = {
     R.elL.rotation.set(elX * (1 - up) - 1.2 * ro, 0, 0);
     const sa = Math.min(1, Math.abs(sp) * 1.2); R.shR.rotation.set(K(0, shX - 0.45 * sw * wk * (1 - P.chg) + 2.8 * Math.max(up, tr) - 1.0 * sl - 0.9 * P.chg + 2.0 * st + ro * (1.2 + 0.6 * Math.sin(time * 16 + PI)) - 0.7 * P.jump - 1.4 * P.lean, -1.25, sa), 0, K(0, -0.25 * (1 - up) - 0.5 * ro, -0.55, sa));
     R.elR.rotation.set(elX * (1 - Math.max(up, tr, sa)) - 1.2 * ro, 0, 0);
-    R.jawO = lerp(R.jawO || 0, P.hit || up > 0.6 || ro > 0.3 || P.chg > 0.6 ? 1 : B.brk > 0 ? 0.5 : 0.1, damp(10, dt)); R.jaw.visible = R.maw.visible = R.jawO > 0.04; R.jaw.rotation.x = 0.62 * R.jawO; R.maw.scale.set(1, 0.3 + R.jawO, 1); R.lid.visible = P.hit && W_ > 0.5; R.eye.visible = true; R.eye.scale.setScalar(1 + (B.brk > 0 ? 0.5 : 0) + 0.9 * W_ + 0.15 * W_ * Math.sin(time * 20));
+    R.jawO = lerp(R.jawO || 0, P.hit || up > 0.6 || ro > 0.3 || P.chg > 0.6 ? 1 : B.brk > 0 ? 0.5 : 0.1, damp(10, dt)); R.jaw.visible = R.maw.visible = R.jawO > 0.04; R.jaw.rotation.x = 0.62 * R.jawO; R.maw.scale.set(1, 0.3 + R.jawO, 1); R.lid.visible = !!P.hit && W_ > 0.5; R.eye.visible = true; R.eye.scale.setScalar(1 + (B.brk > 0 ? 0.5 : 0) + 0.9 * W_ + 0.15 * W_ * Math.sin(time * 20));
   },
   atk: [
     { id: 'kaya', n: 'KAYA FIRLATMA', d: [4, 99], *f(B) {

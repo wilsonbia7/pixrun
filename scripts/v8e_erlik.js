@@ -245,7 +245,7 @@ Object.assign(OBK, {
   er_drip: { t: 'wall', h1: 9, d: 1.4, hw: 1.0, nofit: true }, er_swcage: { t: 'high', h0: 1.15, h1: 2.6, d: 0.9, hw: 1.15, nofit: true },
   er_skullroll: { t: 'low', h1: 1.0, d: 1.0, hw: 1.15, nofit: true }
 });
-Object.assign(TRAP_HINT, { er_drip: '↔ ASİT DAMLASINDAN KAÇ', er_swcage: '↓ KAFESİN ALTINDAN KAY', er_skullroll: '↑ KAFATASINDAN ATLA · YA DA KAÇ' });
+Object.assign(TRAP_HINT, { er_drip: '↔ ERLİK DAMLASINDAN KAÇ', er_swcage: '↓ KAFESİN ALTINDAN KAY', er_skullroll: '↑ KAFATASINDAN ATLA · YA DA KAÇ' });
 TRAP_OBJ.er_drip = k8VentObj('er_drip', (m) => {
   m.cyl(16, ERK.acidD, 0, 0.02, 0, 0.8, 0.05).glow(G.cyl16, ERK.acid, 0, 0.05, 0, 0.62, 0.02, 0.62);
   for (let k = 0; k < 6; k++) { const a = k * 1.05; m.rock(3860 + k, ERK.st3, Math.cos(a) * 0.82, 0, Math.sin(a) * 0.82, 0.2, 0.14, 0.2); }
@@ -456,7 +456,7 @@ const ERK_EVENT = {
 k8Reg(5, {
   name: "ERLİK'İN YERALTI", sign: 'metal', post: 'signpostm', rune: '#ff6a30',
   signs: ['KARANLIKTA SES ÇIKARMA', 'SARI DAMLAYA DOKUNMA', 'KEMİK TAŞ SAĞLAMDIR', 'ERLİK HER ŞEYİ DUYAR', 'KORMOS ARKANDAN GELİR', 'IŞIĞI KAYBETME'],
-  sec: { rhythm: 'KEMİK YOLU', yard: 'DEMİR ZİNDAN', trap: 'ASİT DAMLASI', rest: 'SESSİZ MAĞARA' },
+  sec: { rhythm: 'KEMİK YOLU', yard: 'DEMİR ZİNDAN', trap: 'ERLİK DAMLASI', rest: 'SESSİZ MAĞARA' },
   theme: { sky: [[0x0e0b14, 0x261e30], [0x0e0b14, 0x2a1e2a], [0x0a080e, 0x1e1824]], glow: 0xd8b040, hemi: [[0x7a7090, 0x2a2018], [0x5a5070, 0x1a1410]], sun: [0x9a90b0, 0x9a90b0, 0x7a7090], far: [[0x1a1622, 0x16121e], [0x141018, 0x120e16]], neb: [0, 0], clouds: [0x2a2430, 0x2a2430] },
   light: () => ({ sunI: 0.42, hemiI: 0.78, fogN: 9, fogF: 96, roadE: 0.95 }),
   under: true,
