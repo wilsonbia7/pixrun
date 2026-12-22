@@ -16,7 +16,7 @@ for n in order:
 import zlib, json, glob, struct
 rigs = []
 if not os.environ.get('NORIG'):
-    for p in sorted(glob.glob('art/out/rig_*.bin')):
+    for p in sorted(glob.glob('art/out/rig_*.bin')) + [q for q in ('art/out/gear.bin',) if os.path.exists(q)]:
         z = open(p, 'rb').read(); raw = zlib.decompress(z[4:], -15); n = struct.unpack('<I', raw[:4])[0]; ks = []
         for h in json.loads(raw[28:28 + n]):
             if h[0] not in ks: ks.append(h[0])
