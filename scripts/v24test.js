@@ -26,16 +26,14 @@ const path = require('path');
   await shot('v24_menu');
   await press('meyOpen');
   ok(await ev('MEY.ui && MEY.tab === "sel"'), 'it opens the Meydan page');
-  await ev('SAVE.encS = 0; MEY.sel = 1'); await step(2);
+  await ev('SAVE.encS = 0; MEY.sel = 0; MEY.diff = 0'); await step(2);
   await press('meyS1');
-  const AO = await ev('allOpen()');
-  ok(AO || await ev("MEY.msgT > 0 && MEY.msg === 'ÖNCE YOLDA KARŞILAŞ'"), 'a boss never met is locked' + (AO ? ' (dev build: everything open, skipped)' : ''));
-  await ev("SAVE.encS = encBit('tg') | encBit('evren') | encBit('karakus')"); await press('meyS0');
-  await press('meyD1');
-  ok(await ev('MEY.diff') === (AO ? 1 : 0), 'ÖFKELİ is locked before a NORMAL win');
-  await ev('MEY.diff = 0'); await step(2);
+  ok(await ev('MEY.sel === 1'), 'a boss never met can be picked at once');
+  await press('meyD2');
+  ok(await ev('MEY.diff === 2'), 'every level is open in the Meydan');
+  ok(await ev('meyRushOpen()'), 'the rush is open');
+  await ev('MEY.diff = 0; MEY.sel = 0'); await step(2);
   await shot('v24_page');
-  if (!AO) { await press('meyRush'); ok(await ev('!MEY.on'), 'the rush is locked before three bosses are beaten'); }
 
   // 3 · a real fight: a careful player who uses the rage strike
   const DODGE = `(() => {

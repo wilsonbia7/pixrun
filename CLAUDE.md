@@ -121,3 +121,4 @@ ARC=1 node scripts/coinshot.js build/v5a shots/p 3   # atlanan engel üstündeki
 
 Testler Playwright + Chromium (SwiftShader) kullanır; başsız ortamdaki FPS gerçek değildir, gerçek FPS telefondan gelir.
 - V31 (`mk_p94`–`mk_p99`, `v31*.js`): görsel hat artık yüksek çözünürlüklü 3D (piksel-art kuralları geçersiz; 2D arayüz yazıları piksel fontunu korur, tuval 3× yedeklenir). Modeller kod ile: `v31k.js` kiti, `V31S[anahtar]` önbellek geçersiz kılma, `!MB_LOD` = HD. Silahlar `hdWep` (aynı tutuş noktası ve açılar), ikonlar modelden (`hdIcon`). Hitbox'lara dokunulmadı.
+- V32 (`mk_p100`, `v32run.js`, `v32boss.js`): Patron Meydanı'nda bütün patronlar ve zorluklar baştan açık (hızlı deneme). Koşu döngüsü, kuşak, toz ve parıltı yenilendi; orman çalıları/mantarları ve boss saldırı nesneleri (kanat, çan, saç, kollar, zincir, kristal, dalga, alev, sarkıt, kaya) baştan modellendi; hitbox ölçüleri aynı.

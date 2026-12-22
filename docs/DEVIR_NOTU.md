@@ -6,6 +6,8 @@ Bu not, projeyi kendi Claude Code ortamından devralacak kişi için yazıldı. 
 
 Proje sahibi geliştirmeye başka bir bilgisayar ve Claude Code hesabından devam ediyor. Önceki oturumun Claude hafızası oraya taşınmaz; bilinmesi gereken her şey bu notta, `CLAUDE.md`'de ve `docs/V6_NOTES.md`'de.
 
+**Son durum (V32, 2026-12-22):** Patron Meydanı'nda bütün patronlar ve zorluklar baştan açık; koşu döngüsü, kuşak, toz ve parıltı yenilendi; orman çalıları/mantarları ve boss saldırı nesneleri baştan modellendi (`mk_p100.py`, `v32run.js`, `v32boss.js`; hitbox ölçüleri aynı). Açık: diğer diyarların yol kenarı dekoru ve engelleri.
+
 **Nerede kaldık (V31, 2026-12-21):** proje sahibi görselleri yetersiz buldu ("bosslar 2 boyutlu, karakterler kötü") ve "tam yüksek çözünürlük 3D, kimliği koru, baştan modelle" dedi. Piksel hattı kalktı (`mk_p94.py`: cihaz çözünürlüğü, MSAA, bloom, yumuşak toon; kontur, LUT, dither yok). Heykel kiti `v31k.js` (loft, tube, blob, plate, fur, parlaklık `aSpec`); boss'lar `v31boss1-3.js` (`mk_p95/96`); kahramanlar `v31hero.js`, yoldaşlar `v31pets.js` (`mk_p97`); silah, eşya, ikon, altın `v31items.js` (`mk_p98`); ay, bulut, uzak siluet `v31sky.js` (`mk_p99`). `!MB_LOD` = yakın plan (HD) model. Yeni parça geometrisi `V31S[önbellek anahtarı]` ile verilir. Kalan: eski tarz saldırı nesneleri (kk:bell, kk:wingsweep, akb:block), yol kenarı dekorları ve engeller eski ayrıntıda, gerçek telefonda FPS ölçümü.
 
 **Önceki (V30, 2026-12-19):** V30'da font ve menü yazıları denetlendi ve düzeltildi (`scripts/textlint.js` 0 sorun), koşu abartılı aksiyon stiline çekildi, dünyalara ışık huzmesi, sis, hava ve duman eklendi; ayrıntı `CLAUDE.md` V30 maddesinde.

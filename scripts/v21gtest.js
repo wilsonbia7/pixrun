@@ -23,7 +23,7 @@ const path = require('path');
   // strike every one: put the hero in its lane in reach and tap
   await until('dist > KMP.zA - 16', 400); await shot('kmp_camp');
   for (let i = 0; i < 5; i++) {
-    if (!(await ev(`KMP.objs[${i}]`))) break;
+    if (!(await ev(`!!KMP.objs[${i}]`))) break;
     await ev(`PL.lane = KMP.objs[${i}].lane`);
     await until(`KMP.objs[${i}].z1 - dist < 4.5`, 300);
     await ev(`stkHit(KMP.objs[${i}], false)`); await step(10);
