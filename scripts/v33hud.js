@@ -96,6 +96,7 @@ function fgHud(dt) {
 }
 function fgMyLv() { return typeof gsLv === 'function' ? gsLv() : 1; }
 function fgNums() {   // the numbers rise from where the blow landed (device pixels)
+  if (STATE === 'pause' || STATE === 'revive' || STATE === 'over') return;
   const k = fxc.width / W; for (const n of FG.num) { const s = toScreen(n.x + n.vx * n.t, n.y + 1.7 * (1 - Math.pow(1 - Math.min(1, n.t / 0.6), 2)), n.z); if (!s || s[2] < 0.5) continue; const u = n.t / n.T, pop = n.t < 0.09 ? 1.6 - 0.6 * n.t / 0.09 : 1, px = 15 * n.k * pop * k; fxg.globalAlpha = u > 0.7 ? (1 - u) / 0.3 : 1; fxg.font = uiFont(px, true); fxg.textAlign = 'center'; fxg.textBaseline = 'middle'; fxg.lineJoin = 'round'; const w = fxg.measureText(n.s).width / 2 + 4 * k, x = clamp(s[0] * k, w, fxc.width - w), y = s[1] * k; fxg.lineWidth = px * 0.22; fxg.strokeStyle = 'rgba(18,8,16,0.9)'; fxg.strokeText(n.s, x, y); fxg.fillStyle = n.c; fxg.fillText(n.s, x, y); } fxg.globalAlpha = 1;
 }
 function fgIntroHud() {

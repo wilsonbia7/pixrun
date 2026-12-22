@@ -116,7 +116,7 @@ def _(m):
     for i in range(-n, n + 1):
         x = i * W_; L = math.sqrt(max(0, (R0 + 0.3) ** 2 - x * x)); z = -L
         while z < L - 0.3:
-            l = min(q.uniform(3.2, 6.5), L - z); g = cube(W_ - 0.05, 0.1, l - 0.05, 0.02, 1, 1.4).at(x, 0.02 + q.uniform(-0.018, 0.018), z + l / 2); g.V[:, 1] += 0.02 * np.sin(g.V[:, 2] * 0.9 + i); t = q.uniform(0, 1); m.add(g, mix(P['a'], P['b'], t), P['b'], gr=0.45, f=(9, 3, 1.1), wear=0.5, sd=i + 40); z += l
+            l = min(q.uniform(3.2, 6.5), L - z); g = cube(W_ - 0.05, 0.1, l - 0.05, 0.02, 1, 3.0).at(x, 0.02 + q.uniform(-0.018, 0.018), z + l / 2); g.V[:, 1] += 0.02 * np.sin(g.V[:, 2] * 0.9 + i); t = q.uniform(0, 1); m.add(g, mix(P['a'], P['b'], t), P['b'], gr=0.45, f=(9, 3, 1.1), wear=0.5, sd=i + 40); z += l
     for r in (6.2, 11.8): m.add(tube([(math.sin(a) * r, 0.1, math.cos(a) * r) for a in np.linspace(0, 2 * PI, 49)], 0.07, 6, False), 0x8a7a50, 0x4a3e28, gr=0.3)
     inlay(m, P, 2, 3.9, 0.1)
     for i in range(12): a, r = q.uniform(0, 2 * PI), q.uniform(7, 14.4); m.add(disc(q.uniform(0.3, 0.9), 0, 9, 0, 1).at(math.sin(a) * r, 0.095, math.cos(a) * r).rough(0.02, 2, i), 0x5a7030, 0x36481e, gr=0.5, f=(5, 5, 5))
@@ -154,8 +154,8 @@ def _(m):
     P = PAL[2]
     for a, r, u, i in ringpos(12, 16.7, 3, 0.1, 0.02):
         h = 2.4 + (4.4 if i % 3 == 0 else 1.4 * u); g = join([lathe([(0.02, 0), (0.8, 0), (0.8, 0.35), (0.62, 0.5), (0.56, 0.7), (0.52, h - 0.1), (0.02, h)], 14, lambda A, y: 1 + 0.045 * np.cos(A * 10) * (y > 0.6)).rough(0.03, 2, i)]); m.add(put(g, a, r), P['a'], P['b'], gr=0.3, wear=0.8, sd=i)
-        if i % 3 == 0: m.add(put(join([cube(1.7, 0.4, 1.7, 0.08, 1, 1), cube(1.3, 0.2, 1.3, 0.05, 1, 1).at(0, -0.28, 0)]), a, r, h + 0.2), P['a'], P['b'], wear=0.8); m.add(put(gear(1.2, 14, 0.24, 0.3, 5, 0.22), a, r - 0.1, h + 1.7), BR, BR2, spec=0.5, wear=0.6)
-    for a, r, u, i in ringpos(9, 18.8, 6, 0.8, 0.3): m.add(put(gear(1.5 + 1.6 * u, 18, 0.4, 0.5, 6, 0.3).rot(-0.5 * u, 0, 0.3), a, r, 0.7), BR if i % 2 else IR, BR2 if i % 2 else IR2, spec=0.45, wear=0.7)
+        if i % 3 == 0: m.add(put(join([cube(1.7, 0.4, 1.7, 0.08, 1, 1), cube(1.3, 0.2, 1.3, 0.05, 1, 1).at(0, -0.28, 0)]), a, r, h + 0.2), P['a'], P['b'], wear=0.8); m.add(put(decimate(gear(1.2, 14, 0.24, 0.3, 5, 0.22), 520), a, r - 0.1, h + 1.7), BR, BR2, spec=0.5, wear=0.6)
+    for a, r, u, i in ringpos(9, 18.8, 6, 0.8, 0.3): m.add(put(decimate(gear(1.5 + 1.6 * u, 18, 0.4, 0.5, 6, 0.3), 620).rot(-0.5 * u, 0, 0.3), a, r, 0.7), BR if i % 2 else IR, BR2 if i % 2 else IR2, spec=0.45, wear=0.7)
 @model('ar:2:o')
 def _(m): P = PAL[2]; outer(m, P, 6, 1.6); sil(m, P, 13, 44, 24, 9, 4, 'tower'); sil(m, P, 14, 62, 18, 18, 9, 'peak')
 
@@ -271,7 +271,7 @@ def _(m): P = PAL[7]; outer(m, P, 9, 3.0); sil(m, P, 9, 44, 15, 8, 4, 'tower'); 
 @model('ar:8:f')
 def _(m):
     P = PAL[8]; paving(m, P, ROWS, 19, 0.025, 0.04); inlay(m, P, 8); q = rs(8); S = []
-    for i in range(46): a, r = q.uniform(0, 2 * PI), q.uniform(5.4, 14.4); S.append((math.sin(a) * r, math.cos(a) * r)); s = 0.12 if i % 4 else 0.24; m.glow(prism([(math.cos(t) * k * s, math.sin(t) * k * s) for t, k in zip(np.arange(8) * PI / 4, (1, 0.4) * 4)], 0.03, 0.006).rot(PI / 2, 0, 0).at(S[-1][0], 0.13, S[-1][1]), P['gl'], 0xffc060)
+    for i in range(46): a, r = q.uniform(0, 2 * PI), q.uniform(5.4, 14.4); S.append((math.sin(a) * r, math.cos(a) * r)); s = 0.12 if i % 4 else 0.24; m.glow(prism([(math.cos(t) * k * s, math.sin(t) * k * s) for t, k in zip(np.arange(8) * PI / 4, (1, 0.4) * 4)], 0.03, 0).rot(PI / 2, 0, 0).at(S[-1][0], 0.13, S[-1][1]), P['gl'], 0xffc060)
     for i in range(0, 40, 4):
         for k in range(3): A, B = S[i + k], S[i + k + 1]
         for k in range(3):

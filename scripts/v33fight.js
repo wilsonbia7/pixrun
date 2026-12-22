@@ -149,9 +149,9 @@ function fgLeave() {   // back to the road: the reward chain of the road (score,
 function fgFall() {
   if (typeof gsLast === 'function' && gsLast()) return;
   FH.hp = 0; if (PL.dead) return; if (hasPU('shield')) { usePU('shield'); FH.hp = Math.round(FH.max * 0.25); FH.inv = 1.5; return; }
-  HP.v = 0; die('crash'); FH.dead = true; FG.slow = 0.3;
+  FG.loss = { kind: ARN.kind, L: FB.L, d: ARN.diff | 0, k: clamp(FB.hp / FB.max, 0, 1), t: ARN.t, dealt: FH.dealt }; HP.v = 0; die('crash'); FH.dead = true; FG.slow = 0.3;
 }
-function fgRevived() { fgClear(); GFT.rev = (GFT.rev | 0) + 1; FH.dead = false; FH.hp = FH.lag = FH.max; FH.inv = 2.5; FH.st = 'move'; FH.x = 0; FH.z = 9; FB.x = FB.z * 0; FB.z = -5; FB.gap = 1.6; FB.brk = 0; FB.st = 'idle'; FB.vis = FB.hit = true; FB.oy = 0; FB.T = {}; FG.ph = ARN.ph = 'fight'; HP.v = HP.max; PL.y = 0; PL.dead = false; floatText('KALK! SAVAŞ SÜRÜYOR', W / 2, H * 0.4, 1, 1.4); }
+function fgRevived() { FG.loss = null; fgClear(); GFT.rev = (GFT.rev | 0) + 1; FH.dead = false; FH.hp = FH.lag = FH.max; FH.inv = 2.5; FH.st = 'move'; FH.x = 0; FH.z = 9; FB.x = FB.z * 0; FB.z = -5; FB.gap = 1.6; FB.brk = 0; FB.st = 'idle'; FB.vis = FB.hit = true; FB.oy = 0; FB.T = {}; FG.ph = ARN.ph = 'fight'; HP.v = HP.max; PL.y = 0; PL.dead = false; floatText('KALK! SAVAŞ SÜRÜYOR', W / 2, H * 0.4, 1, 1.4); }
 const fgShake = (v) => { addShake(v); };
 function fgHitStop(t) { FG.hs = Math.max(FG.hs, t); }
 function fgNum(x, y, z, s, c, k) { FG.num.push({ x: x + rnd(-0.5, 0.5), y: y + rnd(-0.2, 0.4), z, s, c, k: k || 1, t: 0, T: 0.85 + 0.25 * (k || 1), vx: rnd(-0.7, 0.7) }); if (FG.num.length > 40) FG.num.shift(); }
@@ -390,12 +390,17 @@ function fgCamera(dt) {
   const s = Math.sin(c.a), q = Math.cos(c.a), lk = clamp(3.4 + d * 0.16, 3.4, 6.2);
   let px = c.sx + s * c.d, pz = c.sz + q * c.d, py = hh, tx = c.sx - s * lk, tz = c.sz - q * lk, ty = 1.0 + (B.D.look || 0);
   { const r = Math.hypot(px, pz), lim = 13.9; if (r > lim) { px *= lim / r; pz *= lim / r; const o = r - lim; py += o * 0.95; tx += s * o * 0.8; tz += q * o * 0.8; } }   // never out among the ring's stones: higher instead
+  let fw = FG_CAM.fov;
+  if (B.vis || FG.ph !== 'fight') {   // both stay in the picture: his head under the bars, the hero over the thumbs. Tilt first, a wider lens if that is not enough
+    const R = 57.2958, Db = Math.hypot(px - B.x, pz - B.z), Dh = Math.hypot(px - h.x, pz - h.z), hd = Math.hypot(tx - px, tz - pz), aT = Math.atan2(B.D.h * 0.96 + clamp(B.oy, 0, 2) - py, Db) * R, aH = Math.atan2(0.4 - py, Dh) * R, A0 = Math.atan2(ty - py, hd) * R;
+    fw = clamp((aT - aH) / 0.69, FG_CAM.fov, 76); const f = fw / 2; let A = Math.max(A0, aT - f * 0.74); A = Math.min(A, aH + f * 0.64); c.pt = c.pt === undefined || FG.ph === 'in' ? A : lerp(c.pt, A, damp(7, dt)); ty = py + Math.tan(c.pt / R) * hd;
+  } else c.pt = undefined;
   if (k < 1) {   // the entrance: low and close to the boss, then back behind the hero
     const u = FG.cin, a = 0.5 - 0.22 * u, R_ = 8.6 + (B.D.cam || 0) * 1.6 - 0.5 * u; const ex = B.x + Math.sin(a) * R_, ez = B.z + Math.cos(a) * R_, ey = 1.5 + 0.3 * u; px = lerp(ex, px, k); pz = lerp(ez, pz, k); py = lerp(ey, py, k); tx = lerp(B.x, tx, k); tz = lerp(B.z, tz, k); ty = lerp(B.D.h * 0.55, ty, k);
   }
   if (FG.ph === 'down' || FG.ph === 'loot') { const u = smooth(clamp(FG.end / 1.2, 0, 1)); tx = lerp(tx, B.x, u * 0.5); tz = lerp(tz, B.z, u * 0.5); ty = lerp(ty, 1.8, u); }
   camera.position.set(px + shakeX * 0.035, py + shakeY * 0.035, pz); camera.up.set(0, 1, 0); _look.set(tx, ty, tz); camera.lookAt(_look);
-  const fv = FG_CAM.fov + (h.st === 'roll' ? 4 : 0) - (FG.slow < 0.6 ? 6 : 0); if (Math.abs(camera.fov - fv) > 0.05) { camera.fov = lerp(camera.fov, fv, damp(8, dt)); camera.updateProjectionMatrix(); }
+  const fv = fw + (h.st === 'roll' ? 4 : 0) - (FG.slow < 0.6 ? 6 : 0); if (Math.abs(camera.fov - fv) > 0.05) { camera.fov = lerp(camera.fov, fv, damp(8, dt)); camera.updateProjectionMatrix(); }
 }
 // ---------- drawing ----------
 const FG_KEEP = new Set();
