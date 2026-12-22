@@ -121,7 +121,9 @@ function fgIntro(dt) {
   if (at(1.2)) { const E = EL[B.D.el]; sfx('boulder'); sfx('thud'); sfx('stomp'); fgShake(12); buzz([60, 30, 90]); fxBoom(B.x, B.z, 4.2, B.D.el, 1.2); fxDust(B.x, B.z, 6, 34, E.c, 3); for (let i = 0; i < 9; i++) { const a = i / 9 * PI * 2; if (E.p && B.D.el !== 'soul') fxRise(E.p, B.x + Math.sin(a) * 4.4, B.z + Math.cos(a) * 4.4, 0.9, 1.3, a, { rx: 0.5 }); } }
   B.T.roar = c > 1.5 && c < 2.5 ? 1 : 0; if (at(1.55)) { sfx('roar'); fgShake(6); fxRing(B.x, 3, B.z, 1, 12, 0.7, 0xffe0c0); fxRing(B.x, 3, B.z, 1, 9, 0.6, 0xffc080); }
   fgBossPose(dt);
-  if (c >= FG_IN) { FG.ph = ARN.ph = 'fight'; FG.skip = false; B.T.roar = 0; B.gap = 0.7; bigText('SAVAŞ!', 0.8); sfx('swing'); sfx('gong'); if (B.D.start) B.D.start(); }
+  if (c >= FG_IN) { FG.ph = ARN.ph = 'fight'; FG.skip = false; B.T.roar = 0; B.gap = 0.7; bigText('SAVAŞ!', 0.8); sfx('swing'); sfx('gong'); if (B.D.start) B.D.start();
+    if (typeof lndFull === 'function' && lndFull() && !(LND.dbl.has(Math.floor(dist / WORLD_LEN)) && ARN.kind !== 'golge')) { B.hp = Math.round(B.hp * 0.9); B.lag = B.max; fgBreak(); fgNum(B.x, Math.min(B.D.h, 4), B.z, 'ÜÇ TAMGA!', '#ffd84a', 1.6); }
+  }
 }
 function fgSlay() {
   FG.ph = ARN.ph = 'down'; FG.end = 0; fgClear(); FB.hp = 0; FB.stTo = 1; FB.brk = 9; FB.T = { kneel: 1 }; FB.oyT = 0; FG.slowT = 0.9; FG.slowK = 0.18; FG.hs = 0.1; fgShake(10); flash = 0.12; FB.vis = true; FB.spinV = 0; FB.x = clamp(FB.x, -11, 11); FB.z = clamp(FB.z, -11, 11);

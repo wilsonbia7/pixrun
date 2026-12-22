@@ -4486,7 +4486,7 @@ let dayPhase = 0.06, NIGHT = false, nightF = 0, nightCount = 0;
 let curTheme = 0;
 let shake = 0, shakeX = 0, shakeY = 0;
 let moonWink = 0;
-const WORLD_LEN = 3000, DAY_LEN = 1400, DAY_OFFSET = 84, WBLEND = 300;
+let WORLD_LEN = 1500; const DAY_LEN = 1400, DAY_OFFSET = 84, WBLEND = 300;
 const THEME_NAME = ['HARABE ORMANI', 'KRİSTAL KANYON', 'AY KOLONİSİ'];
 const LANE = 2.6, ROAD_HALF = 4.4, LI = Math.PI;
 const THEMES = [
@@ -5154,7 +5154,7 @@ function resetSpawner__v7c(z0) {
   OBS.length = 0; COINS.length = 0; PUS.length = 0; GATES.length = 0;
   SP.cursor = z0; SP.nextPU = z0 + 240; SP.nextKut = z0 + 600 + Math.random() * 400; SP.lastPU = -1e9; SP.busy = [0, 0, 0]; SP.gates = new Set(); SP.colZ = -1; SP.colOk = false; SP.lastYard = -1e9; SP.secKey = -1; SP.sec = null; SP.secPlace = null; SP.rhyAt = null; SP.secShown = null; SP.trapLink = false; SP.rhyEnd = null; nebResetSpawner(); tgReset(z0); crReset();
 }
-function tierFor__v9g(d) { return d < 450 ? 0 : d < 1500 ? 1 : d < 3200 ? 2 : 3; }
+function tierFor__v9g(d) { return d < 450 ? 0 : d < 1600 ? 1 : d < 3600 ? 2 : 3; }
 const YARD_BY_TIER = PATS_BY_TIER.map((l) => l.filter((r) => r.some((x) => /[bunqt]/.test(x))));
 function pickPattern(tier) {
   let t = tier; if (tier > 0 && Math.random() < 0.42) t = rndi(0, tier - 1);
@@ -6591,10 +6591,11 @@ function makeWarpGate() {
   return grp;
 }
 // the next warp gate this pattern would run into (0 if none): 500 m marks of world 4, never on a world border
-function yardEnd(z0, nb) { const wz = Math.ceil((z0 + 1) / 500) * 500; return themeAt(wz) === 3 && wz % WORLD_LEN !== 0 ? Math.min(nb - 40, wz - 16) : nb - 40; }
+function yardEnd(z0, nb) { const wz = Math.ceil((z0 + 1) / 500) * 500; return themeAt(wz) === 3 && wz % WORLD_LEN !== 0 && nebOk(wz) ? Math.min(nb - 40, wz - 16) : stOn() ? nb - 40 : Math.min(nb - 40, nb - WORLD_LEN + lndBs(nb / WORLD_LEN - 1) + 10); }
+function nebOk(wz) { return stOn() || wz % WORLD_LEN < 900; }   // no light gate in the boss's stretch
 function nebWarpAt(z0, len) {
   const wz = Math.ceil((z0 + 1) / 500) * 500;
-  return themeAt(wz) === 3 && wz % WORLD_LEN !== 0 && z0 + len > wz - 14 ? wz : 0;
+  return themeAt(wz) === 3 && wz % WORLD_LEN !== 0 && nebOk(wz) && z0 + len > wz - 14 ? wz : 0;
 }
 function placeWarp(wz) {
   if (SP.gates.has(wz)) return;
@@ -7601,7 +7602,7 @@ function floatText__v5(str, x, y, scale, life) { FTXT.push({ str, x, y, scale: s
 function bigText(str, dur) { if (BIGQ.length && BIGQ[BIGQ.length - 1].str === str) return; if (BIGQ.length > 2) BIGQ.shift(); BIGQ.push({ str, t: 0, dur: dur || 1.2 }); }
 
 /* ---------- run lifecycle ---------- */
-function speedFor__v9g(d) { return 14 + 16 * (1 - Math.exp(-d / 2600)); }
+function speedFor__v9g(d) { return 14 + 16 * (1 - Math.exp(-d / 3200)); }
 function resetRun__v8c() {
   dist = 0; speed = 14; score = 0; coinsRun = 0; runTime = 0; DASH.m = 0; DASH.t = 0; BOOST.t = 0; PL.springAir = false;
   curve = 0; curveTarget = 0; curveTimer = 3; camX = 0; camLift = 0; camKick = 0; hitStop = 0; U.uCurve.value = 0;
@@ -7965,18 +7966,12 @@ cvs.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   if (e.pointerType === 'mouse') audioInit();
   const p = toCanvas(e);
-  ptr = { id: e.pointerId, x0: e.clientX, y0: e.clientY, cx: p.x, cy: p.y, t: performance.now(), swiped: false, last: null };
+  ptr = { id: e.pointerId, x0: e.clientX, y0: e.clientY, fx: e.clientX, fy: e.clientY, lx: e.clientX, ly: e.clientY, lt: performance.now(), slow: 0, cx: p.x, cy: p.y, t: performance.now(), swiped: false, last: null };
   try { cvs.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
 });
 cvs.addEventListener('pointermove', (e) => {
   if (!ptr || e.pointerId !== ptr.id) return;
-  const dx = e.clientX - ptr.x0, dy = e.clientY - ptr.y0;
-  if (Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
-  const dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down';
-  ptr.x0 = e.clientX; ptr.y0 = e.clientY;
-  if (dir === ptr.last) return;
-  ptr.last = dir; ptr.swiped = true;
-  if (STATE === 'run') doAction(dir);
+  runMove(e);
 });
 cvs.addEventListener('pointerup', (e) => {
   audioInit();
@@ -10791,10 +10786,10 @@ const SEC_NAME = {
 };
 const SEC_TYPES = ['rhythm', 'yard', 'trap', 'rest', 'final'];
 function secAt(z) {
-  const w = Math.floor(z / WORLD_LEN), w0 = w * WORLD_LEN, u = z - w0, plan = SEC_PLANS[((w % SEC_PLANS.length) + SEC_PLANS.length) % SEC_PLANS.length];
+  const w = Math.floor(z / WORLD_LEN), w0 = w * WORLD_LEN, u = z - w0, SPL = stOn() ? SEC_PLANS : SEC_SHORT, plan = SPL[((w % SPL.length) + SPL.length) % SPL.length], lim = stOn() ? 1e9 : lndBs(w);
   let a = 0, nr = 0;
   for (let i = 0; i < plan.length; i++) {
-    const [t, L] = plan[i]; if (t === 'rhythm') nr++;
+    let [t, L] = plan[i]; if (t === 'rhythm') nr++; if (a + L > lim || (lim < 1e8 && i === plan.length - 1)) L = Math.max(0, lim - a);
     if (u < a + L) return { t, a: w0 + a, b: w0 + a + L, i, w, nr };
     a += L;
   }
@@ -11617,9 +11612,9 @@ function tgPlan__v7c(z0, nb) {
   if (!TG.on && themeAt(z0) !== 0) return crPlan(z0, nb);   // the other worlds have their own creatures (v6f_b)
   if (TG.on || z0 < TG.next || themeAt(z0) !== 0) return false;
   const U = Math.max(15, (speed || 14) * 1.0), second = (z0 % (NTH * WORLD_LEN)) > 1700, th = 0, tier = tierFor(z0);
-  const sched = second ? [['rock', 8], ['sweep', 11], ['rock', 14], ['wave', 17], ['rock', 20], ['sweep', 23]] : [['rock', 8], ['wave', 11], ['rock', 14], ['sweep', 17]];
-  const fin = (second ? 26.5 : 20.5) * U, len = fin + 6 * U;
-  if (z0 + len > nb - 70) { TG.next = tgNext(nb + 10); return false; }
+  const sched = LND.s ? [['rock', 6.5], [second ? 'sweep' : 'wave', 9.5]] : second ? [['rock', 8], ['sweep', 11], ['rock', 14], ['wave', 17], ['rock', 20], ['sweep', 23]] : [['rock', 8], ['wave', 11], ['rock', 14], ['sweep', 17]];
+  const fin = (LND.s ? 12 : second ? 26.5 : 20.5) * U, len = fin + (LND.s ? 2.5 : 6) * U;
+  if (!LND.s && z0 + len > nb - 70) { TG.next = tgNext(nb + 10); return false; }
   tgEnsure();
   TG.on = true; TG.side = chance(0.5) ? -1 : 1; TG.zA = z0 + 4; TG.zF = TG.zA + fin; TG.zB = TG.zA + len; TG.st = 0; TG.rel = -16; TG.ph = 0; TG.atk = []; TG.end = false;
   let lastLane = 0; const info = [];
@@ -11749,14 +11744,14 @@ function crEnsure__v15c(kind) { if (!CR.M[kind]) { const R = CRS[kind].build(); 
 function crReset__v8d() { CR.on = false; CR.atk = []; CR.done.clear(); for (const k in CR.M) CR.M[k].root.visible = false; }
 function crPlan__v7d(z0, nb) {
   if (CR.on || TG.on) return false;
-  const th = themeAt(z0), L = stOn() ? storySlots(th) : CR_SLOTS[th]; if (!L) return false;
+  const th = themeAt(z0), L = LND.s ? [[0, LND.kind]] : stOn() ? storySlots(th) : null; if (!L) return false;
   const w = Math.floor(z0 / WORLD_LEN), off = z0 - w * WORLD_LEN;
   for (let i = 0; i < L.length; i++) {
-    const id = w * 8 + i; if (CR.done.has(id) || off < L[i][0] || off > L[i][0] + 500) continue;
+    const id = w * 8 + i; if (!LND.s && (CR.done.has(id) || off < L[i][0] || off > L[i][0] + 500)) continue;
     CR.done.add(id);
     const kind = L[i][1], D = CRS[kind], U = Math.max(15, speed || 14), tier = tierFor(z0), second = i === 1;
-    const sched = D.sched(second), last = sched[sched.length - 1][1], fin = (last + 2.5) * U, len = fin + 5 * U;
-    if (z0 + len > nb - 70) { CR.done.delete(id); return false; }
+    const sched = LND.s ? D.sched(second).slice(0, 2).map((q, j) => [q[0], 6.5 + 3 * j]) : D.sched(second), last = sched[sched.length - 1][1], fin = (last + 2.5) * U, len = fin + (LND.s ? 2.5 : 5) * U;
+    if (!LND.s && z0 + len > nb - 70) { CR.done.delete(id); return false; }
     const R = crEnsure(kind);
     Object.assign(CR, { on: true, kind, D, R, zA: z0 + 4, zF: z0 + 4 + fin, zB: z0 + 4 + len, side: chance(0.5) ? -1 : 1, atk: [], st: 0, ph: 0, end: false, U, th });
     let lastLane = 99; const info = [];
@@ -14049,7 +14044,7 @@ function realmPlaceFar() { const P = RLP[REALM.kind]; if (P) for (const p of P.f
    alternates gold / shadow across those "free" worlds. */
 CR_SLOTS[2].length = 1; CR_SLOTS[3].length = 1;
 function tgNext__v8d(z) { const P = NTH * WORLD_LEN; for (let b = Math.floor(z / P) * P; ; b += P) if (b + 500 > z) return b + 500; }   // the forest's single chase
-function bigFree(w) { const L = CR_SLOTS[themeAt(w * WORLD_LEN + 1500)]; return !L || L.length < 2; }
+function bigFree(w) { const L = CR_SLOTS[themeAt((w + 0.5) * WORLD_LEN)]; return !L || L.length < 2; }
 function realmKind(w) { let n = 0; for (let i = 0; i < w; i++) if (bigFree(i)) n++; return n % 2 ? 'shadow' : 'gold'; }
 function bigPlan__v8d(z0, nb) {
   if (CR.on || TG.on) return false;
@@ -14061,7 +14056,7 @@ function bigPlan__v8d(z0, nb) {
 }
 function realmPlan__v8d(z0, nb, w, free) {
   const U = Math.max(15, speed || 14), zP = z0 + 2 * U, zT0 = zP + 1.2 * U, zT1 = zT0 + 5.5 * U;
-  const tail = Math.min(300, w * WORLD_LEN + (free ? 2400 : 1960) - zT1), zX = zT1 + tail;   // time in the realm after the turn, as much as the world allows (the horse or the second creature comes after)
+  const tail = Math.min(300, (LND.f ? nb - 62 : w * WORLD_LEN + (free ? 2400 : 1960)) - zT1), zX = zT1 + tail;   // time in the realm after the turn, as much as the world allows (the horse or the second creature comes after)
   if (tail < 170 || zX > nb - 60) return false;
   const kind = realmKind(w);
   realmEnsure(kind);
@@ -15178,9 +15173,9 @@ function bioPlan__v15b(z0, nb) {
   if (CR.on || TG.on || BIO.on) return false;
   const th = themeAt(z0), K = th >= 4 && K8[th]; if (!K || !K.event) return false;
   const w = Math.floor(z0 / WORLD_LEN), off = z0 - w * WORLD_LEN;
-  if (BIO.done.has(w) || (stOn() ? off < 800 || off > 1150 : off < 1700 || off > 2500)) return false;
+  if (BIO.done.has(w) || (stOn() ? off < 800 || off > 1150 : !LND.f)) return false;
   if ((REALM.ph !== 'off' && z0 < REALM.zX + 30) || (ANKA.ph !== 'off' && z0 < ANKA.z1 + 40) || HORSE.ph !== 'off') return false;
-  const E = K.event, U = Math.max(15, speed || 14), sched = E.sched(), last = sched[sched.length - 1][1], len = (last + 3.2) * U + 30, tier = tierFor(z0);
+  const E = K.event, U = Math.max(15, speed || 14), sched = LND.f ? E.sched().slice(0, U > 20 ? 3 : 4) : E.sched(), last = sched[sched.length - 1][1], len = (last + 3.2) * U + 30, tier = tierFor(z0);
   if (z0 + len > nb - 70) return false;   // tried again as the cursor moves on (the realm of such a land ends by 1.96 km, so it fits)
   BIO.done.add(w);
   Object.assign(BIO, { on: true, w, th, E, zA: z0 + 4, zB: z0 + 4 + len, st: 0, U });
@@ -15206,7 +15201,7 @@ function bigPlan(z0, nb) { if (stOn()) return bioPlan(z0, nb); return bioPlan(z0
 // in a land with a big event the event is the land's set piece: the realm comes only early (by 1.5 km, its shorter form ending by 1.96 km)
 function realmPlan__v15d(z0, nb, w, free) {
   const th = themeAt(z0), K = th >= 4 && K8[th];
-  if (K && K.event) { if (z0 - w * WORLD_LEN > 1500) return false; return realmPlan__v8d(z0, nb, w, false); }
+  if (K && K.event) { if (!LND.f && z0 - w * WORLD_LEN > 1500) return false; return realmPlan__v8d(z0, nb, w, false); }
   return realmPlan__v8d(z0, nb, w, free);
 }
 function crReset() { crReset__v8d(); BIO.on = false; BIO.done.clear(); }
@@ -15238,7 +15233,7 @@ function kafCanvas() {
 function kafStep() {
   if (!KAF.spr) { KAF.spr = new THREE.Sprite(keepAlpha(new THREE.SpriteMaterial({ map: tex(kafCanvas(), 0, 0, false), fog: false, transparent: true, depthWrite: false }))); KAF.spr.visible = false; KAF.spr.renderOrder = -5; scene.add(KAF.spr); }
   const w = Math.floor(Math.max(0, dist) / WORLD_LEN), off = dist - w * WORLD_LEN, last = w % NTH === NTH - 1, K = K8[curTheme];
-  const k = last && STATE !== 'menu' && !(K && K.under) && !REALM.on ? smooth(clamp((off - 400) / 2200, 0, 1)) : 0;
+  const k = last && STATE !== 'menu' && !(K && K.under) && !REALM.on ? smooth(clamp((off / WORLD_LEN - 0.13) / 0.73, 0, 1)) : 0;
   KAF.spr.visible = k > 0.01; if (!KAF.spr.visible) return;
   const s = lerp(60, 150, k); KAF.spr.scale.set(s * 1.6, s, 1); KAF.spr.material.opacity = k;
   KAF.spr.position.set(camera.position.x - 40, camera.position.y + s * 0.18 - 30, camera.position.z - 520);
@@ -17832,10 +17827,10 @@ const S_ = () => SAVE.st;
 const ACH = [
   { id: 'first', t: 'İLK ADIM', d: 'İLK KOŞUNA ÇIK', f: () => [S_().runs, 1], rw: { g: 100 } },
   { id: 'km1', t: 'YOLA ÇIKAN', d: 'TEK KOŞUDA 1 KM KOŞ', f: () => [S_().best, 1000], rw: { g: 200 } },
-  { id: 'km3', t: 'İKİNCİ DİYAR', d: 'TEK KOŞUDA 3 KM KOŞ', f: () => [S_().best, 3000], rw: { g: 500, s: 2 } },
+  { id: 'km3', t: 'ÜÇÜNCÜ DİYAR', d: 'TEK KOŞUDA 3 KM KOŞ', f: () => [S_().best, 3000], rw: { g: 500, s: 2 } },
   { id: 'km6', t: 'DERİNLERE', d: 'TEK KOŞUDA 6 KM KOŞ', f: () => [S_().best, 6000], rw: { g: 1000, s: 4 } },
-  { id: 'km12', t: 'YARI YOL', d: 'TEK KOŞUDA 12 KM KOŞ', f: () => [S_().best, 12000], rw: { g: 2500, s: 8 } },
-  { id: 'km24', t: 'KAF DAĞI', d: 'TEK KOŞUDA 27 KM KOŞ', f: () => [S_().best, 27000], rw: { g: 5000, s: 15, trail: 'kaf' } },
+  { id: 'km12', t: 'YARI YOL', d: 'TEK KOŞUDA 9 KM KOŞ', f: () => [S_().best, 9000], rw: { g: 2500, s: 8 } },
+  { id: 'km24', t: 'KAF DAĞI', d: 'TEK KOŞUDA 13,5 KM KOŞ', f: () => [S_().best, 13500], rw: { g: 5000, s: 15, trail: 'kaf' } },
   { id: 'tot10', t: 'YOLCU', d: 'TOPLAM 10 KM KOŞ', f: () => [S_().dist, 10000], rw: { g: 300 } },
   { id: 'tot50', t: 'GEZGİN', d: 'TOPLAM 50 KM KOŞ', f: () => [S_().dist, 50000], rw: { g: 1000, s: 3 } },
   { id: 'tot200', t: 'AKINCI', d: 'TOPLAM 200 KM KOŞ', f: () => [S_().dist, 200000], rw: { g: 3000, s: 8 } },
@@ -21312,7 +21307,7 @@ window.addEventListener('keydown', (e) => {
    every 8 m, the light dimmed and the view narrowed as in the gallery. The world blend happens out of sight in here. Visual only:
    the road, its obstacles and the hitboxes are those of the open road (the bot sees no difference). Roadside props are not set
    inside the mountain. ASSET SLOT (cave): buildCave(th, v), buildCaveMouth(th); CAVE_X walls, CAVE_SP spring of the vault. ===== */
-const CAVE_L = 168, CAVE_SEG = 24, CAVE_X = 6.4, CAVE_SP = 8, CAVE_R = 6.2;
+let CAVE_L = 120; const CAVE_SEG = 24, CAVE_X = 6.4, CAVE_SP = 8, CAVE_R = 6.2;
 const CAVE = { placed: new Set() };
 // where the cave of the border nb starts and ends (world z)
 const caveZ0 = (nb) => nb - 22 - CAVE_L, caveZ1 = (nb) => nb - 22;
@@ -21492,7 +21487,7 @@ PU_ICONS.rope = ['............', '5555555555..', '.0.0.0.0.0..', '.....55.....',
 PU_MAP.rope = { 5: 8, 0: 9 };
 function ropePlan(z0, nb) {
   const w = Math.floor(z0 / WORLD_LEN), off = z0 - w * WORLD_LEN;
-  if (w < 1 || ROPE.w >= w || ROPE.ph !== 'off' || off < 40 || off > 140) return false;
+  if (w < 1 || ROPE.w >= w || ROPE.ph !== 'off' || (!LND.f && (off < 40 || off > 140))) return false;
   if (CR.on || TG.on || BIO.on || ANKA.ph !== 'off' || HORSE.ph !== 'off' || REALM.ph !== 'off') return false;
   const U = Math.max(15, speed || 14), zG = z0 + 2.4 * U, z1 = zG + ROPE_DUR * U;
   if (z1 + 80 > nb - 400) return false;
@@ -23041,12 +23036,12 @@ K8[8].event = YV_EVENT;
 function yvBioPlan(z0, nb) {
   if ((CR.on && z0 < CR.zB + 5) || TG.on || BIO.on) return false;   // the boss may still be on behind it: the herd is its own stretch
   const w = Math.floor(z0 / WORLD_LEN), off = z0 - w * WORLD_LEN;
-  if (BIO.done.has(w) || off < 1150 || off > 2600) return false;
+  if (BIO.done.has(w) || (!LND.f && (off < 1150 || off > 2600))) return false;
   if ((REALM.ph !== 'off' && z0 < REALM.zX + 30) || (ANKA.ph !== 'off' && z0 < ANKA.z1 + 40) || HORSE.ph !== 'off' || ROPE.ph !== 'off') return false;
   const E = YV_EVENT, U = Math.max(15, speed || 14), sched = E.sched(), last = sched[sched.length - 1][1], len = (last + 3.2) * U + 30, tier = tierFor(z0), th = 8;
   let room = 0;
   if (!stOn() && glLoopEnd(w) && !GLP.done.has(w)) { const D = CRS.golge, gs = D.sched(); room = (gs[gs.length - 1][1] + 2.5) * U + 5 * U + 20; }
-  if (z0 + len + room > caveZ0(nb) - 20) return false;
+  if (!LND.f && z0 + len + room > caveZ0(nb) - 20) return false; if (LND.f && z0 + len > nb - 60) return false;
   BIO.done.add(w);
   Object.assign(BIO, { on: true, w, th, E, zA: z0 + 4, zB: z0 + 4 + len, st: 0, U });
   const info = [];
@@ -26319,7 +26314,7 @@ function ayrPlan(z0, nb) {
   const w = Math.floor(z0 / WORLD_LEN), off = z0 - w * WORLD_LEN;
   if (AYR.done.has(w) || w < 0) return false;
   const tgt = 350 + hash(w * 7919 + 13) * 900;
-  if (off < tgt || off > 2850) return false;
+  if (!LND.f && (off < tgt || off > 2850)) return false;
   const len = AYR_LEN + 60;
   if (rbZone(z0) || evCrossRb(z0, len)) return false;   // a race keeps its boss's stretch
   if (z0 + len > nb - 90 || CR.on || TG.on || REALM.ph !== 'off' || HORSE.ph !== 'off' || ANKA.ph !== 'off' || ARN.on) return false;
@@ -26462,9 +26457,9 @@ function gzPlan(z0, nb) {
   if (stOn()) return false;
   const w = Math.floor(z0 / WORLD_LEN), off = z0 - w * WORLD_LEN;
   if (w < 0 || GZ.done.has(w) || GZ.on || AYR.on) return false;
-  if (hash(w * 4241 + 7) > 0.55) return false;
+  if (!LND.f && hash(w * 4241 + 7) > 0.55) return false;
   const tgt = 1400 + hash(w * 6151 + 3) * 900;
-  if (off < tgt || off > 2650) return false;
+  if (!LND.f && (off < tgt || off > 2650)) return false;
   const len = 30 + 30 + GZ_L + 12;
   if (rbZone(z0) || evCrossRb(z0, len)) return false;   // a race keeps its boss's stretch
   if (z0 + len > nb - 200 || inCave(z0 + len, 10) || CR.on || TG.on || REALM.ph !== 'off' || HORSE.ph !== 'off' || ANKA.ph !== 'off' || ARN.on) return false;
@@ -26611,9 +26606,9 @@ function kmpPlan(z0, nb) {
   if (stOn()) return false;
   const w = Math.floor(z0 / WORLD_LEN), off = z0 - w * WORLD_LEN;
   if (w < 0 || KMP.done.has(w) || KMP.on || GZ.on || AYR.on) return false;
-  if (hash(w * 3301 + 29) > 0.62) return false;
+  if (!LND.f && hash(w * 3301 + 29) > 0.62) return false;
   const tgt = 1000 + hash(w * 5711 + 17) * 1300;
-  if (off < tgt || off > 2600) return false;
+  if (!LND.f && (off < tgt || off > 2600)) return false;
   const th = themeAt(z0 + 60); if (!kmpHas(th) || th !== themeAt(z0)) return false;
   const len = 200;
   if (rbZone(z0) || evCrossRb(z0, len)) return false;   // a race keeps its boss's stretch
@@ -26654,7 +26649,7 @@ function tgPlan__v34(z0, nb) {
   if (kmpPlan(z0, nb)) return true;
   return tgPlan__v27(z0, nb);
 }
-function resetSpawner(z0) { resetSpawner__v27(z0); Object.assign(KMP, { on: false, done: new Set(), objs: [], chest: null }); }
+function resetSpawner(z0) { lndSet(); lndClear(); resetSpawner__v27(z0); Object.assign(KMP, { on: false, done: new Set(), objs: [], chest: null }); }
 // each warrior struck counts
 function stkHit(o, perf) {
   const g = o.gone; stkHit__v27(o, perf);
@@ -27915,7 +27910,7 @@ function meyZ(k) {
   else for (const t in CR_SLOTS) if (CR_SLOTS[t] && CR_SLOTS[t].some((s) => s[1] === k)) th = +t;
   let w = k === 'golge' ? NTH - 1 : 0;
   if (th >= 0) for (let i = 0; i < NTH; i++) if (worldTheme(i) === th) { w = i; break; }
-  return w * WORLD_LEN + 1300;
+  return w * WORLD_LEN + 700;
 }
 
 /* ---- the mode ---- */
@@ -28757,7 +28752,7 @@ function storyBegin(ch) {
 // the fixed seed of a part goes in before the spawner is built
 const V26 = { seed: 0 };
 function resetRun() {
-  resetRun__v36();
+  lndSet(); resetRun__v36();
   if (V26.seed) { RUN8.seed = V26.seed >>> 0; RUN8.orders = {}; resetSpawner(40); }
 }
 
@@ -28796,7 +28791,7 @@ function stpQuiet(z0, len) {
   if (typeof nebWarpAt === 'function' && nebWarpAt(z0, len + 20)) return false;
   return true;
 }
-function tgPlan(z0, nb) {
+function tgPlan__v41(z0, nb) {
   if (stpOn() && STATE !== 'menu' && stpPlan(z0, nb)) return true;
   return tgPlan__v36(z0, nb);
 }
@@ -28825,15 +28820,16 @@ function stpPlan(z0, nb) {
 }
 
 /* ---- the things on the road: the tamgas and the stone ---- */
-function stpTamgaObj(i) {
-  if (!STP.obj[i]) {
-    const g = makeModel(cached('v26:tamga', () => {
+function stpTamgaMesh() {
       const m = new MB();
       m.box(0x6a4a2a, 0, 0, 0, 0.86, 0.86, 0.1, 0, 0, PI / 4); m.box(0x8a6a3a, 0, 0, 0.02, 0.7, 0.7, 0.1, 0, 0, PI / 4);
       m.gbox(0xffd23a, 0, 0.02, 0.09, 0.1, 0.62, 0.05); m.gbox(0xffd23a, -0.14, 0.2, 0.09, 0.08, 0.3, 0.05, 0, 0, 0.7); m.gbox(0xffd23a, 0.14, 0.2, 0.09, 0.08, 0.3, 0.05, 0, 0, -0.7);
       m.gbox(0xfff0a0, 0, -0.2, 0.09, 0.26, 0.08, 0.05); m.gsph(0xfff0c0, 0, 0.42, 0.09, 0.07);
       return m.done();
-    }), false);
+}
+function stpTamgaObj(i) {
+  if (!STP.obj[i]) {
+    const g = makeModel(cached('v26:tamga', () => stpTamgaMesh()), false);
     scene.add(g); STP.obj[i] = g;
   }
   return STP.obj[i];
@@ -28848,6 +28844,7 @@ function stpBal() {
 }
 function stpHide() { for (const o of STP.obj) if (o) o.visible = false; if (STP.bal) STP.bal.visible = false; }
 function stpTick() {
+  lndTick();
   if (!stpOn() || (STATE !== 'run' && STATE !== 'count' && STATE !== 'pause' && STATE !== 'dying' && STATE !== 'story')) { if (STATE === 'menu') stpHide(); return; }
   // the stone
   const B = stpBal(), bz = STP.cpZ - dist;
@@ -31014,7 +31011,9 @@ function fgIntro(dt) {
   if (at(1.2)) { const E = EL[B.D.el]; sfx('boulder'); sfx('thud'); sfx('stomp'); fgShake(12); buzz([60, 30, 90]); fxBoom(B.x, B.z, 4.2, B.D.el, 1.2); fxDust(B.x, B.z, 6, 34, E.c, 3); for (let i = 0; i < 9; i++) { const a = i / 9 * PI * 2; if (E.p && B.D.el !== 'soul') fxRise(E.p, B.x + Math.sin(a) * 4.4, B.z + Math.cos(a) * 4.4, 0.9, 1.3, a, { rx: 0.5 }); } }
   B.T.roar = c > 1.5 && c < 2.5 ? 1 : 0; if (at(1.55)) { sfx('roar'); fgShake(6); fxRing(B.x, 3, B.z, 1, 12, 0.7, 0xffe0c0); fxRing(B.x, 3, B.z, 1, 9, 0.6, 0xffc080); }
   fgBossPose(dt);
-  if (c >= FG_IN) { FG.ph = ARN.ph = 'fight'; FG.skip = false; B.T.roar = 0; B.gap = 0.7; bigText('SAVAŞ!', 0.8); sfx('swing'); sfx('gong'); if (B.D.start) B.D.start(); }
+  if (c >= FG_IN) { FG.ph = ARN.ph = 'fight'; FG.skip = false; B.T.roar = 0; B.gap = 0.7; bigText('SAVAŞ!', 0.8); sfx('swing'); sfx('gong'); if (B.D.start) B.D.start();
+    if (typeof lndFull === 'function' && lndFull() && !(LND.dbl.has(Math.floor(dist / WORLD_LEN)) && ARN.kind !== 'golge')) { B.hp = Math.round(B.hp * 0.9); B.lag = B.max; fgBreak(); fgNum(B.x, Math.min(B.D.h, 4), B.z, 'ÜÇ TAMGA!', '#ffd84a', 1.6); }
+  }
 }
 function fgSlay() {
   FG.ph = ARN.ph = 'down'; FG.end = 0; fgClear(); FB.hp = 0; FB.stTo = 1; FB.brk = 9; FB.T = { kneel: 1 }; FB.oyT = 0; FG.slowT = 0.9; FG.slowK = 0.18; FG.hs = 0.1; fgShake(10); flash = 0.12; FB.vis = true; FB.spinV = 0; FB.x = clamp(FB.x, -11, 11); FB.z = clamp(FB.z, -11, 11);
@@ -31943,8 +31942,150 @@ function update(dt) {
 }
 function render(dt) { if (FG.on) fgRender(dt); else render__v39(dt); if (!FG.on && FG.fade > 0) { FG.fade = Math.max(0, FG.fade - dt * 1.8); fxg.fillStyle = 'rgba(8,6,14,' + FG.fade + ')'; fxg.fillRect(0, 0, fxc.width, fxc.height); } }
 function doRevive() { const f = FG.on, s = STATE; if (!f) { doRevive__v39(); return; } doRevive__v20a(); if (STATE !== s) { fgRevived(); if (SAVE.testRev) NET.runRev++; } }
-Object.assign(window.PIXRUN || {}, { fight(k, d) { ARN.diffNext = d | 0; return k === 'tg' ? (tgEnsure(), arnStart('tg')) : (CR.kind = k, CR.R = crEnsure(k), arnStart('cr')); } });
+Object.assign(window.PIXRUN || {}, { fight(k, d) { MEY.diff = d | 0; return meySpawn(k); } });
 window.__fg = { FG, FH, FB, BOS, SKD, pick: (id) => fgPick(id) };
+/* ===== V33 · DİYAR DÜZENİ: a land of the open road is 1.5 km and always ends the same way: its boss waits at the end, before the
+   mountain gate. On the way there are at most three events, drawn from the run's seed (the phoenix, the horse, a realm, the rope road
+   or the land's own disaster; a fork, a hidden cave or a camp), and three hidden TAMGAS: one over an obstacle (jump), one behind a
+   breakable (strike), one off the gold's line. All three make the boss enter the arena already broken. The last land of a loop has two
+   bosses: its own half way, and the hero's own shadow at the end. (Story chapters keep their 3 km and their parts.)
+   ASSET SLOT (land): LND_BIG / LND_SMALL events, LND_BOSS who waits where, stpTamgaObj the tamga ===== */
+const LND = { s: false, f: false, w: -1, plan: null, boss: new Set(), T: [], got: {}, obj: [], dbl: new Set() };
+const lndGot = (w) => LND.got[w] || (LND.got[w] = [0, 0, 0]);
+const lndFull = () => !stOn() && !MEY.on && lndGot(Math.floor(Math.max(0, dist) / WORLD_LEN)).every(Boolean);
+const LND_BOSS = { 0: ['tg'], 1: ['evren', 'albasti'], 2: ['karakus'], 3: ['yelbegen'], 4: ['atesdevi'], 5: ['elci'], 6: ['buzcan'], 7: ['kumcin'], 8: ['kokboz'] };
+function lndSet() { const st = stOn(); WORLD_LEN = st ? 3000 : 1500; CAVE_L = st ? 168 : 120; }
+const lndLast = (w) => w % NTH === NTH - 1;
+function lndKind(w) { if (lndLast(w)) return 'golge'; const L = LND_BOSS[worldTheme(w)] || ['tg']; return L[Math.floor(w / NTH + (L.length > 1 ? hash(RUN8.seed % 9973 + w * 7) * 2 : 0)) % L.length]; }
+const lndU = (w) => Math.max(15, speedFor(Math.max(0, w * WORLD_LEN + 880)));
+const lndBs = (w) => WORLD_LEN - 22 - CAVE_L - 100 - 14 * lndU(w);   // where the end boss's stretch begins, metres into the land
+const lndLv = (w) => 1 + 3 * Math.max(0, w);   // the level of the boss at the end of the land
+function lndPlanOf(w) {
+  if (LND.plan && LND.w === w) return LND.plan;
+  LND.w = w; const h = (k) => hash((RUN8.seed % 99991) + w * 131 + k * 17), th = worldTheme(w), ev = !!(th >= 4 && K8[th] && K8[th].event);
+  const big = ['anka', 'horse', 'realm', 'rope'], small = ['ayr', 'gz', 'kmp'], b = big[(Math.floor((RUN8.seed % 997) / 7) + w) % big.length], s = small[(Math.floor((RUN8.seed % 991) / 5) + w) % small.length], L = [];
+  if (w === 0) L.push({ k: 'ayr', at: 330 }, { k: h(1) < 0.5 ? 'kmp' : 'gz', at: 620 });   // the first land is gentle: a fork and one small thing
+  else if (lndLast(w)) L.push({ k: 'boss2', at: 150 }, { k: s, at: 560 });
+  else if (ev && h(2) < 0.72) L.push({ k: 'bio', at: 150 }, { k: s, at: 600 });
+  else if (h(3) < 0.5) L.push({ k: b, at: b === 'rope' ? 60 : 150 }, { k: s, at: 580 }); else L.push({ k: s, at: 160 }, { k: b, at: 440 });
+  const tz = [120 + h(5) * 60, 420 + h(6) * 90, 700 + h(7) * 70].map((o) => Math.min(o, lndBs(w) - 60));
+  if (th === 3) for (const E of L) E.at = Math.max(E.at, 530 + E.at * 0.1);   // the light gate at 500 m comes first
+  LND.T = LND.T.filter((T) => T.w >= w - 1);
+  LND.plan = { w, L, tz, laid: [0, 0, 0] }; return LND.plan;
+}
+function lndClear() { LND.boss.clear(); LND.dbl.clear(); LND.plan = null; LND.w = -1; LND.T.length = 0; LND.got = {}; LND.s = LND.f = false; for (const o of LND.obj) if (o) o.visible = false; }
+const lndBusy = (z0) => CR.on || TG.on || ARN.on || (BIO.on && z0 < BIO.zB + 10) || (REALM.ph !== 'off' && z0 < REALM.zX + 30) || (ANKA.ph !== 'off' && z0 < ANKA.z1 + 40) || (HORSE.ph !== 'off' && z0 < HORSE.zE + 10) || (ROPE.ph !== 'off' && z0 < ROPE.zE + 20) || (KMP.on && z0 < KMP.zE + 4) || (AYR.on && z0 < AYR.zE + 4) || (GZ.on && z0 < GZ.zC1 + 8);
+function lndTry(k, z0, w, zE) {   // zE: the event must be over by here
+  const nbF = zE + 22 + CAVE_L; LND.f = true;
+  try {
+    switch (k) {
+      case 'anka': return ankaPlan(z0, nbF - 60);
+      case 'horse': return horsePlan(z0, nbF);
+      case 'realm': return realmPlan(z0, nbF - 90, w, false);
+      case 'rope': return ropePlan(z0, zE + 400);
+      case 'bio': return bioPlan(z0, zE + 60);
+      case 'ayr': return ayrPlan(z0, zE + 80);
+      case 'gz': return gzPlan(z0, zE + 200);
+      case 'kmp': return kmpPlan(z0, zE + 200);
+      case 'boss2': LND.dbl.add(w); return lndBossLay(z0, w, LND_BOSS[worldTheme(w)][0], zE);
+    }
+  } finally { LND.f = false; }
+  return false;
+}
+function lndBossLay(z0, w, kind, zE) {
+  LND.s = true; LND.kind = kind;
+  try { if (kind === 'tg') { TG.next = z0 - 1; TG.on = false; return tgPlan__v7c(z0, zE + 70); } CR.on = false; return crPlan__v7d(z0, zE + 70); } finally { LND.s = false; }
+}
+function lndGen(z0, salt, fn) {   // each thing draws from its own seeded stream; the stream is put back when nothing is laid
+  if (Math.random !== GEN.f) return fn();
+  const r0 = GEN.r, s0 = speed; GEN.r = genSeed(Math.round(z0 * 8) + salt); speed = speedFor(Math.max(0, z0 - 150));
+  if (fn()) return true; GEN.r = r0; speed = s0; return false;
+}
+function landPlan(z0, nb) {
+  const w = Math.floor(z0 / WORLD_LEN), w0 = w * WORLD_LEN, off = z0 - w0, P = lndPlanOf(w), bs = lndBs(w); GLP.done.add(w);
+  if (off >= bs) {
+    if (LND.boss.has(w)) return false;
+    if (lndBusy(z0)) return false;
+    LND.boss.add(w);
+    if (raceLive() && (rbZone(z0) || evCrossRb(z0, 14 * lndU(w)))) return false;
+    if (!lndGen(z0, 401, () => lndBossLay(z0, w, lndKind(w), caveZ0(nb) + 40))) return false;
+    if (SP.cursor > caveZ0(nb) - 14) CAVE.placed.add(nb);
+    return true;
+  }
+  if (lndBusy(z0)) return false;
+  if (LND.w === w && lndTam(z0, w0, P)) return true;
+  for (let i = 0; i < P.L.length; i++) {
+    const E = P.L[i]; if (E.done || off < E.at) continue;
+    const nx = P.L[i + 1], zE = w0 + bs - 8;
+    if (nx && !nx.done && off >= nx.at) { E.done = 1; continue; }
+    if (nebWarpAt(z0, 260) && E.k !== 'rope') return false;
+    if (lndGen(z0, 77 + i * 19, () => lndTry(E.k, z0, w, zE))) { E.done = 1; if (nx) nx.at = Math.max(nx.at, SP.cursor - w0 + 40); return true; }
+    if (off > E.at + 170) E.done = 1;
+    return false;
+  }
+  return false;
+}
+// the three hidden tamgas of the land
+function lndTam(z0, w0, P) {
+  if (MEY.on || raceLive()) return false;
+  for (let i = 0; i < 3; i++) {
+    if (P.laid[i] || z0 < w0 + P.tz[i]) continue;
+    const free = [-1, 0, 1].filter((l) => laneFree(l, z0) && laneFree(l, z0 + 0.1)); if (!free.length) return false;
+    return lndGen(z0, 311 + i, () => {
+      P.laid[i] = 1; const th = themeAt(z0 + 10), lane = pick(free), U = Math.max(15, speed || 14), zc = z0 + 8 + U * 0.4; let y = 1.15;
+      if (i === 0) { addObs(pick(OB_KINDS.low[th].filter((k) => OBK[k].t === 'low' && k !== 'meteor' && k !== 'rollog')), lane, zc, th); y = 2.75; }
+      else if (i === 1) { addObs('crate', lane, zc - 3.2, th); for (const l of [-1, 0, 1]) if (l !== lane) for (let d = -4; d < 6; d += 1.5) addCoin(l, zc + d, 0.7); }
+      else for (const l of [-1, 0, 1]) if (l !== lane) for (let d = -6; d < 8; d += 1.5) addCoin(l, zc + d, 0.7);
+      LND.T.push({ i, w: P.w, z: zc, lane, y, got: false });
+      for (let k = 0; k < 3; k++) SP.busy[k] = Math.max(SP.busy[k], zc + 8 + U * 0.3);
+      SP.cursor = Math.max(SP.cursor, zc + 10 + U * 0.3); SP.minNext = Math.max(SP.minNext || 0, SP.cursor); return true;
+    });
+  }
+  return false;
+}
+function lndTick() {
+  if (stOn() || STATE === 'menu') { for (const o of LND.obj) if (o) o.visible = false; return; }
+  for (const T of LND.T) {
+    const oi = T.i + 3 * (T.w % 2), o = LND.obj[oi] || (LND.obj[oi] = (() => { const g = makeModel(cached('v26:tamga', () => stpTamgaMesh()), false); scene.add(g); return g; })()), a = T.z - dist;
+    if (T.got || a < -6 || a > 150 || FG.on) { o.visible = false; continue; }
+    o.visible = true; o.position.set(laneX(T.lane), T.y + 0.12 * Math.sin(time * 3 + T.i), zOf(T.z)); o.rotation.y = time * 2.2; o.scale.setScalar(0.92);
+    if (Math.random() < 0.2) addPart(laneX(T.lane) + rnd(-0.4, 0.4), T.y + rnd(-0.4, 0.4), T.z + rnd(-0.3, 0.3), 0, rnd(0.4, 1.0), 0, 0.5, pick([0xffd23a, 0xfff0c0]), 0.06, -1, true);
+    if (STATE === 'run' && !PL.dead && Math.abs(a) < 1.4 && Math.abs(laneX(T.lane) - PL.x) < 1.25 && Math.abs(PL.y + 1.0 - T.y) < 1.35) {
+      T.got = true; const G_ = lndGot(T.w); G_[T.i] = 1; o.visible = false; const n = G_.reduce((q, v) => q + v, 0);
+      sfx('kut'); buzz([15, 20, 15]); flash = Math.max(flash, 0.05); score += 500 * mult(); if (typeof matAdd === 'function') matAdd(1, 1);
+      sparks(laneX(T.lane), T.y, T.z, 30, [0xffd23a, 0xfff0c0, 0xffffff], 5, 0.7, 0.09, 1); floatText('TAMGA ' + n + '/3  ·  +1 KUT TAŞI', W / 2, H * 0.32, 1, 1.2);
+      if (n === 3) { bigText('ÜÇ TAMGA!', 1.3); floatText('PATRON SERSEM BAŞLAYACAK', W / 2, H * 0.37, 0.9, 1.6); }
+    }
+  }
+}
+function tgPlan(z0, nb) {
+  if (stOn()) return tgPlan__v41(z0, nb);
+  if (MEY.on || STATE === 'menu') return false;
+  if (Math.random === GEN.f) { GEN.r = genSeed(Math.round(z0 * 8)); speed = speedFor(Math.max(0, z0 - 150)); }
+  return landPlan(z0, nb);
+}
+// a land's sections, up to its boss
+const SEC_SHORT = [
+  [['warm', 130], ['rhythm', 170], ['yard', 260], ['rest', 60], ['trap', 400]],
+  [['warm', 110], ['trap', 180], ['rhythm', 190], ['rest', 60], ['yard', 460]],
+  [['warm', 120], ['yard', 270], ['trap', 170], ['rest', 60], ['rhythm', 400]]
+];
+// ---- run input: the finger may stay on the glass. A turn of the finger gives the next move at once; the same way again needs a second
+// flick (the finger slows, then goes) or simply more way (a long drag moves lane after lane)
+const PTRK = { q: 18, more: 0.15, rest: 55 };
+function runMove(e) {
+  const x = e.clientX, y = e.clientY, t = performance.now(), p = ptr, vx = x - p.lx, vy = y - p.ly, dt = Math.max(1, t - p.lt), v = Math.hypot(vx, vy) / dt; p.lx = x; p.ly = y; p.lt = t;
+  if (v < 0.09 || dt > 90) { p.slow = (p.slow || 0) + dt; if (p.slow > PTRK.rest) { p.last = null; p.x0 = x; p.y0 = y; } } else p.slow = 0;
+  // the anchor follows the finger while it goes on the same way, so the way back is measured from where it turned
+  if (p.last === 'left') p.x0 = Math.min(p.x0, x); else if (p.last === 'right') p.x0 = Math.max(p.x0, x); else if (p.last === 'up') p.y0 = Math.min(p.y0, y); else if (p.last === 'down') p.y0 = Math.max(p.y0, y);
+  if (p.last === 'left' || p.last === 'right') p.y0 = lerp(p.y0, y, Math.abs(vx) > Math.abs(vy) * 1.6 ? 0.5 : 0); else if (p.last) p.x0 = lerp(p.x0, x, Math.abs(vy) > Math.abs(vx) * 1.6 ? 0.5 : 0);
+  let dx = x - p.x0, dy = y - p.y0, dir = '';
+  if (Math.abs(dx) >= PTRK.q || Math.abs(dy) >= PTRK.q) dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down';
+  if (!dir && p.last) { const fx = x - p.fx, fy = y - p.fy, m = Math.max(52, Math.min(window.innerWidth, 520) * PTRK.more), k = p.last; if ((k === 'left' && fx < -m) || (k === 'right' && fx > m) || (k === 'up' && fy < -m * 1.3) || (k === 'down' && fy > m * 1.3)) dir = k; }
+  if (!dir) return;
+  p.last = dir; p.swiped = true; p.x0 = p.fx = x; p.y0 = p.fy = y; p.slow = 0;
+  if (STATE === 'run') doAction(dir);
+}
 function calibrateObs() {
   const rc = new THREE.Raycaster(), dn = new THREE.Vector3(0, -1, 0), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3();
   for (const k in OBK) {

@@ -41,7 +41,7 @@ function update(dt) {
 }
 function render(dt) { if (FG.on) fgRender(dt); else render__v39(dt); if (!FG.on && FG.fade > 0) { FG.fade = Math.max(0, FG.fade - dt * 1.8); fxg.fillStyle = 'rgba(8,6,14,' + FG.fade + ')'; fxg.fillRect(0, 0, fxc.width, fxc.height); } }
 function doRevive() { const f = FG.on, s = STATE; if (!f) { doRevive__v39(); return; } doRevive__v20a(); if (STATE !== s) { fgRevived(); if (SAVE.testRev) NET.runRev++; } }
-Object.assign(window.PIXRUN || {}, { fight(k, d) { ARN.diffNext = d | 0; return k === 'tg' ? (tgEnsure(), arnStart('tg')) : (CR.kind = k, CR.R = crEnsure(k), arnStart('cr')); } });
+Object.assign(window.PIXRUN || {}, { fight(k, d) { MEY.diff = d | 0; return meySpawn(k); } });
 window.__fg = { FG, FH, FB, BOS, SKD, pick: (id) => fgPick(id) };
 '''
 a = "function calibrateObs() {"; rep(a, code + a)
