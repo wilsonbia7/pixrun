@@ -14,6 +14,7 @@ function serve(root) {
   });
 }
 async function open(root, opts = {}) {
+  root = [root, path.join(__dirname, '..', root)].map((r) => path.resolve(r)).find((r) => fs.existsSync(path.join(r, 'index.html'))); if (!root) throw new Error('no such build');
   const srv = await serve(path.resolve(root));
   const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--use-angle=swiftshader', '--enable-webgl', '--enable-precise-memory-info', '--js-flags=--expose-gc'] });
   const ctx = await browser.newContext({ viewport: { width: opts.w || 390, height: opts.h || 844 }, deviceScaleFactor: opts.dpr || 1, hasTouch: true, isMobile: true });
@@ -23,7 +24,12 @@ async function open(root, opts = {}) {
   page.on('console', (m) => logs.push('[' + m.type() + '] ' + m.text()));
   page.on('pageerror', (e) => logs.push('[pageerror] ' + (e.stack || e.message)));
   await page.goto('http://127.0.0.1:' + srv.address().port + '/' + (opts.query || ''));
-  await page.waitForFunction(() => window.PIXRUN && window.PIXRUN.state() === 'menu', null, { timeout: 180000 });
+  // a script that does not even start must not cost the whole wait
+  for (let i = 0; ; i++) {
+    if (await page.evaluate(() => !!(window.PIXRUN && window.PIXRUN.state() === 'menu'))) break;
+    if (i > 720 || (i > 8 && logs.some((l) => l.startsWith('[pageerror]')) && !(await page.evaluate(() => !!window.PIXRUN)))) { await browser.close(); srv.close(); throw new Error('no menu: ' + logs.filter((l) => l.startsWith('[pageerror]')).slice(0, 3).join(' | ')); }
+    await page.waitForTimeout(250);
+  }
   return { page, logs, close: async () => { await browser.close(); srv.close(); } };
 }
 // run the game logic fast: n fixed steps of dt, render every `renderEvery` steps
