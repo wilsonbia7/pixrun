@@ -45,7 +45,7 @@ function fgPtBreak(q) {
 // ---------------------------------------------------------------- the parry
 // blows of the body that a sword can turn aside: 's' stops the attack, 'c' the attack goes on
 const PRY = { tg: { supurme: 's', hucum: 's', atlayis: 's' }, evren: { dis: 's', kuyruk: 'c', yeralti: 'c' }, albasti: { suret: 's', karanlik: 'c' }, karakus: { dalis: 's', pence: 's' }, yelbegen: { balta: 's', seken: 's' }, atesdevi: { laviz: 's' }, elci: { kanca: 's', dans: 'c' }, buzcan: { kartopu: 'z' }, kumcin: { eller: 'c' }, golge: { ayna: 'c', kesik: 'c' }, kokboz: { dortnal: 's', kapi: 'c' } };
-const pryOf = () => (FB.cur && PRY[ARN.kind] ? PRY[ARN.kind][FB.cur.id] : null), PRY_W = 0.4;
+const pryOf = () => (FB.cur && PRY[ARN.kind] ? PRY[ARN.kind][FB.cur.id] : null), pryW = () => 0.62 - 0.08 * (ARN.diff || 0), PRL = { supurme: 0.07, dalis: 0.3, pence: 0.14, suret: 0.15, eller: 0.12, kapi: 0.2, kuyruk: 0.06, dis: 0.05 };   // PRL: how long after its mark ends the blow really lands
 function* fgStun(T) { const B = FB; pose({ stg: 1, tired: 1 }); let t = 0; const y0 = B.oy, r0 = B.rx, z0 = B.rz; while (t < T) { t += FG.dt; const k = Math.min(1, t / 0.3); B.oy = lerp(y0, 0, k); B.rx = lerp(r0, 0, k); B.rz = lerp(z0, 0, k); yield 0; } pose({}); }
 function fgParry(o) {
   const B = FB, h = FH, md = pryOf(), a = Math.atan2(B.x - h.x, B.z - h.z), x = h.x + Math.sin(a) * 0.9, z = h.z + Math.cos(a) * 0.9; h.inv = Math.max(h.inv, 0.6); h.prAt = -9; h.ctr = 1.8; h.rage = Math.min(100, h.rage + 18); h.combo += 3; h.comboT = 2.6; ARN.pryN = (ARN.pryN | 0) + 1; ARN.hits++; void o;
@@ -55,7 +55,7 @@ function fgParry(o) {
 }
 function fgPryTick(dt) {   // is a blow about to land that can be met? then the boss glints and the button burns
   const B = FB, h = FH; B.pry = Math.max(0, (B.pry || 0) - dt); const vx = (B.x - (B.lx === undefined ? B.x : B.lx)) / Math.max(dt, 1e-4), vz = (B.z - (B.lz === undefined ? B.z : B.lz)) / Math.max(dt, 1e-4); B.lx = B.x; B.lz = B.z; if (!B.run || !pryOf() || B.brk > 0) { B.gl = 0; return; }
-  let e = 9; for (const v of FG.tl) { const s = v.s, l = v.T - v.t; if (l < -0.06 || l > 0.45 || v.dead) continue; const d = D2(h.x, h.z, s.x, s.z), k = v.k === 2 ? inL(s.x, s.z, s.a, s.len, s.w + 0.4) : v.k === 1 ? d < s.r + 0.3 && Math.abs(angD(dirH(s.x, s.z), s.a)) < s.h + 0.2 : d < s.r + 0.3 && d > (s.ri || 0) - 0.3; if (k) e = Math.min(e, Math.max(0, l)); }
+  let e = 9; const q = PRL[B.cur.id] || 0; for (const v of FG.tl) { const s = v.s, l = v.T - v.t + q; if (l < -0.06 || l > 0.45 || v.dead) continue; const d = D2(h.x, h.z, s.x, s.z), k = v.k === 2 ? inL(s.x, s.z, s.a, s.len, s.w + 0.4) : v.k === 1 ? d < s.r + 0.3 && Math.abs(angD(dirH(s.x, s.z), s.a)) < s.h + 0.2 : d < s.r + 0.3 && d > (s.ri || 0) - 0.3; if (k) e = Math.min(e, Math.max(0, l)); }
   const sp = Math.hypot(vx, vz); if (sp > 8 && sp < 60) { const d = distH(), c = Math.abs(angD(Math.atan2(vx, vz), Math.atan2(h.x - B.x, h.z - B.z))); if (c < 0.6 && d > 2) e = Math.min(e, (d - 2) / sp); }
   if (e < 0.42) { if (!B.gl) { B.gl = 1; const y = Math.min(B.D.h * 0.62, 3.6) + Math.max(0, B.oy), a = dirH(), x = offX(B.x, a, B.r * 0.7), z = offZ(B.z, a, B.r * 0.7); for (const r of [0, PI / 2]) fp(0, x, y, z, 0, 0, 0, 0.3, 4.2, 0.4, 0xffffff, 0xff2a2a, { a: 1, sx: 0.045, r, rv: 0 }); fp(0, x, y, z, 0, 0, 0, 0.26, 1.5, 0.3, 0xfff0e0, 0xff3a2a, { a: 0.8 }); sfx('glint'); } B.pry = Math.max(B.pry, Math.min(e, 0.42) + 0.06); } else if (e > 0.6 && B.pry <= 0) B.gl = 0;
 }
@@ -64,7 +64,7 @@ function arnStart(who) { if (FB.pt && FB.pt.length) fgPtOff(); const r = arnStar
 function arnEnd(hard) { if (FG.on) fgPtOff(); FG.cue = FG.note = FG.tk = FG.fn = null; return arnEnd__v35c(hard); }
 function fgRunEnd() { FG.cue = FG.mk = null; FG.lkA = FG.nf = false; fgRunEnd__v35c(); FB.gl = 0; }
 function fgHurtBoss(m, g, o) { const h0 = FB.hp; o = o || {}; fgHurtBoss__v35c(m * (FB.mst ? 1.08 : 1), g, o); const d = h0 - FB.hp; if (d > 0) fgPtHit(d, o); }
-function fgHit(m, o) { const h = FH, md = pryOf(); if (md && (FG.inB || md === 'z') && !(o && o.dot) && FG.ph === 'fight' && !h.dead && h.inv <= 0 && h.st !== 'roll' && h.st !== 'hurt' && ARN.t - h.prAt < PRY_W) { fgParry(o); return false; } return fgHit__v35c(m, o); }
+function fgHit(m, o) { const h = FH, md = pryOf(); if (md && (FG.inB || md === 'z') && !(o && o.dot) && FG.ph === 'fight' && !h.dead && h.inv <= 0 && h.st !== 'roll' && h.st !== 'hurt' && ARN.t - h.prAt < pryW()) { fgParry(o); return false; } return fgHit__v35c(m, o); }
 function fgInput(dt) { const I = FG.inp, h = FH; fgInput__v35c(dt); if (I.buf === 'atk' && I.bufT === 0.3 && !I.prS) { if (ARN.t - h.prL > 0.36 && FB.pry > 0) h.prAt = ARN.t; h.prL = ARN.t; I.prS = 1; } else if (I.bufT !== 0.3) I.prS = 0; }
 function fgStrike(s, i) { FG.strT = ARN.t; fgStrike__v35c(s, i); }
 function fgPerfect() { const h = FH; fgPerfect__v35c(); h.ctr = 2.6; FG.slowT = 0.6; FG.slowK = 0.18; for (let i = 0; i < 10; i++) fp(0, h.x, 0.4 + i * 0.16, h.z, -h.rx * rnd(1, 4), 0, -h.rz * rnd(1, 4), 0.5, 0.35, 0.05, 0xdff6ff, 0x5ac0f0); }

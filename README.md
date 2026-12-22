@@ -2,9 +2,12 @@
 
 Telefonda dikey oynanan bir sonsuz koşu ve patron savaşı oyunu. 3D aydınlanan dünya piksel sanatı olarak çizilir (HD-2D): eski oyunların görüntüsü, bugünün ışığı ve akıcılığı. Ana menüden 18 hazır karakterden biri (maskeli Kıpçak savaşçısı, Hun okçusu, Kaan, Viking, Agojie, firavun, Börü Alp, Umay Kamı…) ya da oyuncunun kendi yaptığı SENİN KAHRAMANIN seçilir; karanlık fantastik dünyalarda koşuyor, tuzaklardan ve yaratıklardan kaçıyor, Zümrüdüanka'nın sırtında uçuyor, Kırat'la dörtnala gidiyor, bir halkadan geçip altın ya da gölge âleme düşüyor ve yolun kendi etrafında döndüğü burgudan geçiyor. Toplanan altınla güçlendirmeler YETENEKLER sayfasından 5 seviyeye kadar uzatılıyor; her gün üç yeni görev, 56 başarım, karakter başına üç kıyafet, PAZAR'da izler ve Kut tılsımı var. Her dünyanın kendi makamında bir chiptune parçası (Hüseyni, Saba, Kürdi, Nihavend, Hicaz, pentatonik, 9/8 aksak), kendi ortam sesleri ve zemine göre adım sesleri var. Tek dosya HTML + Three.js r159; bütün modeller kodla yapılıyor (GLB yok).
 
-![Kıpçak savaşçısı](docs/ekran/kahraman.png)
-![Orman tuzakları](docs/ekran/final_traps.png)
-![Tepegöz kovalamacası](docs/ekran/final_tepegoz.png)
+<img src="docs/ekran/v35_menu.png" width="31%" alt="Ana menü">
+<img src="docs/ekran/v35_kosu.png" width="31%" alt="Koşu: Harabe Ormanı">
+<img src="docs/ekran/v35_buzul.png" width="31%" alt="Koşu: Ak Buzul">
+<img src="docs/ekran/v35_patron.png" width="31%" alt="Patron savaşı: Tepegöz">
+<img src="docs/ekran/v35_envanter.png" width="31%" alt="Kahraman sayfası">
+<img src="docs/ekran/v35_pazar.png" width="31%" alt="Pazar">
 
 ## Hemen oyna
 
@@ -13,8 +16,6 @@ Telefonda dikey oynanan bir sonsuz koşu ve patron savaşı oyunu. 3D aydınlana
 Kontroller: sağa/sola kaydır = şerit değiştir, yukarı = zıpla, aşağı = kay (havadayken aşağı = hızlı iniş); hareketler parmağı kaldırmadan art arda da yapılır. Patron savaşında sol başparmak yürür, sağdaki düğmeler vurur, yuvarlanır ve yetenek kullanır, çift dokunuş = hızlan. Ölünce "CANLAN" (geliştirme sürümünde test modu: sınırsız; arkadaş sürümünde her canlanma 1 Kut). Sağ üstteki FPS göstergesi ve kalite kademesi telefon testinde rapor edilecek değerlerdir.
 
 ## Arkadaşlarla oyna (telefona kur)
-
-![Arkadaş sürümü: ikon, duraklat menüsü, Kut ile canlanma](docs/ekran/v6h_arkadas_surumu.png)
 
 Arkadaş sürümü `app/www/` klasöründe: oyunun aynısı, yalnızca **her canlanma 1 Kut tılsımı ister** (test çipi yok), three.js yanında gelir (internetsiz çalışır), ana ekran simgesi ve çevrimdışı önbellek vardır.
 
@@ -92,7 +93,7 @@ node scripts/v23atest.js build/v28h; node scripts/v23btest.js build/v28h   # çe
 node scripts/v26test.js build/v28h                # hikâye bölümleri, diyar kapısı, haftalık tohum
 node scripts/v29test.js build/v29a                # V29: anahtar pozlu koşu döngüsü, ayak sesi-temas eşleşmesi, şerit yatışı, kalkış, iniş, toz
 node scripts/v30test.js build/v30a                # V30: aksiyon koşusu, hız çizgileri, ardıl görüntü, ışık huzmesi, sis, hava, Türkçe işaretler
-node scripts/textlint.js build/v30a               # menü ve koşu ekranlarında değen/taşan yazı, eksik harf (0 olmalı)
+node scripts/textlint.js build/<ad> 360 780       # her sayfada değen/taşan yazı, eksik harf (0 bad olmalı; 293 639 ve 390 844 ile de)
 node scripts/animsheet.js build/v29a shots/an 0; python3 scripts/animsheet.py shots/an an.png   # koşu, şerit, zıplama, kayma kare şeritleri
 node scripts/monkey.js build/v28h 7 1500          # maymun testi: rastgele dokunuşlar, sayfa hatası / NaN / yığılma yok
 node scripts/revive.js build/v5a shots/r          # canlanma ve Kut tılsımı akışı: hepsi PASS
