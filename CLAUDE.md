@@ -204,3 +204,19 @@ Proje sahibinin onayladığı yön: `art/v38/README.md` ve `art/v38/ornek/` (A =
 - **İç sayfalar gerçek mekân (`mk_p140`, `scripts/v38rooms.js`, `art/v38/rooms.py` → `v38roomart.js`):** dokuz oda (300×650 sanat pikseli): demir (Demirci, Güçlendirme), pazar, cadir (Teçhizat, Kıyafet, Kahramanını yap), yurt (Yurt, Görevler), meydan (Patronlar, En hızlılar, ganimet, savaş sonucu), magara (sandık açma, Günlük), oba (Yoldaşlar, Canlı yarış, yol obası), masa (Yol defteri, Ansiklopedi, Sıralama, Ayarlar, Serbest koşu), ata (Nitelik, Yetenek, Künye, Hayalet). Sayfa `pbg('oda', 'anahtar')` ile odasını çizer; `RM.y[anahtar]` odanın yer çizgisinin (tezgâh kenarı, ateşin dibi) sayfadaki yeridir, sayfadaki `bkd()` artık yalnız bunu söyler. Odada kımıldayan parça `ROOMS[n].p`, ritmi `RMD[n].m`. Çadır sayfalarında arka planı `homeMat` çizer (`roomBack`), kahraman 3B gövdedir. Ekrandan dar ya da kısa kalan resim aynalanarak uzar.
 - **Bilgisayar tarayıcısı:** 430–635 noktalık 1x ekranda sayfa 360 birim genişliğinde kurulur (`SCALE` kesirli olabilir; `uK()` ve `auU()` kullan, `SCALE`i tam sayı sanma).
 - **Hızlı deneme:** yama yazarken bütün zinciri kurmak yerine son yamalardan önceki sayfadan başla; yayından önce mutlaka `build_v2.sh`.
+
+## V39 (2026-12-23): CANLILIK VE TOK HİS
+
+Proje sahibi telefonda denedi: "tasarım güzel, ana tema tamam, şimdi detay ve geliştirme". Rahatsız eden üç şey: hareketler cansız, vuruş hissi zayıf, tekrara düşüyor. Dört alan tek seferde yapıldı. Yamalar `mk_p141`…`mk_p152`.
+
+- **Kahraman (`v39hero.js`, `mk_p141`):** pelerin omuzda dar, koşuda rüzgârla dolar, her adım dalga yollar; kalça ve omuzda ağırlık, kollar gövdenin yanında görünür.
+- **Koşunun cevabı (`v39run.js`, `mk_p142`):** her vuruşta kısa duraklama, çizilmiş darbe, ağır ses, mercek sarsıntısı; kahramanın sakin yolda küçük alışkanlıkları; yazılar tek sütunda boş ilk yere iner.
+- **Yolda hayat (`v39road.js`, `mk_p143`, `art/life.py`, `lf_*`):** SÜRÜ, DEV, AKINCI büyük olayları, ÇOR (çuval hırsızı) ve kuzgunlar. Vuruşlar eski tuzaklar gibi koşucunun varışına kilitli. İlk diyarın sırası: yol insanı, yol ayrımı, düşman, kamp.
+- **Küçük düşmanlar (`v39foes.js`, `mk_p144`, `art/foes.py`):** her diyarın kendi düşmanı, kendi gelişi ve saldırısı.
+- **Değişen yol (`v39way.js`, `mk_p145`):** her ~55 m'de su birikintisi, toprak, tekerlek izi, koyu ya da açık taş; gölgelendiricide, resmin kendi piksel boyunda. Kızıl kullanmaz.
+- **Kırıntı (`v39dust.js`, `mk_p146`):** toz ve parçalar boncuk değil kırıntı.
+- **Canlı bosslar (`v39boss.js`, `mk_p147`, `LVB`):** kural, isabet alanı ve süre değişmedi. Her eklem pozu yaylı izler; vuruş gövdeyi kahramandan öteye iter; nefes, ağırlık, bakış, yere basış. Pozlar kendi açısından sürer (`lvbBefore`), yaydan değil. Albastı'nın giysisi `art/gown.py`.
+- **Boss huyu (`v39talk.js`, `mk_p149`):** `BRK` sözleri ve kendi hareketi (açık verdiği bir saniye). Hayvanların sözünü yolun sesi söyler.
+- **Koşu sonu (`v39end.js`, `mk_p150`):** nerede düştün, kapıya kaç metre, ne kazandın, sıradaki en yakın hedef tek dokunuşla (`GN`).
+- **Yol insanları (`v39folk.js`, `mk_p151`, `art/folk.py`, `fk_*`):** Ak Sakal, Ozan, Başak, Temir, Sart, Börü. Konuşma `FKL`, armağan `fkGive`, sayaç `SAVE.fk`; hikâyenin 27 kısmının başında `STK_D` konuşması. Paylaşılan yolda (yarış, tohum) kimin çıkacağı oyuncunun kaydına bağlı değildir.
+- **Dikkat:** kaynakta satır sonuna `//` yorum eklerken aynı satırda kod kalmadığına bak; `build_v2.sh` sözdizimini artık kendisi denetler ve bozuksa durur.

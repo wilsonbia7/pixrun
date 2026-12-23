@@ -136,9 +136,16 @@ def clockt(w):
     gear(-19, -4, 20, 15, 4, cop, 20, PI / 2, .3); gear(23, -6, 14, 12, 4, met('brass', 0xd8a848, .35, 0x8a6024), 18); gear(38, -2, 7, 8, 3, cop, 14)
     for i, x in enumerate((-54, -40, 36, 52)): at(lambda i=i: house(3.2, 6, 2.6, mat((0x8a7484, 0xa8826a)[i % 2], .9, c2=0x5a4a64, sc=3), mat((0x9a5038, 0x4a6a78)[i % 2], .8, c2=0x4a2a30, sc=6), i), 0, 2.9 - .3 * (i % 2), -14)() or None
     for i, o in enumerate([o for o in bpy.data.objects if o.type == 'EMPTY' and o.name.startswith('g')]): o.location.x = (-54, -40, 38, 53)[i % 4]
+def plume(x, y, z, sd):   # one body of smoke, torn by the wind, thinning at its end
+    r = random.Random(sd + 3); P = []
+    for j in range(30):
+        t = j / 29; w = 1.3 + 3.6 * t ** .8 * (1 - .55 * max(0, t - .7) / .3); P.append((x + 17 * t ** 1.7 + r.uniform(-1, 1) * w * .55, y + r.uniform(-1, 1), z + 21 * t ** .8 + r.uniform(-1, 1) * w * .4, w * r.uniform(.55, .95)))
+    def f(bm):
+        for a, b, c, R in P: bmesh.ops.create_icosphere(bm, subdivisions=2, radius=R, matrix=Matrix.Translation((a, b, c)) @ Matrix.Scale(1.25, 4, (1, 0, 0)))
+    o = obj(mesh(f), mat(0x6e5c7c, 1, c2=0x9a80a0, sc=.12, bump=0)); m = o.modifiers.new('r', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = .32; m.use_smooth_shade = True; q = o.modifiers.new('s', 'SMOOTH'); q.factor = .8; q.iterations = 5; return o
 def works2(w):   # great chimneys and a half-buried wheel
     BR = stone('br2f', 0x9a6458, 0x4a3044, None, .3); cop = met('copper', 0xc87838, .35, 0x7a4024); gear(-22, 4, 34, 36, 7, cop, 28, PI / 2, .12); gear(26, 8, 18, 22, 6, met('brass', 0xd8a848, .35, 0x8a6024), 22)
-    for i, (x, h) in enumerate(((8, 74), (18, 60), (44, 82), (55, 52))): lathe(x, -2, 0, [(3.8, 0), (2.6, h * .92), (3.3, h * .94), (3.3, h), (2.2, h), (2.2, h - 2)], BR, 18); [ball(x + 3 * j + j * j * .5, -2, h + 3 + j * 4.2, 2.4 + j * .9, mat(0x7a6a88, 1, c2=0x5a4c74, sc=.3, bump=0), n=10) for j in range(4)]
+    for i, (x, h) in enumerate(((8, 74), (18, 60), (44, 82), (55, 52))): lathe(x, -2, 0, [(3.8, 0), (2.6, h * .92), (3.3, h * .94), (3.3, h), (2.2, h), (2.2, h - 2)], BR, 18); plume(x, -2, h, i)
     for i, x in enumerate((-56, -38, -18, 2, 24, 44)): at(lambda i=i: house(3.2, 5, 2.6, mat((0x8a7484, 0xa8826a)[i % 2], .9, c2=0x5a4a64, sc=3), mat((0x9a5038, 0x4a6a78)[i % 2], .8, c2=0x4a2a30, sc=6), i + 7), 0, 2.4, -20)()
     for i, o in enumerate(sorted([o for o in bpy.data.objects if o.type == 'EMPTY' and o.name.startswith('g')], key=lambda o: o.name)): o.location.x = (-56, -38, -18, 2, 24, 44)[i % 6]
 def city(w, n, s, seed, hs, y=0, zz=0):

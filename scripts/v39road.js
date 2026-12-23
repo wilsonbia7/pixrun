@@ -186,7 +186,7 @@ function rvnTick(dt) {
   if (dist < V.next - 400) V.next = dist + 60;
   if (dist > V.next && QUAL.idx < 4 && !(CR.on || TG.on || BIO.on || REALM.ph !== 'off')) {
     V.next = dist + rnd(90, 210); const z = dist + 74, L = [-1, 0, 1].filter((l) => !OBS.some((o) => !o.gone && o.lane === l && o.type !== 'deco' && o.z1 < z + 5 && o.z2 > z - 5));
-    if (L.length) { const l = pick(L), n = rndi(3, 5); while (V.L.length < 5) V.L.push(rvnBird()); if (!V.L.some((b) => b.on)) for (let i = 0; i < n; i++) Object.assign(V.L[i], { on: true, x: laneX(l) + rnd(-0.95, 0.95), y: 0, z: z + rnd(-1.8, 1.8), t: 0, up: 0, ry: rnd(0, 6.3), ph: rnd(0, 6), d: rnd(0, 0.16), vx: rnd(2.5, 6) * (Math.random() < 0.5 ? -1 : 1), vy: rnd(4.5, 7), hop: rnd(0.4, 2) }); }
+    if (L.length) { const l = pick(L), n = rndi(3, 5); while (V.L.length < 5) V.L.push(rvnBird()); if (!V.L.some((b) => b.on)) for (let i = 0; i < n; i++) Object.assign(V.L[i], { on: true, x: laneX(l) + rnd(-0.95, 0.95), y: 0, z: z + rnd(-1.8, 1.8), t: 0, up: 0, ry: rnd(0, 6.3), ph: rnd(0, 6), d: rnd(0, 0.16), vx: rnd(4.5, 9) * (Math.random() < 0.5 ? -1 : 1), vy: rnd(4.5, 7), hop: rnd(0.4, 2) }); }
   }
   for (const b of V.L) {
     if (!b.on) continue; const a = b.z - dist; b.t += dt; if (a < -6 || b.up > 2.2) { b.on = false; b.g.visible = false; continue; } b.g.visible = true;
@@ -194,6 +194,7 @@ function rvnTick(dt) {
     if (b.up) { b.up += dt; b.x += b.vx * dt; b.y += b.vy * dt * Math.min(1, b.up * 5); b.z += (speed * 1.12 + 3) * dt; const f = Math.sin(b.up * 34 + b.ph); b.W.forEach((w) => { w.rotation.set(0, 0, 0.25 + f * 0.95); }); b.g.rotation.set(0.35, Math.atan2(-b.vx, -(-speed * 0.1 - 4)), 0); b.g.rotation.y = -b.vx * 0.12; }
     else { b.W.forEach((w) => { w.rotation.set(0.1, -1.15, -0.12); }); const h = Math.sin(b.t * 6 + b.ph); b.g.rotation.set(h > 0.6 ? -0.5 * (h - 0.6) * 2.5 : 0, b.ry, 0); b.y = Math.max(0, Math.sin(b.t * b.hop * 2 + b.ph) - 0.86) * 1.1; }
     b.g.position.set(b.x, b.y, zOf(b.z));
+    if (b.up && camera.position.distanceToSquared(b.g.position) < 42) b.g.visible = false;   // no wing across the view
   }
 }
 SFX.caw = function () { for (let i = 0; i < 3; i++) tone(640 - i * 50 + rnd(-40, 40), 0.13, { when: AU.ac.currentTime + i * 0.13, type: 'sawtooth', vol: 0.035, slide: 390, attack: 0.01 }); noise(0.35, { type: 'bandpass', freq: 1500, freq2: 500, q: 0.8, vol: 0.06 }); };
