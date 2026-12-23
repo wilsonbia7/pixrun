@@ -11,6 +11,7 @@ def load():
 def morph(V, T):
     V = V.copy()
     for f, w in T:
+        if f == 'scale': V *= w; continue
         for l in open(f'{D}/targets/{f}.target'):
             if l[0] == '#' or not l.strip(): continue
             i, x, y, z = l.split(); V[int(i)] += np.array([float(x), float(y), float(z)]) * w

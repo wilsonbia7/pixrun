@@ -14,12 +14,12 @@ NAME = re.compile(r'(%s)-[0-9a-f]{10}\.js' % '|'.join(GROUPS))
 
 def split(s, out):
     a, b = s.index('\n<script>\n') + 1, s.rindex('</script>'); head, js, tail = s[:a], s[a:b], s[b:]
-    blb, blr, hz = js.index('\nconst BLB = ['), js.index('\nconst BLR = ['), js.index('\nconst HZB = ')
+    blb, blr, hz = js.index('\nconst BLB = ['), js.index('\nconst BLR = ['), js.index('\nconst HZB = '); h3 = js.find('\nconst HB3 = '); h3e = js.find('\n};', h3)
     D = {g: [] for g in GROUPS}
 
     def cut(m):
         p, t = m.start(), m.group(1)
-        g = 'resim' if t.startswith(('data:', 'UklGR')) else 'model' if blb < p < blr else 'yaratik' if blr < p < hz + 40 else None
+        g = 'resim' if t.startswith(('data:', 'UklGR')) else 'model' if blb < p < blr else 'yaratik' if blr < p < hz + 40 or h3 < p < h3e else None
         assert g, 'unknown cargo: ' + js[max(0, p - 60):p + 30]
         D[g].append(t); return 'PXV.%s[%d]' % (g, len(D[g]) - 1)
     js = LIT.sub(cut, js); assert all(D.values())

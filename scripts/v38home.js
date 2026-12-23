@@ -1,7 +1,7 @@
 /* ===== V38 · the start: a cliff over a valley at sundown, drawn pixel by pixel. Everything lies on one art grid (HV.u screen pixels each, 250 to
    340 across), so nothing blurs and nothing shimmers. Sheets come from Blender (art/v38/menubg.py, menupack.py): sky, three drifts of cloud, the far
    land with its fall and river, the giant, the ledge. The hero is a sheet of twelve wind frames (art/v38/herofr.py, herosheet.py); a hero without
-   a sheet, or one who must show what he wears, is the 3D body brought onto the same grid with the same dark line.
+   a sheet (the one the player made) is the 3D body brought onto the same grid with the same dark line.
    ASSET SLOT (menu scene): CLFP (sheets), HSHB (heroes), HMC (camera and light of the 3D body), homeMat (what moves) ===== */
 const HMC = { fov: 2 * Math.atan(390 / 900) * 180 / Math.PI, y: 1.2, z: 4.5, face: -0.40, key: [-0.62, 0.50, 0.30], sun: 1.55, sky: 0.80, st: 0.075,
   pose: { torsoY: 0.16, neckY: 0.30, sL: -0.30, sLz: 0.36, eL: 1.12, sR: 0.10, sRz: -0.30, eR: 0.42 } };   // the left hand rests on the hilt, the feet stand apart
@@ -9,7 +9,21 @@ const HOME = { ok: 0, n: 0, out: 0, was: false, fl: 1, in: 0, T: {}, H: {}, act:
 const HSPR = { x: 49, y: 153, w: 256, h: 372, n: 12, fps: 7.5, waist: 212 };   // the sheet's place on the picture, frames, the row the breath parts
 function homeTexOf(b64, cb) { const im = new Image(); im.onload = () => { const t = new THREE.Texture(im); t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.NearestFilter; t.premultiplyAlpha = false; t.flipY = false; t.needsUpdate = true; cb(t); }; im.src = 'data:image/webp;base64,' + b64; }
 for (const k in CLFP) { HOME.n++; homeTexOf(CLFP[k][2], (t) => { HOME.T[k] = t; HOME.ok++; homeMat.uniforms['t_' + k].value = t; if (k[0] === 'c') t.wrapS = THREE.RepeatWrapping; }); }
-function heroSheet(id) { const q = HOME.H[id]; if (q) return q.t || null; if (!HSHB[id]) return null; const o = (HOME.H[id] = { t: null }); homeTexOf(HSHB[id], (t) => { o.t = t; }); return null; }
+function heroSheet(id) {   // the sheet of a hero in the dress he wears; the four last seen stay in memory
+  if (!HSHB[id]) return null; const k = ofShown(id), key = id + ':' + k, q = HOME.H[key]; if (q) { q.at = time; return q.t || null; } const o = (HOME.H[key] = { t: null, at: time });
+  homeTexOf(HSHB[id], (t) => { o.t = k ? sheetDress(t, id, OF_FX[OUTFITS[k].k]) : t; o.t.needsUpdate = true; const L = Object.keys(HOME.H); if (L.length > 4) { L.sort((a, b) => HOME.H[a].at - HOME.H[b].at); for (const n of L.slice(0, L.length - 4)) if (HOME.H[n].t) { HOME.H[n].t.dispose(); delete HOME.H[n]; } } }); return null;
+}
+function sheetDress(t, id, fx) {   // every colour of a cloth goes the way the 3D body's colour of that kind goes; skin, eyes and hair stay
+  const im = t.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); const D = g.getImageData(0, 0, c.width, c.height), a = D.data, keep = new Set(HSHK[id] || []), M = new Map(), R = {};
+  for (let i = 0; i < a.length; i += 4) { const m = 255 - a[i + 3]; if (m > 31 || keep.has(m)) continue; const r = R[m] || (R[m] = [0, 0, 0, 0]), l = a[i] + a[i + 1] + a[i + 2]; if (l > 90) { r[0] += a[i]; r[1] += a[i + 1]; r[2] += a[i + 2]; r[3]++; } }
+  for (const m in R) { const r = R[m], n = Math.max(1, r[3]); _ofc.setRGB(r[0] / n / 255, r[1] / n / 255, r[2] / n / 255); _ofc.getHSL(_ofh); const f = fx[ofRole(_ofh.h, _ofh.s, _ofh.l)]; R[m] = f ? [f, _ofh.l] : null; }   // what kind of stuff a material is: judged by its mean colour
+  for (let i = 0; i < a.length; i += 4) {
+    const m = 255 - a[i + 3], f = R[m]; if (m > 31 || !f) continue; const k = m << 24 | a[i] << 16 | a[i + 1] << 8 | a[i + 2]; let v = M.get(k);
+    if (v === undefined) { _ofc.setRGB(a[i] / 255, a[i + 1] / 255, a[i + 2] / 255); _ofc.getHSL(_ofh); const h = _ofh.h, s = _ofh.s, l = _ofh.l, go = h >= 0.075 && h <= 0.16 && s > 0.40 && l > 0.30 ? fx.trim : f[0], q = l < 0.13 ? null : go(h, s, l); if (q) { _ofc.setHSL(wrap1(q[0]), clamp(q[1], 0, 1), clamp(lerp(l, q[2], 0.8), 0, 1)); v = Math.round(_ofc.r * 255) << 16 | Math.round(_ofc.g * 255) << 8 | Math.round(_ofc.b * 255); } else v = k & 0xffffff; M.set(k, v); }
+    a[i] = v >> 16 & 255; a[i + 1] = v >> 8 & 255; a[i + 2] = v & 255;
+  }
+  const T = new THREE.DataTexture(new Uint8Array(a.buffer), c.width, c.height, THREE.RGBAFormat); T.minFilter = T.magFilter = THREE.NearestFilter; T.flipY = false; t.dispose(); return T;
+}
 const homeMat = (() => {
   const u = { res: { value: new THREE.Vector2(270, 585) }, off: { value: new THREE.Vector2(-35, -35) }, time: { value: 0 }, sway: { value: 0 }, rise: { value: 0 }, hf: { value: new THREE.Vector4(0, 0, 0, 0) }, hs: { value: new THREE.Vector4(HSPR.x, HSPR.y, HSPR.w, HSPR.h) }, tH: { value: null }, t3: { value: null }, d3: { value: null }, mode: { value: 0 }, dimB: { value: 1 }, fade: { value: 1 } }; for (const k in CLFP) u['t_' + k] = { value: null };
   const sz = (k) => 'vec2(' + CLFP[k][0] + '.0, ' + CLFP[k][1] + '.0)', at = (k) => { const a = CLF.at[k]; return Array.isArray(a) ? 'vec2(' + a[0] + '.0, ' + a[1] + '.0)' : 'vec2(0.0, ' + (a || 0) + '.0)'; };
@@ -62,8 +76,7 @@ function homeSize() {   // how large an art pixel is on this screen, and which p
 }
 const hvY = (y) => (y + HV.oy) * HV.u / (fxc.height / H), hvYi = (v) => v * (fxc.height / H) / HV.u - HV.oy;   // picture row → page units, and back
 const homePlain = () => uiPlain() && !UIX.yurt && !UIX.set;
-function homeHero() { if (!homePlain() || meOn()) return null; const c = CHARS[SAVE.char || 0] || CHARS[0]; if (HSH_OF(c.id)) return null; return heroSheet(c.id); }
-const HSH_OF = (id) => ofEquipped(id) > 0;   // a sheet shows the hero's own dress only
+function homeHero() { if (!homePlain() || meOn()) return null; const c = CHARS[SAVE.char || 0] || CHARS[0]; return heroSheet(c.id); }
 function skyPaint() { if (homeOn()) return; skyPaint__h36(); }
 const homeHid = [];
 function homeBody() {   // the 3D body alone, twice the grid's size

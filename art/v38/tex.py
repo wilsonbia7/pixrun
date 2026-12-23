@@ -22,7 +22,7 @@ def border(d, x0, y0, x1, y1, n, f, w, vert=False):   # a running band of horns 
             else: h = (x1 - x0) / n; cx = x0 + h * (i + .5); m = (y0 + y1) / 2; r = (y1 - y0) * .24; spiral(d, cx + q * h * .23, m, r, math.pi / 2, 1.1, -q, w, f); d.line([(cx, m + (y1 - y0) * .24), (cx + q * h * .23, m + r)], fill=f, width=int(w))
 def weave(C, G, base, base2, gold, gold2, seed):
     h, w = G.shape; r = np.random.default_rng(seed); n = np.asarray(Image.fromarray((r.random((h // 48, w // 48)) * 255).astype('uint8')).resize((w, h), Image.BICUBIC), float) / 255; fine = r.random((h, w)) * .10 + .92; A = (np.array(H3(base)) * n[..., None] + np.array(H3(base2)) * (1 - n[..., None])); A = A * (1 - C[..., None]) + C[..., None] * A * np.array([1.35, 1.3, 1.25]); g = np.array(H3(gold)) * n[..., None] + np.array(H3(gold2)) * (1 - n[..., None]); A = A * (1 - G[..., None]) + g * G[..., None]; return np.clip(A * fine[..., None], 0, 255)
-def cape():   # u across, v down; madder red, a border of horns and the tree in the middle
+def cape(b1=0x9a1c1e, b2=0x6c1018, g1=0xe8b050, g2=0xc08030):   # u across, v down; madder red, a border of horns and the tree in the middle
     w, h = 1536, 1920; I = Image.new('L', (w, h), 0); d = ImageDraw.Draw(I); K = Image.new('L', (w, h), 0); k = ImageDraw.Draw(K); b = 150
     k.rectangle([0, 0, b, h], fill=150); k.rectangle([w - b, 0, w, h], fill=150); k.rectangle([0, h - b - 30, w, h], fill=150)
     for x in (16, b - 22, w - b + 8, w - 30): d.rectangle([x, 0, x + 14, h - (16 if x in (16, w - 30) else b + 8)], fill=255)
@@ -34,8 +34,8 @@ def cape():   # u across, v down; madder red, a border of horns and the tree in 
             x, y = b + 90 + i * 176 + 88 * (q % 2), 120 + q * 190
             if abs(x - w / 2) < 420 and 330 < y < 1430 or x > w - b - 60: continue
             r = 19; d.polygon([(x, y - r * 1.4), (x + r, y), (x, y + r * 1.4), (x - r, y)], fill=230)
-    G, C = np.asarray(I, float) / 255, np.asarray(K, float) / 255 * -.75; A = weave(np.zeros_like(C), G, 0x9a1c1e, 0x6c1018, 0xe8b050, 0xc08030, 1); A = np.where((C[..., None] < 0) & (G[..., None] < .5), A * np.array([.42, .36, .60]), A); return A, G
-def kaftan():   # teal silk with roundels, a red and gold hem
+    G, C = np.asarray(I, float) / 255, np.asarray(K, float) / 255 * -.75; A = weave(np.zeros_like(C), G, b1, b2, g1, g2, 1); A = np.where((C[..., None] < 0) & (G[..., None] < .5), A * np.array([.42, .36, .60]), A); return A, G
+def kaftan(b1=0x24586a, b2=0x163c4c, r1=0x8a1c20, r2=0x641018, g1=0xe0ac50, g2=0xb87c30):   # teal silk with roundels, a red and gold hem
     w, h = 3840, 960; I = Image.new('L', (w, h), 0); d = ImageDraw.Draw(I); K = Image.new('L', (w, h), 0); k = ImageDraw.Draw(K); b = 150; k.rectangle([0, h - b, w, h], fill=255); k.rectangle([0, 0, 96, h], fill=255); k.rectangle([w - 96, 0, w, h], fill=255)
     for y in (h - 22, h - b): d.rectangle([0, y, w, y + 13], fill=255)
     for x in (8, 84, w - 96, w - 20): d.rectangle([x, 0, x + 12, h], fill=255)
@@ -45,5 +45,5 @@ def kaftan():   # teal silk with roundels, a red and gold hem
             x, y = 190 + i * 185 + 92 * (q % 2), 90 + q * 205
             if x > w - 150 or y > h - b - 60: continue
             d.ellipse([x - 58, y - 58, x + 58, y + 58], outline=235, width=8); tree(d, x, y + 3, 40, 235)
-    G, C = np.asarray(I, float) / 255, np.asarray(K, float) / 255; A = weave(np.zeros_like(C), G, 0x24586a, 0x163c4c, 0xe0ac50, 0xb87c30, 2); r = weave(np.zeros_like(C), G, 0x8a1c20, 0x641018, 0xe8b050, 0xc08030, 3); return np.where(C[..., None] > .5, r, A), G
+    G, C = np.asarray(I, float) / 255, np.asarray(K, float) / 255; A = weave(np.zeros_like(C), G, b1, b2, g1, g2, 2); r = weave(np.zeros_like(C), G, r1, r2, g1, g2, 3); return np.where(C[..., None] > .5, r, A), G
 if __name__ == '__main__': S = [Image.fromarray(f()[0].astype('uint8')) for f in (cape, kaftan)]; o = Image.new('RGB', (1540, 960)); o.paste(S[0].resize((768, 960)), (0, 0)); o.paste(S[1].resize((768, 320)), (772, 0)); o.save('w/tex.png')

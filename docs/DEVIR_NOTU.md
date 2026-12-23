@@ -6,7 +6,7 @@ Bu not, projeyi kendi Claude Code ortamından devralacak kişi için yazıldı. 
 
 Proje sahibi geliştirmeye başka bir bilgisayar ve Claude Code hesabından devam ediyor. Önceki oturumun Claude hafızası oraya taşınmaz; bilinmesi gereken her şey bu notta, `CLAUDE.md`'de ve `docs/V6_NOTES.md`'de.
 
-**Son durum (V38, 2026-12-22):** proje sahibinin onayladığı yeni tasarım yedi adımda geliyor; 1 örnekler, 2 yer açma, 3 ana menü bitti. Ayrıntı `CLAUDE.md` V38.
+**Son durum (V38, 2026-12-23):** proje sahibinin onayladığı yeni tasarım yedi adımda geliyor; 1 örnekler, 2 yer açma, 3 ana menü, 4 karakterler, 5 koşu dünyası bitti; sırada 6 bosslar ve 7 iç sayfalar. Ayrıntı `CLAUDE.md` V38.
 
 **V37:** proje sahibi menüyü kötü bulduğu için menü baştan yapıldı: arka plan Blender'da kurulup ışığı hesaplanmış bir gece obası, düğme, levha, simge ve logo Blender'da modellendi, düzen tek ana düğmeye indi, sayfa resimleri yenilendi, derlemeye ölü kod temizliği eklendi. Ayrıntı `CLAUDE.md` V37 bölümünde. Açık: arkadaşlardan geri bildirim, kayıt dışa aktarma, gerçek iOS uygulaması, olası motor taşıması.
 

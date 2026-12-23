@@ -7,7 +7,7 @@ const path = require('path');
   require('fs').mkdirSync(OUT, { recursive: true });
   const { page, logs, close } = await open(root, { dpr: 1, w: 600, h: 900 });
   await page.evaluate(() => { window.requestAnimationFrame = () => 0; });
-  const step = (n) => page.evaluate((n) => { const X = window.__px(); for (let i = 0; i < n; i++) { X.update(1 / 60); X.render(1 / 60); } }, n);
+  const step = (n) => page.evaluate((n) => { const X = window.__px(); for (let i = 0; i < n; i++) { X.update(1 / 60); if (i > n - 3) X.render(1 / 60); } }, n);
   const ev = (code) => page.evaluate((c) => window.__ev(c), code);
   const cam = (ang, dist, ty, fov) => page.evaluate(([ang, dist, ty, fov]) => {
     const X = window.__px(), V = new X.THREE.Vector3(); X.RIG.root.getWorldPosition(V);
@@ -18,7 +18,7 @@ const path = require('path');
     if (!window.__big) { window.__big = 1; X.renderer.setSize(600, 900, false); }
     X.renderer.setRenderTarget(null); X.renderer.render(X.scene, c);
   }, [ang, dist, ty, fov]);
-  const snap = (n, clip) => page.screenshot({ path: path.join(OUT, n + '.png'), clip });
+  const snap = (n, clip) => page.screenshot({ timeout: 100000, path: path.join(OUT, n + '.png'), clip });
   await step(90);
   await page.evaluate(() => { const X = window.__px(); for (const c of document.querySelectorAll('canvas')) if (c !== X.renderer.domElement) c.style.visibility = 'hidden'; const r = X.renderer, el = r.domElement; window.__rs = [el.width, el.height, r.getPixelRatio()]; });
   console.log('renderer', JSON.stringify(await page.evaluate(() => window.__rs)));
