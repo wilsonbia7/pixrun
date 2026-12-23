@@ -128,7 +128,7 @@ GRID=6 NODROP=1 node scripts/coinprobe.js build/v5a 1 12000 out.json   # bot her
 ARC=1 node scripts/coinshot.js build/v5a shots/p 3  # atlanan engellerin üstündeki para kavisleri
 ```
 
-Son durum (V38, 2026-12-22): yeni tasarım adım adım geliyor. Ana menü artık uçurumda duran gerçek piksel kahraman, uzakta yürüyen dev ve atari harfleriyle açılıyor. 16 kahraman gerçekçi oranlı yeni gövdeleriyle koşuyor; dokuz diyarın her birinin kendi dev ufku, dolu yol kenarı, yolu ve sis üstünde köprüleri var. Sıradaki adımlar bosslar ve iç sayfalar.
+Son durum (V38, 2026-12-22): yeni tasarım adım adım geliyor. Ana menü artık uçurumda duran gerçek piksel kahraman, uzakta yürüyen dev ve atari harfleriyle açılıyor. 16 kahraman gerçekçi oranlı yeni gövdeleriyle koşuyor; dokuz diyarın her birinin kendi dev ufku, dolu yol kenarı, yolu ve sis üstünde köprüleri var. Bosslar gerçekten dev: her diyarın kendi savaş meydanı, temiz savaş ekranı, büyük vuruş efektleri ve sinema gibi son vuruş geldi (kurallar aynı). Sıradaki adım iç sayfalar.
 
 Önceki durum (V37): ana menü baştan yapıldı. Arka plan, Blender'da kurulup ışığı hesaplanan bir gece obası: ateş gerçekten sahneyi aydınlatır, kahraman kilimin üstünde durur. Logo, düğmeler, levhalar ve simgeler de modellendi; ana sayfada tek büyük düğme, altta beş yer var. Başlık yazısı Cinzel.
 

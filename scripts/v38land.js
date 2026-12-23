@@ -31,8 +31,9 @@ const TINT38 = { d: new THREE.Color(), n: new THREE.Color(0xd2d8ff) };
           if (j == 0) x = floor(w * 0.8 + 6000.0); else if (j == 3) x = floor(fp.x - cx + pan * 0.95 + 9210.0);
           else { x = mod(floor(w * (j == 1 ? 1.0 : 1.12) + drift + (j == 1 ? 150.0 : 150.0 + 540.0) + 11200.0), 1120.0); on = step(x, 383.5); x = min(x, 383.0) + (j == 1 ? 0.0 : 512.0); }
           if (on < 0.5 || y >= h || y < (j == 1 || j == 2 ? 0.0 : -120.0)) continue;
-          vec2 uv = vec2((x + 0.5) / 1024.0, (r0 + h - 0.5 - max(y, 0.0)) / 558.0); vec4 q = B ? texture2D(tPB, uv) : texture2D(tPA, uv); if (q.a < 0.5) continue;
-          float u01 = clamp(y / h, 0.0, 1.0), hz = j == 0 ? mix(0.66, 0.34, smoothstep(0.0, 0.8, u01)) : j == 3 ? mix(0.42, 0.08, smoothstep(0.05, 0.55, u01)) : mix(0.56, 0.13, smoothstep(0.0, 0.42, u01)); hz *= hzK;
+          bool lk = y < 0.0; if (lk) { y = min(-1.0 - y, h - 1.0); x += floor(1.6 * sin(y * 0.9 + time * 1.7) * min(1.0, y * 0.1) + 0.5); }   // below its foot a row lies mirrored in still water, under haze
+          vec2 uv = vec2((x + 0.5) / 1024.0, (r0 + h - 0.5 - y) / 558.0); vec4 q = B ? texture2D(tPB, uv) : texture2D(tPA, uv); if (q.a < 0.5) { if (!lk) continue; q = vec4(skyHor * 0.8, 1.0); }
+          float u01 = clamp(y / h, 0.0, 1.0), hz = j == 0 ? mix(0.66, 0.34, smoothstep(0.0, 0.8, u01)) : j == 3 ? mix(0.42, 0.08, smoothstep(0.05, 0.55, u01)) : mix(0.56, 0.13, smoothstep(0.0, 0.42, u01)); if (lk) hz = max(hz, 0.58); hz *= hzK;
           vec3 c3 = q.rgb * tint; float lit = exp(-abs(fp.x - lx) / 130.0) * smoothstep(0.35, 0.8, dot(q.rgb, vec3(0.4, 0.5, 0.2))); c3 = mix(c3, c3 * liC * 1.7, 0.30 + 0.35 * lit); if (q.a < 0.9) c3 = mix(q.rgb, c3, 0.25);
           col = mix(c3, skyHor, hz); gA = q.a < 0.9 ? (0.18 + 0.42 * nightF) * (1.0 - hz) : 0.0;
         } }
@@ -49,31 +50,32 @@ function sky38(a, b, k) {
 const FLD = { F: {}, N: 640, CH: 20, k1: 0, on: true, dist: { value: 0 }, lit: { value: new THREE.Color(1, 1, 1) }, t: { value: 0 } };
 // what stands where: [parts, how many a 20 m chunk and side, nearest x, farthest x, size from, to]
 const FLD_ROWS = [['s', 7, 5.0, 8.4, 0.85, 1.2], ['m', 2.6, 7.0, 13, 0.9, 1.25], ['s', 5, 8.4, 17, 1.0, 1.5], ['t', 2.1, 8.5, 19, 0.85, 1.2], ['t', 2.8, 18, 38, 1.1, 1.7], ['m', 2.2, 14, 30, 1.2, 1.8]];
-function fldMesh(th) {
-  if (FLD.F[th]) return FLD.F[th]; const N = FLD.N, g = new THREE.InstancedBufferGeometry(), a = (n, s) => { const b = new THREE.InstancedBufferAttribute(new Float32Array(N * s), s); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, b); return b; };
+function fldMesh(th) { if (FLD.F[th]) return FLD.F[th]; const F = FLD.F[th] = fldMake(th, FLD.N, FLD.dist); scene.add(F.me); scene.add(F.shade); return F; }
+function fldMake(th, N, uD) {   // uD: how far the whole field has come towards the eye
+  const g = new THREE.InstancedBufferGeometry(), a = (n, s) => { const b = new THREE.InstancedBufferAttribute(new Float32Array(N * s), s); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, b); return b; };
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0]), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([0, 1, 1, 1, 1, 0, 0, 0]), 2)); g.setIndex([0, 1, 2, 0, 2, 3]);
   const F = { th, P: a('iP', 4), S: a('iS', 4), U: a('iU', 4), meta: [], head: 0 }; g.instanceCount = N;
   const m = new THREE.MeshBasicMaterial({ map: LTX['S' + th] ? landTex('S', th) : BLANK38, alphaTest: 0.42, side: THREE.DoubleSide }); m.defines = { GLOW_A: 'own38' };
-  m.onBeforeCompile = (sh) => { bendPatch(sh); sh.uniforms.uDst = FLD.dist; sh.uniforms.uLit38 = FLD.lit; sh.uniforms.uT38 = FLD.t;
+  m.onBeforeCompile = (sh) => { bendPatch(sh); sh.uniforms.uDst = uD; sh.uniforms.uLit38 = FLD.lit; sh.uniforms.uT38 = FLD.t;
     sh.vertexShader = 'attribute vec4 iP;\nattribute vec4 iS;\nattribute vec4 iU;\nuniform float uDst;\nuniform float uT38;\nvarying float vH38;\n' + sh.vertexShader
       .replace('#include <begin_vertex>', 'vec3 rt38 = normalize(vec3(viewMatrix[0][0], 0.0, viewMatrix[2][0])); vec3 transformed = vec3(iP.x, iP.y, uDst - iP.z) + rt38 * ((position.x + iS.z) * iS.x) + vec3(0.0, position.y * iS.y, 0.0); vH38 = position.y * iS.y;\ntransformed += rt38 * iS.w * position.y * position.y * (sin(uT38 * 1.25 + iP.x * 0.7 + iP.z * 0.23) + 0.4 * sin(uT38 * 2.9 + iP.z)) * step(0.001, iS.x);')
       .replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv = iU.xy + uv * iU.zw;');
     sh.fragmentShader = 'uniform vec3 uLit38;\nvarying float vH38;\nfloat own38 = 0.0;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'vec4 q38 = texture2D(map, vMapUv, -0.4); diffuseColor.rgb = q38.rgb; diffuseColor.a = q38.a > 0.42 ? 1.0 : 0.0; float fw38 = length(fwidth(vMapUv)), self38 = step(q38.a, 0.84) * step(0.73, q38.a) * step(fw38, 0.006); own38 = self38 * 0.5 * step(fw38, 0.0022); diffuseColor.rgb *= mix(uLit38 * mix(0.62, 1.0, clamp(vH38 * 0.9 + 0.25, 0.0, 1.0)), vec3(1.15), self38);'); };
-  const me = new THREE.Mesh(g, m); me.frustumCulled = false; me.castShadow = false; me.receiveShadow = false; F.me = me; F.shade = shd38(g, N); scene.add(me); scene.add(F.shade); return FLD.F[th] = F;
+  const me = new THREE.Mesh(g, m); me.frustumCulled = false; me.castShadow = false; me.receiveShadow = false; F.me = me; F.shade = shd38(g, N, uD); return F;
 }
 // a soft dark patch where each thing stands
-function shd38(g0, N) {
+function shd38(g0, N, uD) {
   const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 1, 1, 0, 1, 1, 0, -1, -1, 0, -1]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('iP', g0.attributes.iP); g.setAttribute('iS', g0.attributes.iS); g.instanceCount = N;
   const m = keepAlpha(new THREE.MeshBasicMaterial({ color: 0x0a0814, transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
-  m.onBeforeCompile = (sh) => { bendPatch(sh); sh.uniforms.uDst = FLD.dist; sh.vertexShader = 'attribute vec4 iP;\nattribute vec4 iS;\nuniform float uDst;\nvarying vec2 v38;\nvarying float d38;\n' + sh.vertexShader.replace('#include <begin_vertex>', 'v38 = position.xz; float w38 = min(iS.x * 0.42, 1.6) * step(-0.5, iP.y); vec3 transformed = vec3(iP.x + position.x * w38, iP.y + 0.05, uDst - iP.z + position.z * w38 * 0.5); d38 = iP.z - uDst;');
+  m.onBeforeCompile = (sh) => { bendPatch(sh); sh.uniforms.uDst = uD; sh.vertexShader = 'attribute vec4 iP;\nattribute vec4 iS;\nuniform float uDst;\nvarying vec2 v38;\nvarying float d38;\n' + sh.vertexShader.replace('#include <begin_vertex>', 'v38 = position.xz; float w38 = min(iS.x * 0.42, 1.6) * step(-0.5, iP.y); vec3 transformed = vec3(iP.x + position.x * w38, iP.y + 0.05, uDst - iP.z + position.z * w38 * 0.5); d38 = iP.z - uDst;');
     sh.fragmentShader = 'varying vec2 v38;\nvarying float d38;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'float r38 = dot(v38, v38); if (r38 > 1.0) discard; diffuseColor.a = (r38 < 0.45 ? 0.42 : 0.22) * clamp(1.0 - d38 / 90.0, 0.0, 1.0);'); };
   const me = new THREE.Mesh(g, m); me.frustumCulled = false; me.renderOrder = 1; return me;
 }
 const _fk = {}; function fldKinds(th) { return _fk[th] || (_fk[th] = (() => { const m = LSM[th][1], K = { t: [], m: [], s: [], l: [] }; for (const n in m) if (K[n[0]]) K[n[0]].push(n); return K; })()); }
 const CR38 = { 0: ['sprout', 'hopper', 'pup'], 1: ['turtle', 'hopper'], 3: ['watcher'], 8: ['pup', 'hopper'] };   // the small folk beside the road
 function hill38(x) { return smooth(clamp((Math.abs(x) - 6) / 26, 0, 1)) * 1.45 - 0.03; }
-function fldPut(th, n, x, y, z, sc, mir) {
-  const F = fldMesh(th), [SZ, M] = LSM[th], q = M[n]; if (!q) return; const i = F.head = (F.head + 1) % FLD.N, w = q[2] / 36 * sc, h = q[3] / 36 * sc, off = (mir ? q[4] - q[2] / 2 : q[2] / 2 - q[4]) / q[2], soft = n[0] === 't' ? 0.07 : /^s/.test(n) ? 0.05 : 0;
+function fldPut(th, n, x, y, z, sc, mir, F0) {
+  const F = F0 || fldMesh(th), [SZ, M] = LSM[th], q = M[n]; if (!q) return; const i = F.head = (F.head + 1) % F.P.count, w = q[2] / 36 * sc, h = q[3] / 36 * sc, off = (mir ? q[4] - q[2] / 2 : q[2] / 2 - q[4]) / q[2], soft = n[0] === 't' ? 0.07 : /^s/.test(n) ? 0.05 : 0;
   F.P.setXYZW(i, x, y, z, 0); F.S.setXYZW(i, w, h, off, soft * sc); F.U.setXYZW(i, (mir ? q[0] + q[2] : q[0]) / SZ[0], q[1] / SZ[1], (mir ? -q[2] : q[2]) / SZ[0], q[3] / SZ[1]); F.meta[i] = { x, z, s: x < 0 ? -1 : 1 }; F.dirty = true;
 }
 function fldFree(z, side, x) { if (gateNear(z) || GZ.open && Math.abs(x) < 20 && z > GZ.zC0 - 4 && z < GZ.zC1 + 4 || Math.abs(x) < 18 && inCave(z, 4)) return false; return !(Math.abs(x) < 17 && evClear(z, side)); }
@@ -96,9 +98,12 @@ function fldReset(z0) { for (const k in FLD.F) { const F = FLD.F[k]; F.S.array.f
 function fldStep(ahead) {
   const c1 = Math.floor((dist + ahead) / FLD.CH); if (FLD.k1 < c1 - 30 || FLD.k1 > c1 + 3) FLD.k1 = Math.floor((dist - 30) / FLD.CH); let n = 0; while (FLD.k1 < c1 && n++ < 14) fldChunk(FLD.k1++);
 }
-function fldDraw() {
-  FLD.dist.value = dist; FLD.t.value = time; const u = FLD.lit.value, s = sunL.intensity / LI, h = hemi.intensity / LI; u.setRGB(0, 0, 0); const q = LK38[curTheme] || 1;
+function fldLit() {   // how bright the hour is on flat pictures
+  FLD.t.value = time; const u = FLD.lit.value, s = sunL.intensity / LI, h = hemi.intensity / LI; u.setRGB(0, 0, 0); const q = LK38[curTheme] || 1;
   for (const c of ['r', 'g', 'b']) u[c] = Math.min(1.22, ((sunL.color[c] * s * 0.52 + (hemi.color[c] * 0.75 + hemi.groundColor[c] * 0.25) * h * 0.62) * 1.75 + 0.13) * q);
+}
+function fldDraw() {
+  FLD.dist.value = dist; fldLit();
   for (const k in FLD.F) { const F = FLD.F[k]; F.me.visible = F.shade.visible = FLD.on && !REALM.on; let last = -1e9; if (F.dirty) { for (const q of F.meta) if (q && q.z > last) last = q.z; F.last = last; F.P.needsUpdate = F.S.needsUpdate = F.U.needsUpdate = true; F.dirty = false; }
     if (F.last < dist - 30) F.me.visible = F.shade.visible = false; else F.me.material.map = landTex('S', +k); }
 }

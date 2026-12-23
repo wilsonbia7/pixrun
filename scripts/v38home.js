@@ -111,7 +111,7 @@ const GOLDC = ['#fff4c8', '#ffdc92', '#f8b45c', '#e88a3c'];
 function artPut(c, cx, y, k) { if (!c) return; const u = auU() * (k || 1); ctx.imageSmoothingEnabled = false; ctx.drawImage(c, snp(cx - (c.__w / 2 + 2) * u), snp(y), c.width * u, c.height * u); }
 function drawLogo(cx, y, k) {
   const c = artText('PIXRUN', k, GOLDC), u = auU(); artPut(c, cx, y); if (!c) return; const w = c.__w * u, h = 10 * k * u, x = cx - w / 2, T = (time % 6) / 1.1; if (T < 1) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const a = x + w * T; for (let j = 0; j < 7 * k; j++) { const q = snp(a - j * u * 0.6); ctx.fillStyle = 'rgba(255,240,190,0.0)'; } ctx.restore(); const i = Math.floor(time / 6) % 6, a2 = x + (i * 7.6 + 1) * k * u, b2 = y + 3 * u, s = Math.round(Math.sin(T * PI) * 3); ctx.fillStyle = '#fffbe0'; ctx.fillRect(snp(a2 - s * u), snp(b2), (2 * s + 1) * u, u); ctx.fillRect(snp(a2), snp(b2 - s * u), u, (2 * s + 1) * u); }
-  CHT.logo = { x, y, w, h }; CHT.logoT = time;
+  if (HOME.in >= 0.9) { CHT.logo = { x, y, w, h }; CHT.logoT = time; }   // on its way down it lies over the two plates: no taps yet
 }
 function homeL() { const u = auU(), s = H < 640, kb = H - NAVH - (s ? 5 : 9) * u - 46 * u; return { kb, kh: 46 * u, kw: 164 * u, ty: 9 * u, ly: (s ? 44 : 56) * u, lk: Math.max(2, Math.min(5, Math.floor(W * 0.84 / u / 46))) }; }
 function roundB(x, y0, dn, ic, t, id, dot) { const u = auU(), y = y0 + dn, p = upK(id) > 0, s = 32 * u; skn(p ? 'B' : 'T', x, y + (p ? u : 0), s, s); uic(ic, x + s / 2, y + s / 2 + (p ? u : 0), s * 0.29, '#ffe2a0'); ut(t, x + s / 2, y + s + 2 * u, 12, '#ffe9bf', 'c', '#1c0a12'); if (dot) udot(x + s - 3 * u, y + 3 * u); BTNS.push({ x: x - 5 * u, y: y0 - 5 * u, w: s + 10 * u, h: s + 17 * u, id }); }
