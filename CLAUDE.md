@@ -220,3 +220,13 @@ Proje sahibi telefonda denedi: "tasarım güzel, ana tema tamam, şimdi detay ve
 - **Koşu sonu (`v39end.js`, `mk_p150`):** nerede düştün, kapıya kaç metre, ne kazandın, sıradaki en yakın hedef tek dokunuşla (`GN`).
 - **Yol insanları (`v39folk.js`, `mk_p151`, `art/folk.py`, `fk_*`):** Ak Sakal, Ozan, Başak, Temir, Sart, Börü. Konuşma `FKL`, armağan `fkGive`, sayaç `SAVE.fk`; hikâyenin 27 kısmının başında `STK_D` konuşması. Paylaşılan yolda (yarış, tohum) kimin çıkacağı oyuncunun kaydına bağlı değildir.
 - **Dikkat:** kaynakta satır sonuna `//` yorum eklerken aynı satırda kod kalmadığına bak; `build_v2.sh` sözdizimini artık kendisi denetler ve bozuksa durur.
+
+## V40 (2026-12-23): DİYAR YANINDAN GEÇER
+
+Proje sahibi: "karşımızdaki ağaç resim gibi, hiç hareket etmiyor, derinlik yok, koştukça hiçbir şey değişmiyor". Ölçüm: ufuktaki dev yapı ekrana sabitti, 1,4 km boyunca aynı yer ve aynı boydaydı. Yama `mk_p153`, kod `v40road.js`.
+
+- **Ufuk (`LM40`, `lm40`, `lmSet40`):** her 300 m'de bir dev yapı doğar, 480 m boyunca yaklaşır: küçükken uzakta, büyürken kendi yanına kayar, ekrandan çıkar. İki yapı sırayla, bazen aynadan. Gölgelendirici `lA`/`lB` (ölçek, x, ayna+resim, t) okur; küçükken dokuz örnekle ortalanır (titremesin). Gece alt sınır parlaklığı `nightF` ile çarpılır (çarpılmazsa gündüz yapı krem leke olur).
+- **Yol (`bend40`, `dip40`):** viraj ve tepe yalnız görüntüde (`U.uCurve`, `U.uBend`); şerit ve çarpışma bilmez. Savaşta, burguda, başka âlemde düz.
+- **Yol kenarı (`ST40`, `st40`, `pick40`):** 110 m'de bir karakter değişir (cadde, açıklık, yıkıntı, çalılık, koru), aynısı arka arkaya gelmez.
+- **Koşudan koşuya:** diziliş `RUN8.seed`'e bağlı (`rs40`); aynı tohum aynı yolu verir (yarış ve haftalık yol bozulmaz).
+- **Ölçerken dikkat:** test betikleri karelerin yalnız bir kısmını çizer; çizimde sayılan süreler (bildirim, görev levhası) resimlerde olduğundan uzun görünür.

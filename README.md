@@ -54,7 +54,7 @@ git push                      # .github/workflows/uygulama.yml: app/www'yi GitHu
 | `app/www/` | Arkadaş sürümü (PWA + APK içeriği), `scripts/mk_app.py` üretir; `app/src/` şablonlar, `app/ikon_kaynak/` ikonların kaynak görüntüleri |
 | `android/` | APK kabuğu (Java WebView, Gradle); `.github/workflows/uygulama.yml` derler |
 | `docs/DEVIR_NOTU.md` | **Projenin bütün hikâyesi, kararlar, kurallar, yol haritası. Önce bunu oku.** |
-| `docs/PLAN_V10.md` | V10'dan V39'a istekler, kararlar ve her aşamanın sonucu |
+| `docs/PLAN_V10.md` | V10'dan V40'a istekler, kararlar ve her aşamanın sonucu |
 | `docs/SUPABASE.md` | Çevrimiçi arka uç: tablolar, kurallar, proje sahibinin çalıştırdığı SQL blokları |
 | `docs/tasarim/` | Tasarım girdileri (Nebula 50 nesne listesi) |
 | `CLAUDE.md` | Claude Code bu repoda açılınca otomatik okur: çalışma kuralları + mimari |
@@ -128,7 +128,9 @@ GRID=6 NODROP=1 node scripts/coinprobe.js build/v5a 1 12000 out.json   # bot her
 ARC=1 node scripts/coinshot.js build/v5a shots/p 3  # atlanan engellerin üstündeki para kavisleri
 ```
 
-Son durum (V39, 2026-12-23): koşu ve savaş canlandı. Kahramanın pelerini rüzgârla dolar, vuruşlar tok; yolda geyik ve manda sürüleri, yolun üstünden geçen dev, akıncılar ve altın çuvallı bir hırsız var, her diyarın kendi küçük düşmanı var, yolun yüzü değişiyor. Bosslar nefes alıyor, vuruşta sarsılıyor, konuşuyor. Yolda altı insanla karşılaşılıyor (konuşur, armağan verir), hikâyenin 27 kısmının her biri kısa bir konuşmayla açılıyor. Koşu bitince ne kazanıldığı ve en yakın hedef görünüyor.
+Son durum (V40, 2026-12-23): diyar artık yanından geçiyor. Ufuktaki dev yapılar uzakta doğup büyüyor ve geçip gidiyor, yol kıvrılıyor ve inip çıkıyor, yol kenarı 110 metrede bir karakter değiştiriyor ve her koşu farklı diziliyor.
+
+Önceki durum (V39, 2026-12-23): koşu ve savaş canlandı. Kahramanın pelerini rüzgârla dolar, vuruşlar tok; yolda geyik ve manda sürüleri, yolun üstünden geçen dev, akıncılar ve altın çuvallı bir hırsız var, her diyarın kendi küçük düşmanı var, yolun yüzü değişiyor. Bosslar nefes alıyor, vuruşta sarsılıyor, konuşuyor. Yolda altı insanla karşılaşılıyor (konuşur, armağan verir), hikâyenin 27 kısmının her biri kısa bir konuşmayla açılıyor. Koşu bitince ne kazanıldığı ve en yakın hedef görünüyor.
 
 Önceki durum (V38, 2026-12-23): yeni tasarım tamamlandı. Ana menü artık uçurumda duran gerçek piksel kahraman, uzakta yürüyen dev ve atari harfleriyle açılıyor. 16 kahraman gerçekçi oranlı yeni gövdeleriyle koşuyor; dokuz diyarın her birinin kendi dev ufku, dolu yol kenarı, yolu ve sis üstünde köprüleri var. Bosslar gerçekten dev: her diyarın kendi savaş meydanı, temiz savaş ekranı, büyük vuruş efektleri ve sinema gibi son vuruş geldi (kurallar aynı). İç sayfaların hepsi gerçek bir yer oldu: ustanın çekiç salladığı demirhane, pazar tezgâhı, kahramanın çadırı, aksakalın yurdu, patronun kapısı, sandık mağarası, gece obası, kâtip masası ve ata taşı.
 
