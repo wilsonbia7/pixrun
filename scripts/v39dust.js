@@ -1,0 +1,3 @@
+/* ===================== V39 · CRUMBS, NOT BALLS =====================
+   Every loose particle was a little sphere: a cloud of dust looked like a handful of beads. Now each is an angular chip, and big ones shrink to nothing as they go. */
+function chipGeo() { const g = new THREE.BoxGeometry(0.92, 0.7, 0.8), P = g.attributes.position, J = [0.16, -0.1, 0.06, -0.18, 0.12, -0.05, 0.2, -0.14]; for (let i = 0; i < P.count; i++) { const k = (P.getX(i) > 0 ? 1 : 0) + (P.getY(i) > 0 ? 2 : 0) + (P.getZ(i) > 0 ? 4 : 0); P.setXYZ(i, P.getX(i) * (1 + J[k]), P.getY(i) * (1 + J[(k + 3) % 8]), P.getZ(i) * (1 + J[(k + 5) % 8])); } return g; }
