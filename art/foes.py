@@ -5,7 +5,7 @@ fo_o* kormos: b hood+chest, r rags (hem) [waist], a arm [shoulder] · fo_i* sand
 from lib import *
 MODELS = {}; model = reg(MODELS)
 def ell(x, y, z, rx, ry, rz, a=0, b=0, c=0, sub=3): return sphere(1, sub).sc(rx, ry, rz).rot(a, b, c).at(x, y, z)
-def skin(L, tris, vox=0.035, sm=3): return remesh(join(L), vox, sm, tris)
+def skin(L, tris, vox=0.035, sm=3): return remesh(join(L), vox * 0.6, sm * 3, int(tris * 3))   # V42: three times the faces, no flat facets at the fine grid
 def horn(P, r, seg=8, n=3): S = spline(P, n); return tube(S, [r * (1 - i / (len(S) - 1)) ** 0.75 + 0.006 for i in range(len(S))], seg)
 def grad(lo, hi, y0, y1, top=None, k=0.5, sd=3, f=5.0):
     def g(V, N):
@@ -29,10 +29,16 @@ def rags(n, r0, r1, y0, h, sd, flare=1.0, w=0.3, c=0x1a1420, c2=0x3a2c40, m=None
 def _(m):
     L = [ell(0, 0.36, -0.12, 0.52, 0.3, 0.6), ell(0, 0.46, 0.22, 0.46, 0.24, 0.42), ell(0, 0.4, 0.5, 0.42, 0.19, 0.24), ell(0, 0.24, 0.1, 0.44, 0.17, 0.5)]
     for s in (1, -1): L += [ell(s * 0.25, 0.64, 0.38, 0.14, 0.14, 0.16), ell(s * 0.42, 0.42, -0.35, 0.22, 0.2, 0.3), ell(s * 0.4, 0.36, 0.28, 0.17, 0.16, 0.2)]
-    g = skin(L, 1500, 0.036); g.V = g.V + g.vnor() * (np.clip(vn(g.V, 9, 4) - 0.62, 0, 1) * 0.16 * (g.V[:, 1] > 0.38))[:, None]
-    def f(V, N): c = grad(0xc8b070, 0x5a6a2c, 0.12, 0.5, 0x8a9a44)(V, N); w = np.clip((vn(V, 9, 4) - 0.6) * 6, 0, 1)[:, None] * (V[:, 1] > 0.38)[:, None]; return mix(c, 0xc8682a, w * 0.75)
+    g = skin(L, 1500, 0.036)
+    def f(V, N):   # pale belly, dark bars over the back, a light line down the spine
+        c = grad(0xd8c488, 0x5a6a2c, 0.16, 0.46, 0x7a8c3a)(V, N); up = np.clip((V[:, 1] - 0.4) * 9, 0, 1)[:, None]; b = np.clip((np.sin(V[:, 2] * 15 + np.abs(V[:, 0]) * 7 + vn(V, 4, 2) * 2.4) - 0.35) * 4, 0, 1)[:, None]
+        c = mix(c, 0x35461c, b * up * 0.8); return mix(c, 0xb8b45a, np.clip(1 - np.abs(V[:, 0]) / 0.035, 0, 1)[:, None] * up * 0.8)
+    q = rs(6); nn = g.vnor(); K = [i for i in range(len(g.V)) if g.V[i][1] > 0.4 and nn[i][1] > 0.25 and abs(g.V[i][0]) > 0.06]; P = []
+    for i in q.permutation(K):   # warts, one by one, none on another
+        if all(np.linalg.norm(g.V[i] - o) > 0.1 for o in P): P.append(g.V[i])
+        if len(P) > 34: break
+    for v in P: w = q.uniform(0.022, 0.044); m.add(ell(v[0], v[1], v[2], w, w * 0.75, w, sub=2), 0xc8682a if q.uniform() < 0.45 else 0x8a9a44, 0x6a3418 if q.uniform() < 0.5 else 0x4a5a26, wear=0.4, spec=0.35)
     m.add(g, 0x5a6a2c, fn=f, wear=0.7, gr=0.25, f=(8, 8, 8), spec=0.3, ang=70); m.add(tube([(math.sin(a) * 0.43, 0.38 - 0.05 * math.cos(a * 2), 0.42 + math.cos(a) * 0.32) for a in np.linspace(-1.35, 1.35, 13)], 0.016, 6), 0x2a1c14, 0x1a100c)
-    m.moss(g, 0x6a8a34, 0x35501f, 0.05, 0.55, 0.3, 5, 220, 3.0)
     for s in (1, -1): m.glow(ell(s * 0.29, 0.68, 0.49, 0.068, 0.062, 0.05, sub=2), 0xffb02a, 0xff6a1a); m.add(ell(s * 0.3, 0.68, 0.535, 0.018, 0.046, 0.016, sub=2), 0x100806, 0x100806); m.add(ell(s * 0.27, 0.73, 0.43, 0.12, 0.05, 0.12, 0.35, 0, s * -0.25), 0x4a5a26, 0x35421c, wear=0.6)
 @model('fo_ts', ground=False)
 def _(m): m.add(ell(0, 0, 0, 0.3, 0.2, 0.2), 0xe8d49a, 0xc8a058, wear=0.2, spec=0.4, gr=0.2)
@@ -184,9 +190,19 @@ def _(m):
         for i in range(4): m.add(horn([(s * 0.12, 0.02 - i * 0.05, -0.02), (s * 0.2, 0.0 - i * 0.06, 0.08), (s * 0.23, -0.04 - i * 0.07, 0.2)], 0.035, 5, 2), 0x6a9ad0, 0x24427a, spec=0.5)
 @model('lf_wt', ground=False)
 def _(m): m.add(tube(spline([(0, 0, -0.02), (0, -0.04, 0.2), (0, -0.14, 0.42), (0, -0.2, 0.6)], 3), [0.05, 0.08, 0.1, 0.12, 0.125, 0.12, 0.1, 0.07, 0.04, 0.008], 9).rough(0.02, 9), 0x5a80b8, 0x24427a, f=(6, 6, 16), gr=0.4, wear=0.7)
+def paw(m, y, z):
+    m.add(skin([ell(0, y, z, 0.066, 0.045, 0.085)] + [ell(x, y - 0.012, z - 0.075 + abs(x) * 0.35, 0.026, 0.028, 0.045) for x in (-0.045, -0.015, 0.015, 0.045)], 260, 0.022), 0xd8f0ff, 0x7ab0e0, wear=0.5)
+    for x in (-0.045, -0.015, 0.015, 0.045): m.add(tube([(x, y - 0.01, z - 0.115 + abs(x) * 0.35), (x, y - 0.03, z - 0.15 + abs(x) * 0.35)], [0.011, 0.002], 5), 0x24384e, 0x14202e)
+def feather(m, P, l, sd, c=0x8ac0ec):   # ice fur trailing from the back of a leg
+    q = rs(sd)
+    for (y, z) in P:
+        for s in (-1, 0, 1): m.add(horn([(s * 0.035, y, z), (s * 0.05, y - l * 0.35, z + l * 0.55), (s * 0.045, y - l * 0.9, z + l * q.uniform(0.75, 1.0))], 0.03, 5, 2), mix(c, 0x3a62a0, q.uniform(0, 0.7)), 0x24427a, spec=0.5, wear=0.5)
 @model('lf_wf', ground=False)
-def _(m): m.add(skin([ell(0, -0.02, 0, 0.085, 0.16, 0.11), tube([(0, -0.08, 0), (0, -0.28, 0.02), (0, -0.43, 0)], [0.075, 0.052, 0.042], 9)], 220, 0.024), 0xb8dcf4, fn=grad(0x7aa4d0, 0x3a5888, -0.45, 0.1), wear=0.6)
+def _(m):
+    m.add(skin([ell(0, 0.03, 0.0, 0.115, 0.2, 0.16), ell(0, -0.1, 0.03, 0.095, 0.17, 0.12), tube([(0, -0.12, 0.03), (0, -0.3, 0.035), (0, -0.44, 0)], [0.095, 0.074, 0.062], 12)], 260, 0.024), 0xb8dcf4, fn=grad(0x7aa4d0, 0x3a5888, -0.45, 0.1, 0x6a94c8), wear=0.6); feather(m, [(-0.02, 0.12), (-0.14, 0.11), (-0.26, 0.09), (-0.36, 0.06)], 0.15, 4)
 @model('lf_wr', ground=False)
-def _(m): m.add(skin([ell(0, -0.05, 0.0, 0.1, 0.2, 0.15), tube([(0, -0.14, -0.02), (0, -0.32, -0.01), (0, -0.45, 0.04)], [0.09, 0.055, 0.04], 9)], 240, 0.024), 0xb8dcf4, fn=grad(0x7aa4d0, 0x3a5888, -0.45, 0.1), wear=0.6)
+def _(m):
+    m.add(skin([ell(0, 0.0, 0.02, 0.135, 0.25, 0.21), ell(0, -0.14, -0.05, 0.1, 0.17, 0.13), tube([(0, -0.16, -0.05), (0, -0.33, 0.0), (0, -0.45, 0.04)], [0.1, 0.074, 0.06], 12)], 280, 0.024), 0xb8dcf4, fn=grad(0x7aa4d0, 0x3a5888, -0.45, 0.1, 0x6a94c8), wear=0.6); feather(m, [(-0.04, 0.17), (-0.16, 0.12), (-0.28, 0.08)], 0.16, 7)
 @model('lf_wl', ground=False)
-def _(m): m.add(tube([(0, 0.02, 0), (0, -0.05, 0), (0, -0.3, 0.0), (0, -0.46, -0.01)], [0.045, 0.04, 0.032, 0.036], 8), 0x6a90c0, 0x2a4676, wear=0.6); m.add(ell(0, -0.49, -0.05, 0.05, 0.035, 0.08), 0xe8f8ff, 0x7ab0e0); [m.add(tube([(x, -0.49, -0.11), (x, -0.51, -0.155)], [0.012, 0.002], 5), 0x24384e, 0x14202e) for x in (-0.026, 0, 0.026)]
+def _(m):
+    m.add(skin([ell(0, 0.0, 0.0, 0.064, 0.07, 0.072), tube([(0, 0.02, 0), (0, -0.12, 0.008), (0, -0.3, 0.0), (0, -0.45, -0.012)], [0.062, 0.054, 0.046, 0.054], 12)], 200, 0.022), 0x6a90c0, 0x2a4676, fn=grad(0xa8d0ec, 0x4a72a8, -0.5, 0.0), wear=0.6); paw(m, -0.485, -0.045); feather(m, [(-0.04, 0.045), (-0.14, 0.04)], 0.1, 11)

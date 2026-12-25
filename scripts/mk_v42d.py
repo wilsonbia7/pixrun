@@ -6,6 +6,7 @@ z = open('art/out/yoldas.bin', 'rb').read(); raw = zlib.decompress(z[4:], -15); 
 for h in json.loads(raw[28:28 + n]):
     if h[0] not in ks: ks.append(h[0])
 p.rep("];\nfor (const r of BLR) for (const k of r.k)", ",\n{ k: %s, b: '%s' }\n];\nfor (const r of BLR) for (const k of r.k)" % (json.dumps(ks, separators=(',', ':')), base64.b64encode(z).decode()))
+z = open('art/out/foes.bin', 'rb').read(); a = p.t.index('"fo_tb"'); a = p.t.index("b: '", a) + 4; p.t = p.t[:a] + base64.b64encode(z).decode() + p.t[p.t.index("'", a):]   # the small enemies with three times the faces (art/foes.py, same keys)
 js = open('scripts/v42pet.js', encoding='utf-8').read()
 for f in ('qBuild', 'bBuild', 'wBuild', 'humanModel', 'petIcon', 'petThumb'):   # each takes the place of the old one of its name
     m = re.search(r'^function %s\(.*?^}\n' % f if not re.search(r'^function %s\(.*}\n' % f, js, re.M) or f != 'petThumb' else r'^function %s\(.*}\n' % f, js, re.M | re.S if f != 'petThumb' else re.M); p.swap(f, m.group(0)); js = js.replace(m.group(0), '')
