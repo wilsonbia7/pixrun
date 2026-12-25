@@ -17,11 +17,22 @@ SRF42.dir = function (g) {
   for (let i = 0; i < n; i++) { const s = S.get(top(W[i])); A[i * 4] = s.u[0]; A[i * 4 + 1] = s.u[1]; A[i * 4 + 2] = s.u[2]; A[i * 4 + 3] = s.q; }
   g.setAttribute('aGr42', new THREE.BufferAttribute(A, 4));
 };
+// the trader's two plain rolls become rolled kilims: bands and diamonds round the roll, the layers showing at its ends
+SRF42.rugs = function (g) {
+  const at = g.attributes, I = g.index.array, P = at.position.array, C = at.color.array, out = [], N = P.length / 3; for (let i = 0; i < I.length; i += 3) { const z = (P[I[i] * 3 + 2] + P[I[i + 1] * 3 + 2] + P[I[i + 2] * 3 + 2]) / 3, x = Math.max(Math.abs(P[I[i] * 3]), Math.abs(P[I[i + 1] * 3]), Math.abs(P[I[i + 2] * 3])); if (!(z < -0.09 && x > 0.485)) out.push(I[i], I[i + 1], I[i + 2]); }
+  const p = [], c = [], n = [], hx = (h) => new THREE.Color(h), quad = (v, nn, col) => { const k = N + p.length / 3; v.forEach((q, i) => { p.push(...q); n.push(...nn[i]); c.push(col.r, col.g, col.b); }); out.push(k, k + 1, k + 2, k, k + 2, k + 3); };
+  const roll = (y, z, L, R, K) => { const S = 16, B = 44, k = K.map(hx); for (let b = 0; b < B; b++) for (let s = 0; s < S; s++) { const u = Math.abs(b - (B - 1) / 2), a0 = s / S * PI * 2, a1 = (s + 1) / S * PI * 2, d = Math.abs((b + 0.5) % 11 - 5.5) + Math.abs(s % 8 - 3.5) * 1.1; let q = k[0]; if (u > 20.5) q = k[2]; else if (u > 19.5 || u > 17 && u < 18) q = k[1]; else if (u > 16) q = k[3]; else if (d < 1.7) q = k[2]; else if (d < 3) q = k[3]; else if (d < 3.9) q = k[1];
+      const x0 = -L + 2 * L * b / B, x1 = -L + 2 * L * (b + 1) / B, e = (x, a) => [x, y + Math.cos(a) * R, z + Math.sin(a) * R], m = (a) => [0, Math.cos(a), Math.sin(a)]; quad([e(x0, a0), e(x0, a1), e(x1, a1), e(x1, a0)], [m(a0), m(a1), m(a1), m(a0)], q); }
+    for (const sx of [-1, 1]) for (let r = 0; r < 5; r++) for (let s = 0; s < S; s++) { const a0 = s / S * PI * 2, a1 = (s + 1) / S * PI * 2, r0 = R * r / 5, r1 = R * (r + 1) / 5, e = (a, q) => [sx * L, y + Math.cos(a) * q, z + Math.sin(a) * q], v = [e(a0, r0), e(a0, r1), e(a1, r1), e(a1, r0)], q = (r + (s > S / 2 ? 1 : 0)) % 2 ? k[2] : k[3]; quad(sx > 0 ? v : v.reverse(), [[sx, 0, 0], [sx, 0, 0], [sx, 0, 0], [sx, 0, 0]], q); } };
+  roll(0.13, -0.32, 0.56, 0.13, [0x9c2c26, 0x1e2438, 0xe8d2a0, 0xd08a34]); roll(0.355, -0.24, 0.5, 0.11, [0x2a4a7c, 0x1a1c30, 0xe8d2a0, 0xa8382c]);
+  const put = (name, w, add) => { const A = at[name].array, O = new Float32Array(A.length + add.length); O.set(A); if (at[name].normalized) for (let i = 0; i < A.length; i++) O[i] = at[name].getComponent(Math.floor(i / w), i % w); O.set(add, A.length); g.setAttribute(name, new THREE.BufferAttribute(O, w)); };
+  put('position', 3, p); put('color', at.color.itemSize, c); put('normal', at.normal.itemSize, n); put('aSpec', at.aSpec.itemSize, new Array(p.length / 3 * at.aSpec.itemSize).fill(0.04)); g.setIndex(out);
+};
 // what lives and wears clothes: cloth, hide and hair, never bricks. The own number of a part + 2 says so
 SRF42.live = /^(fk_|lf_|fo_|hh:|hz:|tg:|ev:|ab:|yb:|adv:|elc:|akb:|kcn:|kb:|kk:|ch\d|archer|boar)/;
 // what stands in the snow or in the sand carries it on its back: a torn sheet with a lit edge, not round spots
 SRF42.snow = /^(bk6|ramp:6|g41:.6|ct6|colchunk:6|ob:ak_|ak_)/; SRF42.sand = /^(bk7|ramp:7|g41:.7|ct7|colchunk:7|ob:tk_)/;
-{ const _bm42 = blModel; blModel = function (key) { const m = _bm42(key); if (m.lit && m.lit.index && !/^coin/.test(key)) { SRF42.dir(m.lit); const ad = SRF42.live.test(key) ? 2 : SRF42.snow.test(key) ? 4 : SRF42.sand.test(key) ? 6 : 0; if (ad) { const A = m.lit.attributes.aGr42.array; for (let i = 3; i < A.length; i += 4) A[i] += ad; } } return m; }; }
+{ const _bm42 = blModel; blModel = function (key) { const m = _bm42(key); if (key === 'fk_load' && m.lit) SRF42.rugs(m.lit); if (m.lit && m.lit.index && !/^coin/.test(key)) { SRF42.dir(m.lit); const ad = SRF42.live.test(key) ? 2 : SRF42.snow.test(key) ? 4 : SRF42.sand.test(key) ? 6 : 0; if (ad) { const A = m.lit.attributes.aGr42.array; for (let i = 3; i < A.length; i += 4) A[i] += ad; } } return m; }; }
 MAT.coin.defines = Object.assign({}, MAT.coin.defines, { COIN42: '' }); MAT.coin.needsUpdate = true;
 SRF42.vs = `attribute vec4 aGr42; flat varying vec3 vG42; flat varying vec3 vB42; flat varying vec3 vK42; varying vec3 vN42; flat varying float vC42;
 float srf42(vec3 c, float sp, float lv){ c = sqrt(clamp(c, 0.0, 1.0)); float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), s = mx > 0.01 ? (mx - mn) / mx : 0.0;

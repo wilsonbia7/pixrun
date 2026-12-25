@@ -48,6 +48,14 @@ p.add("const YUZ42 = '%s';\n" % b('yuzey.webp') + open('scripts/v42surf.js', enc
 p.rep("u.expo.value = ex * 1.12 * (1 - 0.72 * FG.dark);", "u.expo.value = ex * 1.12 * (1 - 0.42 * FG.dark);")   # the fight dims for a great blow, but both stay in plain sight
 # short words where the long ones were cut
 p.rep("Her seviye 3 nitelik, 1 yetenek puanı verir.", "Her seviye: 3 nitelik, 1 yetenek"); p.rep("['Sersemletme', '+'", "['Sersemlik', '+'"); p.rep("MEY_RUSH.length + ' patron art arda'", "MEY_RUSH.length + ' patron'")
+p.rep('  PG.on = true; PG.t = 0; PG.lastD = 0;', '  PG.on = true; PG.d0 = null; PG.t = 0; PG.lastD = 0;')
+p.rep('  const dd = Math.max(0, dist - PG.lastD), dc', '  if (PG.d0 == null) { PG.d0 = PG.lastD = r.cleanFrom = !stOn() && dist < 60 ? 0 : dist; r.seen = 1 << curTheme; }   // a chapter starts far down the road: what counts is the way run, not the place\n  const dd = Math.max(0, dist - PG.lastD), dc')
+p.rep('  r.dist = dist; r.coins = coinsRun;', '  const run_ = dist - PG.d0; r.dist = run_; r.coins = coinsRun;')
+p.rep('if (!r.coinT) r.nocoin = dist;', 'if (!r.coinT) r.nocoin = run_;')
+p.rep('r.cdist = misToday().c === r.ch ? dist : 0;', 'r.cdist = misToday().c === r.ch ? run_ : 0;')
+p.rep('if (dist > st.best) st.best = dist;', 'if (run_ > st.best) st.best = run_;')
+p.rep('if (dist >= 1000) st.chars |= 1 <<', 'if (run_ >= 1000) st.chars |= 1 <<')
+p.rep("case 'dist': return dist;\n    default: return r[id]", "case 'dist': return p.dist;\n    default: return r[id]")
 p.rep("ubt(bw > 150 ? 'DEMİRCİYE GÖTÜR' : 'DEMİRCİ', x + 17 + bw", "ubt(bw > 190 ? 'DEMİRCİYE GÖTÜR' : 'DEMİRCİ', x + 17 + bw"); p.rep("L = wrp(it ? it.n : sl.n, 12, w).slice(0, 2), q0 = a + bh / 2 - (L.length * 13 + 13) / 2 + 1; L.forEach((l, k) => utf(l, tx, q0 + k * 13, w, 12,", "L = wrp(it ? it.n : sl.n, 10, w).slice(0, 2), q0 = a + bh / 2 - (L.length * 13 + 13) / 2 + 1; L.forEach((l, k) => utf(l, tx, q0 + k * 13, w, 10,")
 p.t = p.t.replace("'SERSEMLETME'", "'SERSEMLİK'")
 p.rep("utf(RAR[r].n, x + 10, yy, bw / 4 - 13, 12, on", "utf(RAR[r].n, x + 10, yy, bw / 4 - 11, 10.5, on")
@@ -57,6 +65,7 @@ if os.path.exists('art/v42/w/scn42.json'):
     p.t = p.t.replace("ctx.drawImage(im, 0, clamp(70 - s / 2, 0, 130 - s), 220, s, Math.round(W / 2 - 110 * z)", "simg42(im, 220, 0, clamp(70 - s / 2, 0, 130 - s), 220, s, Math.round(W / 2 - 110 * z)")
     p.rep("ctx.drawImage(im, (220 - iw / z) /", "simg42(im, 220, (220 - iw / z) /"); p.rep("ctx.drawImage(im, (220 - sw) / 2,", "simg42(im, 220, (220 - sw) / 2,"); p.rep("ctx.drawImage(im, Math.round(110 - sw / 2),", "simg42(im, 220, Math.round(110 - sw / 2),")
     p.rep("if (im) ctx.drawImage(im, sx, sy, W, Math.min(vh, 680), 0, top,", "if (im) simg42(im, 400, sx, sy, W, Math.min(vh, 680), 0, top,")
+    p.rep("z = sh > 240 ? 2.4 : sh > 170 ? 2 : 1.3, cy = y + sh - 20;", "z = sh > 170 ? 2 : 1.3, cy = y + sh - 5;"); p.rep("Math.round((cy - q * 0.93 - hop) * K) / K, w, q); } pxFade(0, y, W, 60", "Math.round((cy - q * 0.845 - hop) * K) / K, w, q); } pxFade(0, y, W, 60")   # one art pixel to one screen pixel, standing on the counter in front of the merchant
     p.rep("w = Math.round(im.naturalWidth * z * K) / K, q = Math.round(im.naturalHeight * z * K) / K;", "w = Math.round(100 * z * K) / K, q = Math.round(84 * z * K) / K;")
     p.add("function simg42(im, w0, sx, sy, sw, sh, x, y, w, h) { const k = im.naturalWidth / w0; ctx.imageSmoothingEnabled = false; ctx.drawImage(im, sx * k, sy * k, sw * k, sh * k, x, y, w, h); }\nObject.assign(SCNB, " + json.dumps({k: v for k, v in SC.items() if k[:2] != 'b_'}) + ");\n{ const B = " + json.dumps({k[2:]: v for k, v in SC.items() if k[:2] == 'b_'}) + "; for (const k in B) if (BPIC[k]) { BPIC[k] = 'data:image/webp;base64,' + B[k]; delete BIM[k]; } }")
 # the glass pillar and the glass wall of a blow are gone: the drawn smoke says it, and the hero stays in sight
