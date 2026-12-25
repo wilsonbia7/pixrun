@@ -2,10 +2,11 @@
 import io, re
 P = 'work/index.html'
 class Page:
-    def __init__(s, tag): s.tag = tag; s.t = io.open(P, encoding='utf-8').read()
+    # dead=True: the whole page still holds the old versions of a function (strip.js takes them out later), so a line may stand there more often: all of them change alike
+    def __init__(s, tag, dead=False): s.tag = tag; s.dead = dead; s.t = io.open(P, encoding='utf-8').read()
     def rep(s, a, b, n=1):
         c = s.t.count(a)
-        if c != n: raise SystemExit('%s: %d× %r' % (s.tag, c, a[:110]))
+        if c != n and not (s.dead and c > n): raise SystemExit('%s: %d× %r' % (s.tag, c, a[:110]))
         s.t = s.t.replace(a, b)
     def span(s, name):   # (from, to) of a top-level "function name(" or "const name ="
         m = [x for x in re.finditer(r'\n(?:async )?(?:function %s\(|(?:const|let|var) %s = )' % (re.escape(name), re.escape(name)), s.t)]

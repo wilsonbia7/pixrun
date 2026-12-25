@@ -6,7 +6,9 @@ Bu not, projeyi kendi Claude Code ortamından devralacak kişi için yazıldı. 
 
 Proje sahibi geliştirmeye başka bir bilgisayar ve Claude Code hesabından devam ediyor. Önceki oturumun Claude hafızası oraya taşınmaz; bilinmesi gereken her şey bu notta, `CLAUDE.md`'de ve `docs/V6_NOTES.md`'de.
 
-**Son durum (V40, 2026-12-23):** proje sahibi koşudaki tekrarı bildirdi (ufuktaki ağaç resim gibi duruyordu). Ufuk, viraj ve yol kenarı canlandı (`mk_p153`, `v40road.js`). Tasarım denetimi yapıldı; menü, karakter, bariyer, koşu ve çözünürlük için fikirler sunuldu, proje sahibinin altı konudaki kararı bekleniyor. Büyük tasarım işinde sıra: önce resim, onay, sonra kod.
+**Son durum (V41, 2026-12-25):** proje sahibi denetimdeki bütün önerileri onayladı ("hepsini önerdiğin gibi tek seferde"). Tek piksel boyu, beş duraklı diyarlar, derinlik katmanları, yeni engeller, elle çizilmiş kahraman, yeni ana menü, üç şiddetli his ve dolan müzik geldi. Sırada proje sahibinin telefonda denemesi var: performans ve denge gerçek cihazda ölçülmedi. Ayrıntı `CLAUDE.md` V41.
+
+**Önceki (V40, 2026-12-23):** proje sahibi koşudaki tekrarı bildirdi (ufuktaki ağaç resim gibi duruyordu). Ufuk, viraj ve yol kenarı canlandı (`mk_p153`, `v40road.js`). Tasarım denetimi yapıldı; menü, karakter, bariyer, koşu ve çözünürlük için fikirler sunuldu, proje sahibinin altı konudaki kararı bekleniyor. Büyük tasarım işinde sıra: önce resim, onay, sonra kod.
 
 **Önceki (V39, 2026-12-23):** proje sahibi telefonda denedi: tasarım tamam, ama hareketler cansız, vuruş hissi zayıf, oyun tekrara düşüyor. Dört alan (koşu, boss savaşları, gelişim, hikâye ve dünya) tek seferde geliştirildi. Sırada proje sahibinin telefonda yeniden denemesi var. Ayrıntı `CLAUDE.md` V39.
 

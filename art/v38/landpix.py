@@ -23,6 +23,20 @@ def pixels(A, n, line=True, glow=False, thr=.42, cool=False):
         u, d, l, r = nb4(m.astype(int)); cu, cd, cl, cr = nb4(np.where(m[..., None], O[..., :3], 0).astype(float)); k = u + d + l + r; e = ~m & (k > 0); col = (cu + cd + cl + cr) / np.maximum(1, k)[..., None] * np.array([.26, .20, .30]) + np.array([10, 6, 18]); O[e, :3] = col[e]; O[e, 3] = 255
         low = m & (d == 0) & (np.arange(h)[:, None] < h - 2); O[low, :3] = (O[low, :3] * .72).astype('uint8')   # and a darker underside
     return O
+def big_clusters(O, n=4):   # islands of fewer than n pixels of one colour join the colour round them: a painter's patches, not a camera's grain
+    from collections import Counter
+    h, w = O.shape[:2]; key = (O[..., 0].astype(np.int64) << 24) | (O[..., 1].astype(np.int64) << 16) | (O[..., 2].astype(np.int64) << 8) | O[..., 3]
+    try: from scipy import ndimage
+    except ImportError: return O
+    lab = np.zeros((h, w), np.int64); base = 0
+    for v in np.unique(key):
+        if v & 255 != 255: continue
+        l, c = ndimage.label(key == v); lab[l > 0] = l[l > 0] + base; base += c
+    sz = np.bincount(lab.ravel(), minlength=base + 1); small = (lab > 0) & (sz[lab] < n)
+    for y, x in zip(*np.where(small)):
+        c = Counter(key[yy, xx] for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)) if 0 <= yy < h and 0 <= xx < w and key[yy, xx] & 255 == 255 and not small[yy, xx])
+        if c: v = c.most_common(1)[0][0]; O[y, x] = (v >> 24 & 255, v >> 16 & 255, v >> 8 & 255, 255)
+    return O
 load = lambda f: np.asarray(Image.open(f).convert('RGBA'))
 def webp(A, f): b = io.BytesIO(); Image.fromarray(A).save(b, 'WEBP', lossless=True, quality=100, method=6, exact=False); open(f, 'wb').write(b.getvalue()); return len(b.getvalue())
 def land(t):
@@ -41,12 +55,15 @@ def land(t):
     for k, (x, y) in at.items(): A, cx = S[k]; h, w = A.shape[:2]; T[y:y + h, x:x + w] = A; meta[k] = [x, y, w, h, round(float(cx), 1)]
     n1 = webp(T, f'w/l/S{t}.webp'); Image.fromarray(T).save(f'w/l/S{t}.png'); n2 = 0
     if os.path.exists(f'w/l/{t}_near.png'):
-        R = []
-        for k, n in (('ma', 34), ('mb', 34), ('far', 26), ('near', 26)): A = pixels(load(f'w/l/{t}_{k}.png'), n, False, k in gl, .5, cool); R.append(A)
-        
-        for Z in R[2:]:   # no holes of air under the tops: what is behind them is the wood's own shade
-            up = np.maximum.accumulate(Z[..., 3] > 0, 0); hole = up & (Z[..., 3] == 0); c = Z[Z[..., 3] == 255][:, :3]; l = c.sum(1); dk = np.median(c[l <= np.percentile(l, 22)], 0); Z[hole] = [*dk, 255]
-        ma, mb, fa, ne = R; hm = ma.shape[0]; T = np.zeros((hm + fa.shape[0] + ne.shape[0], 1024, 4), 'uint8'); T[:hm, :384] = ma; T[:hm, 512:896] = mb; T[hm:hm + fa.shape[0], :fa.shape[1]] = fa[:, :1024]; T[hm + fa.shape[0]:, :ne.shape[1]] = ne[:, :1024]; n2 = webp(T, f'w/l/P{t}.webp'); Image.fromarray(T).save(f'w/l/P{t}.png'); meta['_'] = [hm, fa.shape[0], ne.shape[0]]
+        # V41: six giants a land. Each in two sizes, both drawn from the same render: 4.5 pixels a unit for near by, 1.5 for afar
+        T = np.zeros((1248, 1728, 4), 'uint8'); G6 = [k if os.path.exists(f'w/l/{t}_{k}.png') else 'ma' if i % 2 == 0 else 'mb' for i, k in enumerate(('ma', 'mb', 'mc', 'md', 'me', 'mf'))]
+        for i, k in enumerate(G6):
+            A = load(f'w/l/{t}_{k}.png'); g_ = k in gl or k[1] > 'b'; B2 = np.asarray(Image.fromarray(A).resize((1728, 1404), Image.LANCZOS)); q = pixels(B2, 30, False, g_, .5, cool); q = big_clusters(q); T[i // 3 * 468:i // 3 * 468 + 468, i % 3 * 576:i % 3 * 576 + 576] = q
+            C2 = np.asarray(Image.fromarray(A).resize((576, 468), Image.BOX)); q = pixels(C2, 16, False, g_, .5, cool); T[936 + i // 3 * 156:936 + i // 3 * 156 + 156, 1024 + i % 3 * 192:1024 + i % 3 * 192 + 192] = q
+        for k, n, y in (('far', 26, 936), ('near', 26, 1092)):
+            Z = pixels(load(f'w/l/{t}_{k}.png'), n, False, k in gl, .5, cool); up = np.maximum.accumulate(Z[..., 3] > 0, 0); hole = up & (Z[..., 3] == 0); c = Z[Z[..., 3] == 255][:, :3]; l = c.sum(1); dk = np.median(c[l <= np.percentile(l, 22)], 0); Z[hole] = [*dk, 255]   # no holes of air under the tops
+            T[y:y + Z.shape[0], :1024] = Z[:, :1024]
+        n2 = webp(T, f'w/l/P{t}.webp'); Image.fromarray(T).save(f'w/l/P{t}.png'); meta['_'] = [6]
     json.dump(dict(size=[W, H], m=meta), open(f'w/l/{t}.json', 'w')); print(t, len(S), 'parts', (W, H), n1 // 1024, 'KB', 'horizon', n2 // 1024, 'KB')
 def clouds():
     """Three banks: small ones lying on the horizon, middle heaps, great ones above. Grey = light on it (0 dark foot .. 255 lit edge)."""

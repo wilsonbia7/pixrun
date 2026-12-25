@@ -181,6 +181,7 @@ def shadowless(o): return o
 sys.modules['landsmain'] = sys.modules[__name__]
 if __name__ == '__main__': sys.modules['lands'] = sys.modules['__main__']
 from landlist import PROPS, MARK, FAR, NEAR, AMB   # what each land has
+if __name__ == '__main__': import land41   # V41: four more giants a land, spans over the road, boughs before the lens
 # ---- pictures
 def light(th, kind):
     A = AMB[th]; w = bpy.context.scene.world; b = w.node_tree.nodes['Background']; b.inputs[0].default_value = hexc(A['sky']); b.inputs[1].default_value = A.get('sk', .75)

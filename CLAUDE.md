@@ -90,6 +90,7 @@ Bu repoda çalışan Claude önce `docs/DEVIR_NOTU.md`'yi okusun: projenin amac�
 bash scripts/build_v2.sh v5a          # derle (work/index.html + build/v5a debug)
 node scripts/errs.js build/v5a        # sayfa hataları
 node scripts/bot.js build/v5a 1 6 12500   # adalet botu (hits 0 olmalı)
+node scripts/botstage.js build/<ad> 012   # adalet botu duraklarda: verilen diyarların 5'er durağını baştan sona koşar (won true, hits 0; diyar başına ayrı koş: xargs -P 4)
 node scripts/smoke.js build/v5a shots/s   # duman testi
 node scripts/revive.js build/v5a shots/r  # canlanma / Kut akışı (hepsi PASS olmalı)
 node scripts/herocard.js build/v5a shots/h  # kahraman yakın çekimleri
@@ -230,3 +231,15 @@ Proje sahibi: "karşımızdaki ağaç resim gibi, hiç hareket etmiyor, derinlik
 - **Yol kenarı (`ST40`, `st40`, `pick40`):** 110 m'de bir karakter değişir (cadde, açıklık, yıkıntı, çalılık, koru), aynısı arka arkaya gelmez.
 - **Koşudan koşuya:** diziliş `RUN8.seed`'e bağlı (`rs40`); aynı tohum aynı yolu verir (yarış ve haftalık yol bozulmaz).
 - **Ölçerken dikkat:** test betikleri karelerin yalnız bir kısmını çizer; çizimde sayılan süreler (bildirim, görev levhası) resimlerde olduğundan uzun görünür.
+
+## V41 (2026-12-25): TEK PİKSEL, DURAKLAR, ULAŞTIĞIN DİYAR
+Proje sahibinin kararı: denetimdeki altı konu ve 27 önerinin tamamı, tek sürümde. Yamalar `mk_p154`…`mk_p158`.
+- **Izgara (`v41grid.js`, `mk_p154`):** bütün oyun `AW x AH` sanat pikseli, her biri `APX()` ekran pikseli (1080 genişlikte 4). Koşu, ana sayfa, levha ve simgeler aynı ızgarada; sık yazılı iç sayfalar, ganimet ve oba ince harfte kalır (`UIG41`). Kamera biraz yakın (`CAMV`), görüş açısı hızla sürekli açılır (`FOV41`), her diyarın kendi havası (`MOOD41`).
+- **Duraklar (`v41stage.js`, `mk_p155`):** diyar = 5 kısa durak (~1 dk) + patron. `STG41` ad ve kural, `RUL41` kurallar, `HOUR41` saat. Kayıt `SAVE.stS` 54 hane (9 x 6); eski 27 haneli kayıt `stpFix` ile taşınır. Serbest koşuda diyar 500 m'de bir değişir (`segL41`, `themeAt`).
+- **Derinlik (`v41depth.js`, `land41.py`):** diyar başına altı dev (P sayfası 1728x1248: altı büyük, altı küçük), yolun üstünden geçen yapı (o1, o2; altında ışık düşer), köşelerden geçen dal ve bayrak (f1, f2), ufukta büyüyen patron gölgesi. `fldClear` yapılar dizilmeden ÖNCE çağrılmalı.
+- **Bariyer (`v41obs.js`, `mk_p156`):** beş blok gövdesi (`BODY41`), diyar başına üç çok büyük engel (`g41:`), hafızalı dizici (`MEM41`: son üç desen ve son iki engel tekrar seçilmez).
+- **Kahraman (`v41hero.js`, `v41heroart.js`, `mk_p157`):** 24 düz renk, pelerinde tamga, herkese ayrı sırt eşyası (`BK41`), tutulan dört ana poz, üç koşu.
+- **Ana sayfa (`v41home.js`, `mk_p158`):** arkada ulaşılan diyarın devi, göğü ve toprağı (`HL41`); 16 kahraman resmi temizlendi (`menuhero41.py`, `v41menuhero.js` eski `HSHB` resimlerinin yerine geçer). KOŞ! sıradaki durağı başlatır (`nextStop41`), kahraman uçurumdan atlar (`leap41`) ve yola iner. "Sonsuz" serbest koşudur.
+- **His (`v41feel.js`):** üç şiddet (`FEEL41`): duruş, kamera, titreşim, sarsıntı ve ses hep aynı boyda. Müzik koşuyla dolar (`MU41`): davul, kopuz, ezgi, tamamı.
+- **Yama yardımcısı:** `Page(tag, dead=True)` ham yapıdaki ölü kopyaları da değiştirir. Hızlı ve tam zincirin çıktısı aynı olmalı; farkla denetlenir.
+- **Duraklarda patron yok:** `storySlots` duraklarda `null` döner; bataklıkta 300. metredeki Evren bir dakikalık durağı boss savaşına çeviriyordu. Patron yalnızca 6. durakta, serbest koşuda ve Patron Meydanı'nda. Botla koşan bir testte `dist` duruyorsa önce `ARN.on` değerine bak: serbest koşuda patron savaşı başlamıştır.

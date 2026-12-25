@@ -6,7 +6,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); c ? pass++ : fa
 (async () => {
   const { page, logs, close } = await open(process.argv[2], { dpr: 1, w: 390, h: 844 }); await page.evaluate(() => { window.requestAnimationFrame = () => 0; });
   const ev = (s) => page.evaluate((s) => window.__ev(s), s), J = async (s) => JSON.parse(await ev(`JSON.stringify(${s})`));
-  const step = (n) => page.evaluate((n) => { const X = window.__px(); for (let i = 0; i < n; i++) { X.update(1 / 60); if (i % 3 === 0) window.__ev('if (FG.on) fgView(1/60)'); } }, n);
+  const step = (n) => page.evaluate((n) => { const X = window.__px(); for (let i = 0; i < n; i++) { X.update(1 / 60); if (i % 3 === 0) window.__ev('if (FG.on) fgView(1/60); RFX.slow = Math.max(0, RFX.slow - 0.05)'); } }, n);
   const until = async (c, n) => { for (let i = 0; i < n; i += 20) { if (await ev(c)) return true; await step(20); } return !!(await ev(c)); };
   // 1. the lands
   await ev('PIXRUN.god(true); startRun(); tutorialT = 0'); ok(await ev('WORLD_LEN') === 1500 && await ev('CAVE_L') === 120, 'the open road: lands of 1500 m');

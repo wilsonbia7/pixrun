@@ -7,7 +7,7 @@ from land5 import BSN, BSN2, candle, PU
 from land6 import ice, SN, SN2, IC, IC2, FW, FW2, FR, FR2
 from land7 import MB_, MB2, TQ, TQ2, SA, SA2, RG, RG2, carpet
 from land8 import GS, GS2, FE, FE2, NV, NV2, SV, SV2, SG, SG2
-CS, CS2 = 0xc0b6bc, 0x7a7286
+CS, CS2 = 0xa69ca4, 0x6a6276
 MODELS = {}; model = reg(MODELS)
 H = 3.3; HW = 1.16
 
@@ -223,7 +223,14 @@ def r0(m, D, f):
     if f: banner(m, H - 0.4, 0.06, 1.8); m.add(rock(0.4, 0.3, 0.3, 5, 8, 2).at(0.95, 0.12, 0.2), ST, ST2, wear=0.9)
 
 P = [p0, p1, p2, p3, p4, p5, p6, p7, p8]; V = [v0, v1, v2, v3, v4, v5, v6, v7, v8]
-def put(key, fn, *a, **k): model(key)(lambda m: fn(m, *a, **k))
+LAND = [0]
+def slab(m, D, y, t, c, c2, w=2.36, sd=0, front=0.0, **k):   # V41: what was a flat slab is the land's own roof
+    from roof41 import roof
+    if y > 2.9: roof(m, D, y, LAND[0], w, sd, front, None, t)
+    else: roof(m, D, y, LAND[0], w, sd, front, None, min(t, 0.2))
+def put(key, fn, *a, **k):
+    def go(m): LAND[0] = int(key.split(':')[1]) if ':' in key else int(key[2]); fn(m, *a, **k)
+    model(key)(go)
 for i in range(9):
     for f, D in ((True, 1.5), (False, 3.0)): e = 'f' if f else 'm'; put(f'bk{i}p{e}', P[i], D, f); put(f'bk{i}v{e}', V[i], D, f); put(f'bk{i}s{e}', P[i], D, f, 1.5)
 for f, D in ((True, 1.5), (False, 3.0)): e = 'f' if f else 'm'; put('bk0t' + e, t0, D, f); put('bk1t' + e, t0, D, f, 0x7a6040, 0x463520); put('bk0r' + e, r0, D, f)

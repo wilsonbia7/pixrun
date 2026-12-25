@@ -16,7 +16,7 @@ const path = require('path');
 
   // 1 · parts and the lock
   ok(await ev('stpOpen(0, 0) && !stpOpen(0, 1) && !stpOpen(4, 2)'), 'only the first part is open on a new save');
-  ok(await ev('ST_PT.length === 9 && ST_PT.every((c) => c.length === 3 && c.every((t) => t.length > 40))'), 'every chapter has three part texts');
+  ok(await ev('ST_PT.length === 9 && ST_PT.every((c) => c.length === 6 && c.every((t) => t.length > 40))'), 'every land has six texts');
 
   // 2 · a part plays: tamgas, checkpoint, end, stars
   await ev('PIXRUN.god(true); stPartBegin(0, 0, false)');
@@ -35,7 +35,7 @@ const path = require('path');
   ok(await ev('RUN8.seed') === s1, 'a part always has the same road (seed)');
   // death after the checkpoint: resume from the stone
   await ev('storyGo()');
-  for (let i = 0; i < 30 && !(await ev('STP.cp')); i++) await step(60);
+  for (let i = 0; i < 48 && !(await ev('STP.cp')); i++) await step(60);
   await ev("PIXRUN.god(false); deathReason = 'crash'; finishRun()");
   await step(30);
   ok(await ev("STATE === 'over' && !STORY.won && STP.cp"), 'a death after the stone keeps the stone');
@@ -45,11 +45,15 @@ const path = require('path');
   await ev('PIXRUN.god(true)');
 
   // 3 · part III keeps the boss
-  await ev('stPartBegin(0, 2, false)'); ok(await ev('STORY.part === 2'), 'part III starts');
+  await ev('stPartBegin(0, STP_N, false)'); ok(await ev('STORY.part === STP_N'), 'the boss stop starts');
   await ev('stPartBegin(2, 0, false)');
-  ok(await ev("(() => { const th = curTheme, bk = stBoss(2); STORY.part = 0; const a = (storySlots(th) || []).some((s) => s[1] === bk); STORY.part = 2; const b = (storySlots(th) || []).some((s) => s[1] === bk); return !a && b; })()"), 'the boss only comes in part III');
+  ok(await ev("(() => { const th = curTheme, bk = stBoss(2); STORY.part = 0; const a = (storySlots(th) || []).some((s) => s[1] === bk); STORY.part = STP_N; const b = (storySlots(th) || []).some((s) => s[1] === bk); return !a && b; })()"), 'the boss only comes in part III');
   await ev('toMenu()');
 
+  // 3b · every stop of every land can be started, holds its rule and lays a road; an old save keeps its stars
+  const bad = await ev("(() => { const B = []; for (let c = 0; c < 9; c++) for (let p = 0; p < STP_N; p++) { stPartBegin(c, p, false); storyGo(); if (!RUL41[stgRule()] || !OBS.length || STP.ze - STP.zs !== LEN41 || themeAt(dist) !== stTheme(c)) B.push(c + '-' + p); } toMenu(); return B.join(); })()");
+  ok(bad === '', 'all 45 stops start with a rule and a road ' + bad);
+  ok(await ev("(() => { const S = SAVE.stS, W_ = SAVE.stW; SAVE.stS = Array(27).fill(0); SAVE.stS[0] = 7; SAVE.stS[1] = 3; SAVE.stW = 3; stpFix(); const r = SAVE.stS.slice(0, 6).join(); SAVE.stS = S; SAVE.stW = W_; return r; })()") === '7,1,3,1,1,0', 'the old three parts turn into the new stops');
   // 4 · gates
   await ev('SAVE.gates = 3; SAVE.bestDist = 5000; SAVE.best = 1234');
   await ev('gateStart(2)');
