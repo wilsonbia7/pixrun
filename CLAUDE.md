@@ -253,3 +253,6 @@ Proje sahibi "pikseller daha dolgun, çizimler daha detaylı, çözünürlük da
 - **`split.py`:** tırnağı ' ya da " olan uzun resimleri de `veri/` dosyalarına taşır (sayfa 9,2 MB'tan 3,2 MB'a).
 - **Kural düzeltmesi:** hikâyede `dist` dünyanın neresinde olduğundur, koşulan yol değil. Görev, başarım ve rekorlar `PG.r.dist` (= `dist - PG.d0`) ile sayar; yeni sayaç eklerken de öyle.
 - **Tuzaklar:** kırmızı kenar yalnız tehlikenin, altın yalnız kırılanın; duman altın gibi görünmesin. Lamba ve ateş boyanırken düz beyaza taşmasın (`rooms42.py` içindeki `hot` kısmı). Gece zemini devleri silüete çeviriyordu: ışık resmin kendi parlaklığıyla çarpılır.
+- **Diyarların ışığı:** kar ve kum resmi zaten açık renk; `GMK42` yol, köprü ve yerin aldığı ışığı kısar, yoksa çizim beyaza boğulur. Çölde zemin sarıya kaymasın: altınlar ve kırılabilenler kaybolur.
+- **Savaşta kahraman:** `HB42` ona kameradan gelen kendi ışığını ve soluk bir kenar verir (yalnız karanlıkta kaldığı kadar), `hup42` üstüne düşecek yazıyı başının üstüne iter.
+- **Örnek sayfa (`DEMO=1`):** bütün oyun, ayrı kayıtla; ilk kartta dokuz diyarda yarım dakikalık hız ölçümü (`v42demo.js`).

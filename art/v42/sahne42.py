@@ -32,6 +32,7 @@ if 'sandik' in A:
         if n[-1] == '0': put('h_' + n[2:-1], paint(im, (100, 84), 28, ink=True, mn=2, sr=.015))
 if 'boss' in A:
     for f in sorted(glob.glob('w/bp/%s.png' % os.environ.get('B', '*'))): put('b_' + os.path.basename(f)[:-4], paint(Image.open(f), (375, 375), 72, 1.08, 1.12, .0, ink=True, mn=3, sr=.011, soft=.10))
+KRP = [(105, 296), (105, 318), (115, 320), (105, 325), (105, 266), (76, 268), (105, 345), (105, 345), (105, 296)]   # the best part of each land's picture
 if 'kart' in A:
-    for f in sorted(glob.glob('w/kart/tam*.png')): put('d' + os.path.basename(f)[3:-4], Image.open(f).convert('RGB').resize((540, 1170), 0).crop((105, 296, 435, 491)))   # one to one from the game's own grid
+    for f in sorted(glob.glob('w/kart/tam*.png')): put('d' + os.path.basename(f)[3:-4], Image.open(f).convert('RGB').resize((540, 1170), 0).crop((lambda q: (q[0], q[1], q[0] + 330, q[1] + 195))(KRP[int(os.path.basename(f)[3:-4])])))   # one to one from the game's own grid
 json.dump(O, open(J, 'w'))
