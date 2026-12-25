@@ -24,4 +24,6 @@ p.rep("PL.x + want * 1.25, tz = run ? 0.35 : 0.3,", "PL.x + want * 1.02, tz = ru
 # the small cards of the lands look at what stands in the picture, not at its middle
 p.rep("simg42(im, 220, Math.round(110 - sw / 2), clamp(Math.round(62 - sh / 2), 0, 130 - sh), sw, sh, x, y, w, h);", "simg42(im, 220, clamp(Math.round(LCF42[i][0] - sw / 2), 0, 220 - sw), clamp(Math.round(LCF42[i][1] - sh / 2), 0, 130 - sh), sw, sh, x, y, w, h);")
 p.add('const LCF42 = [[80, 50], [126, 62], [72, 62], [94, 60], [77, 60], [96, 52], [106, 60], [92, 60], [56, 52]];   // ASSET SLOT (land cards 42): where each land\'s landmark stands, of 220 x 130')
+# the chaser's bar stands above the name of the land, not on it (short phones)
+p.rep("y0 = BIGQ.length ? 166 : 116;", "y0 = BIGQ.length && !(WCARD.th >= 0 && dist >= WCARD.start) ? 166 : 116;")
 p.done()
