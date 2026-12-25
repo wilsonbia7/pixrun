@@ -61,8 +61,8 @@ WAY_FS = `
 { vec2 w = vec2(vW39.x + 64.0, uDst - vW39.z), q = floor(w * 72.0) / 72.0; float st = floor(q.y / 55.0), fr = fract(q.y / 55.0), k = hw39(vec2(st, 7.0)), in39 = smoothstep(0.0, 0.16, fr) * smoothstep(1.0, 0.84, fr), ax = abs(q.x - 64.0);
   float n = nw39(q * vec2(0.55, 0.4)) * 0.70 + nw39(q * vec2(1.7, 1.3) + 9.0) * 0.30, pd = n + (k < 0.5 ? 0.05 * in39 : -0.2) - 0.3 * smoothstep(3.3, 4.0, ax);
   float tn = nw39(q * vec2(0.3, 0.16) + 50.0); diffuseColor.rgb *= 0.95 + 0.05 * floor(tn * 3.0);
-  if (pd > 0.70) { float rp = nw39(vec2(q.x * 1.6 + uT38 * 0.3, q.y * 5.0 - uT38 * 0.5)), e = pd - 0.70; vec3 wc = e < 0.012 ? vec3(0.02, 0.07, 0.10) : e < 0.05 ? vec3(0.03, 0.20, 0.25) : vec3(0.06, 0.36, 0.42); wc = mix(wc, uMA, 0.30 * smoothstep(5.0, 30.0, -vW39.z)); if (e > 0.02) wc = rp > 0.80 ? vec3(0.80, 0.95, 0.90) : rp > 0.66 ? wc * 1.5 + 0.03 : wc; diffuseColor.rgb = mix(diffuseColor.rgb, wc, 0.88); diffuseColor.a = 1.0; }
-  else if (pd > 0.675) diffuseColor.rgb *= vec3(0.60, 0.62, 0.72); }
+  if (pd > 0.765) { float rp = nw39(vec2(q.x * 1.6 + uT38 * 0.3, q.y * 5.0 - uT38 * 0.5)), e = pd - 0.765; vec3 wc = e < 0.012 ? vec3(0.02, 0.07, 0.10) : e < 0.05 ? vec3(0.03, 0.20, 0.25) : vec3(0.06, 0.36, 0.42); wc = mix(wc, uMA, 0.30 * smoothstep(5.0, 30.0, -vW39.z)); if (e > 0.02) wc = rp > 0.80 ? vec3(0.80, 0.95, 0.90) : rp > 0.66 ? wc * 1.5 + 0.03 : wc; diffuseColor.rgb = mix(diffuseColor.rgb, wc, 0.88); diffuseColor.a = 1.0; }
+  else if (pd > 0.745) diffuseColor.rgb *= vec3(0.60, 0.62, 0.72); }
 `;
 // clouds: cream heads, rose bodies, blue-violet feet; the high bank cooler, so the top of the screen stays sky
 { let f = skyArt.fragmentShader; const cut = (a, b, w) => { const i = f.indexOf(a), k = f.indexOf(b, i); if (i < 0 || k < 0) throw new Error('v42 clouds ' + a); f = f.slice(0, i) + w + f.slice(k); };
