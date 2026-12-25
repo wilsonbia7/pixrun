@@ -1,0 +1,10 @@
+// node kart42.js <build> <outdir> <lands csv>: a wide look at each land for its gate card, no runner, no chaser, no writing (then sahne42.py kart paints them)
+const { open } = require('/home/user/pixrun/scripts/lib');
+(async () => { const [, , b, out, ls] = process.argv;
+  for (const l of ls.split(',').map(Number)) { const o = await open(b, { dpr: 3, w: 360, h: 780, init: `{ let a = 11; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }` }), p = o.page; await p.waitForTimeout(1200);
+    await p.evaluate(() => { window.requestAnimationFrame = () => 0; }); await p.evaluate((l) => { const X = window.__px(), e = window.__ev; e('SAVE.runs = 9; HOME.out = 0; PIXRUN.god(true); stPartBegin(' + l + ', 0, false)'); for (let i = 0; i < 10; i++) X.update(1 / 60); e('storyGo()'); for (let i = 0; i < 300 && e("STATE !== 'run'"); i++) X.update(1 / 60); }, l);
+    await p.waitForFunction(() => window.__ev("['P','S'].forEach((k) => landTex(k, curTheme)); Object.values(LTX).every((q) => q.t.userData.ok)"), null, { timeout: 90000, polling: 300 });
+    const n = await p.evaluate(() => { const X = window.__px(), e = window.__ev; for (let i = 0; i < 14; i++) X.update(1 / 60); return [...document.querySelectorAll('canvas')].map((c) => c.id + ' ' + c.width + 'x' + c.height + ' ' + getComputedStyle(c).zIndex).join(' | '); }); if (l === 0) console.log(n);
+    await p.evaluate(() => { const X = window.__px(), e = window.__ev; for (let i = 0; i < 24; i++) { X.update(1 / 60); X.render(1 / 20); } }); await p.evaluate(() => { const c = [...document.querySelectorAll('canvas')]; if (c.length > 1) c.slice(1).forEach((q) => { q.style.visibility = 'hidden'; }); });
+    await p.screenshot({ timeout: 90000, path: `${out}/tam${l}.png` }); await o.close(); console.log(l); }
+  process.exit(0); })().catch((e) => { console.log('FAIL', e.message.slice(0, 900)); process.exit(1); });
