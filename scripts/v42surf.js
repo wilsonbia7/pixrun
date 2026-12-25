@@ -52,3 +52,15 @@ SRF42.fs = `
   #endif
 }`);
   sh.fragmentShader = 'uniform highp sampler2DArray yuz42; uniform float srfK42; flat varying vec3 vG42; flat varying vec3 vB42; flat varying vec3 vK42; varying vec3 vN42;\n' + sh.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + SRF42.fs); }; }
+
+/* What lives is lit in a few plain steps like the drawn world: the light on it falls into six bands, the dark ones lean to violet, the bright ones to
+   gold, and its own colour stands stronger. The texture of its skin stays, softer. */
+{ const _dp42 = detailPatch; detailPatch = function (sh) { _dp42(sh);
+  sh.vertexShader = 'flat varying float vL42;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvL42 = step(1.5, aGr42.w);');
+  sh.fragmentShader = 'flat varying float vL42;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `
+if (vL42 > 0.5) { const vec3 w42 = vec3(0.299, 0.587, 0.114); float d42 = max(dot(diffuseColor.rgb, w42), 0.004), l42 = sqrt(dot(outgoingLight, w42) / d42), b42 = floor(l42 * 5.0 + 0.5) / 5.0; b42 = max(b42, 0.42);
+  vec3 c42 = mix(vec3(d42), diffuseColor.rgb, 1.55), t42 = outgoingLight / max(diffuseColor.rgb, vec3(0.02)); t42 /= max(dot(t42, w42), 0.02); t42 = mix(vec3(1.0), clamp(t42, 0.6, 1.6), 0.45); float k42 = clamp((b42 - 0.5) / 0.9, 0.0, 1.0);
+  outgoingLight = max(c42, vec3(0.0)) * t42 * b42 * b42 * 1.12 * mix(vec3(0.94, 0.86, 1.24), vec3(1.07, 1.01, 0.88), k42) + totalEmissiveRadiance * 0.6; }
+#include <opaque_fragment>`); }; }
+// what is modelled in the page itself (not in Blender) wears the surfaces too: the giant's rock, the stones he throws, the props of the fights
+{ const _ca42 = cached; cached = function (key, fn) { const m = _ca42(key, fn); if (m && m.lit && m.lit.index && m.lit.attributes && m.lit.attributes.position && !m.lit.attributes.aGr42 && !/^(coin|dove)/.test(key)) { SRF42.dir(m.lit); if (SRF42.live.test(key) && key !== 'tg:held') { const A = m.lit.attributes.aGr42.array; for (let i = 3; i < A.length; i += 4) A[i] += 2; } } return m; }; }

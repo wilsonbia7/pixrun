@@ -28,7 +28,12 @@ cut('LCLD', "'%s'" % b('cloud.webp'), '\n')
 a = p.t.index('\nconst LGR = '); e = p.t.index('\n}', a); G = p.t[a:e]
 for t in range(9):
     for k in 'rbg': G, c = re.subn(r"(\bG%d%s'?: ')[^']*'" % (t, k), lambda m: m.group(1) + b('G%d%s.webp' % (t, k)) + "'", G); assert c == 1, (t, k, c)
-p.t = p.t[:a] + G + p.t[e:]
+for t in range(9):   # the fighting rings
+    if os.path.exists(W + 'G%da.webp' % t): G, c = re.subn(r"(\bG%da'?: ')[^']*'" % t, lambda m: m.group(1) + b('G%da.webp' % t) + "'", G); assert c == 1, t
+    else: print('!! ring of', t, 'missing')
+p.t = p.t[:a] + G + p.t[e:]; p.rep(" if (th === 4) fl.material.color.set(0xb8603c);", "")
+# ---- blows: twelve frames of lit smoke, they go out by themselves (no sprinkled fade)
+a = p.t.index('\nconst FXB38 = ') + 1; e = p.t.index('};', a) + 2; p.t = p.t[:a] + 'const FXB38 = ' + open(W + 'fxbook.json').read() + ';' + p.t[e:]; p.rep("(vU.x + uF) / 8.0", "(vU.x + uF) / 12.0"); p.t = p.t.replace("Math.min(7, Math.floor(n * 8))", "Math.min(11, Math.floor(n * 12))"); p.rep(" if (uA < 0.99 && by(gl_FragCoord.xy / 2.0) * 0.98 + 0.01 > uA) discard;", "")
 p.rep("q[2] / 36 * sc", "q[2] / 72 * sc"); p.rep("q[3] / 36 * sc", "q[3] / 72 * sc"); p.rep("K[n][2] > 580", "K[n][2] > 1160")
 # ---- what the road wears, at the road's own pixels and without specks
 p.t = p.t.replace("[8.8, 12.5], null, null, 0.5), ground: planeXZ(170", "[8.8, 25], null, null, 0.5), ground: planeXZ(170")   # the road picture is 25 m long
@@ -37,6 +42,32 @@ p.rep("if (z > 9 || z < -165) continue;\n    const mg = c.mag > 0;", "const mg =
 p.add(open(W + 'hero42.js').read())
 p.add(open('scripts/v42look.js', encoding='utf-8').read())
 p.add("const YUZ42 = '%s';\n" % b('yuzey.webp') + open('scripts/v42surf.js', encoding='utf-8').read())
+# the glass pillar and the glass wall of a blow are gone: the drawn smoke says it, and the hero stays in sight
+p.rep("o.u.uA.value = (1 - u) * (r > 2.5 ? 0.42 : 0.6);", "o.u.uA.value = 0; o.visible = false;"); p.rep("w.u.uA.value = (1 - u) * 0.75;", "w.u.uA.value = 0; w.visible = false;"); p.rep("fxBook('burst', x + _bv.x, 0, z + _bv.z, k * 2.5, k * 2.5, 0.5 + 0.09 * r", "fxBook('burst', x + _bv.x, 0, z + _bv.z, k * 2.1, k * 2.1, 0.55 + 0.09 * r")
+# ---- the start page and the inner places on the fine grid
+if os.path.exists(W + 'menu42.json') and os.path.exists(W + 'mh_kipcak.webp'):
+    M = json.load(open(W + 'menu42.json')); a = p.t.index('\nconst CLFP = ') + 1; e = p.t.index('};', a) + 2; p.t = p.t[:a] + 'const CLFP = ' + json.dumps(M['P']) + ';' + p.t[e:]
+    p.t, c = re.subn(r"(const CLF = \{[^\n]*?at: )\{[^}]*\}", lambda m: m.group(1) + json.dumps(M['at']), p.t, count=1); assert c == 1
+    ids = 'kipcak hun alpkiz kam kaan bedevi ingiliz viking hashashi korsan cin agojie firavun alman mim can'.split(); miss = [i for i in ids if not os.path.exists(W + 'mh_%s.webp' % i)]; print('!! menu heroes missing', miss) if miss else None
+    a = p.t.index('\nconst HSHB = ') + 1; e = p.t.index('};', a); H = p.t[a:e]
+    for i in ids: H, c = re.subn(r"(\b%s: ')[^']*'" % i, lambda m: m.group(1) + b('mh_%s.webp' % (i if i not in miss else 'kipcak')) + "'", H); assert c == 1, i
+    p.t = p.t[:a] + H + p.t[e:]
+    import numpy as np; from PIL import Image; top, cx = [], []
+    for t in range(9):   # where in its cell every giant stands
+        A = np.asarray(Image.open(W + ('P%d.webp' % t if os.path.exists(W + 'P%d.webp' % t) else 'P0.webp')).convert('RGBA'))[..., 3] > 40; r, x = [], []
+        for i in range(6): q = A[i // 3 * 936:i // 3 * 936 + 936, i % 3 * 1152:i % 3 * 1152 + 1152]; ys = np.where(q.sum(1) > 3)[0]; r.append(int(ys[0]) // 2 if len(ys) else 0); xs = np.where(q)[1]; x.append(int(np.median(xs)) // 2 if len(xs) else 288)
+        top.append(r); cx.append(x)
+    p.t, c = re.subn(r"(const HG41 = \{.*?top: )\[\[.*?\]\](,\s*cx: )\[\[.*?\]\]", lambda m: m.group(1) + json.dumps(top) + m.group(2) + json.dumps(cx), p.t, count=1, flags=re.S); assert c == 1
+    p.t = p.t.replace("if (L.length > 4) { L.sort((a, b) => HOME.H[a].at - HOME.H[b].at); for (const n of L.slice(0, L.length - 4))", "if (L.length > 2) { L.sort((a, b) => HOME.H[a].at - HOME.H[b].at); for (const n of L.slice(0, L.length - 2))")
+    p.swap('homeSize', ''); p.add(open('scripts/v42home.js', encoding='utf-8').read())
+    print('menu ok')
+R42 = {}
+for n, P in dict(demir=dict(usta=(28, 128, 112, 158, 4), ates=(178, 150, 122, 130, 4)), yurt=dict(ates=(84, 236, 132, 118, 4)), oba=dict(ates=(10, 236, 112, 112, 4)), pazar=dict(tuccar=(92, 128, 116, 150, 2)), meydan=dict(mesA=(8, 118, 62, 92, 4), mesB=(230, 118, 62, 92, 4)), cadir={}, magara={}, masa={}, ata={}).items():
+    if os.path.exists(W + 'room_%s.webp' % n): R42[n] = dict(i=b('room_%s.webp' % n), p={k: [*v, b('room_%s_%s.webp' % (n, k))] for k, v in P.items()})
+if len(R42) == 9:
+    a = p.t.index('\nconst ROOMS = ') + 1; q = p.t.index('};', a) + 2; p.t = p.t[:a] + 'const ROOMS = ' + json.dumps(R42) + ';' + p.t[q:]
+    p.rep("const iw = im.naturalWidth, ih = im.naturalHeight;", "const iw = im.naturalWidth / 2, ih = im.naturalHeight / 2;"); p.rep("ctx.drawImage(im, 0, ih - m, iw, m, X, -m * u, iw * u, m * u)", "ctx.drawImage(im, 0, (ih - m) * 2, iw * 2, m * 2, X, -m * u, iw * u, m * u)"); p.rep("ctx.drawImage(im, 0, 0, iw, oy + 1, X, 0,", "ctx.drawImage(im, 0, 0, iw * 2, (oy + 1) * 2, X, 0,")
+    p.rep("ctx.drawImage(q, roomFrame(D.m[k], c) * w, 0, w, h, snp", "ctx.drawImage(q, roomFrame(D.m[k], c) * w * 2, 0, w * 2, h * 2, snp"); p.rep("ctx.fillRect(snp(X + Math.round(x) * u), snp(Y + Math.round(y) * u), u, u); }", "ctx.fillRect(snp(X + Math.round(x) * u), snp(Y + Math.round(y) * u), i % 4 ? u * 0.5 : u, i % 4 ? u * 0.5 : u); }"); print('rooms ok')
 # ---- plates, signs and letters on the same grid
 UIJ = open('scripts/v42ui.js', encoding='utf-8').read()
 for n in re.findall(r'^function (\w+)\(', UIJ, re.M):
