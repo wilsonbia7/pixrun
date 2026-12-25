@@ -11,7 +11,7 @@ const HUE42 = [   // top, middle and foot of the sky, the key light, the light o
   { top: 0x35244a, mid: 0x94485c, hor: 0xffa458, sun: 0xffc488, sky: 0xbca0c0, gnd: 0x80483c, fog: 0xc88468, glow: 0xff6c20, cl: [0x3a2840, 0x74404c, 0xd86c40, 0xffc070], n: 0.15 },   // ash: embers under smoke
   { top: 0x2a1458, mid: 0x74347c, hor: 0xeC9c94, sun: 0xffc8a4, sky: 0xb48cd8, gnd: 0x643868, fog: 0x9c5c90, glow: 0xff7c50, cl: [0x2c164c, 0x5c2c68, 0xa85078, 0xf0a08c], n: 0.3 },    // underworld: violet, lit from below
   { top: 0x3a7cd4, mid: 0x94ccf4, hor: 0xfff0dc, sun: 0xfff4e0, sky: 0xc0d8ff, gnd: 0x9cb4dc, fog: 0xd4e8f8, glow: 0xfff0d0, cl: [0x7c9cdc, 0xb4d0f4, 0xffe4dc, 0xfffcf4], n: 0 },      // ice: wide and silent
-  { top: 0x2c84c4, mid: 0x84ccd0, hor: 0xffe2a8, sun: 0xffeab8, sky: 0xb4ccf0, gnd: 0xb48c58, fog: 0xf0d4a8, glow: 0xffd080, cl: [0xb48494, 0xe0ac98, 0xffdca8, 0xfff6d4], n: 0 },      // desert: glare
+  { top: 0x2874c4, mid: 0x7cc4dc, hor: 0xffd4b0, sun: 0xf8d0b4, sky: 0xa8b8f0, gnd: 0xa87460, fog: 0xf4c8b0, glow: 0xffc08c, cl: [0xa8809c, 0xe0a4a0, 0xffd0b8, 0xfff0e0], n: 0 },      // desert: glare
   { top: 0x141452, mid: 0x4444b4, hor: 0xc09cf4, sun: 0xdce0ff, sky: 0x9ca4ff, gnd: 0x505098, fog: 0x7c7cdc, glow: 0xc8a8ff, cl: [0x24246c, 0x4c48a4, 0x9c80dc, 0xf0d8ff], n: 0.75 }];  // star valley: a holy night
 const SKYM42 = [new THREE.Color(), new THREE.Color()], FOG42 = [new THREE.Color(), new THREE.Color()], CL42 = { v: Array.from({ length: 8 }, () => new THREE.Color()) }, SK42 = { t: new THREE.Color(), h: new THREE.Color() };
 const PL42 = { p: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector4(0, -99, 0, 0)) }, c: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Color(0, 0, 0)) }, lm: [], fx: [] };
@@ -87,6 +87,9 @@ U.uDet.value = 0.12; U.uBump.value = 0.0; renderer.shadowMap.type = THREE.BasicS
 // boughs are trees now: they stand at the side and lean over
 { const _p42 = put41; put41 = function (th, n, x, y, z, sc, mir) { if (n === 'f1' || n === 'f2') { fldClear(Math.sign(x), z - 1.5, z + 1.5, 8.5); return _p42(th, n, Math.sign(x) * (Math.abs(x) + 0.45), -0.05, z, Math.min(sc, 1.2), mir); } return _p42(th, n, x, y, z, sc, mir); }; }
 /* ---------- WAY42: the road is painted by hand now; the shader only adds pools of rain water with the sky in them (the old pass broke at x = 0: its lattice was cut there) ---------- */
+// snow and sand are bright by themselves: they take less of the light, or the drawing drowns in white (road, bridge, ground)
+const GMK42 = { 6: { r: [0.56, 0.62, 0.74], b: [0.66, 0.70, 0.80], g: [0.60, 0.68, 0.82] }, 7: { r: [0.75, 0.655, 0.69], b: [0.76, 0.66, 0.72], g: [0.76, 0.62, 0.62] } };
+{ const _gm42 = gmat38; gmat38 = function (th, k) { const m = _gm42(th, k), c = GMK42[th] && GMK42[th][k]; if (c && !m.userData.k42) { m.userData.k42 = 1; m.color.setRGB(c[0], c[1], c[2]); } return m; }; }
 // what lies in the pools: water, swamp water, rain on copper, a glass of light; ice on ice; no water on ash, under the ground and in the desert
 [0x105c6b, 0x4c6a2c, 0x3c5c70, 0x3c78d8, 0, 0, 0x8cc4f0, 0, 0x4c50c8].forEach((c, i) => { WAY39[i][0] = c; WAY39[i][1] = c ? 0.5 : 0; });
 WAY_FS = `
