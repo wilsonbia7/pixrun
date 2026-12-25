@@ -28,4 +28,13 @@ p.rep("if (z > 9 || z < -165) continue;\n    const mg = c.mag > 0;", "const mg =
 p.add(open(W + 'hero42.js').read())
 p.add(open('scripts/v42look.js', encoding='utf-8').read())
 p.add("const YUZ42 = '%s';\n" % b('yuzey.webp') + open('scripts/v42surf.js', encoding='utf-8').read())
+# ---- plates, signs and letters on the same grid
+UIJ = open('scripts/v42ui.js', encoding='utf-8').read()
+for n in re.findall(r'^function (\w+)\(', UIJ, re.M):
+    if '\nfunction ' + n + '(' in p.t: p.swap(n, '')   # the coarse one goes
+p.add("const UI42 = " + open(W + 'ui42.json').read() + ";\n" + UIJ)
+for f in ('PxT', 'PxB'): p.t, c = re.subn(r"(font-family:'%s';[^}]*?base64,)[^)]*\)" % f, lambda m: m.group(1) + b(f + '.woff2') + ')', p.t, count=1); assert c == 1, f
+p.rep("if (o) { g.lineJoin = 'miter'; g.miterLimit = 3; g.strokeStyle = o === true || o[0] === 'r' ? '#1a0c1c' : o; g.lineWidth = q * 2;", "if (o) { g.lineJoin = 'miter'; g.miterLimit = 3; g.strokeStyle = o === true || o[0] === 'r' ? '#1a0c1c' : o; g.lineWidth = q * 1.5;")
+p.rep("h = l2 ? 60 : 44, px = fitPx(T.l1, 16, W - 90)", "h = l2 ? 70 : 52, px = fitPx(T.l1, 16, W - 90)"); p.rep("ut(T.l0, x + 54, y + 8, 12.5, UC.gold); ut(cutPx(T.l1, px, w - 62), x + 54, y + 23, px, UC.txt); if (l2) ut(l2, x + 54, y + 42, 13.5, '#ffdc8c');", "ut(T.l0, x + 54, y + 11, 12.5, UC.gold); ut(cutPx(T.l1, px, w - 62), x + 54, y + 29, px, UC.txt); if (l2) ut(l2, x + 54, y + 48, 13.5, '#ffdc8c');")
+p.rep("w > 150 ? Math.round(UPX() * 0.7) : Math.round(UPX() * 0.62)", "APX()")
 p.done()
