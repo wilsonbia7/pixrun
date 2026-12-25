@@ -16,19 +16,25 @@ def puffs(H, W, L, u):   # round heads of smoke and fire, back to front; each is
         if not A.any(): continue
         z = np.sqrt(np.clip(1 - d, 0, 1)); l = (-dx * .52 - dy * .66 + z * .54); v = 1.1 + heat * 2.6 + l * 1.45 + .35 * n; k = np.clip(np.round(v), 1, 5).astype(int); k[A & (d > .80) & (l < .15)] = np.minimum(k[A & (d > .80) & (l < .15)], 1 + int(heat > .5)); q[A] = k[A]
     return q
-def burst():
-    N = 192; O = []; r = np.random.default_rng(3); G = N - 8; B = sorted([(r.uniform(-1, 1), r.uniform(.05, 1), r.uniform(.6, 1.2), r.uniform(0, .30), r.uniform(.72, 1)) for _ in range(30)], key=lambda b: -b[1]); J = [(r.uniform(-1.2, 1.2), r.uniform(.7, 1.2), r.integers(2, 6)) for _ in range(34)]
+def burst():   # a flash with sharp rays, a short ball of fire, then a crown of small puffs that opens in the middle: who stands there is seen again at once
+    N = 192; O = []; r = np.random.default_rng(12); G = N - 8; cx, cy = N / 2, G - 34; yy, xx = np.mgrid[0:N, 0:N].astype(float)
+    B = [(np.pi * (.5 + s * r.uniform(.02, .60)), r.uniform(.62, 1.06), r.uniform(5, 13), r.uniform(.62, 1)) for s in (-1, 1) for _ in range(21)] + [(np.pi * r.uniform(.12, .88), r.uniform(.15, .55), r.uniform(9, 16), r.uniform(.42, .62)) for _ in range(12)]
+    T = [(np.pi * (.5 + (i - 6) * .098 + r.uniform(-.03, .03)), r.uniform(.72, 1.0) * (1 if i % 2 == 0 else .70), r.uniform(8, 13)) for i in range(13)]; J = [(np.pi * r.uniform(.08, .92), r.uniform(.6, 1.25), r.integers(2, 5)) for _ in range(30)]
     for f in range(F):
-        u = (f + .5) / F; L = []
-        for a, h, s, d, e in B:
-            k = (u - d * .5) / (e - d * .5)
-            if not 0 < k < 1: continue
-            o = 1 - (1 - k) ** 2.6; L.append((N / 2 + a * 66 * o * (1 - .25 * h), G - h * 122 * o * (1 - .30 * abs(a)) - 6, 27 * s * np.sin(np.pi * k ** .55) ** .8, 1.25 - 1.7 * k - .15 * h))
+        u = (f + .6) / F; o = 1 - (1 - u) ** 2.8; L = []
+        for a, d, R, e in sorted(B, key=lambda p: -p[1]):
+            k = u / e
+            if k >= 1 or u < .10: continue
+            L.append((cx + np.cos(a) * d * 84 * (.30 + .70 * o), cy - np.sin(a) * d * 104 * (.25 + .75 * o) - 10 * u, R * 1.5 * np.sin(np.pi * min(1, k * .92 + .08) ** .62) ** .6, 1.10 - 1.75 * u + (.35 if d < .56 else 0)))
         q = puffs(N, N, L, u)
-        if f == 0: q[:] = puffs(N, N, [(N / 2, G - 10, 26, 1.5)], u)
-        for a, v, s in J:   # stones thrown out
-            t = u * 1.15; X = (a * 44 * t) * 2 + N / 2; Y = G - 4 - (v * 118 * t - 86 * t * t) * 2
-            if 0 < Y < G and 0 < X < N - 6: q[int(Y):int(Y) + s, int(X):int(X) + s] = 5 if u < .3 else 3 if u < .55 else 2; q[int(Y) + s - 1, int(X):int(X) + s] = 1
+        if u < .50:   # rays
+            Lr = 96 * (1 - (1 - min(1, u * 3)) ** 2); s0 = Lr * max(0, (u - .16) / .34) ** .9
+            for a, l, w in T:
+                X, Y = xx - cx, cy - yy; al, pe = X * np.cos(a) + Y * np.sin(a), abs(-X * np.sin(a) + Y * np.cos(a)); wd = w * (1 - .8 * u) * (1 - al / (Lr * l + 1e-3)); m = (al > s0 * l) & (al < Lr * l) & (pe < wd); q = np.where(m, np.maximum(q, np.where(pe < wd * .5, 5, 4)), q)
+        if u < .20: q[(np.hypot((xx - cx), (yy - cy + 6) * 1.25) < 30 + 60 * u) & (yy < cy + 22)] = 5
+        for a, v, s in J:   # stones and sparks
+            X = cx + np.cos(a) * v * 92 * o; Y = cy - (np.sin(a) * v * 128 * u * 1.5 - 120 * u * u)
+            if u > .08 and 2 < Y < G - 2 and 2 < X < N - 8: q[int(Y):int(Y) + s, int(X):int(X) + s] = 5 if u < .35 else 4 if u < .6 else 2
         q[G + 3:] = 0; O.append(q)
     return np.concatenate(O, 1)
 def wave():

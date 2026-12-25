@@ -33,7 +33,10 @@ for t in range(9):   # the fighting rings
     else: print('!! ring of', t, 'missing')
 p.t = p.t[:a] + G + p.t[e:]; p.rep(" if (th === 4) fl.material.color.set(0xb8603c);", "")
 # ---- blows: twelve frames of lit smoke, they go out by themselves (no sprinkled fade)
-a = p.t.index('\nconst FXB38 = ') + 1; e = p.t.index('};', a) + 2; p.t = p.t[:a] + 'const FXB38 = ' + open(W + 'fxbook.json').read() + ';' + p.t[e:]; p.rep("(vU.x + uF) / 8.0", "(vU.x + uF) / 12.0"); p.t = p.t.replace("Math.min(7, Math.floor(n * 8))", "Math.min(11, Math.floor(n * 12))"); p.rep(" if (uA < 0.99 && by(gl_FragCoord.xy / 2.0) * 0.98 + 0.01 > uA) discard;", "")
+a = p.t.index('\nconst FXB38 = ') + 1; e = p.t.index('};', a) + 2; p.t = p.t[:a] + 'const FXB38 = ' + open(W + 'fxbook.json').read() + ';' + p.t[e:]; p.rep("vec3 c = s < 1.5 ? c1 * 0.62 :", "vec3 c = s < 1.5 ? mix(c1, vec3(0.16, 0.05, 0.17), 0.62) :"); p.rep("(vU.x + uF) / 8.0", "(vU.x + uF) / 12.0"); p.t = p.t.replace("Math.min(7, Math.floor(n * 8))", "Math.min(11, Math.floor(n * 12))"); p.rep(" gl_FragColor = vec4(c, s > 3.5 ? uG : 0.0); }`", " float k = s > 3.5 ? smoothstep(2.0, 5.0, uF) : smoothstep(-1.0, 2.5, uF); c = mix(c, mix(vec3(0.25, 0.16, 0.25), vec3(0.84, 0.72, 0.68), (s - 1.0) / 3.5), k * 0.85); gl_FragColor = vec4(c, s > 3.5 ? uG * (1.0 - k) : 0.0); }`")   # fire first, then grey smoke: never the yellow of coins
+p.rep("Math.min(1, 0.8 * hh / h, 1.9 * hh * W / H / w)", "Math.min(1, 0.56 * hh / h, 1.6 * hh * W / H / w)");
+p.rep(": Math.max(s[1], 72)) * k, px, n.c);", ": Math.max(s[1], 74 + px)) * k, px, n.c);")   # clear of the name of the blow
+p.rep(" if (uA < 0.99 && by(gl_FragCoord.xy / 2.0) * 0.98 + 0.01 > uA) discard;", "")
 p.rep("q[2] / 36 * sc", "q[2] / 72 * sc"); p.rep("q[3] / 36 * sc", "q[3] / 72 * sc"); p.rep("K[n][2] > 580", "K[n][2] > 1160")
 # ---- what the road wears, at the road's own pixels and without specks
 p.t = p.t.replace("[8.8, 12.5], null, null, 0.5), ground: planeXZ(170", "[8.8, 25], null, null, 0.5), ground: planeXZ(170")   # the road picture is 25 m long
@@ -42,8 +45,21 @@ p.rep("if (z > 9 || z < -165) continue;\n    const mg = c.mag > 0;", "const mg =
 p.add(open(W + 'hero42.js').read())
 p.add(open('scripts/v42look.js', encoding='utf-8').read())
 p.add("const YUZ42 = '%s';\n" % b('yuzey.webp') + open('scripts/v42surf.js', encoding='utf-8').read())
+p.rep("u.expo.value = ex * 1.12 * (1 - 0.72 * FG.dark);", "u.expo.value = ex * 1.12 * (1 - 0.42 * FG.dark);")   # the fight dims for a great blow, but both stay in plain sight
+# short words where the long ones were cut
+p.rep("Her seviye 3 nitelik, 1 yetenek puanı verir.", "Her seviye: 3 nitelik, 1 yetenek"); p.rep("['Sersemletme', '+'", "['Sersemlik', '+'"); p.rep("MEY_RUSH.length + ' patron art arda'", "MEY_RUSH.length + ' patron'")
+p.rep("utf(RAR[r].n, x + 10, yy, bw / 4 - 13, 12, on", "utf(RAR[r].n, x + 10, yy, bw / 4 - 11, 10.5, on")
+# ---- the painted pictures of the pages on the fine grid (art/v42/sahne42.py): a picture pixel is a pixel of the run's grid, so every source rect grows by the picture's own measure
+if os.path.exists('art/v42/w/scn42.json'):
+    SC = json.load(open('art/v42/w/scn42.json'))
+    p.t = p.t.replace("ctx.drawImage(im, 0, clamp(70 - s / 2, 0, 130 - s), 220, s, Math.round(W / 2 - 110 * z)", "simg42(im, 220, 0, clamp(70 - s / 2, 0, 130 - s), 220, s, Math.round(W / 2 - 110 * z)")
+    p.rep("ctx.drawImage(im, (220 - iw / z) /", "simg42(im, 220, (220 - iw / z) /"); p.rep("ctx.drawImage(im, (220 - sw) / 2,", "simg42(im, 220, (220 - sw) / 2,"); p.rep("ctx.drawImage(im, Math.round(110 - sw / 2),", "simg42(im, 220, Math.round(110 - sw / 2),")
+    p.rep("if (im) ctx.drawImage(im, sx, sy, W, Math.min(vh, 680), 0, top,", "if (im) simg42(im, 400, sx, sy, W, Math.min(vh, 680), 0, top,")
+    p.rep("w = Math.round(im.naturalWidth * z * K) / K, q = Math.round(im.naturalHeight * z * K) / K;", "w = Math.round(100 * z * K) / K, q = Math.round(84 * z * K) / K;")
+    p.add("function simg42(im, w0, sx, sy, sw, sh, x, y, w, h) { const k = im.naturalWidth / w0; ctx.imageSmoothingEnabled = false; ctx.drawImage(im, sx * k, sy * k, sw * k, sh * k, x, y, w, h); }\nObject.assign(SCNB, " + json.dumps({k: v for k, v in SC.items() if k[:2] != 'b_'}) + ");\n{ const B = " + json.dumps({k[2:]: v for k, v in SC.items() if k[:2] == 'b_'}) + "; for (const k in B) if (BPIC[k]) { BPIC[k] = 'data:image/webp;base64,' + B[k]; delete BIM[k]; } }")
 # the glass pillar and the glass wall of a blow are gone: the drawn smoke says it, and the hero stays in sight
-p.rep("o.u.uA.value = (1 - u) * (r > 2.5 ? 0.42 : 0.6);", "o.u.uA.value = 0; o.visible = false;"); p.rep("w.u.uA.value = (1 - u) * 0.75;", "w.u.uA.value = 0; w.visible = false;"); p.rep("fxBook('burst', x + _bv.x, 0, z + _bv.z, k * 2.5, k * 2.5, 0.5 + 0.09 * r", "fxBook('burst', x + _bv.x, 0, z + _bv.z, k * 2.1, k * 2.1, 0.55 + 0.09 * r")
+p.rep("o.u.uA.value = (1 - u) * (r > 2.5 ? 0.42 : 0.6);", "o.u.uA.value = 0; o.visible = false;"); p.rep("w.u.uA.value = (1 - u) * 0.75;", "w.u.uA.value = 0; w.visible = false;"); p.rep("fxBook('burst', x + _bv.x, 0, z + _bv.z, k * 2.5, k * 2.5, 0.5 + 0.09 * r", "fxBook('burst', x + _bv.x, 0, z + _bv.z, k * 2.1, k * 2.1, 0.62 + 0.09 * r")
+p.rep("_bv.set(camera.position.x - x, 0, camera.position.z - z).setLength(Math.min(0.8, r * 0.2));", "_bv.set(x - camera.position.x, 0, z - camera.position.z).setLength(Math.min(1.1, r * 0.3));")   # behind whoever stands on the spot
 # ---- the start page and the inner places on the fine grid
 if os.path.exists(W + 'menu42.json') and os.path.exists(W + 'mh_kipcak.webp'):
     M = json.load(open(W + 'menu42.json')); a = p.t.index('\nconst CLFP = ') + 1; e = p.t.index('};', a) + 2; p.t = p.t[:a] + 'const CLFP = ' + json.dumps(M['P']) + ';' + p.t[e:]
@@ -59,6 +75,7 @@ if os.path.exists(W + 'menu42.json') and os.path.exists(W + 'mh_kipcak.webp'):
         top.append(r); cx.append(x)
     p.t, c = re.subn(r"(const HG41 = \{.*?top: )\[\[.*?\]\](,\s*cx: )\[\[.*?\]\]", lambda m: m.group(1) + json.dumps(top) + m.group(2) + json.dumps(cx), p.t, count=1, flags=re.S); assert c == 1
     p.t = p.t.replace("if (L.length > 4) { L.sort((a, b) => HOME.H[a].at - HOME.H[b].at); for (const n of L.slice(0, L.length - 4))", "if (L.length > 2) { L.sort((a, b) => HOME.H[a].at - HOME.H[b].at); for (const n of L.slice(0, L.length - 2))")
+    p.rep("function homeHero() { if (!homePlain() || meOn()) return null;", "function homeHero() { if (!(homePlain() || heroWin()) || meOn()) return null;"); p.rep("const body = !sh && (heroWin() !== null),", "heroPut42(sh); const body = !sh && !heroSoon42() && (heroWin() !== null),")
     p.swap('homeSize', ''); p.add(open('scripts/v42home.js', encoding='utf-8').read())
     print('menu ok')
 R42 = {}

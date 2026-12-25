@@ -19,9 +19,11 @@ SRF42.dir = function (g) {
 };
 // what lives and wears clothes: cloth, hide and hair, never bricks. The own number of a part + 2 says so
 SRF42.live = /^(fk_|lf_|fo_|hh:|hz:|tg:|ev:|ab:|yb:|adv:|elc:|akb:|kcn:|kb:|kk:|ch\d|archer|boar)/;
-{ const _bm42 = blModel; blModel = function (key) { const m = _bm42(key); if (m.lit && m.lit.index && !/^coin/.test(key)) { SRF42.dir(m.lit); if (SRF42.live.test(key)) { const A = m.lit.attributes.aGr42.array; for (let i = 3; i < A.length; i += 4) A[i] += 2; } } return m; }; }
+// what stands in the snow or in the sand carries it on its back: a torn sheet with a lit edge, not round spots
+SRF42.snow = /^(bk6|ramp:6|g41:.6|ct6|colchunk:6|ob:ak_|ak_)/; SRF42.sand = /^(bk7|ramp:7|g41:.7|ct7|colchunk:7|ob:tk_)/;
+{ const _bm42 = blModel; blModel = function (key) { const m = _bm42(key); if (m.lit && m.lit.index && !/^coin/.test(key)) { SRF42.dir(m.lit); const ad = SRF42.live.test(key) ? 2 : SRF42.snow.test(key) ? 4 : SRF42.sand.test(key) ? 6 : 0; if (ad) { const A = m.lit.attributes.aGr42.array; for (let i = 3; i < A.length; i += 4) A[i] += ad; } } return m; }; }
 MAT.coin.defines = Object.assign({}, MAT.coin.defines, { COIN42: '' }); MAT.coin.needsUpdate = true;
-SRF42.vs = `attribute vec4 aGr42; flat varying vec3 vG42; flat varying vec3 vB42; flat varying vec3 vK42; varying vec3 vN42;
+SRF42.vs = `attribute vec4 aGr42; flat varying vec3 vG42; flat varying vec3 vB42; flat varying vec3 vK42; varying vec3 vN42; flat varying float vC42;
 float srf42(vec3 c, float sp, float lv){ c = sqrt(clamp(c, 0.0, 1.0)); float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), s = mx > 0.01 ? (mx - mn) / mx : 0.0;
   if (sp > 0.32) return 3.0;
   #ifdef NO_AO
@@ -36,6 +38,10 @@ SRF42.fs = `
   vec2 t42 = a42.x > max(a42.y, a42.z) * 1.5 ? q42.yz : a42.y > a42.z ? q42.xz : q42.xy; float pw = vK42.x < 0.5 && a42.x > max(a42.y, a42.z) * 1.5 ? 0.5 : 1.0;
   float g42 = texture(yuz42, vec3(t42 * (72.0 / 128.0) + vec2(vK42.y, fract(vK42.y * 7.3)), vK42.x)).r * 1.992; g42 = mix(1.0, g42, vK42.z * srfK42 * pw);
   diffuseColor.rgb *= g42 < 1.0 ? g42 * pow(vec3(1.0, 0.97, 1.10), vec3(4.0 * (1.0 - g42))) : vec3(g42) * mix(vec3(1.0), vec3(1.05, 1.02, 0.94), clamp(g42 - 1.0, 0.0, 1.0));
+  if (vC42 > 0.5) { diffuseColor.rgb = max(diffuseColor.rgb, vC42 < 1.5 ? vec3(0.12, 0.085, 0.085) : vec3(0.10, 0.06, 0.04));
+    if (vN42.y > 0.55) { vec2 p = (floor(vOP.xz * 72.0) + 0.5) / 72.0; float n = sin(p.x * 2.7 + 1.9 * sin(p.y * 1.7 + vC42)) + sin(p.y * 2.3 + 1.6 * sin(p.x * 3.1)) + 0.42 * sin(p.x * 9.0 + 2.0 * sin(p.y * 7.0)) + 0.24 * sin(p.y * 23.0 + 3.0 * sin(p.x * 17.0)) + 0.55;
+      bool o = min(diffuseColor.r, diffuseColor.g) > 0.45; vec3 a = vC42 < 1.5 ? vec3(0.80, 0.88, 0.98) : vec3(0.86, 0.62, 0.32), b = vC42 < 1.5 ? vec3(0.47, 0.60, 0.86) : vec3(0.60, 0.35, 0.16);
+      if (n > 0.0 || o) diffuseColor.rgb = n > 1.0 || (o && n < 0.0) ? a * 0.94 : n > 0.62 ? a * 0.86 : n > 0.07 ? a : b; else if (n > -0.16) diffuseColor.rgb *= 0.5; } }
   #ifdef COIN42
   if (abs(vN42.z) > 0.4) { vec2 c = floor(vOP.xy * 72.0 + 0.5) / 72.0; float r = length(c), a = (c.y - c.x * sign(vN42.z)) / max(r, 0.01) * 0.7071; vec3 k = r > 0.385 ? (a > 0.35 ? vec3(1.0, 0.86, 0.40) : a > -0.5 ? vec3(0.92, 0.55, 0.10) : vec3(0.60, 0.27, 0.05)) : r > 0.325 ? (a > 0.55 ? vec3(1.0, 0.95, 0.66) : a > -0.35 ? vec3(1.0, 0.72, 0.18) : vec3(0.78, 0.42, 0.07)) : r > 0.29 ? vec3(0.42, 0.17, 0.05) : vec3(0.86, 0.47, 0.08);
     float ang = atan(c.y, c.x), st = 0.13 + 0.115 * pow(abs(cos(ang * 4.0)), 2.2); if (r < 0.29) { if (r < st) k = (mod(floor(ang * 8.0 / 3.14159 + 8.5), 2.0) < 0.5) ? vec3(1.0, 0.93, 0.58) : vec3(1.0, 0.70, 0.18); else if (r < st + 0.022) k = vec3(0.50, 0.21, 0.05); float g = c.x + c.y; if (g > 0.10 && g < 0.17) k = min(vec3(1.0), k * 1.35 + 0.06); if (r < 0.045) k = vec3(0.80, 0.16, 0.10); } diffuseColor.rgb = k * 0.95; }
@@ -46,17 +52,17 @@ SRF42.fs = `
   sh.vertexShader = SRF42.vs + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
 { vec3 g = dot(aGr42.xyz, aGr42.xyz) > 0.5 ? normalize(aGr42.xyz) : vec3(0.0, 0.0, 1.0); vG42 = g; vB42 = normalize(cross(g, abs(g.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0))); vN42 = normal; float w = 0.0;
   #ifdef USE_COLOR
-  float lv = step(1.5, aGr42.w); w = srf42(color, aSpec, lv); vK42 = vec3(w, fract(aGr42.w), dot(aGr42.xyz, aGr42.xyz) > 0.5 ? mix(w > 2.5 && w < 3.5 ? 0.55 : 1.0, 0.7, lv) : 0.0);
+  float lv = step(1.5, aGr42.w) * step(aGr42.w, 3.5); vC42 = aGr42.w > 5.5 ? 2.0 : aGr42.w > 3.5 ? 1.0 : 0.0; w = srf42(color, aSpec, lv); vK42 = vec3(w, fract(aGr42.w), dot(aGr42.xyz, aGr42.xyz) > 0.5 ? mix(w > 2.5 && w < 3.5 ? 0.55 : 1.0, 0.7, lv) : 0.0);
   #else
-  vK42 = vec3(0.0);
+  vK42 = vec3(0.0); vC42 = 0.0;
   #endif
 }`);
-  sh.fragmentShader = 'uniform highp sampler2DArray yuz42; uniform float srfK42; flat varying vec3 vG42; flat varying vec3 vB42; flat varying vec3 vK42; varying vec3 vN42;\n' + sh.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + SRF42.fs); }; }
+  sh.fragmentShader = 'uniform highp sampler2DArray yuz42; uniform float srfK42; flat varying vec3 vG42; flat varying vec3 vB42; flat varying vec3 vK42; varying vec3 vN42; flat varying float vC42;\n' + sh.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + SRF42.fs); }; }
 
 /* What lives is lit in a few plain steps like the drawn world: the light on it falls into six bands, the dark ones lean to violet, the bright ones to
    gold, and its own colour stands stronger. The texture of its skin stays, softer. */
 { const _dp42 = detailPatch; detailPatch = function (sh) { _dp42(sh);
-  sh.vertexShader = 'flat varying float vL42;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvL42 = step(1.5, aGr42.w);');
+  sh.vertexShader = 'flat varying float vL42;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvL42 = step(1.5, aGr42.w) * step(aGr42.w, 3.5);');
   sh.fragmentShader = 'flat varying float vL42;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `
 if (vL42 > 0.5) { const vec3 w42 = vec3(0.299, 0.587, 0.114); float d42 = max(dot(diffuseColor.rgb, w42), 0.004), l42 = sqrt(dot(outgoingLight, w42) / d42), b42 = floor(l42 * 5.0 + 0.5) / 5.0; b42 = max(b42, 0.42);
   vec3 c42 = mix(vec3(d42), diffuseColor.rgb, 1.55), t42 = outgoingLight / max(diffuseColor.rgb, vec3(0.02)); t42 /= max(dot(t42, w42), 0.02); t42 = mix(vec3(1.0), clamp(t42, 0.6, 1.6), 0.45); float k42 = clamp((b42 - 0.5) / 0.9, 0.0, 1.0);

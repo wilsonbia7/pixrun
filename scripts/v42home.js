@@ -17,9 +17,17 @@
   R('n0 = b3(q + vec2(1.0, 0.0)), n1 = b3(q - vec2(1.0, 0.0)), n2 = b3(q + vec2(0.0, 1.0)), n3 = b3(q - vec2(0.0, 1.0))', 'n0 = b3(q + vec2(0.5, 0.0)), n1 = b3(q - vec2(0.5, 0.0)), n2 = b3(q + vec2(0.0, 0.5)), n3 = b3(q - vec2(0.0, 0.5))');
   R('d = b - o; float z = i < 5 ? 2.0 : 1.0;', 'd = b - o; float z = i < 7 ? 1.5 : i < 20 ? 1.0 : 0.5;'); R('float y = (p.y + 0.5) / res.y;', 'float y = 1.0 - vUv.y;');
   R('q.y = q.y < 0.0 ? -1.0 - q.y : q.y; q.x = q.x < 0.0 ? -1.0 - q.x : q.x > 299.0 ? 599.0 - q.x : q.x; q.y = q.y > 649.0 ? 1299.0 - q.y : q.y; col = texture2D(tRm, (q + 0.5) /', 'q.y = q.y < 0.0 ? -0.5 - q.y : q.y; q.x = q.x < 0.0 ? -0.5 - q.x : q.x > 299.5 ? 599.5 - q.x : q.x; q.y = q.y > 649.5 ? 1299.5 - q.y : q.y; col = texture2D(tRm, (q + 0.25) /');
+  // the painted hero stands on his own pages too, smaller: each screen pixel is the mean of the picture pixels under it
+  R('uniform vec4 hf, hs, rm;', 'uniform vec4 hf, hs, rm, hw;'); homeMat.uniforms.hw = { value: new THREE.Vector4(0, 0, 1, 0) }; R('* step(1.5, mode); }', '* step(0.5, mode); }'); R('q = b - hs.xy - L; float up = hf.z;', 'q = hw.w > 0.5 ? (p + 0.25 - hw.xy) / hw.z : b - hs.xy - L; float up = hf.z;');
+  R('if (q.x >= 0.0 && q.y >= 0.0 && q.x < hs.z && q.y < hs.w) { c =', 'if (hw.w > 0.5) { vec3 m3 = vec3(0.0); float a3 = 0.0; for (int j = 0; j < 9; j++) { vec2 r = q + (vec2(mod(float(j), 3.0), floor(float(j) / 3.0)) - 1.0) * 0.1667 / hw.z; if (r.x < 0.0 || r.y < 0.0 || r.x >= hs.z || r.y >= hs.w) continue; vec4 k = texture2D(tH, (floor(r * 2.0) * 0.5 + vec2(hf.x * hs.z, hf.y * hs.w) + 0.25) / vec2(hs.z * 4.0, hs.w * 3.0)); float o = step(0.5, k.a); m3 += k.rgb * o; a3 += o; } if (a3 > 4.5) col = m3 / a3; } else if (q.x >= 0.0 && q.y >= 0.0 && q.x < hs.z && q.y < hs.w) { c =');
   R('floor(k * 16.0 + 0.5) / 16.0', 'floor(k * 20.0 + 0.5) / 20.0'); homeMat.fragmentShader = f; homeMat.needsUpdate = true;
 })();
 function homeSize() {   // the page lies on the same grid as the run (AW x AH); a unit is two of its pixels
   const w = fxc.width, u = 2 * APX() * w / cvs.width, aw = AW / 2, ah = AH / 2; if (HV.u === u && HV.w === aw && HV.h === ah && HOME.R) return; HV.u = u; HV.w = aw; HV.h = ah; HV.ox = Math.round((aw - CLF.w) / 2); HV.oy = Math.round(ah * 2) / 2 - 620;
   if (HOME.R) { HOME.R.dispose(); HOME.B.dispose(); HOME.B.depthTexture.dispose(); } const a = AW, b = AH; HOME.R = new THREE.WebGLRenderTarget(a, b, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false }); HOME.B = new THREE.WebGLRenderTarget(a * 2, b * 2, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, type: THREE.HalfFloatType, depthTexture: new THREE.DepthTexture(a * 2, b * 2) }); HOME.B.depthTexture.type = THREE.UnsignedIntType; const q = homeMat.uniforms; q.res.value.set(a, b); q.t3.value = HOME.B.texture; q.d3.value = HOME.B.depthTexture; homeUp.uniforms.t.value = HOME.R.texture;
 }
+
+function heroPut42(sh) {   // where he stands on the page that is open: crown and soles come to its window
+  const v = homeMat.uniforms.hw.value, w = !homePlain() && sh ? heroWin() : null; if (!w) { v.w = 0; return; } const k = HV.u / (fxc.height / H), z = clamp((w[1] - w[0]) / k / 283, 0.3, 1); v.set(Math.round((HV.w - HSPR.w * z) / 2 * 2) / 2, Math.round((w[1] / k - (511 - HSPR.y) * z) * 2) / 2, z, 1);
+}
+function heroSoon42() { const c = CHARS[SAVE.char || 0] || CHARS[0]; return !meOn() && !!HSHB[c.id] && HM41.go <= 0.10; }   // his picture is on its way: no stand-in for that blink
