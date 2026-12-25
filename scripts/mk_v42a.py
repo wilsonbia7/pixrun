@@ -4,12 +4,15 @@ from v38lib import Page
 p = Page('mk_v42a', dead=True); W = 'art/v42/w/'; b = lambda f: base64.b64encode(open(W + f, 'rb').read()).decode()
 # ---- the grid: the world on 540 columns; plates and letters keep their own (270)
 p.rep("const WAY_FS = `", "let WAY_FS = `")
-p.rep("function APX() { return Math.max(1, Math.min(Math.round(cvs.width / 270), Math.floor(cvs.height / 505))); }", "function UPX() { return Math.max(1, Math.min(Math.round(cvs.width / 270), Math.floor(cvs.height / 505))); }   // an art pixel of plates and letters\nfunction APX() { return Math.max(1, Math.round(UPX() / 2)); }")
+p.rep("function APX() { return Math.max(1, Math.min(Math.round(cvs.width / 270), Math.floor(cvs.height / 505))); }", "function UPX() { return Math.max(1, Math.min(Math.round(cvs.width / 270), Math.floor(cvs.height / 505))); }   // an art pixel of plates and letters\nfunction APX() { return Math.max(1, Math.min(Math.round(cvs.width / 580), Math.round(cvs.height / 1180))); }")
 L = p.t.split('\n'); keep = ('{ const q = APX(); AW =', 'function onResizedGL()', 'glc.width !== AW *', 'function APX()'); n = 0
 for i, l in enumerate(L):
     if 'APX()' in l and len(l) < 20000 and not any(k in l for k in keep): L[i] = l.replace('APX()', 'UPX()').replace('aw = AW, ah = AH', 'aw = Math.ceil(cvs.width / UPX()), ah = Math.ceil(cvs.height / UPX())'); n += 1
 p.t = '\n'.join(L); print('plates', n)
-p.rep("homeUp.uniforms.a.value.set(glc.width / AW, glc.height,", "homeUp.uniforms.a.value.set(glc.width / HV.w, glc.height,")
+p.rep("const A = UPX(), n = A * Math.max(1, Math.round(px * K * 0.078 / A - 0.12));", "const A = UPX(), Q = 2 * APX(), v = px * K * 0.078, n0 = A * Math.max(1, Math.round(v / A - 0.12)), n1 = Q * Math.max(1, Math.round(v / Q - 0.12)), n = Math.abs(n1 - v) < Math.abs(n0 - v) ? n1 : n0;")   # titles keep their size on narrow screens
+p.rep("const gfRes = (i) => Math.max(1, Math.min(SCALE,", "const gfRes = (i) => Math.max(1, Math.min(APX() === 1 && AW > 600 ? 1 : SCALE,")   # where an art pixel is a screen pixel the scene is drawn once, not twice as wide
+p.rep("homeUp.uniforms.a.value.set(glc.width / AW, glc.height, HV.w, HV.h)", "homeUp.uniforms.a.value.set(UPX() / 2 / APX() * glc.width / AW, glc.height, HOME.R.width, HOME.R.height)")
+p.rep("vec2 p = floor(vec2(gl_FragCoord.x, a.y - gl_FragCoord.y) / a.x) + 0.5;", "vec2 c = vec2(gl_FragCoord.x, a.y - gl_FragCoord.y) / a.x, f = fract(c), p = floor(c) + clamp(f * a.x, 0.0, 0.5) + clamp((f - 1.0) * a.x + 0.5, 0.0, 0.5);")   # sharp also where an art pixel is one and a half screen pixels
 # ---- the pictures: the forest twice as fine, every land borrows it in this sample
 def cut(name, js, stop='\nconst '):
     a = p.t.index('\nconst ' + name + ' = ') + 1; e = p.t.index(stop, a); p.t = p.t[:a] + 'const ' + name + ' = ' + js + ';' + p.t[e:]
