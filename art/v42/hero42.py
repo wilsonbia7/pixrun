@@ -61,4 +61,4 @@ def paint(A, i='kipcak'):
 src = open('../v38/packrig.py').read().split('\njs = lambda')[0]; src = re.sub(r"IDS = '[^']*'\.split\(\)", 'IDS = ' + repr(IDS), src.replace('os.chdir(os.path.dirname(os.path.abspath(__file__)))', 'pass')).replace("reshape(120, 4, 96, 4)", "reshape(120, k.shape[0] // 120, 96, k.shape[1] // 96)")
 src = src.replace("Image.fromarray(A[..., :3]).save(f, 'webp', quality=int(os.environ.get('Q', 78)), method=6, alpha_quality=100)", "Q_ = PAINT(A[..., :3].astype(int), i); Image.fromarray(Q_).save(f'w/hero_{i}.png'); Image.fromarray(Q_).save(f, 'webp', lossless=True, quality=100, method=6)")
 g = {'__file__': __file__, 'PAINT': paint}; exec(compile(src, 'packrig', 'exec'), g)
-open('w/hero42.js', 'w').write(''.join('Object.assign(%s, %s);\n' % (n, json.dumps(d, separators=(',', ':'))) for n, d in (('HB3', g['B']), ('HT3', g['T']), ('HM3', g['M']))))
+open(os.environ.get('OUT', 'w/hero42.js'), 'w').write(''.join('Object.assign(%s, %s);\n' % (n, json.dumps(d, separators=(',', ':'))) for n, d in (('HB3', g['B']), ('HT3', g['T']), ('HM3', g['M']))))

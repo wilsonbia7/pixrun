@@ -23,15 +23,16 @@ def quiver(n=7):
 BACK = {
     'kipcak': lambda: (held('hips', quiver), held('hips', scab)), 'hun': lambda: (held('hips', quiver), held('hips', scab), held('torso', backbow)), 'alpkiz': lambda: (held('hips', quiver), held('hips', scab)), 'kaan': lambda: (held('hips', quiver), held('hips', scab, sof('sheath', 0x2a4a8a, 0x182c56, .5))),
     'kam': lambda: held('torso', drum, (0, .215, 1.24), (0, 1, .05), .20, V3((0, .3, 0))), 'bedevi': lambda: held('hips', scab), 'ingiliz': lambda: held('hips', scab, sof('sheath', 0x8a1c20, 0x5a1014, .5)), 'viking': lambda: held('hips', scab), 'hashashi': lambda: held('hips', scab, sof('sheath', 0x7a1c1c, 0x4a0e10, .5)),
-    'korsan': lambda: held('hips', scab), 'cin': lambda: held('hips', scab, sof('sheath', 0x7a1c24, 0x4a0f14, .4)), 'agojie': lambda: held('torso', musket), 'firavun': lambda: None, 'alman': lambda: None, 'mim': lambda: None, 'can': lambda: None}
+    'korsan': lambda: held('hips', scab), 'cin': lambda: held('hips', scab, sof('sheath', 0x7a1c24, 0x4a0f14, .4)), 'agojie': lambda: held('torso', musket), 'firavun': lambda: None, 'alman': lambda: None, 'mim': lambda: None, 'can': lambda: None,
+    'erten': lambda: (held('hips', quiver), held('torso', backbow)), 'kamana': lambda: held('torso', drum, (0, .215, 1.24), (0, 1, .05), .20, V3((0, .3, 0))), 'toygar': lambda: held('hips', scab), 'ceri': lambda: held('hips', scab, sof('sheath', 0x5a3470, 0x341c44, .5)), 'aybike': lambda: held('hips', quiver)}
 def shields(i, J):   # on the left forearm, facing out
-    if i not in ('ingiliz', 'viking'): return
+    if i not in ('ingiliz', 'viking', 'toygar'): return
     a, b = V3(J['lowerarm01.L.head']), V3(J['wrist.L.head']); u = (b - a).normalized(); c = a.lerp(b, .55); n = V3((0, -1, 0)).cross(u); n = V3((.75, 0, .66)); n = (n - u * n.dot(u)).normalized(); held('elL', EXS[i], c + n * .070, n)
 EXS = {}
 def setup():
     import inspect, heroes16 as Q
     src = lambda f: inspect.getsource(f)
-    for i, fn, w in (('ingiliz', 'heater', 'a_eng'), ('viking', 'rshield', 'a_vik')):
+    for i, fn, w in (('ingiliz', 'heater', 'a_eng'), ('viking', 'rshield', 'a_vik'), ('toygar', 'rshield', 'a_toy')):
         s = src(getattr(Q, w)); k = s.index(fn + '((') + len(fn) + 1; d = 0   # his shield as in the picture, only elsewhere
         for j in range(k - 1, len(s)):
             d += s[j] in '([{'; d -= s[j] in ')]}'
@@ -55,7 +56,7 @@ def paint():
             for q, (x, v) in zip(r.color_ramp.elements, S): q.color = (v, v, v, 1)
             f = N.new('ShaderNodeMapRange'); f.inputs[1].default_value = -1; L.new(sp.outputs[2], f.inputs[0]); L.new(f.outputs[0], r.inputs[0]); return r.outputs[0]
         def mul(a, q): n = N.new('ShaderNodeMix'); n.data_type = 'RGBA'; n.blend_type = 'MULTIPLY'; n.inputs[0].default_value = 1; n.clamp_result = False; L.new(a, n.inputs[6]); L.new(q, n.inputs[7]); return n.outputs[2]
-        sf, mt = ramp([(0, .62), (.5, .88), (1, 1.0)]), ramp([(0, .30), (.42, .42), (.56, .80), (.70, 1.0), (.80, .74), (1, .92)]); a2 = N.new('ShaderNodeGamma'); a2.inputs[1].default_value = 1.25; L.new(ao.outputs[0], a2.inputs[0])
+        sf, mt = ramp([(0, .62), (.5, .88), (1, 1.0)]), ramp([(0, .30), (.42, .42), (.56, .80), (.70, 1.0), (.80, .74), (1, .92)]); a2 = N.new('ShaderNodeGamma'); a2.inputs[1].default_value = .30 if m.name.startswith('hair') else 1.25; L.new(ao.outputs[0], a2.inputs[0])
         bc = b.inputs['Base Color']; c = bc.links[0].from_socket if bc.links else None
         if c is None: q = N.new('ShaderNodeRGB'); q.outputs[0].default_value = bc.default_value; c = q.outputs[0]
         mi = b.inputs['Metallic']; x = N.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.inputs[0].default_value = mi.default_value; mi.links and L.new(mi.links[0].from_socket, x.inputs[0]); L.new(sf, x.inputs[6]); L.new(mt, x.inputs[7]); L.new(mul(mul(c, x.outputs[2]), a2.outputs[0]), e.inputs[0]); L.new(e.outputs[0], o.inputs[0])
@@ -154,6 +155,13 @@ def run(i):
                 if v.co.z > hc.z + .05: v.co.z = hc.z + .05 + (v.co.z - hc.z - .05) * .75
     P = P.copy(); q_ = (P[:, 2] > ez) & (P[:, 1] > hc.y - .02); P[q_] = np.array(hc) + (P[q_] - np.array(hc)) * .70
     if i in BACKHAIR: ball(hc.x, hc.y + .034, hc.z - .012, .094 if i in ('hun', 'alpkiz', 'kaan', 'alman') else .099, MATS.get('hair') or HAIR(), n=14); hi.append(bpy.context.scene.objects[-1])
+    if i in FALL:   # a full fall of hair over the nape, thick overlapping locks
+        L, rr = FALL[i]
+        for lay, dy in ((0, .0), (1, .014)):
+            for q in range(9): a_ = (q - 4) * .30 + lay * .15; bx, by = math.sin(a_), math.cos(a_); z0 = hc.z + .050; l_ = L * (1 - .10 * abs(q - 4) / 4) * (1 - .12 * lay); sweep([V3((hc.x + bx * (.070 + .020 * min(1, 3 * t) + .012 * t), hc.y + by * (.074 + .026 * min(1, 3 * t) + dy) , z0 - l_ * t)) for t in np.linspace(0, 1, 9)], [rr * k for k in (.7, 1, 1.05, 1.05, 1, .95, .85, .62, .2)], MATS.get('hair') or HAIR(), 8); hi.append(bpy.context.scene.objects[-1])
+    if i in FALL:   # locks drawn downwards come out inside out: turn them, or they bake black
+        for o in hi:
+            if o.data.name.split('.')[0] != 'dome' and any(q.material and q.material.name.startswith('hair') for q in o.material_slots): bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free(); print('turned', o.name)
     ff = [f for f in load()[1]['body']]; me = bpy.data.meshes.new('fill'); me.from_pydata(P.tolist(), [], ff); fi = bpy.data.objects.new('fill', me); s.collection.objects.link(fi); fi.data.materials.append(MATS['skin'])
     T_('built'); low = solid_all(hi + [fi]); T_('joined %d' % len(low.data.polygons)); ops(low); m = low.modifiers.new('r', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = .0078; bpy.ops.object.modifier_apply(modifier='r'); n0 = 2 * len(low.data.polygons); T_('voxel'); m = low.modifiers.new('d', 'DECIMATE'); m.ratio = min(1, 60000 / n0); bpy.ops.object.modifier_apply(modifier='d'); T_('60k'); shells(low); n = sum(len(p.vertices) - 2 for p in low.data.polygons)
     m = low.modifiers.new('s', 'SMOOTH'); m.factor = .5; m.iterations = 9; bpy.ops.object.modifier_apply(modifier='s'); m = low.modifiers.new('d', 'DECIMATE'); m.ratio = min(1, TRIS / n); m.use_collapse_triangulate = True; bpy.ops.object.modifier_apply(modifier='d'); shells(low)
@@ -209,6 +217,7 @@ def run(i):
         else: c = [np.array(hexc(k)[:3]) ** (1 / 2.2) for k in H.COL.get(cm.name, (0, 0))] if cm.name in H.COL else None; c1 = np.array([(QC[i] >> k & 255) / 255 for k in (16, 8, 0)]); Q = np.ones((96, 128, 3)) * c1
         x = np.arange(128) / 128; f = .84 + .16 * np.sin(x * 2 * PI * 5.5 + .6) * np.linspace(.4, 1, 96)[:, None]; A[TX:, 256 * KX:] = (Q * f[..., None]).repeat(KX, 0).repeat(KX, 1)
     np.savez(f'{RO}/{i}.npz', v=V2[vi], n=N2[vi], uv=UV, b=o2[vi], w=w2[vi, 0], ix=np.array(IX), hem=hem, wz=wz, zt=zt, cape=cap, knee=J['lowerleg01.L.head'][2], hip=J['upperleg01.L.head'][2]); np.save(f'{RO}/{i}_tex.npy', np.dstack([(np.clip(A, 0, 1) * 255).astype('uint8'), np.where(MK, 255, 254).astype('uint8')])); print(i, 'BITTI', len(vi), 'verts', len(IX), 'tris', round(time.time() - t0), flush=True)
+FALL = {'erten': (.17, .020), 'kamana': (.40, .023), 'aybike': (.36, .022)}
 BACKHAIR = {'hun', 'alpkiz', 'kam', 'korsan', 'cin', 'alman', 'kaan'}
 QC = {'hashashi': 0xe0d8c8, 'viking': 0x54402e}
 if __name__ == '__main__':

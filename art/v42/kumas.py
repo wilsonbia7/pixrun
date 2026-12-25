@@ -13,6 +13,8 @@ KU = dict(hun=(0x2e74a0, 0xa8482c, BRONZ, 'ram', 'fur', 'tri', 0xa8302a, 'tri'),
   viking=(0x3c8468, 0xb86a30, BRONZ, 'tartan', 'fur', 'knot', 0x7a4c30, 'knot'), hashashi=(0xe8dfcc, 0xb02c2c, SILV, 'plain', 'sash', 'dag', 0xa82a30, 'zig'), korsan=(0xc42a34, 0xe8d8b0, GOLD, 'dots', 'open', 'zig', 0x8a2030, 'zig'),
   cin=(0x3a2c4c, 0xc83040, GOLD, 'cloud', 'sash', 'wave', 0xb82c40, 'wave'), agojie=(0x2c68c8, 0xf4f0e4, GOLD, 'stripe_h', None, 'tri', 0xc8502c, 'tri'), firavun=(0xf0e8d4, 0x1c8c94, GOLD, 'pleat', 'apron', 'lotus', 0x1c6c8c, 'lotus'),
   alman=(0x4a7a4c, 0xe8d8b0, GOLD, 'plain', None, 'dag', 0x3c7048, 'dag'), mim=(0x34304c, 0xf0ece4, SILV, 'stripe_v', None, 'check', 0xb83048, 'check'), can=(0x2c3c84, 0xb87038, BRONZ, 'gear', 'belt', 'meander', 0x34489c, 'meander'))
+KU.update(erten=(0x4a8a4c, 0x9a6228, BRONZ, 'ram', 'open', 'tri', 0x6a7a3a, 'tri'), kamana=(0x227880, 0xd0782c, GOLD, 'star', 'ribbon', 'zig', 0x1e6a72, 'zig'), toygar=(0x2c6896, 0xe0c890, GOLD, 'dots', 'lam_g', 'meander', 0x265c86, 'meander'), ceri=(0x7a4a90, 0xe0b050, GOLD, 'tulip', 'sash', 'wave', 0x5a3470, 'wave'), aybike=(0x34688c, 0xd88a40, BRONZ, 'cloud', None, 'dag', 0xd0723a, 'dag'))
+SIGN.update({k: SIGN['hun'] for k in ('erten', 'kamana', 'toygar', 'ceri', 'aybike')})
 def folds(w, h, n, seed, base=2):
     x = np.arange(w)[None] / w; y = np.arange(h)[:, None] / h; f = np.sin(2 * np.pi * n * x + .5 * np.sin(2 * np.pi * (n // 2) * x + seed) + .5 * np.sin(y * 3 + x * 12.566)) * (.35 + .75 * y); return np.clip(base + (f > .52).astype(int) - (f < -.30) - (f < -.80), 0, 4)
 def motif(d, k, x, y, a, b, c):   # one figure of a woven cloth round (x, y): a = main tone, b = its light, c = the second colour
