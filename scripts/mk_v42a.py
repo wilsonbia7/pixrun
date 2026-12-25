@@ -56,7 +56,7 @@ p.rep('r.cdist = misToday().c === r.ch ? dist : 0;', 'r.cdist = misToday().c ===
 p.rep('if (dist > st.best) st.best = dist;', 'if (run_ > st.best) st.best = run_;')
 p.rep('if (dist >= 1000) st.chars |= 1 <<', 'if (run_ >= 1000) st.chars |= 1 <<')
 p.rep("case 'dist': return dist;\n    default: return r[id]", "case 'dist': return p.dist;\n    default: return r[id]")
-p.rep("ubt(bw > 150 ? 'DEMİRCİYE GÖTÜR' : 'DEMİRCİ', x + 17 + bw", "ubt(bw > 190 ? 'DEMİRCİYE GÖTÜR' : 'DEMİRCİ', x + 17 + bw"); p.rep("L = wrp(it ? it.n : sl.n, 12, w).slice(0, 2), q0 = a + bh / 2 - (L.length * 13 + 13) / 2 + 1; L.forEach((l, k) => utf(l, tx, q0 + k * 13, w, 12,", "L = wrp(it ? it.n : sl.n, 10, w).slice(0, 2), q0 = a + bh / 2 - (L.length * 13 + 13) / 2 + 1; L.forEach((l, k) => utf(l, tx, q0 + k * 13, w, 10,")
+p.rep('(tx_ ? clamp(s[1], 84 + 26', '(tx_ ? clamp(hup42(s, w), 84 + 26'); p.rep("ut(E.name, W / 2, 80, 13.5, c, 'c', true);", "ut(E.name, W / 2, 85, 13.5, c, 'c', true);"); p.rep("ubt(bw > 150 ? 'DEMİRCİYE GÖTÜR' : 'DEMİRCİ', x + 17 + bw", "ubt(bw > 190 ? 'DEMİRCİYE GÖTÜR' : 'DEMİRCİ', x + 17 + bw"); p.rep("L = wrp(it ? it.n : sl.n, 12, w).slice(0, 2), q0 = a + bh / 2 - (L.length * 13 + 13) / 2 + 1; L.forEach((l, k) => utf(l, tx, q0 + k * 13, w, 12,", "L = wrp(it ? it.n : sl.n, 10, w).slice(0, 2), q0 = a + bh / 2 - (L.length * 13 + 13) / 2 + 1; L.forEach((l, k) => utf(l, tx, q0 + k * 13, w, 10,")
 p.t = p.t.replace("'SERSEMLETME'", "'SERSEMLİK'")
 p.rep("utf(RAR[r].n, x + 10, yy, bw / 4 - 13, 12, on", "utf(RAR[r].n, x + 10, yy, bw / 4 - 11, 10.5, on")
 # ---- the painted pictures of the pages on the fine grid (art/v42/sahne42.py): a picture pixel is a pixel of the run's grid, so every source rect grows by the picture's own measure
