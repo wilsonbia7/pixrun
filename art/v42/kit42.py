@@ -83,6 +83,7 @@ def shot42(f, x0, x1, z0, z1, px, S=2, smp=24, el=.10, top=False):
     if top: o.location = ((x0 + x1) / 2, (z0 + z1) / 2, 60); o.rotation_euler = (0, 0, 0)
     else: o.location = ((x0 + x1) / 2, -D * math.cos(el), (z0 + z1) / 2 + D * math.sin(el)); o.rotation_euler = (PI / 2 - el, 0, 0)
     c.ortho_scale = max(w, h); c.clip_start = 1; c.clip_end = 2000; r = s.render; r.engine = 'CYCLES'; s.cycles.samples = smp if px > 30 else 9; s.cycles.use_adaptive_sampling = True; r.use_persistent_data = False; s.cycles.use_denoising = True; s.cycles.max_bounces = 3; r.film_transparent = True; s.cycles.pixel_filter_type = 'BOX'; s.cycles.filter_width = .01 if False else 1.0
+    if os.environ.get('HIZLI'): s.cycles.samples = 5; s.cycles.max_bounces = 0; r.resolution_x, r.resolution_y = round(w * px / 2), round(h * px / 2); r.filepath = f[:-4] + '_hizli.png'; r.threads_mode = 'FIXED'; r.threads = int(os.environ.get('TH', 4)); return bpy.ops.render.render(write_still=True)   # a quick look at the shape
     r.resolution_x, r.resolution_y = round(w * px) * S, round(h * px) * S; r.filepath = f; r.threads_mode = 'FIXED'; r.threads = int(os.environ.get('TH', 4)); v = s.view_layers[0]
     v.use_pass_diffuse_color = v.use_pass_normal = v.use_pass_z = v.use_pass_object_index = v.use_pass_material_index = v.use_pass_emit = True
     n = 1; ns = {}

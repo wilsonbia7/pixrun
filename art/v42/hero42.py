@@ -54,11 +54,11 @@ def CAPE():
     for a, b in (((c - 5, 24), (c - 5, 82)), ((c - 5, 96), (c - 5, 132)), ((c - 49, 44), (c - 49, 82)), ((c + 39, 44), (c + 39, 82)), ((c - 48, 83), (c + 48, 83)), ((c - 20, 136), (c + 20, 136))): d.line([a, b], fill=G(3), width=4)
     [d.rectangle([c + q * math_x - 3, y - 3, c + q * math_x + 3, y + 3], fill=G(3)) for q in (-1, 1) for math_x, y in ((26, 112), (44, 112), (72, 60), (72, 30))]
     return np.asarray(im)
-def paint(A):
+def paint(A, i='kipcak'):
     O = np.zeros(A.shape); K = A.shape[1] // 384; T = 384 * K; m = A[:T].sum(-1) > 14; O[:T] = flat(A[:T], m, NC, 4 * K)
-    O[T:, :256 * K] = SKIRT(); O[T:, 256 * K:] = CAPE()
+    import kumas; O[T:, :256 * K] = SKIRT() if i == 'kipcak' else kumas.skirt(i); O[T:, 256 * K:] = CAPE() if i == 'kipcak' else kumas.cape(i)
     return O.astype('uint8')
 src = open('../v38/packrig.py').read().split('\njs = lambda')[0]; src = re.sub(r"IDS = '[^']*'\.split\(\)", 'IDS = ' + repr(IDS), src.replace('os.chdir(os.path.dirname(os.path.abspath(__file__)))', 'pass')).replace("reshape(120, 4, 96, 4)", "reshape(120, k.shape[0] // 120, 96, k.shape[1] // 96)")
-src = src.replace("Image.fromarray(A[..., :3]).save(f, 'webp', quality=int(os.environ.get('Q', 78)), method=6, alpha_quality=100)", "Q_ = PAINT(A[..., :3].astype(int)); Image.fromarray(Q_).save(f'w/hero_{i}.png'); Image.fromarray(Q_).save(f, 'webp', lossless=True, quality=100, method=6)")
+src = src.replace("Image.fromarray(A[..., :3]).save(f, 'webp', quality=int(os.environ.get('Q', 78)), method=6, alpha_quality=100)", "Q_ = PAINT(A[..., :3].astype(int), i); Image.fromarray(Q_).save(f'w/hero_{i}.png'); Image.fromarray(Q_).save(f, 'webp', lossless=True, quality=100, method=6)")
 g = {'__file__': __file__, 'PAINT': paint}; exec(compile(src, 'packrig', 'exec'), g)
 open('w/hero42.js', 'w').write(''.join('Object.assign(%s, %s);\n' % (n, json.dumps(d, separators=(',', ':'))) for n, d in (('HB3', g['B']), ('HT3', g['T']), ('HM3', g['M']))))

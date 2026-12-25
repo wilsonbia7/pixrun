@@ -13,13 +13,22 @@ p.rep("homeUp.uniforms.a.value.set(glc.width / AW, glc.height,", "homeUp.uniform
 # ---- the pictures: the forest twice as fine, every land borrows it in this sample
 def cut(name, js, stop='\nconst '):
     a = p.t.index('\nconst ' + name + ' = ') + 1; e = p.t.index(stop, a); p.t = p.t[:a] + 'const ' + name + ' = ' + js + ';' + p.t[e:]
-all9 = lambda v: "((q) => Array(9).fill(q))('%s')" % v
-cut('LSP', all9(b('S0.webp'))); cut('LPN', all9(b('P0.webp'))); cut('LSM', '((q) => Array(9).fill(q))(' + json.dumps(json.load(open(W + '0.json')), separators=(',', ':')) + ')', '\n')
+def lst(pat, enc=b):   # a land whose pictures are not drawn yet borrows the forest's (only while working)
+    L = []
+    for t in range(9):
+        q = pat % t; q = q if os.path.exists(W + q) else pat % 0
+        if t and q == pat % 0: print('!! borrowed', pat % t)
+        L.append(q)
+    U = sorted(set(L)); return '(() => { const q = [' + ', '.join(enc(u) for u in U) + ']; return [' + ', '.join('q[%d]' % U.index(l) for l in L) + ']; })()'
+if any(not os.path.exists(W + '%s%d.webp' % (k, t)) for t in range(9) for k in 'SP'): print('!! lands missing')
+q_ = lambda f: "'%s'" % b(f)
+def pair(t): return os.path.exists(W + 'S%d.webp' % t) and os.path.exists(W + '%d.json' % t)
+cut('LSP', lst('S%d.webp', q_)); cut('LPN', lst('P%d.webp', q_)); cut('LSM', lst('%d.json', lambda f: json.dumps(json.load(open(W + f)), separators=(',', ':'))), '\n')
 cut('LCLD', "'%s'" % b('cloud.webp'), '\n')
 a = p.t.index('\nconst LGR = '); e = p.t.index('\n}', a); G = p.t[a:e]
-for k in 'rbg': G, c = re.subn(r"(\bG0%s'?: ')[^']*'" % k, lambda m: m.group(1) + b('G0%s.webp' % k) + "'", G); assert c == 1, (k, c)
-G = '\n'.join(l for l in G.split('\n') if not re.match(r"\s*'?G[1-8][rbg]'?:", l)); p.t = p.t[:a] + G + p.t[e:]
-p.rep("pxTex(LGR['G' + th + k], 2, 1)", "pxTex(LGR['G' + th + k] || LGR['G0' + k], 2, 1)")
+for t in range(9):
+    for k in 'rbg': G, c = re.subn(r"(\bG%d%s'?: ')[^']*'" % (t, k), lambda m: m.group(1) + b('G%d%s.webp' % (t, k)) + "'", G); assert c == 1, (t, k, c)
+p.t = p.t[:a] + G + p.t[e:]
 p.rep("q[2] / 36 * sc", "q[2] / 72 * sc"); p.rep("q[3] / 36 * sc", "q[3] / 72 * sc"); p.rep("K[n][2] > 580", "K[n][2] > 1160")
 # ---- what the road wears, at the road's own pixels and without specks
 p.t = p.t.replace("[8.8, 12.5], null, null, 0.5), ground: planeXZ(170", "[8.8, 25], null, null, 0.5), ground: planeXZ(170")   # the road picture is 25 m long

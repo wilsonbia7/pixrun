@@ -37,6 +37,7 @@ def cr(P, k):   # a curve through the points instead of straight sticks
 _sweep, _lathe = hero.sweep, lands.lathe
 def sweep_(P, R, m, n=8, cap=True, flat=1.0, up=(0, 0, 1)):
     P, R = list(P), list(R)
+    if tuple(up) == (0, 0, 1) and len(P) > 2: q_ = np.array([tuple(p) for p in P], float); q_ -= q_.mean(0); up = tuple(np.linalg.svd(q_, full_matrices=True)[2][2])   # the side a curve does not turn to: no knots
     if 3 <= len(P) <= 14 and n > 4: q = cr([(*p, r) for p, r in zip(P, R)], 4); P = [V3(x[:3].tolist()) for x in q]; R = [max(.0005, x[3]) for x in q]
     return _sweep(P, R, m, max(n, 10) if n > 5 else n, cap, flat, up)
 def lathe_(x, y, z, prof, m, n=24, *a, **k):
@@ -97,3 +98,20 @@ for t in range(1, 9):
     for n, (fn, w, h, z0) in landlist.MARK[t].items(): P[f'{t}_{n}'] = ((lambda fn=fn, w=w: fn(w)), -64, 64, -2, 102, 9, 0)
     P[f'{t}_far'] = ((lambda f=landlist.FAR[t]['far'][0]: f(256)), -128, 128, -2, 34, 8, 0); P[f'{t}_near'] = ((lambda f=landlist.NEAR[t]['near'][0]: f(1024 / 6)), -512 / 6, 512 / 6, -1, 16, 12, 0)
 P['7_mc'] = (lion42, *P['7_mc'][1:])
+import yontu
+for M_ in (lands, landlist, land41): setattr(M_, 'skull', yontu.skull42)
+def pillar_(w):
+    st = [rock_('pl%d' % i, c, 0x4a4c98, g, 3) for i, (c, g) in enumerate(((0xa8b0e8, 0xd0d8ff), (0x98a0dc, 0xc8d0ff), (0xb8bcec, 0xe0e4ff)))]; gl = em_('plg', 0xd8f0ff, 2.4); go = met_('plm', 0xe8b860, .35, 0x7a4a2c); lt = em_('pls', 0xfff4d0, 3)
+    rk = rock_('pr8', 0x6a72a8, 0x34386a, 0x8a98d8, .10); yontu.pillar42(st, gl, go, lt, lambda: (landlist.ridge(w, 13, rk, 5.3, 1.5, 0, 5, 1.2, -4), landlist.wood_(w, 60, 8, SV, 4, None, 'broad', -24)))
+P['8_ma'] = (lambda: pillar_(128), *P['8_ma'][1:])
+def beastly(fn):   # bones of animals carry the head of an animal
+    def g():
+        for M_ in (landlist, land41): M_.skull = yontu.beast42
+        fn()
+        for M_ in (landlist, land41): M_.skull = yontu.skull42
+    return g
+for k_ in ('4_md', '7_me'): P[k_] = (beastly(P[k_][0]), *P[k_][1:])
+def stag_(w):
+    m = rock_('sg1', 0xa8b0e8, 0x4c5298, 0xd8deff, .3); m2 = rock_('sg2', 0x7078b8, 0x3a3e80, 0x8a94d8, .3); lt = mat_(0xe8ecff, .8, 0, 0x9098dc, 3); gl = em_('sgs', 0xfff4d0, 3); rk = rock_('pr8', 0x6a72a8, 0x34386a, 0x8a98d8, .10)
+    yontu.stag42(m, m2, lt, gl); landlist.grid(lambda u, v: ((u - .5) * 130, 16 - (1 - v) * 40, (6 + 10 * math.exp(-((u - .5) / .26) ** 2) + 4 * landlist.fb((u * 5, v * 2, 3), 4)) * v), rk, 180, 40); landlist.wood_(w, 60, 8, SV, 4, None, 'broad', -24)
+P['8_mb'] = (lambda: stag_(128), *P['8_mb'][1:])
