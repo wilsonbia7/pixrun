@@ -1,6 +1,7 @@
 # helpers of the V38 patches: replace a whole top-level function or constant of the page by name
 import io, re
-P = 'work/index.html'
+import os
+P = os.environ.get('PAGE', 'work/index.html')   # PAGE: another page to work on, e.g. the V42 sample
 class Page:
     # dead=True: the whole page still holds the old versions of a function (strip.js takes them out later), so a line may stand there more often: all of them change alike
     def __init__(s, tag, dead=False): s.tag = tag; s.dead = dead; s.t = io.open(P, encoding='utf-8').read()

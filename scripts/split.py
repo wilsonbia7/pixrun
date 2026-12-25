@@ -19,7 +19,7 @@ def split(s, out):
 
     def cut(m):
         p, t = m.start(), m.group(1)
-        g = 'resim' if t.startswith(('data:', 'UklGR')) else 'model' if blb < p < blr else 'yaratik' if blr < p < hz + 40 or h3 < p < h3e else None
+        g = 'resim' if t.startswith(('data:', 'UklGR')) else 'model' if blb < p < blr else 'yaratik' if blr < p < hz + 40 or h3 < p < h3e or js.rfind('Object.assign(HB3', max(0, p - 900000), p) >= 0 else None
         assert g, 'unknown cargo: ' + js[max(0, p - 60):p + 30]
         D[g].append(t); return 'PXV.%s[%d]' % (g, len(D[g]) - 1)
     js = LIT.sub(cut, js); assert all(D.values())

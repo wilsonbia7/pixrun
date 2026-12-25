@@ -1,0 +1,7 @@
+w/*
+!w/*.webp
+!w/*.png
+!w/*.json
+!w/hero42.js
+!w/kapak.txt
+__pycache__/

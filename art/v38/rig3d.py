@@ -4,7 +4,7 @@ colours, folds and shadows are painted onto one small picture. Then the skin is 
 Picture: body 384 x 384, below it the skirt (256 x 96, once round him, the middle of the back at both ends) and the cape (128 x 96)."""
 import sys, os, json, time, math, numpy as np, bpy, bmesh; import hero as H; from cliff import scene; from heroes16 import *; from heroes16 import HERO
 from mathutils import Vector, Matrix; from mathutils.kdtree import KDTree
-os.makedirs('w/r', exist_ok=True); TRIS, TX = int(os.environ.get('TRIS', 5600)), 384
+os.makedirs('w/r', exist_ok=True); TRIS, TX = int(os.environ.get('TRIS', 5600)), int(os.environ.get('TX', 384)); KX, RO = TX // 384, os.environ.get('RO', 'w/r')   # TX=768: twice the detail (V42)
 ARM = lambda q: dict(w=(q * .56, .02, 1.12), el=(q * .3, .9, -.2), hand=(q * .55, -.05, -.85), up=(0, -1, 0), curl=58)
 REST = dict(turn={}, arm={'R': ARM(-1), 'L': ARM(1)})
 BN = ['hips', 'torso', 'head', 'shL', 'elL', 'shR', 'elR', 'hpL', 'knL', 'ftL', 'hpR', 'knR', 'ftR']
@@ -135,7 +135,7 @@ def carry(V, N, W, J, HK=.86):   # from his joints to the game's
         out += w * p; nrm += w * (N @ R.T)
     return out, nrm / np.maximum(1e-9, np.linalg.norm(nrm, axis=1, keepdims=True))
 def run(i):
-    t0 = time.time(); T_ = lambda n: print('  ', i, n, round(time.time() - t0, 1), flush=True); q = HERO.get(i, {}); own = q.get('c', {}).get('parts', ALLP); cap = 'cape' in own; A = np.zeros((TX + 96, TX, 3), 'f'); MK = np.zeros((TX + 96, TX), bool)
+    t0 = time.time(); T_ = lambda n: print('  ', i, n, round(time.time() - t0, 1), flush=True); q = HERO.get(i, {}); own = q.get('c', {}).get('parts', ALLP); cap = 'cape' in own; A = np.zeros((TX + 96 * KX, TX, 3), 'f'); MK = np.zeros((TX + 96 * KX, TX), bool)
     # 1 · body
     s, r = build(i, own - {'skirt', 'hip', 'cape'} | ({'trouser'} if i == 'firavun' else set()), dict(arms=lambda P, J, *a: (BACK[i](), shields(i, J)))); J, P = r['J'], r['P']; wz = J['spine05.head'][2]; W0 = weights(i, r); hi = [o for o in bpy.data.objects if o.type == 'MESH']
     for o in [*hi]:
@@ -183,7 +183,7 @@ def run(i):
         t = []
         for l in p.loop_indices: v = me.loops[l].vertex_index; u = uv[l].uv; k = (v, round(u.x * 4096), round(u.y * 4096)); (k in key) or (key.__setitem__(k, len(VI)), VI.append((v, u.x, u.y))); t.append(key[k])
         IX.append(t)
-    VI = np.array(VI); vi = VI[:, 0].astype(int); UV = np.stack([VI[:, 1], (1 - VI[:, 2]) * TX / (TX + 96)], 1)
+    VI = np.array(VI); vi = VI[:, 0].astype(int); UV = np.stack([VI[:, 1], (1 - VI[:, 2]) * TX / (TX + 96 * KX)], 1)
     T_('skin'); # 2 · the skirt, unrolled
     hem = 0; zt = wz + .05
     if 'skirt' in own:
@@ -201,14 +201,14 @@ def run(i):
         paint(); img = bpy.data.images.new('c', 512, 192, float_buffer=True); img.colorspace_settings.name = 'sRGB'; B = bake(cy, hi, img, .01, .60, 0); al = B[..., :3].sum(-1) > .003; B = srgb(B[..., :3])
         for y in range(1, 192): B[y][~al[y]] = B[y - 1][~al[y]]; al[y] |= al[y - 1]
         for y in range(190, -1, -1): B[y][~al[y]] = B[y + 1][~al[y]]; al[y] |= al[y + 1]
-        A[TX:, :256] = (B[::2, ::2] + B[1::2, ::2] + B[::2, 1::2] + B[1::2, 1::2]) / 4
+        A[TX:, :256 * KX] = B if KX == 2 else (B[::2, ::2] + B[1::2, ::2] + B[::2, 1::2] + B[1::2, 1::2]) / 4
     # 3 · the cape
     if cap:
         H.C, H.COL = q.get('c', {}), q.get('col', {}); MATS.pop('cape', None); cm = (H.C['capem']() if 'capem' in H.C else pic('cape', *tex.cape())); im = next((n.image for n in cm.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image.colorspace_settings.name == 'sRGB'), None)
         if im: w, h = im.size; Q = np.zeros(w * h * 4, 'f'); im.pixels.foreach_get(Q); Q = Q.reshape(h, w, 4)[::-1, :, :3]; ky, kx = h // 96, w // 128; Q = Q[:96 * ky, :128 * kx].reshape(96, ky, 128, kx, 3).mean((1, 3))
         else: c = [np.array(hexc(k)[:3]) ** (1 / 2.2) for k in H.COL.get(cm.name, (0, 0))] if cm.name in H.COL else None; c1 = np.array([(QC[i] >> k & 255) / 255 for k in (16, 8, 0)]); Q = np.ones((96, 128, 3)) * c1
-        x = np.arange(128) / 128; f = .84 + .16 * np.sin(x * 2 * PI * 5.5 + .6) * np.linspace(.4, 1, 96)[:, None]; A[TX:, 256:] = Q * f[..., None]
-    np.savez(f'w/r/{i}.npz', v=V2[vi], n=N2[vi], uv=UV, b=o2[vi], w=w2[vi, 0], ix=np.array(IX), hem=hem, wz=wz, zt=zt, cape=cap, knee=J['lowerleg01.L.head'][2], hip=J['upperleg01.L.head'][2]); np.save(f'w/r/{i}_tex.npy', np.dstack([(np.clip(A, 0, 1) * 255).astype('uint8'), np.where(MK, 255, 254).astype('uint8')])); print(i, 'BITTI', len(vi), 'verts', len(IX), 'tris', round(time.time() - t0), flush=True)
+        x = np.arange(128) / 128; f = .84 + .16 * np.sin(x * 2 * PI * 5.5 + .6) * np.linspace(.4, 1, 96)[:, None]; A[TX:, 256 * KX:] = (Q * f[..., None]).repeat(KX, 0).repeat(KX, 1)
+    np.savez(f'{RO}/{i}.npz', v=V2[vi], n=N2[vi], uv=UV, b=o2[vi], w=w2[vi, 0], ix=np.array(IX), hem=hem, wz=wz, zt=zt, cape=cap, knee=J['lowerleg01.L.head'][2], hip=J['upperleg01.L.head'][2]); np.save(f'{RO}/{i}_tex.npy', np.dstack([(np.clip(A, 0, 1) * 255).astype('uint8'), np.where(MK, 255, 254).astype('uint8')])); print(i, 'BITTI', len(vi), 'verts', len(IX), 'tris', round(time.time() - t0), flush=True)
 BACKHAIR = {'hun', 'alpkiz', 'kam', 'korsan', 'cin', 'alman', 'kaan'}
 QC = {'hashashi': 0xe0d8c8, 'viking': 0x54402e}
 if __name__ == '__main__':
