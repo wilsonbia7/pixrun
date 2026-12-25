@@ -20,4 +20,7 @@ a = p.t.index("s = Math.max(1, Math.floor(clamp(sh * 0.66, 100, 230) / 128 * K) 
 p.rep("  const M = PETV.M; if (!M || !M.g.visible) return;\n  const run = STATE === 'run' || STATE === 'count';", "  const M = PETV.M; if (!M || !M.g.visible) return; if (M.sh) wLive(M, PETV.t);\n  const run = STATE === 'run' || STATE === 'count';")
 # the people run beside him, not at the edge of the picture
 p.rep("PL.x + want * 1.25, tz = run ? 0.35 : 0.3,", "PL.x + want * 1.02, tz = run ? -0.35 : 0.3,")
+# the small cards of the lands look at what stands in the picture, not at its middle
+p.rep("simg42(im, 220, Math.round(110 - sw / 2), clamp(Math.round(62 - sh / 2), 0, 130 - sh), sw, sh, x, y, w, h);", "simg42(im, 220, clamp(Math.round(LCF42[i][0] - sw / 2), 0, 220 - sw), clamp(Math.round(LCF42[i][1] - sh / 2), 0, 130 - sh), sw, sh, x, y, w, h);")
+p.add('const LCF42 = [[80, 50], [126, 62], [72, 62], [94, 60], [77, 60], [96, 52], [106, 60], [92, 60], [56, 52]];   // ASSET SLOT (land cards 42): where each land\'s landmark stands, of 220 x 130')
 p.done()
