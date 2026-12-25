@@ -34,7 +34,8 @@ def rep(old, new):
 
 
 # three.js next to the page
-rep('<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>', '<script src="three.min.js"></script>')
+OWN = 'veri/three-r188.min.js' in s   # from r188 on the engine lies in veri/
+if not OWN: rep('<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>', '<script src="three.min.js"></script>')
 rep("pixFail('3B MOTORU YÜKLENEMEDİ. İNTERNET BAĞLANTINI KONTROL EDİP SAYFAYI YENİLE.')", "pixFail('3B MOTORU YÜKLENEMEDİ. UYGULAMAYI KAPATIP YENİDEN AÇ.')")
 
 # PWA + iOS home screen
@@ -79,7 +80,7 @@ if os.path.isdir(OUT):
     shutil.rmtree(OUT)
 os.makedirs(OUT)
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(s)
-shutil.copyfile(THREE, os.path.join(OUT, 'three.min.js'))
+if not OWN: shutil.copyfile(THREE, os.path.join(OUT, 'three.min.js'))
 VERI = re.findall(r'<script src="(veri/[\w.-]+)"></script>', s)   # models and pictures (scripts/split.py)
 assert len(VERI) >= 3, 'run scripts/split.py first'
 os.makedirs(os.path.join(OUT, 'veri'))
@@ -87,6 +88,7 @@ for v in VERI: shutil.copyfile(os.path.join(ROOT, v), os.path.join(OUT, v))
 shutil.copyfile(os.path.join(APP, 'src', 'manifest.webmanifest'), os.path.join(OUT, 'manifest.webmanifest'))
 shutil.copyfile(os.path.join(APP, 'src', 'indir.html'), os.path.join(OUT, 'indir.html'))
 sw = open(os.path.join(APP, 'src', 'sw.js'), encoding='utf-8').read()
+if OWN: sw = sw.replace("'three.min.js', ", '')
 assert sw.count('__BUILD__') == 1 and sw.count('__VERI__') == 1
 open(os.path.join(OUT, 'sw.js'), 'w', encoding='utf-8').write(sw.replace('__BUILD__', build).replace('__VERI__', ', '.join("'%s'" % v for v in VERI)))
 open(os.path.join(OUT, 'surum.txt'), 'w').write(build + '\n')

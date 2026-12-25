@@ -6,7 +6,8 @@ src, out = sys.argv[1], sys.argv[2]
 debug = '--debug' in sys.argv
 s = open(src, encoding='utf-8').read()
 cdn = '<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>'
-assert s.count(cdn) == 1
+own = 'veri/three-r188.min.js' in s   # r188 comes with the page itself
+assert s.count(cdn) == (0 if own else 1)
 s = s.replace(cdn, '<script src="three.min.js"></script>')
 if debug:
     hook = 'window.PIXRUN = {'
@@ -29,6 +30,7 @@ if debug:
 os.makedirs(out, exist_ok=True)
 from split import split
 split(s, out)   # as it ships: the page and its veri/ files
+if own: print('built', out, 'debug' if debug else '', 'r188'); sys.exit()
 tj = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'vendor', 'three', 'package', 'build', 'three.min.js')
 shutil.copyfile(tj, os.path.join(out, 'three.min.js'))
 print('built', out, 'debug' if debug else '')

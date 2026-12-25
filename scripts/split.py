@@ -6,9 +6,10 @@ plain script in veri/, which the page loads before its own code. Nothing else ch
 
 Plain scripts and not fetch(): they load the same way from the artifact, GitHub Pages, the APK's assets and a local file.
 The hash is in the name: a new page never meets old models in a cache, and unchanged models are not downloaded again."""
-import hashlib, os, re, sys
+import hashlib, os, re, shutil, sys
+T188 = 'three-r188.min.js'   # the engine lies with the cargo from r188 on (vendor/three/r188)
 GROUPS = ('model', 'yaratik', 'resim')   # still models, jointed bodies and heroes, pictures
-LIT = re.compile(r"'((?:data:image/webp;base64,)?[A-Za-z0-9+/=]{4000,})'")
+LIT = re.compile(r"""(['"])((?:data:image/webp;base64,)?[A-Za-z0-9+/=]{4000,})\1""")
 NAME = re.compile(r'(%s)-[0-9a-f]{10}\.js' % '|'.join(GROUPS))
 
 
@@ -18,8 +19,8 @@ def split(s, out):
     D = {g: [] for g in GROUPS}
 
     def cut(m):
-        p, t = m.start(), m.group(1)
-        g = 'resim' if t.startswith(('data:', 'UklGR')) else 'model' if blb < p < blr else 'yaratik' if blr < p < hz + 40 or h3 < p < h3e or js.rfind('Object.assign(HB3', max(0, p - 900000), p) >= 0 else None
+        p, t = m.start(), m.group(2)
+        g = 'resim' if t.startswith(('data:', 'UklGR')) else 'model' if blb < p < blr else 'yaratik' if blr < p < hz + 40 or h3 < p < h3e or js.rfind('Object.assign(HB3', max(0, p - 4000000), p) >= 0 else None
         assert g, 'unknown cargo: ' + js[max(0, p - 60):p + 30]
         D[g].append(t); return 'PXV.%s[%d]' % (g, len(D[g]) - 1)
     js = LIT.sub(cut, js); assert all(D.values())
@@ -34,6 +35,7 @@ def split(s, out):
         open(os.path.join(d, n), 'w', encoding='utf-8').write(t)
     for f in os.listdir(d):
         if NAME.fullmatch(f) and f not in names: os.remove(os.path.join(d, f))
+    if 'veri/' + T188 in head: shutil.copyfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'vendor', 'three', 'r188', T188), os.path.join(d, T188))
     page = head + ''.join('<script src="veri/%s"></script>\n' % n for n in names) + js + tail
     open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(page)
     return names, len(page.encode())

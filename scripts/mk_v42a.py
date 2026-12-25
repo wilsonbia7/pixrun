@@ -48,6 +48,8 @@ p.add("const YUZ42 = '%s';\n" % b('yuzey.webp') + open('scripts/v42surf.js', enc
 p.rep("u.expo.value = ex * 1.12 * (1 - 0.72 * FG.dark);", "u.expo.value = ex * 1.12 * (1 - 0.42 * FG.dark);")   # the fight dims for a great blow, but both stay in plain sight
 # short words where the long ones were cut
 p.rep("Her seviye 3 nitelik, 1 yetenek puanı verir.", "Her seviye: 3 nitelik, 1 yetenek"); p.rep("['Sersemletme', '+'", "['Sersemlik', '+'"); p.rep("MEY_RUSH.length + ' patron art arda'", "MEY_RUSH.length + ' patron'")
+p.rep("ubt(bw > 150 ? 'DEMİRCİYE GÖTÜR' : 'DEMİRCİ', x + 17 + bw", "ubt(bw > 190 ? 'DEMİRCİYE GÖTÜR' : 'DEMİRCİ', x + 17 + bw"); p.rep("L = wrp(it ? it.n : sl.n, 12, w).slice(0, 2), q0 = a + bh / 2 - (L.length * 13 + 13) / 2 + 1; L.forEach((l, k) => utf(l, tx, q0 + k * 13, w, 12,", "L = wrp(it ? it.n : sl.n, 10, w).slice(0, 2), q0 = a + bh / 2 - (L.length * 13 + 13) / 2 + 1; L.forEach((l, k) => utf(l, tx, q0 + k * 13, w, 10,")
+p.t = p.t.replace("'SERSEMLETME'", "'SERSEMLİK'")
 p.rep("utf(RAR[r].n, x + 10, yy, bw / 4 - 13, 12, on", "utf(RAR[r].n, x + 10, yy, bw / 4 - 11, 10.5, on")
 # ---- the painted pictures of the pages on the fine grid (art/v42/sahne42.py): a picture pixel is a pixel of the run's grid, so every source rect grows by the picture's own measure
 if os.path.exists('art/v42/w/scn42.json'):
