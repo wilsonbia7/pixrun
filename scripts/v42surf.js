@@ -1,0 +1,54 @@
+/* ===================== V42 · PAINTED SURFACES =====================
+   Everything that is modelled wears one of six hand-made surfaces (art/v42/yuzey.py): wood, stone, cloth, metal, leaf, hide, at the grid of the world's
+   pictures (72 pixels to a metre). The surface follows from the colour and the shine of the part; the grain runs along the part's own length (SRF42.dir).
+   ASSET SLOT (surfaces 42): YUZ42 six squares of 128 under each other ===== */
+const SRF42 = { t: (() => { const t = new THREE.DataArrayTexture(new Uint8Array(128 * 128 * 6 * 4).fill(128), 128, 128, 6); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; })(), k: { value: 1 } };
+{ const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = 128; c.height = 768; const x = c.getContext('2d'); x.drawImage(im, 0, 0); SRF42.t.image.data.set(x.getImageData(0, 0, 128, 768).data); SRF42.t.needsUpdate = true; }; im.src = 'data:image/webp;base64,' + YUZ42; }
+// the long axis of every loose part of a model (welded by place), and a number of its own so two beams never show the same knots
+SRF42.dir = function (g) {
+  const P = g.attributes.position.array, I = g.index.array, n = P.length / 3, W = new Int32Array(n), H = new Map(), up = new Int32Array(n), A = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) { const k = (Math.round(P[i * 3] * 500) + 4096) * 67108864 + (Math.round(P[i * 3 + 1] * 500) + 4096) * 8192 + Math.round(P[i * 3 + 2] * 500) + 4096, q = H.get(k); if (q === undefined) { H.set(k, i); W[i] = i; } else W[i] = q; up[i] = i; }
+  const top = (a) => { while (up[a] !== a) a = up[a] = up[up[a]]; return a; };
+  for (let i = 0; i < I.length; i += 3) { const a = top(W[I[i]]), b = top(W[I[i + 1]]); if (a !== b) up[b] = a; const c = top(W[I[i + 2]]), d = top(a); if (c !== d) up[c] = d; }
+  const S = new Map(); for (let i = 0; i < n; i++) { const r = top(W[i]); let s = S.get(r); if (!s) S.set(r, s = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]); const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; s[0]++; s[1] += x; s[2] += y; s[3] += z; s[4] += x * x; s[5] += y * y; s[6] += z * z; s[7] += x * y; s[8] += x * z; s[9] += y * z; }
+  let q = 0; for (const s of S.values()) { const m = s[0], a = s[1] / m, b = s[2] / m, c = s[3] / m, xx = s[4] / m - a * a, yy = s[5] / m - b * b, zz = s[6] / m - c * c, xy = s[7] / m - a * b, xz = s[8] / m - a * c, yz = s[9] / m - b * c;
+    let u = xx >= yy && xx >= zz ? [1, 0.01, 0.02] : yy >= zz ? [0.01, 1, 0.02] : [0.01, 0.02, 1]; for (let i = 0; i < 9; i++) { const v = [xx * u[0] + xy * u[1] + xz * u[2], xy * u[0] + yy * u[1] + yz * u[2], xz * u[0] + yz * u[1] + zz * u[2]], l = Math.hypot(v[0], v[1], v[2]) || 1; u = [v[0] / l, v[1] / l, v[2] / l]; }
+    s.u = u; s.q = (q++ * 0.381966) % 1; }
+  for (let i = 0; i < n; i++) { const s = S.get(top(W[i])); A[i * 4] = s.u[0]; A[i * 4 + 1] = s.u[1]; A[i * 4 + 2] = s.u[2]; A[i * 4 + 3] = s.q; }
+  g.setAttribute('aGr42', new THREE.BufferAttribute(A, 4));
+};
+// what lives and wears clothes: cloth, hide and hair, never bricks. The own number of a part + 2 says so
+SRF42.live = /^(fk_|lf_|fo_|hh:|hz:|tg:|ev:|ab:|yb:|adv:|elc:|akb:|kcn:|kb:|kk:|ch\d|archer|boar)/;
+{ const _bm42 = blModel; blModel = function (key) { const m = _bm42(key); if (m.lit && m.lit.index && !/^coin/.test(key)) { SRF42.dir(m.lit); if (SRF42.live.test(key)) { const A = m.lit.attributes.aGr42.array; for (let i = 3; i < A.length; i += 4) A[i] += 2; } } return m; }; }
+MAT.coin.defines = Object.assign({}, MAT.coin.defines, { COIN42: '' }); MAT.coin.needsUpdate = true;
+SRF42.vs = `attribute vec4 aGr42; flat varying vec3 vG42; flat varying vec3 vB42; flat varying vec3 vK42; varying vec3 vN42;
+float srf42(vec3 c, float sp, float lv){ c = sqrt(clamp(c, 0.0, 1.0)); float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), s = mx > 0.01 ? (mx - mn) / mx : 0.0;
+  if (sp > 0.32) return 3.0;
+  #ifdef NO_AO
+  lv = 1.0;
+  #endif
+  if (lv > 0.5) { if (c.g > c.r * 1.06 && c.g > c.b * 1.10 && s > 0.2) return 5.0; if (s < 0.16) return mx > 0.55 ? 2.0 : 5.0; if (c.r > c.b * 1.2 && c.g > c.b * 1.08 && s < 0.62) return 5.0; return 2.0; }
+  if (c.g > c.r * 1.04 && c.g > c.b * 1.10 && s > 0.16) return 4.0; if (s < 0.19) return 1.0; if (c.r > c.b * 1.12 && c.g > c.b * 1.04 && c.g > c.r * 0.52) return s < 0.26 && mx > 0.6 ? 1.0 : 0.0; if (c.b > c.r && s < 0.34) return 1.0; return 2.0;
+}
+`;
+SRF42.fs = `
+{ vec3 a42 = abs(vec3(dot(vN42, vG42), dot(vN42, vB42), dot(vN42, cross(vG42, vB42)))), q42 = vec3(dot(vOP, vG42), dot(vOP, vB42), dot(vOP, cross(vG42, vB42)));
+  vec2 t42 = a42.x > max(a42.y, a42.z) * 1.5 ? q42.yz : a42.y > a42.z ? q42.xz : q42.xy; float pw = vK42.x < 0.5 && a42.x > max(a42.y, a42.z) * 1.5 ? 0.5 : 1.0;
+  float g42 = texture(yuz42, vec3(t42 * (72.0 / 128.0) + vec2(vK42.y, fract(vK42.y * 7.3)), vK42.x)).r * 1.992; g42 = mix(1.0, g42, vK42.z * srfK42 * pw);
+  diffuseColor.rgb *= g42 < 1.0 ? g42 * pow(vec3(1.0, 0.97, 1.10), vec3(4.0 * (1.0 - g42))) : vec3(g42) * mix(vec3(1.0), vec3(1.05, 1.02, 0.94), clamp(g42 - 1.0, 0.0, 1.0));
+  #ifdef COIN42
+  if (abs(vN42.z) > 0.4) { vec2 c = floor(vOP.xy * 72.0 + 0.5) / 72.0; float r = length(c), a = (c.y - c.x * sign(vN42.z)) / max(r, 0.01) * 0.7071; vec3 k = r > 0.385 ? (a > 0.35 ? vec3(1.0, 0.86, 0.40) : a > -0.5 ? vec3(0.92, 0.55, 0.10) : vec3(0.60, 0.27, 0.05)) : r > 0.325 ? (a > 0.55 ? vec3(1.0, 0.95, 0.66) : a > -0.35 ? vec3(1.0, 0.72, 0.18) : vec3(0.78, 0.42, 0.07)) : r > 0.29 ? vec3(0.42, 0.17, 0.05) : vec3(0.86, 0.47, 0.08);
+    float ang = atan(c.y, c.x), st = 0.13 + 0.115 * pow(abs(cos(ang * 4.0)), 2.2); if (r < 0.29) { if (r < st) k = (mod(floor(ang * 8.0 / 3.14159 + 8.5), 2.0) < 0.5) ? vec3(1.0, 0.93, 0.58) : vec3(1.0, 0.70, 0.18); else if (r < st + 0.022) k = vec3(0.50, 0.21, 0.05); float g = c.x + c.y; if (g > 0.10 && g < 0.17) k = min(vec3(1.0), k * 1.35 + 0.06); if (r < 0.045) k = vec3(0.80, 0.16, 0.10); } diffuseColor.rgb = k * 0.95; }
+  else diffuseColor.rgb = vec3(0.62, 0.30, 0.05);
+  #endif
+}`;
+{ const _dps = detailPatch; detailPatch = function (sh) { _dps(sh); sh.uniforms.yuz42 = { value: SRF42.t }; sh.uniforms.srfK42 = SRF42.k;
+  sh.vertexShader = SRF42.vs + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+{ vec3 g = dot(aGr42.xyz, aGr42.xyz) > 0.5 ? normalize(aGr42.xyz) : vec3(0.0, 0.0, 1.0); vG42 = g; vB42 = normalize(cross(g, abs(g.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0))); vN42 = normal; float w = 0.0;
+  #ifdef USE_COLOR
+  float lv = step(1.5, aGr42.w); w = srf42(color, aSpec, lv); vK42 = vec3(w, fract(aGr42.w), dot(aGr42.xyz, aGr42.xyz) > 0.5 ? mix(w > 2.5 && w < 3.5 ? 0.55 : 1.0, 0.7, lv) : 0.0);
+  #else
+  vK42 = vec3(0.0);
+  #endif
+}`);
+  sh.fragmentShader = 'uniform highp sampler2DArray yuz42; uniform float srfK42; flat varying vec3 vG42; flat varying vec3 vB42; flat varying vec3 vK42; varying vec3 vN42;\n' + sh.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + SRF42.fs); }; }

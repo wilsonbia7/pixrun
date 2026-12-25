@@ -27,4 +27,5 @@ p.rep("floor(w * 26.0) / 26.0; float st", "floor(w * 72.0) / 72.0; float st"); p
 p.rep("if (z > 9 || z < -165) continue;\n    const mg = c.mag > 0;", "const mg = c.mag > 0; if (z > (mg ? 9 : 1.4) || z < -165) continue;")   # a coin that was missed does not stand between the eye and the hero
 p.add(open(W + 'hero42.js').read())
 p.add(open('scripts/v42look.js', encoding='utf-8').read())
+p.add("const YUZ42 = '%s';\n" % b('yuzey.webp') + open('scripts/v42surf.js', encoding='utf-8').read())
 p.done()
