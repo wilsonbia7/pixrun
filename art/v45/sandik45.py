@@ -1,5 +1,5 @@
 """V45 · chests, each with a body of its own: python sandik45.py <name>[0|1] … (0 shut, 1 open)"""
-import bpy; from parca45 import *
+import bpy; from parca45 import *; from silah45 import skull45; from esya45 import FUR; rad = math.radians
 TR = lambda g, M: g.fn(lambda V: V @ M[:3, :3].T + M[:3, 3])
 def lidm(z0, y0, a): M = np.eye(4); M[:3, :3] = rot(math.radians(a), 0, 0); M[:3, 3] = [0, y0, z0]; return M   # hinge at the back edge
 def box_(it, w, h, d, th, m, n=4, y=0.0, gap=.012, sd=0, m2=None):   # four walls and a floor of real planks lying across
@@ -94,5 +94,73 @@ def tengri(it, op):   # TENGRİ SANDIĞI: an ark of the sky: night-blue stone in
     sun(it, 0, -.10, z + .06, .15, 14, 'gold', 'e_cyan', .045)
     it.a(lathe([(.005, 0), (.17, 0), (.14, .05), (.07, .09), (.055, .16), (.09, .20), (.005, .22)], 20).at(0, .43, D2 / 2), 'gold'); it.a(moon(.25, .13, .09).at(0, .89, D2 / 2), 'gold'); it.a(sphere(.105, 3).at(0, .94, D2 / 2), 'e_cyan'); it.xf(lambda g: TR(g, M), j)
     if op: hoard(it, w - .1, d - .1, h - .05)
+def agir(it, op):   # AĞIR SANDIK: not a box but an anvil that opens: hammered black iron, stone core, rings to drag it by
+    w, h, d = 1.72, .74, 1.0; box_(it, w, h, d, .13, 'iron', 2, sd=5) if op else it.a(block(w, h, d, 5, .06, .05, .22).at(0, h / 2, 0), 'iron', 30)
+    for x in (-1, 1):
+        it.a(block(.30, h + .10, .30, 7, .05, .04, .2).at(x * (w / 2 - .02), h / 2, d / 2 - .02), 'dsteel', 30); it.a(lathe([(.005, 0), (.22, 0), (.26, .10), (.18, .24), (.005, .26)], 8).at(x * (w / 2 - .02), -.12, d / 2 - .02), 'dsteel'); it.a(torus(.20, .055, 22, 9).rot(0, PI / 2, 0).at(x * (w / 2 + .10), .32, 0), 'iron'); it.a(cube(.10, .14, .20, .03).at(x * (w / 2 + .05), .54, 0), 'dsteel')
+        rivs(it, [(x * (w / 2 - .02), y, d / 2 + .15) for y in (.16, .38, .60)], .045, 'steel')
+    for x in (-.32, .32): it.a(cube(.14, h + .04, .08, .025).at(x, h / 2, d / 2 + .02), 'bronze'); rivs(it, [(x, y, d / 2 + .07) for y in (.12, .34, .56)], .034, 'gold')
+    M = lidm(-d / 2, h + .04, -100 if op else 0); j = len(it.P); g = block(w + .16, .30, d + .16, 6, .07, .05, .22).at(0, .17, d / 2); g.V[:, 0] *= 1 - .16 * np.clip((g.V[:, 1] - .05) / .28, 0, 1); it.a(g, 'dsteel', 30)
+    for x in (-.32, .32): it.a(cube(.15, .36, d + .24, .03, 2, 9).at(x, .17, d / 2), 'bronze'); rivs(it, [(x, .37, z) for z in (.2, .5, .8)], .034, 'gold')
+    it.a(cube(.92, .16, .62, .04).at(0, .38, d / 2), 'iron'); it.a(prism([(-.30, 0), (.42, 0), (.62, .20), (.36, .20), (.30, .14), (-.24, .14)], .34, .03, 2).at(-.04, .46, d / 2), 'steel')   # the anvil on its lid
+    for s in (1, -1): it.a(tube([(-s * .20, .66, d / 2 + .02 * s), (s * .34, 1.02, d / 2 + .02 * s)], .035, 8), 'wood'); it.a(cube(.17, .20, .30, .03).rot(0, 0, -s * .98).at(s * .36, 1.04, d / 2 + .02 * s), 'steel' if s > 0 else 'dsteel')
+    ram(it, 0, .10, d + .10, .72, 'bronze', 'horn', 'e_gold', .27); it.a(torus(.12, .03, 18, 8).at(0, -.20, d + .22), 'gold'); it.xf(lambda g: TR(g, M), j)
+    if op: hoard(it, w - .3, d - .3, h - .06)
+def okcu(it, op):   # OKÇU SANDIĞI: a rider's quiver-case: birch bark stitched to leather, antlers, arrows stowed across the lid
+    w, h, d = 2.0, .60, .82; box_(it, w, h, d, .07, 'felt', 1, sd=3) if op else it.a(cube(w, h, d, .06).at(0, h / 2, 0), 'felt'); q = rs(4)
+    for i in range(16): y = q.uniform(.10, h - .10); x = q.uniform(-w / 2 + .3, w / 2 - .3); it.a(cube(q.uniform(.10, .26), .022, .02, .004).at(x, y, d / 2 + .004), 'dwood')
+    for x in (-1, 1):
+        it.a(cube(.24, h + .05, d + .06, .05, 2, 9).at(x * (w / 2 - .10), h / 2, 0) if not op else cube(.24, h + .05, .07, .03).at(x * (w / 2 - .10), h / 2, d / 2 + .01), 'leather'); [it.a(tube([(x * (w / 2 - .26), y, d / 2 + .02), (x * (w / 2 - .17), y + .05, d / 2 + .05)], .018, 6), 'red') for y in np.linspace(.07, h - .1, 6)]; it.a(torus(.11, .032, 18, 8).rot(0, PI / 2, 0).at(x * (w / 2 + .04), .34, 0), 'bronze')
+        it.a(tube(spline([(x * .52, .06, d / 2 + .05), (x * .60, .30, d / 2 + .07), (x * .46, .48, d / 2 + .07), (x * .34, .56, d / 2 + .05)], 5), np.linspace(.055, .012, 16), 9), 'horn'); [it.a(tube([(x * a, b, d / 2 + .07), (x * (a + .14), b + .16, d / 2 + .07)], [.036, .005], 7), 'horn') for a, b in ((.58, .20), (.55, .38))]
+    it.a(cube(w - .3, .07, .05, .015).at(0, .06, d / 2 + .02), 'leather'); M = lidm(-d / 2, h + .03, -104 if op else 0); j = len(it.P)
+    for g in vault(w * .98, .40, d + .04, 's', 1, .07, .60): pass
+    it.a(prism([(math.cos(a) * d / 2 * 1.03, math.sin(a) * .26) for a in np.linspace(0, PI, 17)], w * .98, .02, 2).rot(0, PI / 2, 0).at(0, 0, d / 2), 'leather', 60)
+    for x in (-.80, .80): it.a(prism([(math.cos(a) * (d / 2 * 1.03 + .03), math.sin(a) * .295) for a in np.linspace(0, PI, 17)], .16, .015, 2).rot(0, PI / 2, 0).at(x, 0, d / 2), 'dleather', 60); rivs(it, [(x, math.sin(a) * .30, d / 2 + math.cos(a) * .45) for a in (.5, 1.0, 1.5)], .03, 'gold')
+    for i, (dy, dz) in enumerate(((.31, .14), (.35, .28), (.36, .44), (.33, .60))):   # the arrows
+        it.a(tube([(-.92, dy, dz), (.86, dy, dz)], .026, 8), 'wood'); it.a(pr([(.0, .075), (.22, 0), (0, -.075), (.04, 0)], .05, .008).rot(-.5, 0, 0).at(.86, dy, dz), 'steel'); [it.a(pr([(0, .02), (.30, .02), (.24, .11), (-.05, .11)], .02, .004).rot(a, 0, 0).at(-.92, dy, dz), ['red', 'blue', 'red', 'bone'][i]) for a in (0, 1.6, -1.6)]
+    for x in (-.42, .42): it.a(tube([(x, .20, .06), (x, .40, .20), (x, .43, .44), (x, .38, .66), (x, .18, .82)], .042, 8), 'red')
+    it.a(cube(.26, .30, .07, .05).at(0, -.02, d + .04), 'bronze'); eagle(it, 0, .10, d + .12, .60, 1, 'bronze', 'gold', 'e_gold', False); gem(it, 0, -.12, d + .09, .05, 'turq', 'gold'); it.xf(lambda g: TR(g, M), j)
+    if op: hoard(it, w - .2, d - .2, h - .06)
+def tilsim(it, op):   # TILSIM SANDIĞI: a shaman's drum with a lid of hide: round, painted, hung with bells and ribbons
+    R_, h = .92, .74; it.a(lathe([(R_ * .90, 0), (R_, .06), (R_ * 1.03, h * .5), (R_, h)], 40, cap=False), 'dwood', 60); it.a(lathe([(R_ * .94, h), (R_ * .92, .10), (.01, .08)], 36, cap=False).flip(), 'black'); it.a(lathe([(.01, 0), (R_ * .9, 0)], 30, cap=False), 'black')
+    for y in (.06, h - .03): it.a(tube([(math.cos(a) * R_ * 1.02, y, math.sin(a) * R_ * 1.02) for a in np.linspace(0, 2 * PI, 49)], .055, 9, cap=False), 'bronze')
+    n = 18
+    for i in range(n): a, b = 2 * PI * i / n, 2 * PI * (i + .5) / n; [it.a(tube([(math.cos(a) * R_ * 1.05, h - .08, math.sin(a) * R_ * 1.05), (math.cos(b + s) * R_ * 1.07, h * .5, math.sin(b + s) * R_ * 1.07), (math.cos(a + s * 2) * R_ * 1.05, .12, math.sin(a + s * 2) * R_ * 1.05)], .020, 6), 'red') for s in (0,)]
+    for i in range(9): a = rad(20 + 30 * i); c, s = math.cos(a), math.sin(a); it.a(sphere(.075, 3).at(c * (R_ + .10), h * .62, s * (R_ + .10)), 'gold') if i % 2 else rhomb(it, 0, 0, 0, .001, .001, 'gold')
+    M = lidm(-R_ - .22, .34, -66) if op else lidm(-R_, h + .05, 0); j = len(it.P); it.a(lathe([(R_ * 1.07, -.02), (R_ * 1.09, .08), (R_ * .98, .14), (R_ * .6, .20), (.01, .23)], 44, cap=False).at(0, 0, R_), 'felt', 60); it.a(tube([(math.cos(a) * R_ * 1.08, .03, R_ + math.sin(a) * R_ * 1.08) for a in np.linspace(0, 2 * PI, 49)], .060, 9, cap=False, prof=FUR), 'fur')
+    top = lambda x, z: .235 - .10 * (x * x + z * z); L = lambda P, m='red', t=.024: it.a(tube([(x, top(x, z) + .02, R_ + z) for x, z in P], t, 7), m)
+    L([(math.cos(a) * .66, math.sin(a) * .66) for a in np.linspace(0, 2 * PI, 37)]); L([(math.cos(a) * .20, math.sin(a) * .20) for a in np.linspace(0, 2 * PI, 21)], 'red', .03); [L([(math.cos(a) * .27, math.sin(a) * .27), (math.cos(a) * .40, math.sin(a) * .40)], 'red', .024) for a in np.arange(8) / 8 * 2 * PI]
+    for a in np.arange(4) / 4 * 2 * PI + .78: c, s = math.cos(a) * .54, math.sin(a) * .54; L([(c - .09, s + .06), (c, s - .07), (c + .09, s + .06), (c - .09, s + .06)], 'blue', .022)
+    gem(it, 0, 0, 0, .001, 'turq'); it.P = it.P[:-2]; it.a(crystal(.62, .17, 6, 4, .4).at(0, .20, R_), 'e_violet'); [it.a(tube(spline([(math.cos(a) * .30, .18, R_ + math.sin(a) * .30), (math.cos(a) * .32, .40, R_ + math.sin(a) * .32), (math.cos(a) * .13, .60, R_ + math.sin(a) * .13)], 5), np.linspace(.06, .008, 11), 9), 'bone') for a in np.arange(5) / 5 * 2 * PI + .3]
+    skull45(it, 0, .04, 2 * R_ + .08, .50, 'bone', 'e_violet'); [it.a(tube(spline([(k * .14, .12, 2 * R_ + .04), (k * .36, .20, 2 * R_ + .04), (k * .42, .42, 2 * R_)], 4), np.linspace(.055, .006, 9), 8), 'horn') for k in (1, -1)]
+    for i, (a, m) in enumerate(((-.95, 'red'), (-.70, 'blue'), (.70, 'felt'), (.95, 'red'))): c, s = math.sin(a), math.cos(a); it.a(tube(spline([(c * (R_ + .10), .0, R_ + s * (R_ + .10)), (c * (R_ + .16), -.24, R_ + s * (R_ + .16)), (c * (R_ + .13) + .05, -.52, R_ + s * (R_ + .15))], 4), [.055] * 7 + [.045, .03], 7, flat=.45), m)
+    it.xf(lambda g: TR(g, M), j)
+    if op: hoard(it, 1.2, 1.2, h - .08, em='e_violet')
+def altin(it, op):   # ALTIN SANDIK: a king's: repoussé gold, two stags face the ruby, ram horns at the corners
+    w, h, d = 1.70, .74, .94; box_(it, w, h, d, .08, 'gold', 1, sd=3) if op else it.a(cube(w, h, d, .04, 2, .2).at(0, h / 2, 0), 'gold')
+    for y in (.05, h - .04): it.a(cube(w + .08, .10, .08, .025, 2, 9).at(0, y, d / 2 + .02), 'bronze'); [it.a(cube(.08, .10, d + .06, .025, 2, 9).at(s * (w / 2 + .02), y, 0), 'bronze') for s in (1, -1)]; it.a(tube([(x, y, d / 2 + .075 + .0) for x in np.linspace(-w / 2, w / 2, 40)], .030, 7, prof=lambda t, a: 1 + .35 * np.sin(t * 150)), 'gold')
+    it.a(cube(w - .34, h - .26, .03, .01).at(0, h / 2, d / 2 + .012), 'ruby')
+    for s in (1, -1):   # stag: body, neck, legs folded, antlers swept back
+        F = lambda P, r, m='gold': it.a(tube(spline([(s * x, y, d / 2 + z) for x, y, z in P], 4), np.interp(np.linspace(0, 1, 4 * (len(P) - 1) + 1), np.linspace(0, 1, len(r)), r), 9), m); F([(.60, .30, .05), (.44, .34, .06), (.28, .36, .06)], [.07, .10, .085]); F([(.30, .38, .06), (.22, .50, .07), (.17, .54, .08), (.09, .50, .08)], [.07, .05, .05, .02]); [F(P, [.035, .03, .018]) for P in ([(.30, .30, .07), (.20, .20, .08), (.30, .15, .08)], [(.56, .28, .07), (.62, .18, .08), (.50, .15, .08)])]
+        F([(.19, .57, .08), (.32, .62, .08), (.46, .54, .08), (.58, .56, .07)], [.026, .024, .02, .006]); [F([(x, y, .08), (x + .05, y + .08, .08)], [.018, .004]) for x, y in ((.28, .60), (.40, .57), (.50, .54))]
+        it.a(cube(.13, h + .04, .13, .035).at(s * w / 2, h / 2, d / 2), 'bronze'); it.a(curl(.17, .05, rad(80), rad(-250), .07, (s * w * .50, .02, d / 2 + .06), s, 26, .5, seg=10, rib=8), 'gold'); gem(it, s * w / 2, h * .62, d / 2 + .08, .06, 'turq', 'gold')
+        it.a(lathe([(.01, .04), (.20, .03), (.24, 0), (.01, -.02)], 26).rot(PI / 2).rot(0, s * PI / 2, 0).at(s * (w / 2 + .03), h / 2, 0), 'bronze'); it.a(sphere(.10, 2).at(s * (w / 2 + .05), h / 2, 0), 'ruby', 26)
+    M = lidm(-d / 2, h + .04, -100 if op else 0); j = len(it.P); [it.a(g.at(0, 0, d / 2), 'gold' if i % 2 else 'bronze', 60) for i, g in enumerate(vault(w * 1.0, .50, d + .04, 's', 11, .07, .80, .02))]
+    for x in (-w / 2, 0, w / 2): [it.a(g.at(0, 0, d / 2), 'gold', 60) for g in vault(.13, .545, d + .13, 's', 14, .06, .81, 0, x=x)]; [gem(it, x, math.sin(a) * .47, d / 2 + math.cos(a) * .565, .045, 'ruby' if x else 'turq', 'bronze') for a in (.55, 1.15)]
+    for x in (-w / 2 + .03, w / 2 - .03): it.a(prism([(math.cos(a) * d / 2 * .93, math.sin(a) * .50 * .74) for a in np.linspace(0, PI, 17)], .05, .01, 1).rot(0, PI / 2, 0).at(x, 0, d / 2), 'bronze')
+    it.a(cube(w + .06, .10, .08, .025, 2, 9).at(0, .03, d + .03), 'gold')
+    [it.a(pr([(-.10, 0), (.10, 0), (.07, .20), (0, .30 + .10 * (i == 2)), (-.07, .20)], .06, .012).at((i - 2) * .21, .42, d / 2), 'gold') for i in range(5)]; [it.a(sphere(.035, 2).at((i - 2) * .21, .76 + .10 * (i == 2), d / 2), 'ruby') for i in range(5)]
+    it.a(lathe([(.01, .06), (.20, .05), (.25, 0), (.01, -.03)], 26).rot(PI / 2).at(0, -.02, d + .08), 'gold'); gem(it, 0, -.02, d + .15, .13, 'ruby', 'bronze'); it.xf(lambda g: TR(g, M), j)
+    if op: hoard(it, w - .2, d - .2, h - .04)
+def kozmetik(it, op):   # KIYAFET SANDIĞI: a bride's chest: red felt appliqué, tassels, a folded kaftan on top
+    w, h, d = 1.80, .66, .90; box_(it, w, h, d, .08, 'red', 1, sd=3) if op else it.a(cube(w, h, d, .07, 3).at(0, h / 2, 0), 'red')
+    for x in (-.46, .46): [it.a(curl(.15, .03, rad(a0), rad(a0 + 330), .030, (x + k * .16, h / 2 + .02, d / 2 + .02), k, 24, .5, seg=7), 'felt') for k in (1, -1) for a0 in (-90,)]; rhomb(it, x, h / 2 + .02, d / 2 + .02, .05, .10, 'blue', .04)
+    for x in (-1, 1): it.a(cube(.10, h + .02, .10, .03).at(x * (w / 2 - .01), h / 2, d / 2 - .01), 'gold'); it.a(lathe([(.005, 0), (.10, 0), (.13, .06), (.005, .14)], 14).at(x * (w / 2 - .05), -.07, d / 2 - .04), 'gold'); [it.a(curl(.14, .03, rad(-90), rad(240), .03, (0, 0, 0), k, 22, .5, seg=7).at(k * .15, 0, 0).rot(0, x * PI / 2, 0).at(x * (w / 2 + .02), h / 2, 0), 'felt') for k in (1, -1)]
+    it.a(cube(w, .07, .05, .015).at(0, .05, d / 2 + .02), 'gold'); M = lidm(-d / 2, h + .03, -102 if op else 0); j = len(it.P); it.a(prism([(math.cos(a) * d / 2 * 1.05, math.sin(a) * .30) for a in np.linspace(0, PI, 19)], w * 1.02, .03, 2).rot(0, PI / 2, 0).at(0, 0, d / 2), 'blue', 60)
+    for x in (-w / 2 + .06, 0, w / 2 - .06): it.a(prism([(math.cos(a) * (d / 2 * 1.05 + .03), math.sin(a) * .335) for a in np.linspace(0, PI, 19)], .12, .015, 2).rot(0, PI / 2, 0).at(x, 0, d / 2), 'gold', 60)
+    [it.a(curl(.12, .03, rad(-90), rad(240), .024, (0, 0, 0), k, 20, .5, seg=6).at(k * .13, 0, 0).rot(-.95, 0, 0).at(x, .22, d - .02), 'felt') for x in (-.44, .44) for k in (1, -1)]; it.a(cube(w + .04, .07, .06, .015).at(0, .02, d + .02), 'gold'); [tassel(it, x, -.02, .36, .05, 'red' if i % 2 else 'felt', 'gold', 8, .02) for i, x in enumerate((-.78, -.24, .24, .78))]; [it.P[-k][0].at(0, 0, d + .07) for k in range(1, 4 * 9 + 1)]
+    if not op: [it.a(cube(.72 - .06 * i, .10, .52, .04, 3).rot(0, .06 * (i - 1), 0).at(0, .36 + .10 * i, d / 2), m) for i, m in enumerate(('felt', 'blue', 'red'))]; it.a(tube([(-.12, .36, d / 2 + .29), (-.12, .64, d / 2 + .27), (-.10, .67, d / 2), (-.12, .6, d / 2 - .26)], .03, 7), 'gold'); it.a(sphere(.06, 2).at(-.12, .50, d / 2 + .30), 'gold')
+    gem(it, 0, -.02, d + .08, .10, 'e_gold', 'gold'); it.xf(lambda g: TR(g, M), j)
+    if op: [it.a(cube(.60, .10, .6, .04, 3).rot(0, .1 * k, .05 * k).at(x, h - .06 + .06 * (k % 2), 0), m) for k, (x, m) in enumerate(((-.55, 'blue'), (0, 'felt'), (.55, 'red'), (-.25, 'violet'), (.3, 'gold')))]
 if __name__ == '__main__':
-    for a in sys.argv[1:]: n, op = a[:-1], a[-1] == '1'; it = It(); globals()[n](it, op); shot(it, os.path.join(W_, 's_' + a), (300, 270), int(os.environ.get('SS', '4')), view=(-27, 21), smp=20, front=190); print(a, len(it.P))
+    for a in sys.argv[1:]: n, op = a[:-1], a[-1] == '1'; it = It(); globals()[n](it, op); shot(it, os.path.join(W_, 's_' + a), (300, 270), int(os.environ.get('SS', '3')), view=(-27, 21), smp=20, front=190); print(a, len(it.P), flush=True)
