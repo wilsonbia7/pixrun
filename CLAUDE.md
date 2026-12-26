@@ -276,3 +276,14 @@ Kullanıcının telefondan verdiği geri bildirim: yazılar bozuk, her şey çok
 - Okunurluk: altın, kızıl tehlike kenarı ve parlayan her şey çizim geçişinde karartılmaz (`uDrk44` içindeki `keep`); uzaktaki kızıl kenar biraz güçlenir.
 - Değerler: `HUE44` diyarların havası, `HOUR41` durak saatleri, `MOOD41` ışık ve renk, `GMK42` açık renkli yolların koyuluğu, `fgLight` savaş ışığı. Sis, kül, tipi ve kum fırtınası da akşam renginde (`mk_v42e.py` sonunda).
 - Ana menünün arka planı aynı geçişle kararır, kahraman aydınlık kalır; iç sayfaların odaları değişmez.
+
+## V45 (2026-12-26, dal `v42-ornek`, yayında değil): EŞYA, SANDIK, KIYAFET
+Kullanıcının isteği: koşuda ekran yatmasın; sandıklar ve eşyalar çok detaylı olsun. Verdiği kararlar:
+- **Ekran düz:** koşuda kamera hiçbir zaman sağa sola yatmaz (`roll` yok). Geri getirme.
+- **Güç = hikâye büyür:** ham iş → usta işi → içinde bir hayvan yaşar → gökten inmiş. Her malzemenin kendi rengi var; silüet uzaktan tanınmalı.
+- **Sandık üç dokunuşta açılır:** her dokunuşta çatlaktan ışık sızar, ışığın rengi ne çıkacağını sezdirir. Basılı tutmak hemen açar (yalnız bu ekranda). Açık sandık 0,35 sn'den önce kapanmaz.
+- **Kıyafet = kesim:** KIŞ (kürklü börk, kurt postu), KÜL (kukuleta, boynuzlu kafatası), TÖREN (sivri börk, altın kanat). Yalnız renk değiştirmek yetmez.
+- **Çizim yöntemi (`art/v45/kit45.py`):** nesne `It()` ile parçalardan kurulur, Blender yalnız ışığı hesaplar, `paint` onu yedi basamaklı renk rampasına ve mürekkep kontura çevirir. `BL=1` ortam değişkeni kit45 yüklenmeden önce verilmeli.
+- **Kaynaklar:** eşya `silah45, kilic45, parca45, pel45, esya45`, sandık `sandik45`, eldeki silah ve takılı zırh modeli `el45, giy45`, koşudaki güçlendirmeler `kosu45`, izler `iz45`, menü kahramanının kıyafeti `menugiy45` → `paketmg45`. Çıktılar `art/v45/w` ve `art/out/*45.bin`.
+- **Oyun kodu:** `scripts/mk_v42g.py`, `v45esya.js` (resimler, sandık sahnesi, eşya kartı), `v45giy.js` (üstteki zırh ve silah), `v45iz.js` (izler, güçlendirmeler, KIYAFET ve KUT sayfaları).
+- **Tuzak:** güçlendirmenin ışık huzmesi nesnenin üstünden başlar, içinden geçerse çizimi yıkar. Kıyafet düğmelerinin adı `ofSel<k>`.
