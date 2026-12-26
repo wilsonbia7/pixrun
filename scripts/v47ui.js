@@ -1,0 +1,87 @@
+/* ===================== V47 · A QUIET INTERFACE =====================
+   One plain dark surface, no hide, no thread, no nails. One gold button to a page. A mark says "new since you last looked" and nothing else.
+   ASSET SLOT (interface): P47 (surfaces and buttons), SKY47 (the three signs of the skill sky) ===== */
+const P47 = {   // [top, foot, upper edge light, foot lip]
+  a: ['#241a2a', '#1d1523', 0.07], b: ['#1b1421', '#17111c', 0.05], c: ['#2b2031', '#231a29', 0.08], r: ['#3a1a24', '#2c141d', 0.08], g: ['#33271f', '#281e1a', 0.08], T: ['#33263a', '#2a1f30', 0.10, '#191220'], X: ['#201924', '#1c1620', 0.03],
+  B: ['#f2b450', '#e29a38', 0.45, '#a45f1c'], R: ['#c2413a', '#a52f30', 0.28, '#661720'], G: ['#5f9e6e', '#4b855c', 0.28, '#285039'], V: ['#8566b4', '#6c4f9a', 0.28, '#3e2c62'], W: ['#33263a', '#2a1f30', 0.10, '#191220'], D: ['#f2b450', '#e29a38', 0.45, '#a45f1c'] };
+const L47 = 'rgba(255,226,190,0.10)', G47 = '#f0b24e';
+function fl47(x, y, w, h, c, col) { pxPath(ctx, hS42(x), hS42(y), hS42(w), hS42(h), c === undefined ? 4 : c); ctx.fillStyle = col; ctx.fill(); }
+function skn(k, x, y, w, h, ln) {   // a surface: two calm tones, a breath of light on its upper edge; a button has a lip under it
+  const q = P47[k] || P47.a, u = hU42(), c = h < 24 ? 3 : 5, lip = q[3] ? u * 3 : 0; x = hS42(x); y = hS42(y); w = hS42(w); h = hS42(h); if (lip) { fl47(x, y + u, w, h - u, c, q[3]); }
+  pxPath(ctx, x, y, w, h - lip, c); ctx.fillStyle = pxLG(y, y + h - lip, q[0], q[1]); ctx.fill(); ctx.fillStyle = 'rgba(255,236,206,' + q[2] + ')'; ctx.fillRect(x + u * 6, y, w - u * 12, u); if (ln) { ctx.fillStyle = ln; ctx.fillRect(x, y + u * 6, u * 2, h - lip - u * 12); }
+}
+function pnl(x, y, w, h, k, o) { skn(k || 'a', x, y, w, h, o && o.line); }
+function ubx(x, y, w, h, r, a, b, line, lw) {   // a cell: its tone, a thin line when it is the chosen one
+  if (!(w > 0) || !(h > 0) || (a === INK && !line && !b)) return; const u = hU42(), c = r < 1.5 ? 0 : r < 5 ? 3 : 5; x = hS42(x); y = hS42(y); w = hS42(w); h = hS42(h); if (a && a !== 'rgba(0,0,0,0)') { pxPath(ctx, x, y, w, h, c); ctx.fillStyle = b && b !== a && h > 5 ? pxLG(y, y + h, a, b) : a; ctx.fill(); }
+  if (line && w > 3 && h > 3) { ctx.save(); pxPath(ctx, x, y, w, h, c); ctx.clip(); ctx.lineJoin = 'miter'; ctx.strokeStyle = line; ctx.lineWidth = (lw > 1.1 ? u * 2 : u) * 2; ctx.stroke(); ctx.restore(); }
+}
+function ubt(label, x, y, w, h, id, k, o) {   // p: the one thing to press, gold · s: quiet · r: battle · g: go on · v: spirit · x: not now
+  o = o || {}; k = k || 's'; const u = hU42(), p = upK(id), d = p > 0 ? u * 3 : 0, Y = y + d, m = { p: 'B', s: 'T', r: 'R', g: 'G', v: 'V', x: 'X' }[k] || 'T', gold = m === 'B', q = P47[m];
+  if (d) { pxPath(ctx, hS42(x), hS42(Y), hS42(w), hS42(h - d), 5); ctx.fillStyle = pxLG(Y, Y + h, pxMix(q[0], '#ffffff', 0.16), q[1]); ctx.fill(); } else skn(m, x, y, w, h);
+  if (gold && !d) { const t = ((time + x * 0.01) % 5.2) / 0.7; if (t < 1) { ctx.save(); pxPath(ctx, hS42(x), hS42(y), hS42(w), hS42(h - u * 3), 5); ctx.clip(); ctx.fillStyle = 'rgba(255,248,220,0.30)'; const a = x + (w + h) * t - h; for (let j = 0; j < h; j += u) ctx.fillRect(hS42(a - j * 0.6 + h * 0.5), hS42(y + j), u * 14, u); ctx.restore(); } }
+  label = String(label); const hh = h - u * 3, ih = o.pic ? h * 0.34 : Math.min(12, h * 0.3), iw = o.ic ? ih * 2 + 6 : 0, room = w - 18 - iw, sz = o.px || clamp(h * 0.42, 12, 20), px = fitPx(label, sz, room), t = cutPx(label, px, room), spx = o.spx || 13, sb = o.sub ? cutPx(o.sub, fitPx(o.sub, spx, room), room) : '', tw = Math.max(uiW(t, px), sb && iw ? uiW(sb, spx) : 0), cx = x + w / 2 + iw / 2, cy = Y + hh / 2 - (sb ? Math.min(px > 24 ? 10 : 8.5, h * 0.2) : 0);
+  if (o.ic) o.ic(cx - tw / 2 - ih - 4, Y + hh / 2, ih); const col = gold ? '#2b1409' : k === 'x' ? '#7d7280' : k === 's' ? '#eadfce' : '#fff6e6'; if (label === '+') { ctx.fillStyle = col; ctx.fillRect(hS42(cx - u * 9), hS42(cy) - u * 2, u * 18, u * 4); ctx.fillRect(hS42(cx) - u * 2, hS42(cy - u * 9), u * 4, u * 18); } else if (label && gold && px > 19 && !sb && !o.ic) big47(label, cx, cy, Math.min(25, h * 0.42), w - 30); else if (label) ut(t, cx, cy - px * 0.35, px, col, 'c', false, px > 19 && k !== 'x'); if (sb) ut(sb, cx, cy + px * 0.36 + (px > 24 ? 7.5 : 4.5), spx, gold ? '#5e3410' : k === 'x' ? '#6c626e' : '#b9a9a4', 'c'); BTNS.push({ x, y, w, h, id });
+}
+function priceB(label, cost, x, y, w, h, id, ok, ic, k) {   // what, and its price beside it
+  k = ok ? k || 'p' : 'x'; ubt('', x, y, w, h, id, k); const d = upK(id) > 0 ? hU42() * 3 : 0, gold = k === 'p', c = gold ? '#2b1409' : ok ? '#eadfce' : '#8d8290', c2 = gold ? '#5e3410' : ok ? '#ffd98a' : '#d87866', px = fitPx(label, 16, w - 14), str = typeof cost === 'string', t = str ? cost : fmtInt(cost), m = y + (h - hU42() * 3) / 2 + d;
+  ut(label, x + w / 2, m - 14, px, c, 'c'); if (str) { ut(t, x + w / 2, m + 5, fitPx(t, 13, w - 14), gold ? '#5e3410' : ok ? '#b9a9a4' : '#8d8290', 'c'); return; } const tw = uiW(t, 14) + 17, a = x + w / 2 - tw / 2; if (ic) ic(a, m + 5); else pxCoin(a, m + 3.4, 13); ut(t, a + 17, m + 5, 14, c2, 'l');
+}
+function hline(x, y, w, c, al) { const u = hU42(), g = ctx.createLinearGradient(x, 0, x + w, 0), z = pxA(c, 0); if (al === 'l') { g.addColorStop(0, pxA(c, 0.5)); g.addColorStop(1, z); } else if (al === 'r') { g.addColorStop(0, z); g.addColorStop(1, pxA(c, 0.5)); } else { g.addColorStop(0, z); g.addColorStop(0.25, pxA(c, 0.5)); g.addColorStop(0.75, pxA(c, 0.5)); g.addColorStop(1, z); } ctx.fillStyle = g; ctx.fillRect(x, hS42(y), w, u); }
+const rule47 = (y, x, w) => { ctx.fillStyle = L47; ctx.fillRect(x === undefined ? 16 : x, hS42(y), w === undefined ? W - 32 : w, hU42()); };
+function kilim(y) { rule47(y, 0, W); }
+function hemBar(y, h, foot) { ctx.fillStyle = foot ? '#130d17' : 'rgba(19,13,23,0.92)'; ctx.fillRect(0, y, W, h); }
+const usec = (t, x, y, w) => ut(cas(t), x + 4, y - 2, 14, UC.mut, 'l');
+function udot(x, y) { const u = hU42(), k = 0.5 + 0.5 * Math.sin(time * 2.4); pxGlow(x, y, 8, '#ffb050', 0.18 + 0.16 * k); dia(x, y, u * 4, '#130d17'); dia(x, y, u * 3, '#ffb648'); }   // one steady gold mark
+// ---- the head and the tabs
+function uhead(t, back, o) {
+  o = o || {}; if (o.tabs !== 0) { ctx.fillStyle = 'rgba(19,13,23,0.80)'; ctx.fillRect(0, 0, W, 46); pxFade(0, 46, W, 50, '#130d17', 0.80, 0, 1.2); } const rw = o.gold === false ? 0 : 22 + uiW(fmtInt(SAVE.coins), 14), p = upK(back), px = fitPx(t, 20, W - 58 - rw - 14); ut(t, 44, 22 - px * 0.35, px, '#ffeccb', 'l', false, true);
+  if (rw) { const s = fmtInt(purse47()); ut(s, W - 14, o.sh ? 9 : 17, 14, '#ffd98a', 'r'); pxCoin(W - 14 - uiW(s, 14) - 18, o.sh ? 7.4 : 15.4, 13); } if (o.sh) { const s = fmtInt(SAVE.shards); ut(s, W - 14, 27, 13, '#cdbfe6', 'r'); shardIco(W - 14 - uiW(s, 13) - 14, 27); }
+  pxBit('back', 18 - 3 * p, 18.5, p ? '#ffffff' : '#ffeccb'); BTNS.push({ x: 0, y: 0, w: 60, h: 46, id: back });
+}
+const TB47 = {};
+function utabs(y, h, L, x, w) {   // words on a line; a stroke of gold slides to the open one
+  x = x === undefined ? 8 : x; w = w || W - 16; const n = L.length, tw = w / n, px = Math.min(16, ...L.map(([, t]) => fitPx(cas(t), 16, tw - 8))), u = hU42(), key = L.map((q) => q[0]).join(), on = Math.max(0, L.findIndex((q) => q[2])), T = TB47[key] || (TB47[key] = { x: on, at: 0 }); if (time - T.at > 0.4 || time < T.at) T.x = on; T.at = time; T.x += (on - T.x) * Math.min(1, (frameDt || 1 / 60) * 14); if (y < 60) { pxFade(0, 46, W, 14, '#130d17', 0, 0.72); ctx.fillStyle = 'rgba(19,13,23,0.72)'; ctx.fillRect(0, 60, W, y + h - 60); pxFade(0, y + h, W, 22, '#130d17', 0.72, 0); } rule47(y + h - u, x, w);
+  L.forEach(([id, t, o, dot], i) => { const a = x + i * tw, m = a + tw / 2, s = cutPx(cas(t), px, tw - 4), k = clamp(1 - Math.abs(T.x - i), 0, 1); ut(s, m, y + h / 2 - px * 0.36, px, upK(id) > 0 ? '#ffffff' : pxMix('#9b8c98', '#ffeccb', Math.round(k * 6) / 6), 'c'); if (dot) udot(m + uiW(s, px) / 2 + 7, y + h / 2 - 5); BTNS.push({ x: a, y: y - 3, w: tw, h: h + 5, id }); });
+  const lw = Math.min(tw - 12, 54); ctx.fillStyle = G47; ctx.fillRect(hS42(x + (T.x + 0.5) * tw - lw / 2), hS42(y + h - u * 3), lw, u * 3); return y + h;
+}
+const NVX47 = { x: 2 };
+function navBar(cur) {
+  const y = H - NAVH, cw = W / 5, u = auU(), v = hU42(), S = [['p', 'shOpen', 'Pazar', 'pazar'], ['k', 'uiEq', 'Kadro', 'kahraman'], ['r', 'nvHome', 'Oba', 'oba'], ['m', 'meyOpen', 'Patron', 'patron'], ['y', 'nvYurt', 'Yurt', 'yurt']], c = S.findIndex((q) => q[0] === cur); NVX47.x += (c - NVX47.x) * Math.min(1, (frameDt || 1 / 60) * 13);
+  if (cur === 'r') pxFade(0, y - 26, W, NAVH + 26, '#130d17', 0, 0.95, 1.4); else hemBar(y, NAVH, true); if (cur !== 'r') rule47(y, 0, W); BTNS.push({ x: 0, y, w: W, h: NAVH, id: 'uiNone' }); { const m = (NVX47.x + 0.5) * cw; ctx.fillStyle = G47; ctx.fillRect(hS42(m - 13), hS42(y), 26, v * 3); pxGlow(m, y + 14, cw * 0.55, '#ffb050', 0.20, 0.8); }
+  S.forEach(([k, id, t, ic], i) => { const on = cur === k, m = (i + 0.5) * cw, p = upK(id) > 0, d = UI38['n_' + ic], a = ctx.globalAlpha; ctx.globalAlpha = a * (on || p ? 1 : 0.62); ui3('n_' + ic, m - d[0] * u / 2, H - 17 - d[1] * u + (p ? u : on ? -v * 2 : 0)); ctx.globalAlpha = a; ut(t, m, H - 13.5, 13, on ? '#ffd98a' : '#a5969c', 'c'); if (!on && (cur === 'r') && navNew(k)) udot(m + 16, y + 10); BTNS.push({ x: i * cw, y: y - 2, w: cw, h: NAVH + 2, id }); });
+}
+// ---- a mark is there until it has been looked at
+const SN47 = { chOpen: () => SAVE.keys, eq: () => Object.keys(SAVE.inv).length, sm: () => (smithReady() ? 1 : 0), at: () => atFree(), sk: () => treePts() };
+const seen47 = (k) => { const S = SAVE.seen47 || (SAVE.seen47 = {}), v = SN47[k](); if (S[k] !== v) S[k] = v; };
+{ const f = uiNew; uiNew = function (id) { if (id === 'upOpen' || id === 'frOpen') return false; if (!f(id)) return false; return !SN47[id] || SN47[id]() > ((SAVE.seen47 || {})[id] || 0); }; }
+navNew = (k) => (k === 'p' ? uiNew('chOpen') : k === 'k' ? uiNew('eq') || uiNew('sm') || uiNew('at') || uiNew('sk') : k === 'y' ? uiNew('pgOpen') || uiNew('bkOpen') : false);
+// ---- the places go dark: one pool of light where the thing stands, the rest sinks into the night
+const RG47 = { demir: [0.5, 0.9, 0.5], pazar: [0.5, 0.86, 0.46], yurt: [0.5, 0.92, 0.55], cadir: [0.5, 0.75, 0.50], magara: [0.5, 0.86, 0.46], ata: [0.5, 0.7, 0.42], masa: [0.5, 0.8, 0.40], meydan: [0.5, 0.8, 0.5], oba: [0.5, 0.86, 0.5] }, RC47 = {};
+// the grade is worked out once per picture, a few rows a frame while he stands on the first page, and kept as a plain canvas
+const DJ47 = {}, DQ47 = [['yurt'], ['pazar'], ['magara'], ['cadir'], ['ata'], ['demir'], ['meydan'], ['oba'], ['masa']];
+function djob47(im, n, part) { const w = im.naturalWidth, h = im.naturalHeight, c = pxCv(w, h), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); const I = g.getImageData(0, 0, w, h); return { w, h, c, g, I, n, part, y: 0 }; }
+function dstep47(J, rows) {
+  const { w, h, n, part } = J, A = J.I.data, G = RG47[n] || RG47.oba, F = (RMD[n] ? RMD[n].f : 318) * 2, y1 = Math.min(h, J.y + rows);
+  for (let y = J.y; y < y1; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (!A[i + 3]) continue; let r = A[i] / 255, a = A[i + 1] / 255, b = A[i + 2] / 255; const l = r * 0.3 + a * 0.59 + b * 0.11, fire = clamp((r - b - 0.34) * 3, 0, 1) * clamp((l - 0.42) * 4, 0, 1), X = part ? 9 : (x / w - G[0]) / 0.52, Y = part ? 9 : (y - F * G[1] + 90) / 330; let k = Math.exp(-(X * X + Y * Y) * 0.9); k = Math.round(k * 9) / 9; if (part === 1) k = 0.8; const m = Math.max(0.24 + 0.50 * k, fire * (0.92 - 0.30 * l)), s = Math.max(0.60 + 0.2 * k, fire * 1.06), cool = 1 - fire; r = (l + (r - l) * s) * m; a = (l + (a - l) * s) * m; b = (l + (b - l) * s) * m; A[i] = (r + 0.012 * cool) * 255; A[i + 1] = a * (0.94 - 0.04 * fire) * 255; A[i + 2] = (b * (1 + (0.10 - 0.1 * k) * cool) + 0.022 * cool) * 255; }
+  J.y = y1; if (y1 < h) return null; J.g.putImageData(J.I, 0, 0); const o = pxCv(w, h); o.getContext('2d').drawImage(J.c, 0, 0); o.naturalWidth = w; o.naturalHeight = h; J.I = J.c = J.g = null; return o;
+}
+const roomRaw47 = roomImg; roomImg = function (n, k) { const q = n + (k || ''); if (RC47[q]) return RC47[q]; const i = roomRaw47(n, k); if (!i) return null; const J = DJ47[q] || (DJ47[q] = djob47(i, n, k ? 1 : 0)); RC47[q] = dstep47(J, 1e9); delete DJ47[q]; return RC47[q]; };
+function dark47() { while (DQ47.length && RC47[DQ47[0][0]]) DQ47.shift(); if (!DQ47.length) return; const q = DQ47[0][0], i = roomRaw47(q); if (!i) return; const J = DJ47[q] || (DJ47[q] = djob47(i, q, 0)), r = dstep47(J, 60); if (r) { RC47[q] = r; delete DJ47[q]; DQ47.shift(); } }
+{ const f = hideBox; hideBox = function (y) { y = Math.round(y); ctx.fillStyle = '#16101b'; ctx.fillRect(0, y, W, H - y); rule47(y, 0, W); }; }
+pbg__v37 = function () { ctx.fillStyle = '#16101b'; ctx.fillRect(0, 0, W, H); };
+// ---- things in their cells: the thing itself, its rank a line under it
+function ucell(it, x, y, s, o) {
+  o = o || {}; const u = hU42(); if (!it) { ubx(x, y, s, s, 5, '#19121e', null, o.sel ? G47 : null, 1.2); if (o.g) uic(o.g, x + s / 2, y + s / 2, s * 0.22, '#57495a', false); return; }
+  const c = RLN[it.r]; ubx(x, y, s, s, 5, o.sel ? '#3b2a38' : '#231a29', o.sel ? '#2a1e2d' : '#1a131f', null); if (it.r) pxGlow(x + s / 2, y + s * 0.6, s * 0.52, c, [0, 0.16, 0.24, 0.32][it.r]); itImg(it, x + s * 0.05, y + s * 0.03, s * 0.9); ctx.fillStyle = c; ctx.fillRect(hS42(x + u * 5), hS42(y + s - u * 3), hS42(s - u * 10), u * 2); if (o.sel) ubx(x, y, s, s, 5, null, null, G47, 1.2);
+  const n = o.up === undefined ? (SAVE.eq[it.slot] === it.id ? itUp(it.id) : 0) : o.up; if (n > 0) ut('+' + n, x + s - 4, y + s - 15, 13, '#ffeccb', 'r', '#130d17'); if (o.worn) pxBit('ok', x + s - 11, y + 5, UC.ok, true); else if (o.d) pxBit(o.d > 0 ? 'up' : 'dn', x + s - 10, y + 5, o.d > 0 ? UC.ok : UC.bad, true);
+}
+function udisc(x, y, r, c0, c1, rim) { const u = hU42(), n = Math.round(r / u), key = 'd47' + n + c0 + (rim || ''); let c = SKC.get(key); if (!c) { c = pxCv(n * 2 + 1, n * 2 + 1); const g = c.getContext('2d'), a = pxMix(c0, '#15101a', 0.52), b = pxMix(c0, '#15101a', 0.72), e = rim ? pxMix(rim, '#2a1e2d', 0.25) : null; for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) { const d = Math.hypot(i, j); if (d > n + 0.35) continue; g.fillStyle = e && d > n - 1.6 ? e : j < 0 ? a : b; g.fillRect(i + n, j + n, 1, 1); } pxKeep(SKC, key, c, 170); } ctx.imageSmoothingEnabled = false; ctx.drawImage(c, hS42(x - c.width * u / 2), hS42(y - c.height * u / 2), c.width * u, c.height * u); }
+function uarr(x, y, s, d, id) { const p = upK(id), r = s / 2; if (p) pxGlow(x + r, y + r, s, '#ffcf80', 0.5); ctx.save(); ctx.translate(x + r + d * p * 3, y + r); ctx.scale(1.7, 1.7); pxBit(d < 0 ? 'l' : 'r', -2, -3.5, p ? '#ffffff' : '#ffeccb', true); ctx.restore(); BTNS.push({ x: x - 6, y: y - 8, w: s + 12, h: s + 16, id }); }
+function swi(x, m, on, k) { k = k || 1; const w = 42 * k, h = 20 * k; fl47(x, m - h / 2, w, h, 5, on ? '#d8973a' : '#2f2436'); fl47(on ? x + w - 19 * k : x + 3 * k, m - 7 * k, 16 * k, 14 * k, 3, on ? '#fff3da' : '#85788a'); }
+// ---- a slow turn between two matters of one page (three words, the open one lit)
+function seg47(y, L, h) { return utabs(y, h || 36, L, 16, W - 32); }
+// ---- the first page: he, one word to press, five places. No plates
+(() => { let f = homeMat.fragmentShader; const a = '  // the hero\n'; f = f.replace(a, () => '  if (rm.z < 0.5) { vec2 e47 = (p - vec2(res.x * 0.5, res.y * 0.52)) / vec2(res.x * 0.60, res.y * 0.40); float k47 = floor(exp(-dot(e47, e47) * 1.1) * 10.0 + 0.5) / 10.0, l47 = dot(col, vec3(0.3, 0.59, 0.11)); col = mix(col, mix(vec3(l47), col, 0.55) * vec3(0.50, 0.50, 0.66), 0.25 + 0.75 * k47); }\n' + a); homeMat.fragmentShader = f; homeMat.needsUpdate = true; })();
+function roundB(x, y0, dn, ic, t, id, dot) { const u = auU(), y = y0 + dn, p = upK(id), s = 32 * u, m = x + s / 2; if (p) pxGlow(m, y + s / 2, s, '#ffcf80', 0.5 * p); uic(ic, m, y + s * 0.42 + 2 * p, s * 0.36, p ? '#ffffff' : '#ffe2a8'); ut(t, clamp(m, uiW(t, 14) / 2 + 6, W - uiW(t, 14) / 2 - 6), y + s - u, 14, '#e6d6c4', 'c', '#130d17'); BTNS.push({ x: x - 5 * u, y: y0 - 5 * u, w: s + 10 * u, h: s + 17 * u, id }); }
+function kos47(x, y, w, h, p) { const v = hU42(), d = p ? v * 4 : 0, L = v * 5; pxGlow(x + w / 2, y + h / 2, w * 0.72, '#ffae4a', 0.16 + 0.08 * Math.sin(time * 2.1), 0.42); fl47(x, y + v * 2, w, h, 6, '#8f4c17'); pxPath(ctx, hS42(x), hS42(y + d), hS42(w), hS42(h - L), 6); ctx.fillStyle = pxLG(y, y + h, p ? '#ffd98a' : '#ffc45c', '#e8962f'); ctx.fill(); ctx.fillStyle = 'rgba(255,250,226,0.55)'; ctx.fillRect(hS42(x + v * 7), hS42(y + d), hS42(w - v * 14), v * 2);
+  const T = (time % 4.2) / 0.8; if (T < 1) { ctx.save(); pxPath(ctx, hS42(x), hS42(y + d), hS42(w), hS42(h - L), 6); ctx.clip(); ctx.fillStyle = 'rgba(255,250,225,0.38)'; const a = x + (w + h) * T - h; for (let j = 0; j < h; j += v) ctx.fillRect(hS42(a - j * 0.6 + h * 0.5), hS42(y + j), v * 24, v); ctx.restore(); } { const z = h * 0.5; ctx.letterSpacing = '0px'; ctx.font = '700 ' + z + 'px "PxT", serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; const M = ctx.measureText('KOŞ!'), by = hS42(y + d + (h - L) / 2 + (M.actualBoundingBoxAscent - M.actualBoundingBoxDescent) / 2 + v * 2); ctx.fillStyle = 'rgba(255,238,190,0.55)'; ctx.fillText('KOŞ!', hS42(x + w / 2), by + v * 2); ctx.fillStyle = '#331507'; ctx.fillText('KOŞ!', hS42(x + w / 2), by); } }

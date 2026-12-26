@@ -297,3 +297,11 @@ Kullanıcı kararları: ağır şeye çarpan ve çukura düşen biter; silah sı
 - `v46yetenek.js`: iz (`MK46`), bağ (`LN46`), ikinci dokunuş (`zm46`), silah yeteneği (`IM46`, beşinci düğme). Modeller `art/v46/yetenek46.py`.
 - `v46etki.js` + `v46etkiart.js` (`art/v46/etki46.py`): her zeminin kendi tozu/karı/suyu/kıvılcımı (`GR46`), şerit izi, sıçrama, ayak izi, yalnız yüksek hızda rüzgâr.
 - Bot: `node scripts/botstage.js build/X 012` (virgülsüz diyar rakamları).
+
+## V47 (2026-12-26, dal `v42-ornek`, yayında değil): SADE ARAYÜZ
+Kullanıcının onayladığı yön: her sayfada tek iş, kutu yerine boşluk, tek altın düğme, koyu zemin. Kaynak: `scripts/mk_v42i.py` → `v47ui.js` (malzeme), `v47sayfa.js` (yetenek, nitelik, teçhizat, pazar, yurt), `v47liste.js` (liste ve patron sayfaları), `v47menu.js` (ana menü).
+- **Kurallar:** altın düğme (`big47`) sayfada yalnız asıl iş için; kırmızı yalnız savaş ve tehlike. Sekme = yazı + kayan altın çizgi (`utabs`), kutu yok. Satırlar kutusuz, arada ince çizgi (`rule47`). Kutu yalnız seçili olanın çevresinde. Kısa yazı; büyük harf yalnız sayfa ve eşya adında.
+- **Oda resimleri** gece tonuna bir kez hesaplanıp tuvalde saklanır (`dark47`, ana menüde kare başına 60 satır); listelerin altı düz duvar (`WALL47`).
+- **"Yeni" işareti** yalnız son bakıştan beri değişen şeyde (`SAVE.seen47`).
+- **Yetenekler** yıldız takımı: yalnız seçilenin adı yazılır. Sıfırlama ikinci dokunuşla onaylanır (`rzB47`).
+- **Hareket:** satırlar sırayla gelir (`st47`), sekme çizgisi ve alt çubuk işareti kayar, güçlenince kıvılcım (`up47`), sandık seçilince hoplar, altın sayarak değişir (`purse47`).
