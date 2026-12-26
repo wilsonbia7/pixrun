@@ -144,7 +144,7 @@ def lpl(y0):
 legs('bars', lambda y0: lep(y0, 0.03, int(y0 * 10), ((-0.12, 0.12), (-0.5, 0.2), (-0.2, 0.2)), solid=True), 1.12, 1.05, pw=0.082, big=1.15, lo=lpl)
 # ---------- the white deer of the forest, the foal
 def tall(id, up, md, lo, dark, eyec):
-    hs = id == 'tay'
+    hs = id != 'geyik'
     def body(V, N): h = V[:, 1] + (fbm(V, 6, 3, 3) - 0.5) * 0.12; c = mix(lo, md, sm01(0.78, 0.98, h)[:, None]); return lay(c, sm01(1.06, 1.26, h) * 0.8, up)
     @model(f'pt_{id}_b', ground=False)
     def _(m):
