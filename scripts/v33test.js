@@ -1,5 +1,5 @@
 // V33 checks (they take the place of the old arena's v20-v28 suites): node v33test.js <build> <outDir>
-// lands of 1.5 km with the boss at the end, the finger that never lifts, breakables, the fight engine (pause, death, revive, end),
+// lands of 1.5 km with the boss at the end, one touch one move, breakables, the fight engine (pause, death, revive, end),
 // eleven attack sets of their own, the spoils, the smith, the tree, the road's fight missions, a fork on the road.
 const { open, errors } = require('./lib'); let pass = 0, fail = 0;
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); c ? pass++ : fail++; if (!c) process.exitCode = 1; };
@@ -14,12 +14,12 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); c ? pass++ : fa
   const kinds = await J('[0,1,2,3,4,5,6,7,8].map((w) => lndKind(w))'); ok(new Set(kinds).size >= 8, 'the bosses of nine lands differ ' + kinds);
   ok(await until('AYR.on', 1500), 'the first land lays its fork ' + Math.round(await ev('AYR.on ? AYR.zS : -1')));
   ok(await ev('lndPlanOf(0).tz.length') === 3 && await ev('LND.T.length') > 0, 'three hidden tamgas in the first land');
-  // 2. the finger that never lifts
+  // 2. one touch, one move: whatever the finger does after its swipe is not heard until it has lifted
   const sw = await page.evaluate(() => { window.__ev('window.__A = []; window.__da = doAction; doAction = (a) => { window.__A.push(a); }'); const c = document.querySelector('#c'), pn = performance.now; let now = 1000; performance.now = () => now;
     const pe = (t, x, y) => c.dispatchEvent(new PointerEvent(t, { pointerId: 5, clientX: x, clientY: y, bubbles: true, pointerType: 'touch' }));
     const go = (P) => { window.__A.length = 0; let [x, y] = P[0]; pe('pointerdown', x, y); for (const p of P.slice(1)) { const x0 = x, y0 = y; for (let i = 1; i <= 6; i++) { now += 16; x = x0 + (p[0] - x0) * i / 6; y = y0 + (p[1] - y0) * i / 6; pe('pointermove', x, y); } } const o = window.__A.join(' '); pe('pointerup', x, y); now += 300; return o; };
     const r = [go([[200, 500], [150, 500], [210, 500]]), go([[200, 500], [200, 440], [200, 500], [200, 440]]), go([[200, 500], [250, 500], [250, 440]])]; window.__ev('doAction = window.__da'); performance.now = pn; return r; });
-  ok(sw[0] === 'left right' && sw[1] === 'up down up' && sw[2] === 'right up', 'one touch chains the moves: ' + sw.join(' / '));
+  ok(sw[0] === 'left' && sw[1] === 'up' && sw[2] === 'right', 'one touch is one move: ' + sw.join(' / '));
   // 3. a boss on the road: pause, death, revive, the missions, the spoils
   await ev('startRun(); tutorialT = 0; ENC.auto = false'); await step(60); await ev('PIXRUN.jump(lndBs(0) - 40)'); ok(await until('FG.on && FG.ph === "fight"', 1600), 'the gate brings the fight'); await step(40);
   await ev('PIXRUN.god(false); ARN.auto = false'); const S = 'JSON.stringify([STATE, FH.hp, FB.hp, FH.x, FB.x])';

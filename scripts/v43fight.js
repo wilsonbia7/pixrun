@@ -1,5 +1,5 @@
 /* ===================== V43 · THE FIGHT, ONE THUMB =====================
-   Swipe = one dash that way (never used up, blows pass through its first third of a second). Tap = the hero closes in by himself and gives
+   Swipe = one dash that way (never used up; nothing hurts him while it lasts). Tap = the hero closes in by himself and gives
    his whole combo; the next swipe breaks it off. No stick, nothing to hold. Four seals at the bottom: three skills and the wrath.
    The screen: his name and life on top, one line of words under it (fgWord), your life over the seals.
    ASSET SLOT (fight screen): FGB (the seals' places), WRD43 (which words matter) ===================== */
@@ -25,7 +25,7 @@ const _fgInput__v43 = fgInput; fgInput = function (dt) {
   if (I.auto && h.st === 'move' && HND.go <= 0) { HND.go = 0.9; HND.n = 1; }   // the setting: he strikes by himself, you only slip away
   if (HND.go > 0 && HND.n > 0) { HND.go -= dt; const t = fgTarget(h.wp.r); if (!t) { HND.go = 0; return; } const d = D2(h.x, h.z, t.x, t.z) - (t.r || 0.5), R = h.wp.far ? 11 : h.wp.r * 0.95; if (h.st === 'move') { if (d > R) { fgSteer(t.x - h.x, t.z - h.z, 1); I.buf = ''; } else { I.buf = 'atk'; I.bufT = 0.2; I.prS = 1; HND.n--; HND.go = Math.max(HND.go, 0.9); } } }
 };
-const _fgRoll__v43 = fgRoll; fgRoll = function () { _fgRoll__v43(); FH.rollN = 2; HND.n = 0; };
+const _fgRoll__v43 = fgRoll; fgRoll = function () { _fgRoll__v43(); FH.rollN = 2; HND.n = 0; FH.inv = Math.max(FH.inv, 0.47); };   // the whole dash is safe: a swipe in time always saves you
 const _fgClear__v43 = fgClear; fgClear = function () { _fgClear__v43(); HND.go = HND.n = 0; };
 // ---- words: one place, one at a time. 2 = must be read (what to do), 1 = what just happened, short
 const WRD43 = [[/GİR!|ARKASINA|YAKLAŞ!|UZAKLAŞ|KAÇ!|KIR!|KIR, ÇIK|KAL!|BASMA|ÇIKTIN|BURADAYIM|BAKMA/, 2, 1.7], [/KUSURSUZ|KARŞILADIN|KIRILDI|SAPLANDI|ÇARPTI|BULDUN|DÜŞTÜ|BOZDUN|GERİ YOLLADIN|HAVADA|SON BİR KEZ|ÜÇ TAMGA/, 1, 0.9]];

@@ -16,7 +16,7 @@ const _bigText__v43 = bigText; bigText = function (str, dur) {
   for (const [r, s, b] of MSG43) if (r.test(str)) { ribbon(s || cas(str), Math.max(1.3, dur || 0), b); return; } if (typeof PU_NAME === 'object') for (const k in PU_NAME) if (PU_NAME[k] === str) { ribbon(cas(str), 1.2); return; }
 };
 function drawRibbon() {
-  if (STATE !== 'run' && STATE !== 'count' || FG.on) return; RIB.t += frameDt || 1 / 60; if (RIB.t >= RIB.d || TUT43.on) return; const a = clamp(Math.min(RIB.t / 0.12, (RIB.d - RIB.t) / 0.22), 0, 1), px = fitPx(RIB.s, 17, W - 84), w = uiW(RIB.s, px) + 36, x = W / 2 - w / 2, y = 74 - (1 - a) * 8; ctx.globalAlpha = a; pnl(x, y, w, 30, RIB.bad ? 'r' : 'a', { cor: false }); ut(RIB.s, W / 2, y + 9.2, px, RIB.bad ? '#ffe2d2' : '#fff0cc', 'c'); ctx.globalAlpha = 1;
+  if (STATE !== 'run' && STATE !== 'count' || FG.on) return; if (FK.box && !RIB.bad) return; /* somebody is talking: the word waits */ RIB.t += frameDt || 1 / 60; if (RIB.t >= RIB.d || TUT43.on) return; const a = clamp(Math.min(RIB.t / 0.12, (RIB.d - RIB.t) / 0.22), 0, 1), px = fitPx(RIB.s, 17, W - 84), w = uiW(RIB.s, px) + 36, x = W / 2 - w / 2, y = (FK.box ? 212 : 74) - (1 - a) * 8; ctx.globalAlpha = a; pnl(x, y, w, 30, RIB.bad ? 'r' : 'a', { cor: false }); ut(RIB.s, W / 2, y + 9.2, px, RIB.bad ? '#ffe2d2' : '#fff0cc', 'c'); ctx.globalAlpha = 1;
 }
 // ---- the lessons
 const TUT43 = { on: false, i: 0, t: 0, ok: 0, L: [['lr', 'Sağa sola kaydır', 'left right'], ['up', 'Yukarı kaydır: zıpla', 'up'], ['dn', 'Aşağı kaydır: kay', 'down'], ['tap', 'Dokun: vur', 'tap']] };
