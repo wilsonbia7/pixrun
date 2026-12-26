@@ -11,7 +11,7 @@ function ys46(z) {
 }
 { const f = resetSpawner; resetSpawner = function (z0) { for (const q of YS46.L) poolPut(q.o); YS46.L.length = 0; YS46.zN = z0 + 34; f(z0); }; }
 { const f = syncEntities; syncEntities = function () {
-  f(); const no = REALM.on || ARN.on; for (let i = YS46.L.length - 1; i >= 0; i--) { const q = YS46.L[i]; if (q.z < dist - 14 || no) { poolPut(q.o); YS46.L.splice(i, 1); continue; } q.o.position.z = zOf(q.z); q.o.userData.f.forEach((m, k) => { const t = time * 9 + q.z + k * 2; m.scale.set(1 + 0.1 * Math.sin(t), 1.1 + 0.2 * Math.sin(t * 1.37), 1); }); }
+  f(); const no = REALM.on || ARN.on; for (let i = YS46.L.length - 1; i >= 0; i--) { const q = YS46.L[i]; if (q.z < dist - 14 || no) { poolPut(q.o); YS46.L.splice(i, 1); continue; } if (q.z > dist - 4 && (DZ.L.some((s) => s.z < q.z + 2 && s.end > q.z - 2) || OBS.some((o) => o.type === 'pit' && !o.gone && o.z1 < q.z + 1 && o.z2 > q.z - 1))) { poolPut(q.o); YS46.L.splice(i, 1); continue; } q.o.position.z = zOf(q.z); q.o.userData.f.forEach((m, k) => { const t = time * 9 + q.z + k * 2; m.scale.set(1 + 0.1 * Math.sin(t), 1.1 + 0.2 * Math.sin(t * 1.37), 1); }); }
   if (STATE === 'menu' || no) return; if (YS46.zN < dist + 20) YS46.zN = dist + 40;
   while (YS46.zN < dist + 125) { const z = YS46.zN; if (brg38(z) || brg38(z + 3) || inCave(z, 6) || gateNear(z) || OBS.some((o) => o.z1 < z + 1.6 && o.z2 > z - 1.6 && !o.gone) || DZ.L.some((s) => s.z < z + 4 && s.end > z - 4)) { YS46.zN += 7; continue; } ys46(z); YS46.zN = z + 58; }
 }; }
