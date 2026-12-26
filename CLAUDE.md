@@ -259,3 +259,12 @@ Proje sahibi "pikseller daha dolgun, çizimler daha detaylı, çözünürlük da
 - **Küçük düşmanlar:** `art/foes.py` içindeki `skin` üç kat yüzey verir. `moss()` kabuğu ince ızgarada köşeli durur, canlıda kullanma.
 - **Diyar kartları:** küçük kart resmin ortasına değil deve bakar; resim değişirse `LCF42` de değişir.
 - **Örnek sayfa (`DEMO=1`):** bütün oyun, ayrı kayıtla; ilk kartta dokuz diyarda yarım dakikalık hız ölçümü (`v42demo.js`).
+
+## V43 (2026-12-26, dal `v42-ornek`, yayında değil): SADELİK, DÜZ KAYDIRMA, OKUNUR SAVAŞ
+Kullanıcının telefondan verdiği geri bildirim: yazılar bozuk, her şey çok karmaşık, basılı tutma kötü, bariyerler ve arayüz kötü görünüyor.
+- **Kontrol:** bir dokunuş = bir hareket (koşu ve savaş). Parmağı basılı tutarak sürme YOK, geri getirme. Savaşta kaydırma = yuvarlan (0,47 sn dokunulmaz), dokunma = vur.
+- **Yazı:** genişlikler oyunun kendi tablosundan gelir (`UFAD`); bazı telefon görünümlerinde `measureText` 0 döndürüyor, ona güvenme. `M0=1` ile dene.
+- **Arayüz:** sayfada tek iş, kartta en çok iki satır bilgi. Yetenek tek okul gösterir (`hbG`), Demirci üç sekmelidir (`hbV`: Geliştir, Tamga, Özellikler), ganimet kartında ad, tür, güç farkı, iki değer var.
+- **Bariyer:** tehlike kenarı her diyarda kızıl kumaş; yolda ve halkada başka kızıl süs yok.
+- **Kod:** `scripts/mk_v42e.py` şu dosyaları sayfaya serer: `v43text, v43run, v43fight, v43obs, v43look, v43pages, v43fx` (`v43lib.lay`: adı olan parça eskisinin yerine geçer). Modeller `art/simple43.py`, yol ve halka resimleri `art/v42/sade43.py`.
+- **Yeni test:** `node scripts/swipe.js <build> <boss,...> [sn]` gerçek parmak olaylarıyla kaçan ve vuran bir oyuncu; `STAT=1` saldırı başına isabeti yazar.
