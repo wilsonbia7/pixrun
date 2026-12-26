@@ -61,9 +61,9 @@ const { open, errors } = require('./lib');
   ok(await ev('hpDamage(40)') === false, 'ikinci nefes only once a run');
   await ev('HP.v = HP.max');
   // SERSEMLETME: the chaser's attack sometimes does not come
-  await wear({ silah: 'topuz2', migfer: 'migfer2' });
+  await wear({ silah: 'topuz1b', eldiven: 'eldiven1b' });
   const stun = await ev('(() => { let n = 0; const f = window.__ev("chPlace__v12a"); for (let i = 0; i < 200; i++) { if (EQS.ef.sersem && Math.random() < Math.min(0.7, 0.4 * EQS.ef.sersem)) n++; } return n; })()');
-  ok(stun > 100, 'sersemletme x' + await ev('EQS.ef.sersem') + ': about ' + Math.round(stun / 2) + ' % of attacks stunned');
+  ok(stun > 55, 'sersemletme x' + await ev('EQS.ef.sersem') + ': about ' + Math.round(stun / 2) + ' % of attacks stunned');
   // ZEHİR drops a small enemy ahead
   await step(60); await wear({ silah: 'hancer2' }); await clear(); await ev('EQR.zT = 0');
   a = await put('mn_toad', 18); await step(40);

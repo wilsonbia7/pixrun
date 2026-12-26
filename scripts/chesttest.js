@@ -26,9 +26,9 @@ const { open, errors } = require('./lib');
   await ev('SAVE.coins = 1500; chestBuy(0, false); CHO.t = 1; CHH45.at = performance.now() - 600; chestScene()'); ok(await ev('CHO.ph') === 'open', 'holding opens it at once'); await ev('CHO.on = false; SAVE.inv = {}');
   // duplicates
   await ev('SAVE.inv = {}'); const r1 = await ev('chestGive(ITEM.kilic1)'), r2 = await ev('chestGive(ITEM.kilic1)');
-  ok(r1.kind === 'new' && r2.kind === 'up' && await ev('SAVE.inv.kilic1') === 2, 'a duplicate levels the item up');
+  ok(r1.kind === 'new' && r2.kind === 'new' && r1.it.id !== r2.it.id && await ev("Object.keys(SAVE.inv).filter((u) => bid48(u) === 'kilic1').length") === 2, 'the same thing twice is two pieces, each with its own enchantments');
   await ev('SAVE.inv.kilic1 = 5; SAVE.coins = 0'); const r3 = await ev('chestGive(ITEM.kilic1)');
-  ok(r3.kind === 'gold' && await ev('SAVE.coins') === 300 && await ev('SAVE.inv.kilic1') === 5, 'at the top level a duplicate turns into 300 gold');
+  ok(r3.kind === 'new' && await ev('SAVE.inv.kilic1') === 5, 'a full piece stays what it is when another one falls');
   // keys
   await ev('SAVE.keys = 1; SAVE.coins = 0'); ok(await ev('chestBuy(5, true)') === false, 'the gold chest does not open with a key');
   ok(await ev('chestBuy(3, true)') === true && await ev('SAVE.keys') === 0 && await ev('SAVE.coins') === 0, 'a key opens a family chest for free'); await ev('CHO.on = false');

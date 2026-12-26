@@ -28,7 +28,7 @@ const { open } = require('./lib');
   const m2 = await meshes();
   ok(m2 > m1 + 3000, 'worn armour adds parts to SENİN KAHRAMANIN (' + m1 + ' → ' + m2 + ')');
   await ev("switchChar(0)"); const k1 = await meshes(); await ev("const e = SAVE.eq; SAVE.eq = {}; eqCalc(); switchChar(0); window.__k = e"); const k0 = await meshes();
-  ok(k1 === k0, 'on a ready character the armour does not change the model (' + k0 + ' / ' + k1 + ')');
+  ok(k1 > k0 + 3000, 'a ready character wears it to be seen too (' + k0 + ' / ' + k1 + ')');
   await ev("SAVE.eq = window.__k; eqCalc()");
   // a bad save
   await ev("SAVE.me = { name: 42, skin: 99, eye: -1, hair: 'x' }; meFix()");

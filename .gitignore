@@ -17,3 +17,6 @@ __pycache__/
 art/v45/w/mg/*.npz
 art/v45/w/mg/*.exr
 art/v46/w/
+art/v48/w/*.png
+art/v48/e/*.npz
+art/v48/e/*.png
