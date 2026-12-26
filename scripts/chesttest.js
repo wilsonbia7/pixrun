@@ -21,7 +21,9 @@ const { open, errors } = require('./lib');
   ok(await ev('chestBuy(0, false)') === false && await ev('SHOP.msgT') > 0, 'not enough gold: refused');
   await ev('SAVE.coins = 1600'); ok(await ev('chestBuy(0, false)') === true && await ev('SAVE.coins') === 100 && await ev('Object.keys(SAVE.inv).length') === 1, 'a bought chest costs 1.500 and gives one item');
   ok(await ev('CHO.on') === true, 'the opening scene runs');
-  await ev('choTap()'); ok(await ev('CHO.ph') === 'open', 'a tap skips the shaking'); await ev('choTap(); choTap()'); ok(await ev('CHO.on') === false, 'taps close it');
+  await ev('choTap(); choTap()'); ok(await ev('CHO.ph') === 'shake', 'two touches only crack it'); await ev('choTap()'); ok(await ev('CHO.ph') === 'open', 'the third touch opens it');
+  await ev('choTap()'); ok(await ev('CHO.on') === true, 'a hasty fourth touch does not close it'); await ev('CHO.t = 0.6; choTap()'); ok(await ev('CHO.on && CHO.t >= 1.1'), 'a touch shows the whole reward at once'); await ev('CHO.t = 1.4; choTap()'); ok(await ev('CHO.on') === false, 'then a touch closes it');
+  await ev('SAVE.coins = 1500; chestBuy(0, false); CHO.t = 1; CHH45.at = performance.now() - 600; chestScene()'); ok(await ev('CHO.ph') === 'open', 'holding opens it at once'); await ev('CHO.on = false; SAVE.inv = {}');
   // duplicates
   await ev('SAVE.inv = {}'); const r1 = await ev('chestGive(ITEM.kilic1)'), r2 = await ev('chestGive(ITEM.kilic1)');
   ok(r1.kind === 'new' && r2.kind === 'up' && await ev('SAVE.inv.kilic1') === 2, 'a duplicate levels the item up');
