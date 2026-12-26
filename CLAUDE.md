@@ -287,3 +287,13 @@ Kullanıcının isteği: koşuda ekran yatmasın; sandıklar ve eşyalar çok de
 - **Kaynaklar:** eşya `silah45, kilic45, parca45, pel45, esya45`, sandık `sandik45`, eldeki silah ve takılı zırh modeli `el45, giy45`, koşudaki güçlendirmeler `kosu45`, izler `iz45`, menü kahramanının kıyafeti `menugiy45` → `paketmg45`. Çıktılar `art/v45/w` ve `art/out/*45.bin`.
 - **Oyun kodu:** `scripts/mk_v42g.py`, `v45esya.js` (resimler, sandık sahnesi, eşya kartı), `v45giy.js` (üstteki zırh ve silah), `v45iz.js` (izler, güçlendirmeler, KIYAFET ve KUT sayfaları).
 - **Tuzak:** güçlendirmenin ışık huzmesi nesnenin üstünden başlar, içinden geçerse çizimi yıkar. Kıyafet düğmelerinin adı `ofSel<k>`.
+
+## V46 (2026-12-26, dal `v42-ornek`, yayında değil): ÇARPMA, YENİ ENGELLER, HAYVANLAR, BAĞLANAN YETENEKLER
+Kullanıcı kararları: ağır şeye çarpan ve çukura düşen biter; silah sırtta durur, vururken ele gelir; yetenekler birbirine bağlanır, iyi zamanda ikinci dokunuş büyütür; her silah türünün kendi yeteneği var; yeni engeller = tutunma/uçma + zincirleme olaylar (zamanlama tuzağı ve silahla açılan kapı istenmedi); zorluk yavaş artar, her yeni parça önce tek başına ve kolay gelir; hayvanlar canlı, bazıları işe yarar.
+- `scripts/v46kaza.js`: ağır (tren, blok, kütük yığını, yol ayrımı, arkadan gelen kaya) = koşu biter, nesne yerinde kalır; hafif = can azalır. Kalkan, "itme" ve Toygar bloğu parçalar, at çatıya fırlatır, Kut tılsımı diriltir. Hiçbir durumda bloğun içinden geçilmez.
+- `v46silah.js`: `BOY46` gerçek boylar. `v46cevre.js`: havada duran dal/ağaç yok, ufuk yapıları tam piksel adımla büyür.
+- `v46engel.js`: sekiz parça (halat, davul, agac, kaya, kopru, zip + `v46hayvan.js` içinde tilki, yilki). Hepsi saate değil mesafeye bağlı. `SAVE.dz46` kaç kez geçildiğini tutar (ilk geliş kolay). Modeller `art/v46/engel46.py`.
+- `v46hayvan.js`: yol kenarı hayvanları (`HV_TH` diyara göre), en çok beş tane. `v46yol.js`: yol rengi, 60 m'de bir oyma taş kuşak ve bordür ışıkları.
+- `v46yetenek.js`: iz (`MK46`), bağ (`LN46`), ikinci dokunuş (`zm46`), silah yeteneği (`IM46`, beşinci düğme). Modeller `art/v46/yetenek46.py`.
+- `v46etki.js` + `v46etkiart.js` (`art/v46/etki46.py`): her zeminin kendi tozu/karı/suyu/kıvılcımı (`GR46`), şerit izi, sıçrama, ayak izi, yalnız yüksek hızda rüzgâr.
+- Bot: `node scripts/botstage.js build/X 012` (virgülsüz diyar rakamları).
