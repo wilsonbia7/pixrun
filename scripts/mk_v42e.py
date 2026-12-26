@@ -19,7 +19,7 @@ try:   # the table must be the embedded face's own
         for c, g in f.getBestCmap().items(): w = f['hmtx'][g][0] / u; assert abs(w - (1 if n == 'PxT' else T[chr(c)] * 75 / 1400)) < 1e-6, (n, chr(c), w)
 except ImportError: print('  (fonttools missing: widths not checked)')
 B = lambda n: base64.b64encode(open('art/out/%s.bin' % n, 'rb').read()).decode()
-for f in ('v43run.js', 'v43fight.js', 'v43obs.js', 'v43look.js', 'v43pages.js', 'v43fx.js'): lay(p, rd(f).replace('@SIM43@', B('simple43')))
+for f in ('v43run.js', 'v43fight.js', 'v43obs.js', 'v43look.js', 'v43pages.js', 'v43fx.js', 'v44dark.js'): lay(p, rd(f).replace('@SIM43@', B('simple43')))
 W = 'art/v42/w/'; q = lambda f: base64.b64encode(open(W + f, 'rb').read()).decode()
 for t in range(9):   # the calm roads and rings
     for k in 'rba': p.t, c = re.subn(r"(\bG%d%s'?: ')[^']*'" % (t, k), lambda m: m.group(1) + q('Y%d%s.webp' % (t, k)) + "'", p.t); assert c >= 1, (t, k, c)
@@ -41,4 +41,9 @@ p.rep("['KARE SAYACI', 'fps', !!SAVE.fps, 'aim']]]", "['KARE HIZI', 'fpscap', SA
 p.rep("rows = clamp(Math.floor(fr / sp), 0, na);", "rows = 0;"); p.rep("sh = clamp((bot - 40 - bb) * 0.38, 118, 250)", "sh = clamp((bot - 40 - bb) * 0.47, 118, 290)")
 p.rep("'TEK PARMAKLA SAVAŞ'", "'KENDİLİĞİNDEN VUR'"); p.rep("Tek parmakla savaş açıkken parmağını gezdirmen yeter: kahraman yakındaki düşmana kendiliğinden vurur, hızlı dokunuş yuvarlanmadır.", "Açıkken kahraman patrona kendiliğinden vurur, sen yalnız kaydırıp kaçarsın.")
 p.rep("ut(cutPx('PATRON: ' + (ST_BOSS_NAME[bk] || ''), 12, tw - 90), tx, cy + 32, 12, '#ff9a7a');", "ut(cutPx(cas(ST_BOSS_NAME[bk] || ''), 14, tw - 90), tx, cy + 34, 14, '#ff9a7a');"); p.rep("nm = q >= STP_N ? 'Patron: ' + stgName(s, q) :", "nm = q >= STP_N ? 'Patron savaşı' :"); p.rep("' · ' + R_.d, W / 2, cy + 143", "': ' + R_.d, W / 2, cy + 143")
+# the dark road: mist, ash, blizzard and sand take the land's own evening instead of white daylight
+p.rep("_rc.setHex(0xc6cad0).lerp(_c3.setHex(0x323842), N);", "hue42(_rc, worldBlend(dist).a, 'hor').lerp(hue42(_c3, worldBlend(dist).a, 'fog'), 0.55);")
+p.rep("_rc.setHex(0xa89a8c).lerp(_c3.setHex(0x3a322e), N);", "_rc.setHex(0x74483c).lerp(_c3.setHex(0x2e201e), N);")
+p.rep("SKYT.lerp(_c3.setHex(0xb8c4d8), 0.75 * k); SKYH.lerp(_c3.setHex(0xe4eaf4), 0.75 * k);", "SKYT.lerp(_c3.setHex(0x30446c), 0.75 * k); SKYH.lerp(_c3.setHex(0x7c9cc4), 0.75 * k);")
+p.rep("SKYT.lerp(_c3.setHex(0x8a5a30), 0.7 * k); SKYH.lerp(_c3.setHex(0xd09a58), 0.7 * k);", "SKYT.lerp(_c3.setHex(0x4c2a24), 0.7 * k); SKYH.lerp(_c3.setHex(0xb06a3c), 0.7 * k);")
 p.done()

@@ -268,3 +268,11 @@ Kullanıcının telefondan verdiği geri bildirim: yazılar bozuk, her şey çok
 - **Bariyer:** tehlike kenarı her diyarda kızıl kumaş; yolda ve halkada başka kızıl süs yok.
 - **Kod:** `scripts/mk_v42e.py` şu dosyaları sayfaya serer: `v43text, v43run, v43fight, v43obs, v43look, v43pages, v43fx` (`v43lib.lay`: adı olan parça eskisinin yerine geçer). Modeller `art/simple43.py`, yol ve halka resimleri `art/v42/sade43.py`.
 - **Yeni test:** `node scripts/swipe.js <build> <boss,...> [sn]` gerçek parmak olaylarıyla kaçan ve vuran bir oyuncu; `STAT=1` saldırı başına isabeti yazar.
+
+## V44: karanlık hava (`scripts/v44dark.js`)
+- Kullanıcının isteği: oyun karanlık olsun, gündüz gibi durmasın. Yeni sahne, efekt veya diyar eklerken bu kural geçerli.
+- Karanlık = her diyarın **kendi renginde** akşam/gece. Düz karartma yapma, gece mavisini yeşile veya kızıla karıştırma (gri olur); `hue42` rengi koyultur.
+- Işık ufuktan, fenerlerden, pencerelerden, ateşten ve kahramanın fenerinden (`LNT44`) gelir. Ufukta her zaman tek bir parlayan renk kalır.
+- Okunurluk: altın, kızıl tehlike kenarı ve parlayan her şey çizim geçişinde karartılmaz (`uDrk44` içindeki `keep`); uzaktaki kızıl kenar biraz güçlenir.
+- Değerler: `HUE44` diyarların havası, `HOUR41` durak saatleri, `MOOD41` ışık ve renk, `GMK42` açık renkli yolların koyuluğu, `fgLight` savaş ışığı. Sis, kül, tipi ve kum fırtınası da akşam renginde (`mk_v42e.py` sonunda).
+- Ana menünün arka planı aynı geçişle kararır, kahraman aydınlık kalır; iç sayfaların odaları değişmez.
