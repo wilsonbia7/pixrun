@@ -44,7 +44,7 @@ function fgLine(dt) {   // the one line under his life: the act of the moment, e
 }
 function fgHint(dt) {   // the first fights teach the two moves, until each is done
   const S = SAVE.ft43 | 0; if (S >= 2 || ARN.auto || FG.ph !== 'fight') return; HND.idle += dt; const k = (HND.sw | 0) < 2 ? 'dn' : (HND.tp | 0) < 2 ? 'tap' : ''; if (!k) { SAVE.ft43 = S + 1; writeSave(); HND.sw = HND.tp = 0; if (SAVE.ft43 === 1) SAVE.ft43 = 2; return; }
-  const u = (HND.idle % 1.15) / 1.15, s = k === 'tap' ? 'Dokun: vur' : 'Kaydır: kaç', w = uiW(s, 17) + 34, y = H - 226, q = Math.floor(HND.idle / 1.15) % 3; pnl(W / 2 - w / 2, y, w, 104, 'a', { cor: false }); swipeHand(k === 'tap' ? 'tap' : ['l', 'r', 'dn'][q], W / 2, y + 40, u); ut(s, W / 2, y + 79, 17, '#fff0cc', 'c');
+  const u = (HND.idle % 1.15) / 1.15, s = k === 'tap' ? 'Dokun: vur' : 'Kaydır: kaç', w = uiW(s, 17) + 34, y = H - 226, q = Math.floor(HND.idle / 1.15) % 3; const X = 10 + w / 2; pnl(10, y, w, 104, 'a', { cor: false }); swipeHand(k === 'tap' ? 'tap' : ['l', 'r', 'dn'][q], X, y + 40, u); ut(s, X, y + 79, 17, '#fff0cc', 'c');   /* beside the hero, never over him */
 }
 fgHead = function (dt) {
   if (STATE !== 'run' && STATE !== 'count' && STATE !== 'pause') return true; const h = FH, B = FB, D = B.D, low = h.hp < h.max * 0.3 && FG.ph === 'fight' ? 0.3 + 0.2 * Math.sin(time * 5) : 0; fgVign(Math.max(low, FG.flashT > 0 ? Math.min(1, FG.flashT * 2) : 0)); if (FG.ph === 'in') { fgIntroHud(); return true; }
