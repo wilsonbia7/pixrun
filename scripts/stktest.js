@@ -17,7 +17,7 @@ const { open, errors } = require('./lib');
   ok(await ev('STK.mark.visible') === true, 'gold ring over the breakable log (' + cls + ')');
   await ev('strike()'); await step(10);
   ok(await ev(`window.__T[${i}].gone`) === true, 'strike breaks the log');
-  ok(await ev('STK.cd') > 0.5, 'recovery after a strike');
+  ok(await ev('STK.cd') > (await ev('EQS.ef.hiz') ? 0.3 : 0.5), 'recovery after a strike');   // (V48: the first sword may carry Çeviklik)
   ok(await ev('STK.perf') === 0, 'a strike at 4.5 m is an ordinary one');
   i = await put('mosslog', 4.5); await ev('strike()'); await step(6); ok(!(await ev(`window.__T[${i}].gone`)), 'no second strike during recovery');
   await step(60); await clear();
