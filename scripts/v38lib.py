@@ -14,7 +14,7 @@ class Page:
         if len(m) != 1: raise SystemExit('%s: %s found %d×' % (s.tag, name, len(m)))
         a = m[0].start() + 1; e = s.t.index('\n', a); L = s.t[a:e]
         if L.count('{') + L.count('(') + L.count('[') == L.count('}') + L.count(')') + L.count(']') or re.search(r'[};]\s*(//.*)?$', L) and not re.search(r'[{\[(]\s*(//.*)?$', L): return a, e
-        q = re.compile(r'\n[}\])]+.*').search(s.t, e - 0); return a, q.end()
+        q = re.compile(r'\n[}\])]+.*').search(s.t, e - 0); d = re.compile(r'\n(?:async )?(?:function [\w$]+\(|(?:const|let|var) [\w$]+ = )').search(s.t, e, q.end()); return a, d.start() if d else q.end()   # a piece that closes on an indented line ends where the next one begins
     def swap(s, name, new): a, e = s.span(name); s.t = s.t[:a] + new.strip('\n') + s.t[e:]
     def old(s, name, tag):   # keeps the old one under another name, so the new one may call it
         a, e = s.span(name); L = s.t[a:e]; q = L.replace('function ' + name + '(', 'function ' + name + '__' + tag + '(', 1)

@@ -17,8 +17,8 @@ def cloud(W=2048):   # long evening banks: torn edges, the light falls through t
     out = []
     for h, n, sd, cv in ((112, 9, 3, .50), (184, 7, 5, .47), (300, 5, 7, .45)):
         H = h * 2; w = W * 2; Y = np.arange(H)[:, None] / H; top = nd.gaussian_filter1d(fbm(1, w, n, sd, 4)[0], 30, mode='wrap'); top = (top - top.min()) / np.ptp(top); ht = .16 + .78 * top ** 1.5   # how high each bank rises
-        u = np.clip((1 - Y - .07) / ht[None], 0, 2); env = np.clip(1.15 - u ** 1.7, -1, 1) * np.clip((1 - Y) / .10, 0, 1) ** .6 * np.clip((top[None] - .16) / .2, 0, 1)
-        d = fbm(H, w, 9, sd + 1, 7, 1.7) * .62 + (1 - abs(2 * fbm(H, w, 13, sd + 2, 6, 1.4) - 1)) * .38; D = np.clip((d - (1 - cv) + (env - .62) * .62) * 5.0, 0, 1) * (env > 0); D = nd.gaussian_filter(D, .8, mode=('constant', 'wrap'))
+        u = np.clip((1 - Y - .07) / ht[None], 0, 2); env = np.clip(1.15 - u ** 1.7, -1, 1) * np.clip((1 - Y) / .42, 0, 1) ** .9 * np.clip((top[None] - .16) / .2, 0, 1)
+        d = fbm(H, w, 8, sd + 1, 7, 2.9) * .66 + (1 - abs(2 * fbm(H, w, 12, sd + 2, 6, 2.2) - 1)) * .34; D = np.clip((d - (1 - cv) + (env - .62) * .72) * 3.1, 0, 1) ** 1.15 * (env > 0); D = nd.gaussian_filter(D, .8, mode=('constant', 'wrap'))
         T = np.zeros(w); L = np.zeros((H, w))
         for y in range(H): T = nd.gaussian_filter1d(np.roll(T, -1) * .986 + D[y] * (2.9 / H * 3.2), .7, mode='wrap'); L[y] = np.exp(-T * 2.1)   # the sun stands to the right and high
         V = .26 + .74 * L ** .75; V += .10 * (d - d.mean()) / d.std() * .5; V += np.clip(.5 - D, 0, .5) * .30; Q = np.dstack([np.round(np.clip(V, 0, 1) * 255)] * 3 + [np.round(np.clip(D * 1.05, 0, 1) * 255)]).astype('uint8'); out.append(np.asarray(Image.fromarray(Q).resize((W, h), 1)))

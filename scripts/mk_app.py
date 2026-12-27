@@ -82,6 +82,7 @@ os.makedirs(OUT)
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(s)
 if not OWN: shutil.copyfile(THREE, os.path.join(OUT, 'three.min.js'))
 VERI = re.findall(r'<script src="(veri/[\w.-]+)"></script>', s)   # models and pictures (scripts/split.py)
+VERI += [v for v in re.findall(r"'(veri/(?:diyar\d|sayfa)-[\w.-]+)'", s) if v not in VERI]   # V50: the lands, fetched while he plays
 assert len(VERI) >= 3, 'run scripts/split.py first'
 os.makedirs(os.path.join(OUT, 'veri'))
 for v in VERI: shutil.copyfile(os.path.join(ROOT, v), os.path.join(OUT, v))

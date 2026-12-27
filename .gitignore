@@ -29,3 +29,8 @@ art/v50/w/*.exr
 art/v50/w/*.npz
 art/v50/w/*.npy
 art/v50/__pycache__/
+art/v50/w/rm/
+art/v50/w/kart/
+art/v50/w/oda_*.jpg
+art/v50/w/kita.jpg
+art/out/engel46_t.bin

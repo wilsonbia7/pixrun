@@ -298,6 +298,17 @@ Kullanıcı kararları: ağır şeye çarpan ve çukura düşen biter; silah sı
 - `v46etki.js` + `v46etkiart.js` (`art/v46/etki46.py`): her zeminin kendi tozu/karı/suyu/kıvılcımı (`GR46`), şerit izi, sıçrama, ayak izi, yalnız yüksek hızda rüzgâr.
 - Bot: `node scripts/botstage.js build/X 012` (virgülsüz diyar rakamları).
 
+## V50 (2026-12-27, dal `v42-ornek`, yayında değil): NET GÖRÜNTÜ
+Kullanıcı kararları: piksel ızgarası bütün oyunda kalkar; ana menüde hep kahramanın büyük çizimi durur (takılı eşya çantada, koşuda ve savaşta görünür); yazılar piksel yazı tipinde kalır. Yama: `scripts/mk_v42k.py` (V49 sayfasının üstüne), kaynaklar `scripts/v50*.js`, çizimler `art/v50/*.py` → `art/v50/w/`.
+- **Çizim yolu** (`v50net.js`): ekranın kendi çözünürlüğü (en çok 1200 nokta genişlik), yumuşak dokular ve mip, ince çizgi, FXAA; ışıkta basamak yok. Kalite merdiveni `QLAD` + `gfRes`: 0–2 tam keskin, 3–5 daha az nokta. `autoQuality` keskinliği yalnız akış 48 karenin altına inince düşürür; ilk açılış 2. basamakta başlar.
+- **Diyarlar kendi dosyasında** (`v50yukle.js`, `LND50[n] = [S,P,r,b,g,a]`): önce içinde bulunulan diyar, sonrakiler arkadan gelir. Resimler şerit şerit karta yazılır (`putTex50`), uzaktaki diyar karttan silinir (`landTexSweep`). `gmat38(th, k, true)` yalnız malzemeyi hazırlar, resmi yüklemez: bu işareti yutan sarmalayıcı yazma.
+- **İç sayfaların büyük resimleri** (`v50gec.js`, `LAT50`) başlangıç sayfasından sonra gelir; onlara bağlı kod `late50(f)` ile bekler.
+- **Dosyalar:** `split.py` `veri/diyar0..8-….js` ve `veri/sayfa-….js` yazar; `mk_app.py` bunları uygulamaya ve çevrimdışı belleğe katar.
+- **Boyut:** `art/v50/kucult50.py` diyar resimlerini oyuna giren hâline küçültür (`w/k/`). Çizim değişince önce bunu çalıştır.
+- **S/P sayfalarında saydamlık:** 0–204 örtme, üstü parlama. Yol resimlerinde 0,93'ün altı ışıldar.
+- **Tek tek parçalar:** tabelalar `boardCanvas`, uçuşan kül ve bereket `runEvFx`, koyu blok çatıları `blModel` sarmalayıcısı (`v50fx.js`).
+- **`v38lib.span`:** değiştirilen parça, bir sonraki üst düzey bildirimde biter (önceden komşusunu yutabiliyordu).
+
 ## V49 (2026-12-27, dal `v42-ornek`, yayında değil): ÖĞRETİCİ
 Kullanıcı kararları: oynayarak öğrenilir, koşu + kısa boss, yol üstündeki bilge anlatır, "Geç" ile geçilir ve Ayarlar → Oyun → Öğretici ile yeniden açılır. Kaynak: `scripts/v49ogret.js` (`mk_v42j.py` ekler), durum `OGR`.
 - **Yol:** `OGL` yedi ders (kenara geç, tek açık şerit, zıpla, kay, çukur, vur, hızlan). Engel yaklaşınca zaman durur, el hareketi gösterir (`ogGest`, `swipeHand`), doğru hareketle akar. Yanlış hareket öldürmez ve can azaltmaz, aynı engel yeniden gelir (`ogMiss`, `ogAgain`).

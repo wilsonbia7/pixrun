@@ -6,7 +6,7 @@ const { open, errors } = require('./lib');
   const ev = (s) => page.evaluate((s) => window.__ev(s), s), ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process.exitCode = 1; };
   const N = await ev('ITEMS.filter((i) => i.nw).length'), T = await ev('ITEMS.filter((i) => SLC48[i.slot]).length'); ok(N === 71 && T === 162, 'new ' + N + ', all worn gear ' + T);
   const bad = await ev(`(() => { const B = [], nm = {}; for (const i of ITEMS) { if (!SLC48[i.slot]) continue; if (nm[i.n]) B.push('name twice ' + i.n); nm[i.n] = 1; if (!i.nw) continue; const c = SLC48[i.slot], P = PW[i.id];
-    if (EX45[i.id] === undefined || !E48[192][i.id]) B.push('picture ' + i.id); if (i.slot === 'silah' && !BLM['it:' + i.id]) B.push('hand ' + i.id); if (i.slot !== 'silah' && i.slot !== 'tilsim' && !BLM['gy:' + i.id]) B.push('body ' + i.id); if (i.slot === 'pelerin' && !PEL45[i.id]) B.push('cloth ' + i.id);
+    if (!E50.n.includes(i.id)) B.push('picture ' + i.id); if (i.slot === 'silah' && !BLM['it:' + i.id]) B.push('hand ' + i.id); if (i.slot !== 'silah' && i.slot !== 'tilsim' && !BLM['gy:' + i.id]) B.push('body ' + i.id); if (i.slot === 'pelerin' && !PEL45[i.id]) B.push('cloth ' + i.id);
     for (const k of i.e0) if (!EFN[k] || !EFN[k].s.includes(c) || (EFN[k].m || 0) > i.r) B.push('likes ' + i.id + ' ' + k); if (!P || !(P.e || P.m || P.x || P.r)) B.push('power ' + i.id); for (const k in P.e || {}) if (!EFN[k]) B.push('e ' + i.id + ' ' + k); }
     return B; })()`); ok(!bad.length, 'pictures, models, cloth, names, likes, powers: ' + JSON.stringify(bad));
   // the first enchantment of a dropped piece follows its likes more often than not

@@ -19,11 +19,6 @@ function setupPX() {
 }
 function skySetup() { if (SKR) SKR.dispose(); const k = NET50.k(); SKR = new THREE.WebGLRenderTarget(Math.min(AW, GW), GW < AW ? GH : AH, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, type: THREE.HalfFloatType }); skyMat.uniforms.tSky.value = SKR.texture; skyArt.uniforms.uSRes.value.set(AW / k, AH / k); skyArt.uniforms.uK50.value = k * SKR.width / AW; }
 /* ---------- pictures ---------- */
-function pxTex(src, wrap, mip) {   // a picture: smooth near and far
-  const t = new THREE.Texture(document.createElement('canvas')); t.image.width = t.image.height = 1; t.flipY = false; t.generateMipmaps = !!mip; t.magFilter = THREE.LinearFilter; t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter;
-  if (wrap) { t.wrapS = THREE.RepeatWrapping; t.wrapT = wrap > 1 ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; } if (mip) t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  const im = new Image(); im.onload = () => { t.dispose(); t.image = im; t.needsUpdate = true; t.userData = { ok: 1 }; try { renderer.initTexture(t); } catch (e) { /* later, then */ } }; im.src = 'data:image/webp;base64,' + src; return t;
-}
 function fldPut(th, n, x, y, z, sc, mir, F0) {
   const F = F0 || fldMesh(th), q = LSM[th][1][n]; if (!q) return; const [SZ, M] = LSU[th] || LSM[th], u = M[n], i = F.head = (F.head + 1) % F.P.count, w = q[2] / 72 * sc, h = q[3] / 72 * sc, off = (mir ? q[4] - q[2] / 2 : q[2] / 2 - q[4]) / q[2], soft = n[0] === 't' ? 0.07 : /^s/.test(n) ? 0.05 : 0;
   F.P.setXYZW(i, x, y, z, 0); F.S.setXYZW(i, w, h, off, soft * sc); F.U.setXYZW(i, (mir ? u[0] + u[2] : u[0]) / SZ[0], u[1] / SZ[1], (mir ? -u[2] : u[2]) / SZ[0], u[3] / SZ[1]); F.meta[i] = { x, z, s: x < 0 ? -1 : 1 }; F.dirty = true;
@@ -34,6 +29,12 @@ renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.needsUpdate = t
 /* ---------- the sky ---------- */
 (() => {
   let f = skyArt.fragmentShader; const R = (a, b) => { if (!f.includes(a)) throw new Error('v50 sky ' + a); f = f.replace(a, () => b); }, cut = (a, b, w) => { const i = f.indexOf(a), k = f.indexOf(b, i); if (i < 0 || k < 0) throw new Error('v50 sky ' + a); f = f.slice(0, i) + w + f.slice(k); };
+  cut('      float w = sin(uv.x * 5.0 + 1.3)', '    if (nebX > 0.0)', `      // the band of the milky way: clouds of far stars with dark dust before them
+      vec2 mp = vec2(fp.x + pan * 0.12, fp.y); float w = 0.10 * sin(uv.x * 2.1 + 0.6) + 0.22 * (uv.x - 0.5), dn = vn(mp * 0.011 + 3.0) * 0.52 + vn(mp * 0.027 + 11.0) * 0.28 + vn(mp * 0.063) * 0.13 + vn(mp * 0.15 + 5.0) * 0.07, du = vn(mp * vec2(0.016, 0.022) + 40.0) * 0.6 + vn(mp * 0.052 + 21.0) * 0.4;
+      float bd = (uv.y - 0.74 - w) * 4.6, band = exp(-bd * bd), nb = band * smoothstep(0.26, 0.86, dn + 0.16 * band) * (1.0 - 0.62 * smoothstep(0.52, 0.76, du) * smoothstep(0.35, 1.0, band));
+      col = mix(col, vec3(0.50, 0.27, 0.70), neb * nb * 0.50); col = mix(col, vec3(0.42, 0.58, 0.95), neb * smoothstep(0.42, 0.95, nb) * 0.42);
+    }
+`);
   R('uniform float gf;', 'uniform float gf; uniform float uK50;'); R('fc = gl_FragCoord.xy;', 'fc = gl_FragCoord.xy / uK50;'); R('const float pxs = 1.0;', 'const float pxs = 0.6;'); R('fp = fc / pxs;', 'fp = fc;');
   R('tb = clamp((floor(tb) + smoothstep(0.90, 1.0, fract(tb))) / 18.0, 0.0, 1.0);', 'tb = clamp(tb / 18.0, 0.0, 1.0);'); R('floor(clamp(rays * exp(-sd / (sunP.z * 7.0)), 0.0, 1.0) * 7.0) / 7.0 * 0.24', 'clamp(rays * exp(-sd / (sunP.z * 7.0)), 0.0, 1.0) * 0.22'); R('floor(exp(-max(0.0, sd - sunP.z) / (sunP.z * 1.0)) * 6.0 + 0.3) / 6.0 * 0.55', 'exp(-max(0.0, sd - sunP.z) / (sunP.z * 1.0)) * 0.55'); R('floor(g * 4.0) / 4.0', 'g');
   cut('        float fj = float(j), S = uSRes.y / 780.0', '      }\n      // under the ground', `
@@ -64,7 +65,8 @@ renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.needsUpdate = t
           else { vec2 uv = vec2(x * 2.0 / SH.x, (o41.y + clamp((h - y) * 2.0, 0.5, h * 2.0 - 0.5)) / SH.y); q = B ? texture2D(tPB, uv) : texture2D(tPA, uv); gw = smoothstep(0.86, 0.98, q.a); q.a = min(q.a * 1.25, 1.0); }
           if (lk) { q.rgb = mix(skyHor * 0.8, q.rgb, q.a); q.a = 1.0; } if (q.a < 0.01) continue;
           float u01 = clamp(y / h, 0.0, 1.0), hz = j == 0 ? mix(0.66, 0.34, smoothstep(0.0, 0.8, u01)) : j == 3 ? mix(0.42, 0.08, smoothstep(0.05, 0.55, u01)) : mix(0.56, 0.13, smoothstep(0.0, 0.42, u01)); if (gi) hz *= 1.2 - 1.05 * smoothstep(0.1, 0.85, lt4); if (lk) hz = max(hz, 0.58); hz *= hzK; if (gi) hz = mix(hz, 1.0, 1.0 - smoothstep(0.0, 0.10, lt4)); hz = mix(hz, 1.0, vl46);
-          vec3 c3 = q.rgb * tint; float lit = exp(-abs(fp.x - lx) / 260.0) * smoothstep(0.35, 0.8, dot(q.rgb, vec3(0.4, 0.5, 0.2))); c3 = mix(c3, c3 * liC * 1.7, 0.30 + 0.35 * lit); c3 = mix(c3, mix(q.rgb, c3, 0.25), gw); if (gi) c3 += (skyHor * 0.42 + vec3(0.03, 0.05, 0.10)) * (0.12 + 1.5 * dot(q.rgb, vec3(0.35, 0.5, 0.15)) * (1.0 - 0.72 * dot(q.rgb, vec3(0.35, 0.5, 0.15)))) * nightF * nightF;   // a trunk still stands out at night
+          vec3 c3 = q.rgb * tint; float lit = exp(-abs(fp.x - lx) / 260.0) * smoothstep(0.35, 0.8, dot(q.rgb, vec3(0.4, 0.5, 0.2))); c3 = mix(c3, c3 * liC * 1.7, 0.30 + 0.35 * lit); c3 = mix(c3, mix(q.rgb, c3, 0.25), gw); if (gi) c3 += (skyHor * 0.42 + vec3(0.03, 0.05, 0.10)) * (0.12 + 0.55 * dot(q.rgb, vec3(0.35, 0.5, 0.15))) * nightF * nightF;   // a trunk still stands out at night
+          if (gi) { float l5 = dot(c3, vec3(0.3, 0.5, 0.2)); c3 *= (1.0 - 0.18 * nightF * (1.0 - gw)) / (1.0 + 0.95 * max(l5 - 0.22, 0.0) * (1.0 - 0.7 * gw)); }   // pale stone keeps its drawing
           col = mix(col, mix(c3, skyHor, hz), q.a); gA = mix(gA, (0.18 + 0.42 * nightF) * (1.0 - hz) * gw, q.a);
         } }
 `);
@@ -86,3 +88,13 @@ renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.needsUpdate = t
     if (mx - mn > max(0.05, mx * 0.14)) { vec2 v = vec2(sw + se - nw - ne, nw + sw - ne - se); float k = max((nw + ne + sw + se) * 0.03, 0.008); v = clamp(v / (min(abs(v.x), abs(v.y)) + k), -6.0, 6.0) * px; vec3 a = 0.5 * (texture2D(tPx, vUv - v / 6.0).rgb + texture2D(tPx, vUv + v / 6.0).rgb), b = a * 0.5 + 0.25 * (texture2D(tPx, vUv - v * 0.5).rgb + texture2D(tPx, vUv + v * 0.5).rgb); float l = dot(b, W); c = l < mn || l > mx ? a : b; } }`);
   finMat.fragmentShader = f; finMat.needsUpdate = true;
 })();
+// the ladder: a fast screen may cost shadows and corner smoothing (steps 0-2), never the sharpness; below that only a real stutter (under 48 a second) counts
+function autoQuality() {
+  if (SAVE.quality !== 'auto' || !(STATE === 'run' || (STATE === 'menu' && !IDLEQ.length))) { qSlow = 0; qFast = 0; return; }
+  const hz = fpsTarget(), lo = QUAL.idx >= 2 ? Math.min(60, hz) : hz, up = QUAL.idx > 2 ? Math.min(60, hz) : hz, now = performance.now();
+  if (fps < lo * 0.8) { qSlow++; qFast = 0; } else { qSlow = Math.max(0, qSlow - 1); if (fps >= up * 0.94) qFast++; else qFast = 0; }
+  if (qSlow >= 2 && QUAL.idx < QLAD.length - 1) { if (now - qLastUp < 20000) qBlockUntil = now + 120000; setQuality(QUAL.idx + 1, true); qSlow = 0; qFast = 0; }
+  else if (qFast >= 12 && QUAL.idx > 0 && now > qBlockUntil) { qLastUp = now; setQuality(QUAL.idx - 1, true); qFast = 0; }
+}
+// the first evening of the net picture begins on the middle step and climbs when the phone is quick enough
+if (!SAVE.q50) { SAVE.q50 = 1; SAVE.qAuto = 2; if (SAVE.quality === 'auto') applyQualitySetting(); }

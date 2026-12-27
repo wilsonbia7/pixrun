@@ -89,7 +89,7 @@ U.uDet.value = 0.12; U.uBump.value = 0.0; renderer.shadowMap.type = THREE.BasicS
 /* ---------- WAY42: the road is painted by hand now; the shader only adds pools of rain water with the sky in them (the old pass broke at x = 0: its lattice was cut there) ---------- */
 // snow and sand are bright by themselves: they take less of the light, or the drawing drowns in white (road, bridge, ground)
 const GMK42 = { 6: { r: [0.56, 0.62, 0.74], b: [0.66, 0.70, 0.80], g: [0.60, 0.68, 0.82] }, 7: { r: [0.75, 0.655, 0.69], b: [0.76, 0.66, 0.72], g: [0.76, 0.62, 0.62] } };
-{ const _gm42 = gmat38; gmat38 = function (th, k) { const m = _gm42(th, k), c = GMK42[th] && GMK42[th][k]; if (c && !m.userData.k42) { m.userData.k42 = 1; m.color.setRGB(c[0], c[1], c[2]); } return m; }; }
+{ const _gm42 = gmat38; gmat38 = function (th, k, cold) { const m = _gm42(th, k, cold), c = GMK42[th] && GMK42[th][k]; if (c && !m.userData.k42) { m.userData.k42 = 1; m.color.setRGB(c[0], c[1], c[2]); } return m; }; }
 // what lies in the pools: water, swamp water, rain on copper, a glass of light; ice on ice; no water on ash, under the ground and in the desert
 [0x105c6b, 0x4c6a2c, 0x3c5c70, 0x3c78d8, 0, 0, 0x8cc4f0, 0, 0x4c50c8].forEach((c, i) => { WAY39[i][0] = c; WAY39[i][1] = c ? 0.5 : 0; });
 WAY_FS = `
