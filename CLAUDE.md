@@ -307,6 +307,10 @@ Kullanıcı kararları: piksel ızgarası bütün oyunda kalkar; ana menüde hep
 - **Boyut:** `art/v50/kucult50.py` diyar resimlerini oyuna giren hâline küçültür (`w/k/`). Çizim değişince önce bunu çalıştır.
 - **S/P sayfalarında saydamlık:** 0–204 örtme, üstü parlama. Yol resimlerinde 0,93'ün altı ışıldar.
 - **Tek tek parçalar:** tabelalar `boardCanvas`, uçuşan kül ve bereket `runEvFx`, koyu blok çatıları `blModel` sarmalayıcısı (`v50fx.js`).
+- **Yüzeyler** (`yuzey50.py` → `yuz50.webp`): yedi kat; 6. kat çıplak deri. Canlılarda (`lv > 0.5`) rengi çığırtkan olmayan her şey deri sayılır, önceden kumaş dokusu giyiyordu.
+- **Kaya parçaları** (`rockPart`, `v50fx.js`): yarısı 0,5 birimden büyükse kırık taş olarak yontulur, ölçü aynı kalır. **`holeMat`:** devin içindeki pencere noktalı değil, temiz kenarlı.
+- **Resim gelmeden önce** zemin kendi düz renginde durur (`PLN50`), siyah görünmez. İç sayfa resimleri ilk kareden en geç 1 sn sonra istenir.
+- **Engellerde kara delik olmaz** (`faceAdd50`): oyuk kütüğün önü kesik gövde, fıçı istifinin ortası iki fıçı kapağı. Kazıklı çukurun yaprak örtüsü çizilmez, kırmızı kenarı hep görünür. Tabelalar kendi ışığıyla okunur (`boardMat50`).
 - **`v38lib.span`:** değiştirilen parça, bir sonraki üst düzey bildirimde biter (önceden komşusunu yutabiliyordu).
 
 ## V49 (2026-12-27, dal `v42-ornek`, yayında değil): ÖĞRETİCİ

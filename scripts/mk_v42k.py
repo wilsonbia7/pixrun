@@ -24,6 +24,7 @@ lay(p, rd('v50menu.js'))
 a = p.t.index("const YUZ42 = '") + 15; p.t = p.t[:a] + b64('yuz50.webp') + p.t[p.t.index("'", a):]
 p.rep('new Uint8Array(128 * 128 * 6 * 4).fill(128), 128, 128, 6)', 'new Uint8Array(512 * 512 * 7 * 4).fill(128), 512, 512, 7)'); p.rep('t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; })(), k:', 't.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; t.generateMipmaps = true; t.needsUpdate = true; return t; })(), k:')
 p.rep("c.width = 128; c.height = 768; const x = c.getContext('2d'); x.drawImage(im, 0, 0); SRF42.t.image.data.set(x.getImageData(0, 0, 128, 768).data)", "c.width = 512; c.height = 3584; const x = c.getContext('2d'); x.drawImage(im, 0, 0); SRF42.t.image.data.set(x.getImageData(0, 0, 512, 3584).data)")
+p.rep("toon({ map: tex(c) }, { NO_AO: '' })", 'boardMat50(c)', 4)
 # what lives has bare skin unless its colour is loud: it wore the weave of cloth before
 p.rep('if (lv > 0.5) { if (c.g > c.r * 1.06 && c.g > c.b * 1.10 && s > 0.2) return 5.0; if (s < 0.16) return mx > 0.55 ? 2.0 : 5.0; if (c.r > c.b * 1.2 && c.g > c.b * 1.08 && s < 0.62) return 5.0; return 2.0; }', 'if (lv > 0.5) { if (c.g > c.r * 1.06 && c.g > c.b * 1.10 && s > 0.2) return 6.0; if (s < 0.16) return mx > 0.55 ? 6.0 : 5.0; if (c.r > c.b * 1.2 && c.g > c.b * 1.08 && s < 0.62) return mx > 0.62 && s < 0.36 ? 6.0 : 5.0; return s < 0.45 ? 6.0 : 2.0; }')
 # the bodies of the heroes in full (rig50.py, pak50.py)

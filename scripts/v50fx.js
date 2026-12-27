@@ -71,3 +71,24 @@ function holeMat(m) {
   c.onBeforeCompile = (sh) => { o.call(m, sh); sh.uniforms.uHole = HOLE; sh.fragmentShader = 'uniform vec4 uHole;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nfloat r50 = 9.0; if (uHole.w > 0.5 && vViewPosition.z < uHole.z) { r50 = length((-vViewPosition.xy / vViewPosition.z - uHole.xy) * uHole.z * vec2(1.0, 0.72)) / 1.55; if (r50 < 0.84) discard; }').replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.rgb *= 0.35 + 0.65 * smoothstep(0.84, 1.0, r50);'); };
   c.customProgramCacheKey = () => 'hole' + k; HOLEM.set(m, c); return c;
 }
+// two long blocks had a black hole in their face and looked like a way through: the trunk is sawn off now, the barrels lie three high
+function faceAdd50(g, add) {   // add(tri): tri(a, b, c, colour, normal, grain) puts one triangle on the face
+  const O = { position: [], color: [], normal: [], aSpec: [], aGr42: [] }; add((a, b, c, col, n, gr) => { for (const p of [a, b, c]) { O.position.push(...p); O.color.push(...col); O.normal.push(...(n || [0, 0, 1])); O.aSpec.push(0.1); O.aGr42.push(...(gr || [0, 0, 0]), 0.5); } });
+  const n0 = g.attributes.position.count, k = O.aSpec.length, I = [...g.index.array]; for (let i = 0; i < k; i++) I.push(n0 + i);
+  for (const a in g.attributes) { const A = g.attributes[a], q = new Float32Array((n0 + k) * A.itemSize); q.set(A.array); if (O[a]) q.set(O[a], n0 * A.itemSize); g.setAttribute(a, new THREE.BufferAttribute(q, A.itemSize)); }
+  g.setIndex(new THREE.BufferAttribute(new Uint32Array(I), 1)); g.boundingBox = g.boundingSphere = null;
+}
+function trunkEnd50(tri) {   // the year rings of a felled giant, a few cracks from the heart
+  const N = 40, R = 11, cx = 0.05, cy = 1.62, z = -0.1, w = (i, r) => 1 + 0.035 * Math.sin(i / N * 2 * PI * 3 + r * 2.1) * r / R + 0.02 * Math.sin(i / N * 2 * PI * 7 + r), P = (i, r) => { const a = i / N * 2 * PI, q = r / R * w(i % N, r); return [cx * (1 - r / R) - 0.12 * (1 - r / R) + Math.cos(a) * 0.88 * q, cy + 0.14 * (1 - r / R) + Math.sin(a) * 1.27 * q, z + 0.02 * (r % 2)]; };
+  for (let r = 0; r < R; r++) for (let i = 0; i < N; i++) { const h = Math.sin(i * 12.9 + r * 78.2) * 43758.5, v = 0.92 + 0.16 * (h - Math.floor(h)), ck = (i === 5 && r > 3) || (i === 22 && r > 5) || (i === 31 && r > 6), b = ck ? [0.09, 0.045, 0.02] : r % 2 ? [0.46 * v, 0.26 * v, 0.11 * v] : r < 2 ? [0.52 * v, 0.25 * v, 0.09 * v] : [0.70 * v, 0.44 * v, 0.21 * v], a = P(i, r), c = P(i + 1, r), d = P(i, r + 1), e = P(i + 1, r + 1); tri(a, d, e, b); if (r) tri(a, e, c, b); }
+}
+function kegs50(tri) {   // two barrel lids: staves, an iron hoop, a bung
+  for (const [cy, r] of [[0.72, 0.68], [2.06, 0.66]]) { const z = 0.112, S = 6; for (let k = 0; k < S; k++) { const x0 = -r + 2 * r * k / S + 0.012, x1 = -r + 2 * r * (k + 1) / S - 0.012, v = [1, 0.8, 1.1, 0.86, 1.04, 0.78][k], col = [0.42 * v, 0.215 * v, 0.09 * v], M = 5; for (let m = 0; m < M; m++) { const a = x0 + (x1 - x0) * m / M, b = x0 + (x1 - x0) * (m + 1) / M, ha = Math.sqrt(Math.max(0, r * r - a * a)), hb = Math.sqrt(Math.max(0, r * r - b * b)); tri([a, cy - ha, z], [b, cy - hb, z], [b, cy + hb, z], col, 0, [0, 1, 0]); tri([a, cy - ha, z], [b, cy + hb, z], [a, cy + ha, z], col, 0, [0, 1, 0]); } }
+    const ring = (r0, r1, z0, z1, col, n, N) => { for (let i = 0; i < N; i++) { const a = i / N * 2 * PI, b = (i + 1) / N * 2 * PI, p = (t, q, zz) => [Math.cos(t) * q, cy + Math.sin(t) * q, zz], nn = n || [Math.cos(a), Math.sin(a), 0]; tri(p(a, r0, z0), p(a, r1, z1), p(b, r1, z1), col, nn); tri(p(a, r0, z0), p(b, r1, z1), p(b, r0, z0), col, nn); } };
+    ring(r - 0.09, r + 0.02, 0.145, 0.145, [0.33, 0.34, 0.40], [0, 0, 1], 28); ring(r - 0.09, r - 0.09, 0.112, 0.145, [0.12, 0.12, 0.15], [0, 0, 1], 28); ring(r + 0.02, r + 0.02, 0.145, -0.3, [0.20, 0.20, 0.25], null, 28); ring(0, 0.075, 0.14, 0.125, [0.62, 0.42, 0.2], [0, 0, 1], 10); }
+}
+{ const f = blModel; blModel = function (key) { const M = f(key); if (M.lit && M.lit.index && !M.lit.userData.f50) { M.lit.userData.f50 = 1; if (key === 'bk0pf') faceAdd50(M.lit, trunkEnd50); else if (/^bk\ddf$/.test(key)) faceAdd50(M.lit, kegs50); } return M; }; }
+// a board is read at night too: its own light in the letters and the planks
+function boardMat50(c) { const t = tex(c), m = toon({ map: t }, { NO_AO: '' }); m.emissive = new THREE.Color(0.62, 0.62, 0.62); m.emissiveMap = t; return m; }
+// the stake pit lies open: under its mat of leaves it was a yellow scribble and its red edge could not be seen
+{ const f = TRAP_OBJ.stakepit; TRAP_OBJ.stakepit = () => { const g = f(); for (const c of g.userData.cov) c.children[0].visible = false; if (BLM['pr:stakepit']) { g.remove(g.children[g.children.length - 1]); g.add(makeModel(cached('pr:stakepit'))); } return g; }; }
