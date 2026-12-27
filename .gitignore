@@ -20,3 +20,12 @@ art/v46/w/
 art/v48/w/*.png
 art/v48/e/*.npz
 art/v48/e/*.png
+
+# raw renders of V50 (the packed pictures stay)
+art/v50/w/h/
+art/v50/w/r/
+art/v50/w/*.png
+art/v50/w/*.exr
+art/v50/w/*.npz
+art/v50/w/*.npy
+art/v50/__pycache__/
