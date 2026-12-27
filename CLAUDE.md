@@ -298,6 +298,17 @@ Kullanıcı kararları: ağır şeye çarpan ve çukura düşen biter; silah sı
 - `v46etki.js` + `v46etkiart.js` (`art/v46/etki46.py`): her zeminin kendi tozu/karı/suyu/kıvılcımı (`GR46`), şerit izi, sıçrama, ayak izi, yalnız yüksek hızda rüzgâr.
 - Bot: `node scripts/botstage.js build/X 012` (virgülsüz diyar rakamları).
 
+## V51 (2026-12-27, dal `v42-ornek`, yayında değil): AKICILIK
+Kullanıcı: "Oyun kasıyor, tasarımlar çok iyi." Görüntü aynı kaldı, yük azaldı. Yama: `scripts/mk_v42l.py` (`v51gurultu.js`, `v51hiz.js`).
+
+- **Kare başına yük yarıya indi** (yazılım çizicide kademe 2, orman ~1050 → ~600): 3B çizim ekranın 0,9 / 0,8 / 0,72 katında (`RES51`), tuval de o boyda; gökyüzü kendi küçük yüzeyinde (`SKR`) ve yalnız ufkun üstünde (`skyBand51`; diyar 2, 8 ve âlemde bütünü); gürültü hesap yerine tablodan (`NOISE51`); fenerler karede bir kez sıkıştırılır (`lamps51`), uzaktaki erken elenir.
+- **İlk karşılaşma takılmaları** menüye taşındı (`warmQueue51`): menü bir çizim olduğu için koşunun programları, dokuları ve modelleri ilk kez koşuda karta gidiyordu. `warmMake51` (toz, iz, rüzgâr), `warmDraw51` (sahnedeki her malzemeyi 16×16 görünmez yüzeye bir kez çizer), `warmFight51` (savaş hacimleri, dev penceresi, vuruş parlaması), hayvanlar, kenar taşları, uçurum. Yeni bir malzeme türü eklersen buraya da ekle.
+- **Kopya tuzağı:** three.js `clone()`/`copy()` `userData`yı JSON ile kopyalar; içinde doku varsa bütün resim metne çevrilir (koşu başında ~3 sn donma). `Object3D.copy` ve `Material.copy` artık doku, malzeme ve model taşıyan notları atlar. `userData`ya böyle bir şey koyuyorsan kopyada bulunmaz.
+- **Kalite merdiveni** (`autoQuality`, `PACE51`): 2 sn hedefin %92 altı bir kademe, %50 altı iki kademe iner; tutmayan yükseliş yeniden denenmez; sıkışan işlemciyse çözünürlük boşuna düşmez; 110+ Hz ekran yetişemiyorsa her ikinci vuruş kullanılır.
+- `renderer.debug.checkShaderErrors` yalnız test yapısında açık (`window.__ev`): kart her programda bekletiliyordu.
+- Örnek sayfadaki hız kartı: ortalama, en yavaş anlar, ekran Hz ve hedef, çizilen nokta, kademe, işlemci süresi, ekran kartı adı.
+- Ölçüm araçları gerçek telefonun yerini tutmaz: yalnız oran verir.
+
 ## V50 (2026-12-27, dal `v42-ornek`, yayında değil): NET GÖRÜNTÜ
 Kullanıcı kararları: piksel ızgarası bütün oyunda kalkar; ana menüde hep kahramanın büyük çizimi durur (takılı eşya çantada, koşuda ve savaşta görünür); yazılar piksel yazı tipinde kalır. Yama: `scripts/mk_v42k.py` (V49 sayfasının üstüne), kaynaklar `scripts/v50*.js`, çizimler `art/v50/*.py` → `art/v50/w/`.
 - **Çizim yolu** (`v50net.js`): ekranın kendi çözünürlüğü (en çok 1200 nokta genişlik), yumuşak dokular ve mip, ince çizgi, FXAA; ışıkta basamak yok. Kalite merdiveni `QLAD` + `gfRes`: 0–2 tam keskin, 3–5 daha az nokta. `autoQuality` keskinliği yalnız akış 48 karenin altına inince düşürür; ilk açılış 2. basamakta başlar.
