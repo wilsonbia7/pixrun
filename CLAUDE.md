@@ -298,6 +298,14 @@ Kullanıcı kararları: ağır şeye çarpan ve çukura düşen biter; silah sı
 - `v46etki.js` + `v46etkiart.js` (`art/v46/etki46.py`): her zeminin kendi tozu/karı/suyu/kıvılcımı (`GR46`), şerit izi, sıçrama, ayak izi, yalnız yüksek hızda rüzgâr.
 - Bot: `node scripts/botstage.js build/X 012` (virgülsüz diyar rakamları).
 
+## V49 (2026-12-27, dal `v42-ornek`, yayında değil): ÖĞRETİCİ
+Kullanıcı kararları: oynayarak öğrenilir, koşu + kısa boss, yol üstündeki bilge anlatır, "Geç" ile geçilir ve Ayarlar → Oyun → Öğretici ile yeniden açılır. Kaynak: `scripts/v49ogret.js` (`mk_v42j.py` ekler), durum `OGR`.
+- **Yol:** `OGL` yedi ders (kenara geç, tek açık şerit, zıpla, kay, çukur, vur, hızlan). Engel yaklaşınca zaman durur, el hareketi gösterir (`ogGest`, `swipeHand`), doğru hareketle akar. Yanlış hareket öldürmez ve can azaltmaz, aynı engel yeniden gelir (`ogMiss`, `ogAgain`).
+- **Dövüş:** `OGF`; kahramanın gölgesiyle: kaç (zaman durur), kendin kaç, vur, mühür, bitir. Can %40'ın altına inmez; rekor, ganimet ve istatistik yazılmaz.
+- **Kayıt:** başlarken bütün `SAVE` saklanır (`ogrBegin`), çıkarken geri konur (`ogrOff`); öğretici sürerken `writeSave` susar. `SAVE.ogr`: 1 bitirdi, 2 geçti. İlk bitirişte en çok 150 altın kalır. Eski oyuncuya da bir kez açılır.
+- **Testlerde** `PIXRUN.start` öğreticiyi açmaz; yalnız gerçek KOŞ! düğmesi (`run41`) açar. Test: `node scripts/ogrtest.js <build> dogru|yanlis|gec|tekrar`.
+- **Aynı turda:** çift dokunuş, kareye değil parmağın değdiği ana göre ölçülür (`tapAt49`); yoldaki sandık kılıçla kırılınca da altın verir (önceden vermiyordu).
+
 ## V48 (2026-12-26, dal `v42-ornek`, yayında değil): YOL EŞİĞİ, KENDİ EFSUNUYLA EŞYA, TEK EKRAN
 Kaynak: `scripts/mk_v42j.py` (tek giriş) → `v48yeni.js` (71 yeni eşya + özel güç motoru), `v48efsun.js` (efsunlar), `v48menu.js` (ana menü), `v48canta.js` (tek ekran). Çizim: `art/v48/` (`yeni48.py` eşyalar, `paketb48.py` levha, `model48.py` elde/üstte model, `pel48.py` örtü kumaşı, `esik48.py` + `paket48.py` menü sahnesi).
 - **Ana menü:** kahraman yol eşiğinde; dağ, göl, çadır, ateş. Gün batar, gece olur (`dayTick48`), hayvan ve kuşlar geçer (`pasTick48`), yoldaş ateşin yanında. Silah ya da zırh takılıysa resim yerine üstündekilerle gerçek gövde durur (`wear48`). Yan çizimler `rOnly48` ile yapılır: bütün sahneyi dolaşma, yalnız görüneni hesapla.

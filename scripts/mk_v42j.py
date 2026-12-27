@@ -48,4 +48,8 @@ fn('gsLootDraw', ("statRows(it, itUp(it.id)).slice(0, ch > 104 ? 2 : 1)", "if (i
    ("const bot = H - 80, ch = Math.min(132,", "const bot = H - 116, ch = Math.min(132,"))
 lay(p, rd('v48canta.js'))
 p.rep("hubEq(86); powD(W / 2, 88, 18, 'c'); }", "hubEq(86); if (!HC.sh) powD(W / 2, 88, 18, 'c'); }")
+# ---- V49 · the first lesson; Ayarlar opens it again, on its road "Geç" stands where the metres stand
+lay(p, rd('v49ogret.js'))
+fn('setPage', ("['SAVAŞ', [['KENDİLİĞİNDEN VUR'", "['OYUN', [['ÖĞRETİCİ', 'ogOpen', 'OYNA', 'man'], ['KENDİLİĞİNDEN VUR'"), ("/ 9, 36, 50)", "/ 10, 34, 50)"))
+p.rep("const left = roadLeft(), free = !stOn(), s = free ?", "const left = roadLeft(), free = !stOn(), s = OGR.on ? '' : free ?")
 p.done()

@@ -10,4 +10,6 @@ const D = [['pg2', deep('pgOpen', 'pgTab1')], ['enc2', deep('encOpen', 'encT1')]
 const BAG = "(()=>{ if(!SAVE.bg48){SAVE.bg48=1; const r=rng48('demo5'); for(let i=0;i<46;i++){const P=ITEMS.filter(q=>SLC48[q.slot]&&q.r<=(i%5==0?3:i%3==0?2:1)); const it=inst48(P[Math.floor(r()*P.length)],{rnd:r}); own48in(it);} for(const s of SLOTS){const L=Object.keys(SAVE.inv).filter(u=>ITEM[u]&&ITEM[u].slot===s.k&&ITEM[u].r<3); if(L[0]) SAVE.eq[s.k]=L[0];} for(let i=0;i<3;i++)matAdd(i,90); gs().up.silah=4; gs().up.zirh=7; SAVE.pet='bori'; GSC=null; eqRebuild(); } hubOpen('eq'); })()";
 const CHS = "pagesOff();onButton('shOpen');onButton('shTab2');chestBuy(5,false);{const it=inst48(ITEM.pyyelbegen);CHO.it=it;CHO.res={kind:'new',lv:1,it};own48in(it)}CHO.ph='open';CHO.t=2";
 D.push(['bag', BAG], ['bagIt', BAG + ";onButton('hbI'+HC.L[0].it.id)"], ['bagIt9', BAG + ";onButton('hbI'+HC.L[9].it.id)"], ['bagTot', BAG + ";openS48('tot')"], ['bagSuz', BAG + ";openS48('suz')"], ['bagAt', BAG + ";onButton('hcAt')"], ['smEf', BAG + ";hubOpen('sm');onButton('hbV3')"], ['choNew', CHS]);
+// the first lesson (V49): the road with time standing, the short fight
+R.push(['ogYol', 'ogrBegin(null)', 420, '', 60], ['ogSav', 'ogrBegin(null);ogrFight();FG.skip=true', 300, '', 60]);
 module.exports = { S, R, D, O };
