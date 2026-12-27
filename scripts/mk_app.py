@@ -54,7 +54,8 @@ rep('</body>', "<script>if('serviceWorker' in navigator&&location.protocol==='ht
 rep('kut: 0, testRev: true,', 'kut: 0, testRev: false,')
 rep("  if (!(SAVE.qAuto >= 0 && SAVE.qAuto <= 5)) SAVE.qAuto = 0;\n}",
     "  if (!(SAVE.qAuto >= 0 && SAVE.qAuto <= 5)) SAVE.qAuto = 0;\n  SAVE.testRev = false; // app build: every revive costs a Kut talisman\n}")
-rep(", ['testrev', 'Canlanma', SAVE.testRev ? 'Test' : 'Kut']]", ']')   # the test switch of the pause page
+PSW = ", ['testrev', 'Canlanma', SAVE.testRev ? 'Test' : 'Kut']]"
+if PSW in s: rep(PSW, ']')   # the test switch of the pause page (gone from the page itself since V47)
 rep("    case 'testrev': SAVE.testRev = !SAVE.testRev;", "    case 'testrev__app': SAVE.testRev = !SAVE.testRev;")
 rep("testRev: (b) => { if (b != null) SAVE.testRev = !!b; return SAVE.testRev; },", "testRev: () => SAVE.testRev,")
 
