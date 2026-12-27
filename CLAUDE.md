@@ -298,6 +298,18 @@ Kullanıcı kararları: ağır şeye çarpan ve çukura düşen biter; silah sı
 - `v46etki.js` + `v46etkiart.js` (`art/v46/etki46.py`): her zeminin kendi tozu/karı/suyu/kıvılcımı (`GR46`), şerit izi, sıçrama, ayak izi, yalnız yüksek hızda rüzgâr.
 - Bot: `node scripts/botstage.js build/X 012` (virgülsüz diyar rakamları).
 
+## V52 (2026-12-27, dal `v42-ornek`, yayında değil): KASMANIN KÖKÜ, NET GÖRÜNTÜ GERİ, HIZLI ÇANTA
+Kullanıcı: "Önceki görüntü daha iyiydi, kasma da gitmedi, indirip oynasam olmaz mı? Çantaya Diablo 4 mantığında hızlı sıralama, tık tık değiştirme." Yama: `scripts/mk_v42m.py` (`v52kok.js`, `v52canta.js`).
+- **Nokta azaltmak yanlış koldu:** `RES51` 0-2. basamaklarda yine V50'nin bütün noktalarını çizer; alttaki basamaklar az nokta çizer, `finMat` (`up52`) keskinleştirir.
+- **Ekran kartı belleği (1080x2025):** koşuda 356 → 198 MB. Gidenler: V38 öncesinden kalan, hiç görünmeyen 47 resim (`oldPics52`), koşarken menünün resimleri (`camp52`, koşu bitince geri gelir), geride kalan diyar (3 sn sonra).
+- **Diyar resimleri** Blob olarak durur (`PIC52`), karta tek tek gider (`UPQ52`), koşuda en çok 1,5 MB’lık şeritlerle. Koşuda aynı anda iki yükleme başlatma.
+- **Yazı katmanı** koşuda saniyede 30 kez boyanır (`renderUi`; susturulmuş kalem süreleri ve düğmeleri yürütür). `fx` tuvali boşken gizlidir (`fxShow52`).
+- **Kenar taşları** (`rockPart`): üçgen sayısı taşın boyuna bağlıdır.
+- **Kalite merdiveni** (`autoQuality`, `PX52`): işe yaramayan iniş geri alınır, bir süre denenmez.
+- **Çanta:** `SIRALA` her dokunuşta türe → güce → nadirliğe (`SRT52`, `SAVE.bgO`). Çift dokunuş hemen kuşanır (`wear52`), eski parça aynı yere yatar, yine çift dokunuş geri alır. Tek dokunuş 0,24 sn sonra ayrıntıyı açar; eşya sayfasını sınayan test bunu beklemeli.
+- **Deneme uygulaması:** `python scripts/deneme_apk.py <yayındaki.apk> <app/www> <çıktı.apk> <sürüm> <kod>`; yayındaki APK'nın kabuğuna başka sayfa koyar, `com.pixrun.deneme` / "Pixrun Deneme" olarak asıl oyunun yanına kurulur. Android SDK gerekmez.
+- **Hız testi** (örnek sayfanın ve deneme uygulamasının kapağı, `v42demo.js`): oyun yarım dakika kendi koşar, sırayla yazıları, noktayı, gölgeyi, dünyayı kapatır; kart o telefonda neyin yavaşlattığını gösterir.
+
 ## V51 (2026-12-27, dal `v42-ornek`, yayında değil): AKICILIK
 Kullanıcı: "Oyun kasıyor, tasarımlar çok iyi." Görüntü aynı kaldı, yük azaldı. Yama: `scripts/mk_v42l.py` (`v51gurultu.js`, `v51hiz.js`).
 
