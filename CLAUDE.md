@@ -298,6 +298,19 @@ Kullanıcı kararları: ağır şeye çarpan ve çukura düşen biter; silah sı
 - `v46etki.js` + `v46etkiart.js` (`art/v46/etki46.py`): her zeminin kendi tozu/karı/suyu/kıvılcımı (`GR46`), şerit izi, sıçrama, ayak izi, yalnız yüksek hızda rüzgâr.
 - Bot: `node scripts/botstage.js build/X 012` (virgülsüz diyar rakamları).
 
+## V53 (2026-12-28, dal `v42-ornek`, yayında değil): AYNI HAVA, DAHA KALİTELİ
+Kullanıcı: "Daha iyi görünsün, temayı koru" (yollar, çevre ve ışık, kahraman ve efektler, boss savaşları; "aynı hava, daha kaliteli"). Yama: `scripts/mk_v42n.py` (`v53guzel.js`).
+- **Sarı, lekeli yüzeyler V52'nin hatasıydı:** `aGr42` yarım sayıya çevrilmişti, sonraki kod dizinin ham halini kopyalıyor ve her yüzeye kum/kar etiketi yazıyordu. `aGr42` tam sayı (Float32) kalır.
+- **Buz ve kristal:** `art/v50/net50.py` her ışıyan yüzeyi ateş sanıyordu; ateş rengi artık yalnız sıcak ışıyana, `cr_*` malzemesine hiç. Kar gölgesi mavi (`clump42.py` AIR 6).
+- **Bataklık, Saat Kulesi, Kül Dağı** tek renge boyalı duruyordu: `HUE42` ışığı beyaza yakın, gölge ters renkte (`SH53`). Hava aynı.
+- **Hiçbir efekt kahramanı ve bossun yüzünü örtmez:** `wrap53` her ışık hacmine `clr53` ekler (kahraman `HV53`, boss başı `BV53`); çizilmiş vuruşlarda `fxClr`. Yeni bir efekt `fxMat`, `spMat46` ya da `bkMat` üzerinden yapılırsa kural kendiliğinden işler.
+- **Toz ve duman** diyarın ışığını alır (`LL53`), koyu kenarı yok; kareler birbirine akar (`bk50`).
+- **Kar ve kum tutan üst yüzeyler** (rampa, çatı) akşam renginde, yumuşak dalgalı (`mk_v42n.py`, `vC42`); saf beyaz boyama, ışık altında ağarır.
+- **Tehlike alanı** kenara doğru koyulaşan kızıl alan, **lav** kabuklu ve çatlaklı (`lava53`), **ruhlar** yarı saydam.
+- **Hasar sayısı** bossun başının yanında yükselir (`fgNums`), "Bekle…" kahramanın altında.
+- **Pelerin** kıvrım gölgeli (`cape3Step`, 14x10); toplanan altın kahramana varırken küçülür.
+- Test notu: `fight50.js` az kare çizer ve ölümsüz kahramanın canı azdır, bu yüzden kırmızı kenar resimlerde oyundakinden fazla görünür.
+
 ## V52 (2026-12-27, dal `v42-ornek`, yayında değil): KASMANIN KÖKÜ, NET GÖRÜNTÜ GERİ, HIZLI ÇANTA
 Kullanıcı: "Önceki görüntü daha iyiydi, kasma da gitmedi, indirip oynasam olmaz mı? Çantaya Diablo 4 mantığında hızlı sıralama, tık tık değiştirme." Yama: `scripts/mk_v42m.py` (`v52kok.js`, `v52canta.js`).
 - **Nokta azaltmak yanlış koldu:** `RES51` 0-2. basamaklarda yine V50'nin bütün noktalarını çizer; alttaki basamaklar az nokta çizer, `finMat` (`up52`) keskinleştirir.

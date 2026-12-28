@@ -33,7 +33,7 @@ def net(name, gain=.74, k=1.0, grain=.55, edge=.55, over=None):
         own_c = oklab(np.clip(l2s(A), 0, 1)); md = np.median(own_c[M], 0); lab[..., 1:] += np.clip(own_c[..., 1:] - md[1:], -.07, .07) * .75   # moss on stone, rust on iron keep their colour
         O[M] = lab[M]
     if EM is not None:
-        e = lum(EM[..., :3]); h = m & (e > .06) & ~glow
+        E3 = EM[..., :3]; e = lum(E3); cr = np.isin(I, [q for q, n in mats.items() if n.startswith('cr_')]); h = m & (e > .06) & ~glow & ~cr & (E3[..., 0] > 1.6 * E3[..., 2])   # only fire is painted as fire: a crystal shines in its own colour
         if h.sum() > 20: L = oklab(np.stack([hx(x) for x in (0x7a1c14, 0xc83a10, 0xff7a1c, 0xffc040, 0xfff0a0)])); u = np.percentile(e[h], (8, 40, 65, 85, 97)); O[h] = np.stack([np.interp(e, u + np.arange(5) * 1e-6, L[:, i]) for i in range(3)], -1)[h]; glow |= h
     # contact shade: what stands behind another thing darkens towards it
     Z = sq(G('Depth')); Z = np.where(Z > 1e5, 1e5, Z); f = nd.gaussian_filter(np.where(m, np.minimum(Z, 1e3), 0), 5) / np.maximum(.05, nd.gaussian_filter(m.astype(float), 5)); span = .5 if J.get('px', 72) > 30 else 6; O[..., 0] *= np.where(m & ~glow, 1 - .34 * np.clip((Z - f) / span, 0, 1), 1)

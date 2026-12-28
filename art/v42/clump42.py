@@ -63,7 +63,7 @@ def load(f):
     g = lambda n: next(v for k, v in D.items() if n in k); return D, g
 edge_ = lambda M, r: M & ~nd.binary_erosion(M, iterations=r)
 # ---- the lands bring their colours in the names of their stuffs: kind_colour_colour…
-AIR = {1: (0x1c2a44, 0xf0ffa8), 2: (0x241a4a, 0xffe0a0), 3: (0x141a58, 0xd8fcff), 4: (0x24122a, 0xffc070), 5: (0x1e0e3a, 0xffb088), 6: (0x243a78, 0xfffaf0), 7: (0x3c2050, 0xfff0a8), 8: (0x141850, 0xf0f0ff)}   # what the shadows and the lights of a land lean to
+AIR = {1: (0x1c2a44, 0xf0ffa8), 2: (0x241a4a, 0xffe0a0), 3: (0x141a58, 0xd8fcff), 4: (0x24122a, 0xffc070), 5: (0x1e0e3a, 0xffb088), 6: (0x243a78, 0xe6f2ff), 7: (0x3c2050, 0xfff0a8), 8: (0x141850, 0xf0f0ff)}   # what the shadows and the lights of a land lean to
 def tones(n, th):
     k, *c = n.removesuffix('dk').split('_'); c = [oklab(hx(int(x, 16))) for x in c]; dk, hi = (oklab(hx(x)) for x in AIR.get(th, (0x1c1840, 0xffe8b0))); mx = lambda a, b, t: a * (1 - t) + b * t; sat = lambda q, g: q * (1, g, g)
     if k == 'cr': q = [mx(c[1], dk, .55), mx(c[1], dk, .15), sat(c[1], 1.2), mx(c[1], c[0], .45), sat(c[0], 1.15), mx(c[0], oklab(hx(0xffffff)), .35), oklab(hx(0xffffff))]

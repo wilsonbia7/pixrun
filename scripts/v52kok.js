@@ -27,7 +27,7 @@ function camp52(dt) {
 }
 { const f = update; update = function (dt) { f(dt); camp52(dt); }; }
 // the grain of a model: half as many bytes, the same numbers
-{ const f = cached; cached = function (key, fn) { const m = f(key, fn), g = m && m.lit, a = g && g.attributes && g.attributes.aGr42; if (a && a.array instanceof Float32Array && !a.isInstancedBufferAttribute) { const s = a.array, h = new Uint16Array(s.length); for (let i = 0; i < s.length; i++) h[i] = THREE.DataUtils.toHalfFloat(s[i]); g.setAttribute('aGr42', new THREE.Float16BufferAttribute(h, 4)); } return m; }; }
+// (aGr42 stays in whole floats: worn gear, block fronts and pools copy the raw numbers of a geometry; half floats there painted sand on every top)
 /* ---------- a land's pictures ----------
    The text of a picture becomes bytes outside the game's own memory as soon as it is here. They are unpacked and sent one at a time, in thin strips. */
 const PIC52 = (n, k) => { const d = LND50[n]; let q = d && d[k]; if (typeof q === 'string') { const s = atob(q), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); q = d[k] = new Blob([u], { type: 'image/webp' }); } return q; };
