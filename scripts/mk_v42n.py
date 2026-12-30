@@ -15,6 +15,8 @@ p.rep('bone: [0xffffff, 0xe8d0a8, 0x8a7258]', 'bone: [0xdcc8a4, 0xac9474, 0x6c58
 # snow on a ramp or a roof: evening snow with soft drifts, not a white sheet with thin lines
 p.rep('vec3 a = vC42 < 1.5 ? vec3(0.80, 0.88, 0.98) : vec3(0.86, 0.62, 0.32), b = vC42 < 1.5 ? vec3(0.47, 0.60, 0.86) : vec3(0.60, 0.35, 0.16);', 'vec3 a = vC42 < 1.5 ? vec3(0.56, 0.66, 0.84) : vec3(0.80, 0.56, 0.29), b = vC42 < 1.5 ? vec3(0.27, 0.37, 0.62) : vec3(0.54, 0.31, 0.15);')
 p.rep('if (n > 0.0 || o) diffuseColor.rgb = n > 1.0 || (o && n < 0.0) ? a * 0.94 : n > 0.62 ? a * 0.86 : n > 0.07 ? a : b;', 'if (n > 0.0 || o) diffuseColor.rgb = mix(b, a, o ? 0.25 + 0.75 * smoothstep(-1.3, 1.5, n + 0.5 * sin(p.x * 5.0 + p.y * 3.0)) : smoothstep(0.0, 0.5, n));')
+# a ring of light that stands on the ground is a whole ring: only its depth steps forward, so the floor does not cut it flat
+p.rep('p.xy += mat2(k, s, -s, k) * o; gl_Position = projectionMatrix * p; }`', 'p.xy += mat2(k, s, -s, k) * o; gl_Position = projectionMatrix * p; if (iR.z > 2.5) { vec4 b = projectionMatrix * vec4(p.xy, min(p.z + iP.w * 1.3, -0.6), 1.0); gl_Position.z = b.z / b.w * gl_Position.w; } }`')
 # a hit is still red at the edges, but the picture stays readable
 p.rep("edge(HPFX.a, 'rgba(210,30,24,', 44)", "edge(HPFX.a * 0.72, 'rgba(210,30,24,', FG.on ? 30 : 40)")
 p.rep("fgVign(Math.max(low, FG.flashT > 0 ? Math.min(1, FG.flashT * 2) : 0))", "fgVign(Math.max(low * 0.62, FG.flashT > 0 ? Math.min(0.62, FG.flashT * 1.8) : 0))", 2)

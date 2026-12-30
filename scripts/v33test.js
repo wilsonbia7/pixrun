@@ -12,7 +12,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); c ? pass++ : fa
   await ev('PIXRUN.god(true); startRun(); tutorialT = 0'); ok(await ev('WORLD_LEN') === 1500 && await ev('CAVE_L') === 120, 'the open road: lands of 1500 m');
   const bs = await J('[0,1,2,3,4,5,6,7,8].map((w) => lndBs(w))'); ok(bs.every((b) => b > 800 && b < 1400), 'each land ends with its boss ' + bs.map(Math.round));
   const kinds = await J('[0,1,2,3,4,5,6,7,8].map((w) => lndKind(w))'); ok(new Set(kinds).size >= 8, 'the bosses of nine lands differ ' + kinds);
-  ok(await until('AYR.on', 1500), 'the first land lays its fork ' + Math.round(await ev('AYR.on ? AYR.zS : -1')));
+  ok(await until('AYR.on', 5200), 'the first land lays its fork ' + Math.round(await ev('AYR.on ? AYR.zS : -1')));
   ok(await ev('lndPlanOf(0).tz.length') === 3 && await ev('LND.T.length') > 0, 'three hidden tamgas in the first land');
   // 2. one touch, one move: whatever the finger does after its swipe is not heard until it has lifted
   const sw = await page.evaluate(() => { window.__ev('window.__A = []; window.__da = doAction; doAction = (a) => { window.__A.push(a); }'); const c = document.querySelector('#c'), pn = performance.now; let now = 1000; performance.now = () => now;

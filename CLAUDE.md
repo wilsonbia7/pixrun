@@ -25,7 +25,7 @@ Bu repoda çalışan Claude önce `docs/DEVIR_NOTU.md`'yi okusun: projenin amac�
 
 ## Mimari özeti
 
-- Tek dosya: `work/index.html` (Three.js r159 CDN'den). Kaynak, `work/index.pre_p6.html` tabanına `scripts/mk_p*.py` yamalarının sırayla uygulanmasıyla üretilir; yeni iş yeni bir yama olarak eklenir (son yama `mk_p130.py`; sıradaki `mk_p131.py`). `build_v2.sh` yamaları numara sırasıyla kendisi bulur (`mk_p1[0-9][0-9]` dahil).
+- Tek dosya: `work/index.html` (Three.js r188, `veri/three-r188.min.js`). Kaynak, `work/index.pre_p6.html` tabanına `scripts/mk_p*.py` yamalarının sırayla uygulanmasıyla üretilir; yeni iş yeni bir yama olarak eklenir (son yama `mk_p130.py`; sıradaki `mk_p131.py`). `build_v2.sh` yamaları numara sırasıyla kendisi bulur (`mk_p1[0-9][0-9]` dahil).
 - Yamalar `rep(eski, yeni)` ile tam metin değiştirir ve metnin tam bir kez geçtiğini doğrular; büyük kod parçaları `scripts/*.js` dosyalarından enjekte edilir (ör. V4-3: `v43a.js`…`v43e.js`, V5-1: `v51.js`, hepsi `/* v3 · obstacle fit:` satırının önüne). Kahraman modeli `mk_p18.py` içindeki `buildWarrior()`; eklem adları (RIG.head, RIG.plume, RIG.bow, RIG.lantern = sadak, ROBE etek) animasyonlarca kullanılır, değiştirme.
 - Koordinatlar: şerit `LANE 2.6`, `laneX(l)` (l ∈ −1,0,1), yol yarı genişliği `ROAD_HALF 4.4`, satır `ROW 3` (`RR = ROW·rowScale()`), `zOf(wz) = −(wz − dist)`; model yerel +z kameraya bakar. Kamera (camX, 3.55, 4.15) → (camX·0.5, 1.05, −7.5).
 - Oyuncu: ayakta tepe `STAND_TOP 1.45` (miğfer ucu görsel olarak ~1,58), kayarken `ROLL_TOP 1.0`, zıplama `JUMP_V 10.2`, `GRAV 28` (tepe ≈ 1.86 m). İkinci tökezleme = yakalanma.
@@ -244,9 +244,9 @@ Proje sahibinin kararı: denetimdeki altı konu ve 27 önerinin tamamı, tek sü
 - **Yama yardımcısı:** `Page(tag, dead=True)` ham yapıdaki ölü kopyaları da değiştirir. Hızlı ve tam zincirin çıktısı aynı olmalı; farkla denetlenir.
 - **Duraklarda patron yok:** `storySlots` duraklarda `null` döner; bataklıkta 300. metredeki Evren bir dakikalık durağı boss savaşına çeviriyordu. Patron yalnızca 6. durakta, serbest koşuda ve Patron Meydanı'nda. Botla koşan bir testte `dist` duruyorsa önce `ARN.on` değerine bak: serbest koşuda patron savaşı başlamıştır.
 
-## V42 (2026-12-25, dal `v42-ornek`, yayında değil): İKİ KAT DETAY, r188
+## V42 (2026-12-25, dal `v42-ornek`; V53 ile yayında): İKİ KAT DETAY, r188
 Proje sahibi "pikseller daha dolgun, çizimler daha detaylı, çözünürlük daha yüksek" dedi; örnek alınan duygu Dead Cells (yalnız his: düz ve dolgun kümeler, nokta serpme yok, güçlü renk, soğuyan gölge, parlayan vurgu).
-- **Kurulum:** `work/index.html` V41'de durur. V42, sayfanın kopyasına `scripts/mk_v42a.py` (görüntü ve resimler), `mk_v42b.py` (yalnız `DEMO=1`: örnek sayfa kabuğu), `mk_v42c.py` (three.js r188; `T188=0` r159'da bırakır), `mk_v42d.py` (yoldaşlar, küçük düşmanlar, diyar kartlarının odağı) uygulanarak üretilir. Yamalar `PAGE` ile verilen dosyayı değiştirir.
+- **Kurulum (V53 yayınından sonra):** `work/index.html` artık V53'tür; `mk_v42*.py` yamaları içindedir, bir daha uygulanmaz. Yeni iş yeni bir yamadır (`mk_v54*.py`). Eski zinciri baştan kurmak gerekirse taban `git show 498f45f:work/index.html` (V41). O zaman sayfanın kopyasına `scripts/mk_v42a.py` (görüntü ve resimler), `mk_v42b.py` (yalnız `DEMO=1`: örnek sayfa kabuğu), `mk_v42c.py` (three.js r188; `T188=0` r159'da bırakır), `mk_v42d.py` (yoldaşlar, küçük düşmanlar, diyar kartlarının odağı) uygulanarak üretilir. Yamalar `PAGE` ile verilen dosyayı değiştirir.
 - **Izgara:** 540 x 1170 sanat pikseli (1080 genişlikte 2 ekran pikseli). `APX()` sahnenin, `UPX()` levha ve harflerin pikseli; ikisi de her telefon genişliğinde tam sayı kalır. `scripts/v42look.js`: renk, ışık, gece; `v42surf.js`: modellerin giydiği altı elle yapılmış yüzey (`art/v42/yuzey.py`), altın, kar ve kum üstleri, kilimler; `v42home.js`: ana sayfa ve Kahraman/Kıyafet sayfalarının boyalı kahramanı.
 - **Resim hattı (`art/v42/`):** `kit42.py <orman|diyar> <ad>` Blender'da çizer, `clump42.py <ad>` dolgun kümelere boyar, `LAND=<t> pack42.py sheet giants` diyarın iki levhasını kurar (`S<t>.webp` yol kenarı, `P<t>.webp` devler ve ufuk). Kahraman: `hero42.py`; odalar: `rooms42.py`; harita, sandık, patron portresi, kapı kartı: `sahne42.py kita|sandik|boss|kart` (önce `bosspic42.js`, `kart42.js`). Haritadaki simgeler diyarların kendi devleridir: dev değişince `kita` yeniden.
 - **three.js r188:** `min.js` artık yayımlanmıyor; `vendor/three/r188/README.md` tarifiyle tek dosyaya paketlenir, `veri/three-r188.min.js` olarak sayfanın yanında gider (CDN gerekmez). r159 ile aynı kareler karşılaştırıldı, görünür fark çıkmadı.
@@ -260,7 +260,7 @@ Proje sahibi "pikseller daha dolgun, çizimler daha detaylı, çözünürlük da
 - **Diyar kartları:** küçük kart resmin ortasına değil deve bakar; resim değişirse `LCF42` de değişir.
 - **Örnek sayfa (`DEMO=1`):** bütün oyun, ayrı kayıtla; ilk kartta dokuz diyarda yarım dakikalık hız ölçümü (`v42demo.js`).
 
-## V43 (2026-12-26, dal `v42-ornek`, yayında değil): SADELİK, DÜZ KAYDIRMA, OKUNUR SAVAŞ
+## V43 (2026-12-26, dal `v42-ornek`; V53 ile yayında): SADELİK, DÜZ KAYDIRMA, OKUNUR SAVAŞ
 Kullanıcının telefondan verdiği geri bildirim: yazılar bozuk, her şey çok karmaşık, basılı tutma kötü, bariyerler ve arayüz kötü görünüyor.
 - **Kontrol:** bir dokunuş = bir hareket (koşu ve savaş). Parmağı basılı tutarak sürme YOK, geri getirme. Savaşta kaydırma = yuvarlan (0,47 sn dokunulmaz), dokunma = vur.
 - **Yazı:** genişlikler oyunun kendi tablosundan gelir (`UFAD`); bazı telefon görünümlerinde `measureText` 0 döndürüyor, ona güvenme. `M0=1` ile dene.
@@ -277,7 +277,7 @@ Kullanıcının telefondan verdiği geri bildirim: yazılar bozuk, her şey çok
 - Değerler: `HUE44` diyarların havası, `HOUR41` durak saatleri, `MOOD41` ışık ve renk, `GMK42` açık renkli yolların koyuluğu, `fgLight` savaş ışığı. Sis, kül, tipi ve kum fırtınası da akşam renginde (`mk_v42e.py` sonunda).
 - Ana menünün arka planı aynı geçişle kararır, kahraman aydınlık kalır; iç sayfaların odaları değişmez.
 
-## V45 (2026-12-26, dal `v42-ornek`, yayında değil): EŞYA, SANDIK, KIYAFET
+## V45 (2026-12-26, dal `v42-ornek`; V53 ile yayında): EŞYA, SANDIK, KIYAFET
 Kullanıcının isteği: koşuda ekran yatmasın; sandıklar ve eşyalar çok detaylı olsun. Verdiği kararlar:
 - **Ekran düz:** koşuda kamera hiçbir zaman sağa sola yatmaz (`roll` yok). Geri getirme.
 - **Güç = hikâye büyür:** ham iş → usta işi → içinde bir hayvan yaşar → gökten inmiş. Her malzemenin kendi rengi var; silüet uzaktan tanınmalı.
@@ -288,7 +288,7 @@ Kullanıcının isteği: koşuda ekran yatmasın; sandıklar ve eşyalar çok de
 - **Oyun kodu:** `scripts/mk_v42g.py`, `v45esya.js` (resimler, sandık sahnesi, eşya kartı), `v45giy.js` (üstteki zırh ve silah), `v45iz.js` (izler, güçlendirmeler, KIYAFET ve KUT sayfaları).
 - **Tuzak:** güçlendirmenin ışık huzmesi nesnenin üstünden başlar, içinden geçerse çizimi yıkar. Kıyafet düğmelerinin adı `ofSel<k>`.
 
-## V46 (2026-12-26, dal `v42-ornek`, yayında değil): ÇARPMA, YENİ ENGELLER, HAYVANLAR, BAĞLANAN YETENEKLER
+## V46 (2026-12-26, dal `v42-ornek`; V53 ile yayında): ÇARPMA, YENİ ENGELLER, HAYVANLAR, BAĞLANAN YETENEKLER
 Kullanıcı kararları: ağır şeye çarpan ve çukura düşen biter; silah sırtta durur, vururken ele gelir; yetenekler birbirine bağlanır, iyi zamanda ikinci dokunuş büyütür; her silah türünün kendi yeteneği var; yeni engeller = tutunma/uçma + zincirleme olaylar (zamanlama tuzağı ve silahla açılan kapı istenmedi); zorluk yavaş artar, her yeni parça önce tek başına ve kolay gelir; hayvanlar canlı, bazıları işe yarar.
 - `scripts/v46kaza.js`: ağır (tren, blok, kütük yığını, yol ayrımı, arkadan gelen kaya) = koşu biter, nesne yerinde kalır; hafif = can azalır. Kalkan, "itme" ve Toygar bloğu parçalar, at çatıya fırlatır, Kut tılsımı diriltir. Hiçbir durumda bloğun içinden geçilmez.
 - `v46silah.js`: `BOY46` gerçek boylar. `v46cevre.js`: havada duran dal/ağaç yok, ufuk yapıları tam piksel adımla büyür.
@@ -298,7 +298,7 @@ Kullanıcı kararları: ağır şeye çarpan ve çukura düşen biter; silah sı
 - `v46etki.js` + `v46etkiart.js` (`art/v46/etki46.py`): her zeminin kendi tozu/karı/suyu/kıvılcımı (`GR46`), şerit izi, sıçrama, ayak izi, yalnız yüksek hızda rüzgâr.
 - Bot: `node scripts/botstage.js build/X 012` (virgülsüz diyar rakamları).
 
-## V53 (2026-12-28, dal `v42-ornek`, yayında değil): AYNI HAVA, DAHA KALİTELİ
+## V53 (2026-12-28; yayın 2026-12-30): AYNI HAVA, DAHA KALİTELİ
 Kullanıcı: "Daha iyi görünsün, temayı koru" (yollar, çevre ve ışık, kahraman ve efektler, boss savaşları; "aynı hava, daha kaliteli"). Yama: `scripts/mk_v42n.py` (`v53guzel.js`).
 - **Sarı, lekeli yüzeyler V52'nin hatasıydı:** `aGr42` yarım sayıya çevrilmişti, sonraki kod dizinin ham halini kopyalıyor ve her yüzeye kum/kar etiketi yazıyordu. `aGr42` tam sayı (Float32) kalır.
 - **Buz ve kristal:** `art/v50/net50.py` her ışıyan yüzeyi ateş sanıyordu; ateş rengi artık yalnız sıcak ışıyana, `cr_*` malzemesine hiç. Kar gölgesi mavi (`clump42.py` AIR 6).
@@ -307,11 +307,11 @@ Kullanıcı: "Daha iyi görünsün, temayı koru" (yollar, çevre ve ışık, ka
 - **Toz ve duman** diyarın ışığını alır (`LL53`), koyu kenarı yok; kareler birbirine akar (`bk50`).
 - **Kar ve kum tutan üst yüzeyler** (rampa, çatı) akşam renginde, yumuşak dalgalı (`mk_v42n.py`, `vC42`); saf beyaz boyama, ışık altında ağarır.
 - **Tehlike alanı** kenara doğru koyulaşan kızıl alan, **lav** kabuklu ve çatlaklı (`lava53`), **ruhlar** yarı saydam.
-- **Hasar sayısı** bossun başının yanında yükselir (`fgNums`), "Bekle…" kahramanın altında.
+- **Hasar sayısı** bossun başının yanında yükselir (`fgNums`; başın yeri `head53`: modelin gerçek kafası, eğilince de doğru), "Bekle…" kahramanın altında.
 - **Pelerin** kıvrım gölgeli (`cape3Step`, 14x10); toplanan altın kahramana varırken küçülür.
 - Test notu: `fight50.js` az kare çizer ve ölümsüz kahramanın canı azdır, bu yüzden kırmızı kenar resimlerde oyundakinden fazla görünür.
 
-## V52 (2026-12-27, dal `v42-ornek`, yayında değil): KASMANIN KÖKÜ, NET GÖRÜNTÜ GERİ, HIZLI ÇANTA
+## V52 (2026-12-27, dal `v42-ornek`; V53 ile yayında): KASMANIN KÖKÜ, NET GÖRÜNTÜ GERİ, HIZLI ÇANTA
 Kullanıcı: "Önceki görüntü daha iyiydi, kasma da gitmedi, indirip oynasam olmaz mı? Çantaya Diablo 4 mantığında hızlı sıralama, tık tık değiştirme." Yama: `scripts/mk_v42m.py` (`v52kok.js`, `v52canta.js`).
 - **Nokta azaltmak yanlış koldu:** `RES51` 0-2. basamaklarda yine V50'nin bütün noktalarını çizer; alttaki basamaklar az nokta çizer, `finMat` (`up52`) keskinleştirir.
 - **Ekran kartı belleği (1080x2025):** koşuda 356 → 198 MB. Gidenler: V38 öncesinden kalan, hiç görünmeyen 47 resim (`oldPics52`), koşarken menünün resimleri (`camp52`, koşu bitince geri gelir), geride kalan diyar (3 sn sonra).
@@ -323,7 +323,7 @@ Kullanıcı: "Önceki görüntü daha iyiydi, kasma da gitmedi, indirip oynasam 
 - **Deneme uygulaması:** `python scripts/deneme_apk.py <yayındaki.apk> <app/www> <çıktı.apk> <sürüm> <kod>`; yayındaki APK'nın kabuğuna başka sayfa koyar, `com.pixrun.deneme` / "Pixrun Deneme" olarak asıl oyunun yanına kurulur. Android SDK gerekmez.
 - **Hız testi** (örnek sayfanın ve deneme uygulamasının kapağı, `v42demo.js`): oyun yarım dakika kendi koşar, sırayla yazıları, noktayı, gölgeyi, dünyayı kapatır; kart o telefonda neyin yavaşlattığını gösterir.
 
-## V51 (2026-12-27, dal `v42-ornek`, yayında değil): AKICILIK
+## V51 (2026-12-27, dal `v42-ornek`; V53 ile yayında): AKICILIK
 Kullanıcı: "Oyun kasıyor, tasarımlar çok iyi." Görüntü aynı kaldı, yük azaldı. Yama: `scripts/mk_v42l.py` (`v51gurultu.js`, `v51hiz.js`).
 
 - **Kare başına yük yarıya indi** (yazılım çizicide kademe 2, orman ~1050 → ~600): 3B çizim ekranın 0,9 / 0,8 / 0,72 katında (`RES51`), tuval de o boyda; gökyüzü kendi küçük yüzeyinde (`SKR`) ve yalnız ufkun üstünde (`skyBand51`; diyar 2, 8 ve âlemde bütünü); gürültü hesap yerine tablodan (`NOISE51`); fenerler karede bir kez sıkıştırılır (`lamps51`), uzaktaki erken elenir.
@@ -334,7 +334,7 @@ Kullanıcı: "Oyun kasıyor, tasarımlar çok iyi." Görüntü aynı kaldı, yü
 - Örnek sayfadaki hız kartı: ortalama, en yavaş anlar, ekran Hz ve hedef, çizilen nokta, kademe, işlemci süresi, ekran kartı adı.
 - Ölçüm araçları gerçek telefonun yerini tutmaz: yalnız oran verir.
 
-## V50 (2026-12-27, dal `v42-ornek`, yayında değil): NET GÖRÜNTÜ
+## V50 (2026-12-27, dal `v42-ornek`; V53 ile yayında): NET GÖRÜNTÜ
 Kullanıcı kararları: piksel ızgarası bütün oyunda kalkar; ana menüde hep kahramanın büyük çizimi durur (takılı eşya çantada, koşuda ve savaşta görünür); yazılar piksel yazı tipinde kalır. Yama: `scripts/mk_v42k.py` (V49 sayfasının üstüne), kaynaklar `scripts/v50*.js`, çizimler `art/v50/*.py` → `art/v50/w/`.
 - **Çizim yolu** (`v50net.js`): ekranın kendi çözünürlüğü (en çok 1200 nokta genişlik), yumuşak dokular ve mip, ince çizgi, FXAA; ışıkta basamak yok. Kalite merdiveni `QLAD` + `gfRes`: 0–2 tam keskin, 3–5 daha az nokta. `autoQuality` keskinliği yalnız akış 48 karenin altına inince düşürür; ilk açılış 2. basamakta başlar.
 - **Diyarlar kendi dosyasında** (`v50yukle.js`, `LND50[n] = [S,P,r,b,g,a]`): önce içinde bulunulan diyar, sonrakiler arkadan gelir. Resimler şerit şerit karta yazılır (`putTex50`), uzaktaki diyar karttan silinir (`landTexSweep`). `gmat38(th, k, true)` yalnız malzemeyi hazırlar, resmi yüklemez: bu işareti yutan sarmalayıcı yazma.
@@ -349,7 +349,7 @@ Kullanıcı kararları: piksel ızgarası bütün oyunda kalkar; ana menüde hep
 - **Engellerde kara delik olmaz** (`faceAdd50`): oyuk kütüğün önü kesik gövde, fıçı istifinin ortası iki fıçı kapağı. Kazıklı çukurun yaprak örtüsü çizilmez, kırmızı kenarı hep görünür. Tabelalar kendi ışığıyla okunur (`boardMat50`).
 - **`v38lib.span`:** değiştirilen parça, bir sonraki üst düzey bildirimde biter (önceden komşusunu yutabiliyordu).
 
-## V49 (2026-12-27, dal `v42-ornek`, yayında değil): ÖĞRETİCİ
+## V49 (2026-12-27, dal `v42-ornek`; V53 ile yayında): ÖĞRETİCİ
 Kullanıcı kararları: oynayarak öğrenilir, koşu + kısa boss, yol üstündeki bilge anlatır, "Geç" ile geçilir ve Ayarlar → Oyun → Öğretici ile yeniden açılır. Kaynak: `scripts/v49ogret.js` (`mk_v42j.py` ekler), durum `OGR`.
 - **Yol:** `OGL` yedi ders (kenara geç, tek açık şerit, zıpla, kay, çukur, vur, hızlan). Engel yaklaşınca zaman durur, el hareketi gösterir (`ogGest`, `swipeHand`), doğru hareketle akar. Yanlış hareket öldürmez ve can azaltmaz, aynı engel yeniden gelir (`ogMiss`, `ogAgain`).
 - **Dövüş:** `OGF`; kahramanın gölgesiyle: kaç (zaman durur), kendin kaç, vur, mühür, bitir. Can %40'ın altına inmez; rekor, ganimet ve istatistik yazılmaz.
@@ -357,7 +357,7 @@ Kullanıcı kararları: oynayarak öğrenilir, koşu + kısa boss, yol üstünde
 - **Testlerde** `PIXRUN.start` öğreticiyi açmaz; yalnız gerçek KOŞ! düğmesi (`run41`) açar. Test: `node scripts/ogrtest.js <build> dogru|yanlis|gec|tekrar`.
 - **Aynı turda:** çift dokunuş, kareye değil parmağın değdiği ana göre ölçülür (`tapAt49`); yoldaki sandık kılıçla kırılınca da altın verir (önceden vermiyordu).
 
-## V48 (2026-12-26, dal `v42-ornek`, yayında değil): YOL EŞİĞİ, KENDİ EFSUNUYLA EŞYA, TEK EKRAN
+## V48 (2026-12-26, dal `v42-ornek`; V53 ile yayında): YOL EŞİĞİ, KENDİ EFSUNUYLA EŞYA, TEK EKRAN
 Kaynak: `scripts/mk_v42j.py` (tek giriş) → `v48yeni.js` (71 yeni eşya + özel güç motoru), `v48efsun.js` (efsunlar), `v48menu.js` (ana menü), `v48canta.js` (tek ekran). Çizim: `art/v48/` (`yeni48.py` eşyalar, `paketb48.py` levha, `model48.py` elde/üstte model, `pel48.py` örtü kumaşı, `esik48.py` + `paket48.py` menü sahnesi).
 - **Ana menü:** kahraman yol eşiğinde; dağ, göl, çadır, ateş. Gün batar, gece olur (`dayTick48`), hayvan ve kuşlar geçer (`pasTick48`), yoldaş ateşin yanında. Silah ya da zırh takılıysa resim yerine üstündekilerle gerçek gövde durur (`wear48`). Yan çizimler `rOnly48` ile yapılır: bütün sahneyi dolaşma, yalnız görüneni hesapla.
 - **Her düşen eşya ayrı bir parça:** kimliği `taban~xxx` (`inst48`), kaydı `SAVE.its`, tabanı `bid48(id)`. Resim, model ve özel güç tabandan gelir; efsunlar (`it.a = [[anahtar, zar 0-1], …]`) parçanındır. Sayı = nadirlik + 1. Eski kayıttaki eşyalar durur, tabanın sabit efsunlarını alır. Çanta en çok `BAG48`.
@@ -366,7 +366,7 @@ Kaynak: `scripts/mk_v42j.py` (tek giriş) → `v48yeni.js` (71 yeni eşya + öze
 - **Tek ekran (KAHRAMAN → Teçhizat):** kahraman ortada, takılılar iki yanda, değerler, altta çanta. Eşyaya dokununca alttan kart (`sheet48`): yeşil/kırmızı fark, efsunlar, güç. AT: takılı, kilitli, boss ve daha iyi parça asla kendiliğinden seçilmez; seçilenler öne gelir; son parçalama geri alınır (`undo48`).
 - **Testler:** `eftest.js` (efsun, kayıt, parçalama), `yenitest.js` (71 eşyanın resmi, modeli, gücü ve gerçek dövüş), `sheettest.js` (en dolu eşya kartı ve toplam levhası dört ekran boyunda sığıyor mu). `EQ='kilic2b migfer3b' node scripts/bal.js …` boss dengesini o takımla ölçer. Çantanın bütün levhaları `screens.js` D listesinde, `textlint.js` onları da tarar.
 
-## V47 (2026-12-26, dal `v42-ornek`, yayında değil): SADE ARAYÜZ
+## V47 (2026-12-26, dal `v42-ornek`; V53 ile yayında): SADE ARAYÜZ
 Kullanıcının onayladığı yön: her sayfada tek iş, kutu yerine boşluk, tek altın düğme, koyu zemin. Kaynak: `scripts/mk_v42i.py` → `v47ui.js` (malzeme), `v47sayfa.js` (yetenek, nitelik, teçhizat, pazar, yurt), `v47liste.js` (liste ve patron sayfaları), `v47menu.js` (ana menü).
 - **Kurallar:** altın düğme (`big47`) sayfada yalnız asıl iş için; kırmızı yalnız savaş ve tehlike. Sekme = yazı + kayan altın çizgi (`utabs`), kutu yok. Satırlar kutusuz, arada ince çizgi (`rule47`). Kutu yalnız seçili olanın çevresinde. Kısa yazı; büyük harf yalnız sayfa ve eşya adında.
 - **Oda resimleri** gece tonuna bir kez hesaplanıp tuvalde saklanır (`dark47`, ana menüde kare başına 60 satır); listelerin altı düz duvar (`WALL47`).

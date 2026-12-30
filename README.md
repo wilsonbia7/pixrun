@@ -1,17 +1,17 @@
 # Pixrun
 
-Telefonda dikey oynanan bir sonsuz koşu ve patron savaşı oyunu. 3D aydınlanan dünya piksel sanatı olarak çizilir (HD-2D): eski oyunların görüntüsü, bugünün ışığı ve akıcılığı. Ana menüden 18 hazır karakterden biri (maskeli Kıpçak savaşçısı, Hun okçusu, Kaan, Viking, Agojie, firavun, Börü Alp, Umay Kamı…) ya da oyuncunun kendi yaptığı SENİN KAHRAMANIN seçilir; karanlık fantastik dünyalarda koşuyor, tuzaklardan ve yaratıklardan kaçıyor, Zümrüdüanka'nın sırtında uçuyor, Kırat'la dörtnala gidiyor, bir halkadan geçip altın ya da gölge âleme düşüyor ve yolun kendi etrafında döndüğü burgudan geçiyor. Toplanan altınla güçlendirmeler YETENEKLER sayfasından 5 seviyeye kadar uzatılıyor; her gün üç yeni görev, 56 başarım, karakter başına üç kıyafet, PAZAR'da izler ve Kut tılsımı var. Her dünyanın kendi makamında bir chiptune parçası (Hüseyni, Saba, Kürdi, Nihavend, Hicaz, pentatonik, 9/8 aksak), kendi ortam sesleri ve zemine göre adım sesleri var. Tek dosya HTML + Three.js r159; bütün modeller kodla yapılıyor (GLB yok).
+Telefonda dikey oynanan bir sonsuz koşu ve patron savaşı oyunu. Karanlık, masalsı bir dünya net çizimlerle ve gerçek ışıkla canlanır; yazılar eski atari oyunlarından kalma piksel harflerdir. Ana menüden 18 hazır karakterden biri (maskeli Kıpçak savaşçısı, Hun okçusu, Kaan, Viking, Agojie, firavun, Börü Alp, Umay Kamı…) ya da oyuncunun kendi yaptığı SENİN KAHRAMANIN seçilir; karanlık fantastik dünyalarda koşuyor, tuzaklardan ve yaratıklardan kaçıyor, Zümrüdüanka'nın sırtında uçuyor, Kırat'la dörtnala gidiyor, bir halkadan geçip altın ya da gölge âleme düşüyor ve yolun kendi etrafında döndüğü burgudan geçiyor. Toplanan altınla güçlendirmeler YETENEKLER sayfasından 5 seviyeye kadar uzatılıyor; her gün üç yeni görev, 56 başarım, karakter başına üç kıyafet, PAZAR'da izler ve Kut tılsımı var. Her dünyanın kendi makamında bir chiptune parçası (Hüseyni, Saba, Kürdi, Nihavend, Hicaz, pentatonik, 9/8 aksak), kendi ortam sesleri ve zemine göre adım sesleri var. HTML + Three.js r188; modeller ve resimler `veri/` klasöründe.
 
-<img src="docs/ekran/v37_menu.png" width="31%" alt="Ana menü">
-<img src="docs/ekran/v36_kosu.png" width="31%" alt="Koşu: Harabe Ormanı">
-<img src="docs/ekran/v36_buzul.png" width="31%" alt="Koşu: Ak Buzul">
-<img src="docs/ekran/v37_patron.png" width="31%" alt="Patron savaşı: Tepegöz">
-<img src="docs/ekran/v37_envanter.png" width="31%" alt="Kahraman sayfası">
-<img src="docs/ekran/v37_yurt.png" width="31%" alt="Yurt">
+<img src="docs/ekran/v53_menu.jpg" width="31%" alt="Ana menü">
+<img src="docs/ekran/v53_kosu.jpg" width="31%" alt="Koşu: Harabe Ormanı">
+<img src="docs/ekran/v53_buzul.jpg" width="31%" alt="Koşu: Ak Buzul">
+<img src="docs/ekran/v53_patron.jpg" width="31%" alt="Patron savaşı: Tepegöz">
+<img src="docs/ekran/v53_kahraman.jpg" width="31%" alt="Kahraman sayfası">
+<img src="docs/ekran/v53_yurt.jpg" width="31%" alt="Yurt">
 
 ## Hemen oyna
 
-`index.html` dosyasını bir tarayıcıda aç (Three.js CDN'den yüklendiği için internet gerekir). En iyisi telefonda dikey ekranda denemek. Masaüstünde ok tuşları da çalışır.
+`index.html` dosyasını bir tarayıcıda aç (yanındaki `veri/` klasörüyle birlikte; internet gerekmez). En iyisi telefonda dikey ekranda denemek. Masaüstünde ok tuşları da çalışır.
 
 Kontroller: sağa/sola kaydır = şerit değiştir, yukarı = zıpla, aşağı = kay (havadayken aşağı = hızlı iniş); hareketler parmağı kaldırmadan art arda da yapılır. Patron savaşında sol başparmak yürür, sağdaki düğmeler vurur, yuvarlanır ve yetenek kullanır, çift dokunuş = hızlan. Ölünce "CANLAN" (geliştirme sürümünde test modu: sınırsız; arkadaş sürümünde her canlanma 1 Kut). Sağ üstteki FPS göstergesi ve kalite kademesi telefon testinde rapor edilecek değerlerdir.
 
@@ -43,6 +43,7 @@ git push                      # .github/workflows/uygulama.yml: app/www'yi GitHu
 | `work/index.v010.html`, `index.v011.html`, `index.pre_*.html` | Eski sürümlerin anlık görüntüleri (tarihçe) |
 | `art/*.py`, `art/out/` | Blender (bpy) ile üretilen modeller ve paketlenmiş çıktıları (V33, V34: patron ve kahraman heykelleri) |
 | `scripts/mk_p6.py … mk_p130.py` | Sırayla uygulanan yamalar: her aşama bir yama |
+| `scripts/mk_v42a.py … mk_v42n.py`, `art/v42/`, `art/v50/` | V42-V53 yamaları ve resimleri (taban: V41; hepsi `work/index.html` içinde) |
 | `scripts/*.js` (builder/pose/v43a–e, v51, v11a … v29a vb.) | Yamaların içine enjekte ettiği oyun kodu parçaları |
 | `scripts/build_v2.sh` | Tam derleme: tabandan başlayıp bütün yamaları uygular |
 | `scripts/build_test.py` | Yerel test derlemesi (yerel three.js + `--debug` kancaları) |
@@ -50,11 +51,11 @@ git push                      # .github/workflows/uygulama.yml: app/www'yi GitHu
 | `scripts/smoke.js`, `errs.js`, `death.js`, `revive.js`, `trapshots.js`, `herocard.js`, `obgallery.js` | Duman testi, hata taraması, ölüm döngüsü, canlanma/Kut akışı, ekran görüntüleri |
 | `patches/` | Erken aşamaların (v0.11 öncesi) yamaları, tarihçe |
 | `orig/index.html` | Projenin ilk hali |
-| `vendor/three/package/build/three.min.js` | Three.js r159 (MIT, testler için yerel kopya) |
+| `vendor/three/r188/` | Three.js r188 (MIT) ve nasıl paketlendiği; eski r159 kopyası `vendor/three/package/` altında |
 | `app/www/` | Arkadaş sürümü (PWA + APK içeriği), `scripts/mk_app.py` üretir; `app/src/` şablonlar, `app/ikon_kaynak/` ikonların kaynak görüntüleri |
 | `android/` | APK kabuğu (Java WebView, Gradle); `.github/workflows/uygulama.yml` derler |
 | `docs/DEVIR_NOTU.md` | **Projenin bütün hikâyesi, kararlar, kurallar, yol haritası. Önce bunu oku.** |
-| `docs/PLAN_V10.md` | V10'dan V41'e istekler, kararlar ve her aşamanın sonucu |
+| `docs/PLAN_V10.md` | V10'dan V53'e istekler, kararlar ve her aşamanın sonucu |
 | `docs/SUPABASE.md` | Çevrimiçi arka uç: tablolar, kurallar, proje sahibinin çalıştırdığı SQL blokları |
 | `docs/tasarim/` | Tasarım girdileri (Nebula 50 nesne listesi) |
 | `CLAUDE.md` | Claude Code bu repoda açılınca otomatik okur: çalışma kuralları + mimari |
@@ -128,7 +129,7 @@ GRID=6 NODROP=1 node scripts/coinprobe.js build/v5a 1 12000 out.json   # bot her
 ARC=1 node scripts/coinshot.js build/v5a shots/p 3  # atlanan engellerin üstündeki para kavisleri
 ```
 
-Son durum (V41, 2026-12-25): bütün oyun tek piksel boyuna geçti. Her diyar beş kısa durak ve bir patron; her durağın kendi kuralı ve saati var. Ana menüde ulaştığın diyar görünüyor, KOŞ! deyince kahraman uçurumdan atlayıp yola iniyor. Yolun üstünden yapılar geçiyor, patron ufukta büyüyor, engeller diyara göre değişiyor ve art arda aynısı gelmiyor. Kahramanlar elle çizilmiş gibi, vuruşlar üç şiddette, müzik koştukça doluyor.
+Son durum (V53, yayın 2026-12-30): V42'den V53'e kadar her şey yayında: net görüntü (piksel ızgarası yok), dokuz diyarın yeni resimleri, karanlık akşam havası, oynayarak öğreten öğretici, kendi efsunuyla düşen eşyalar ve tek ekranlık çanta (SIRALA, çift dokunuşla kuşanma), bağlanan yetenekler, tutunulan ve uçuran engeller, baştan çizilen eşya, sandık ve menü, akıcılık çalışması. three.js r188. Sırada arkadaşların denemesi var; telefonda hız henüz ölçülmedi. Ayrıntı `CLAUDE.md` V42-V53.
 
 Önceki durum (V40, 2026-12-23): diyar artık yanından geçiyor. Ufuktaki dev yapılar uzakta doğup büyüyor ve geçip gidiyor, yol kıvrılıyor ve inip çıkıyor, yol kenarı 110 metrede bir karakter değiştiriyor ve her koşu farklı diziliyor.
 

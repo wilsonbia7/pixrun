@@ -8,7 +8,9 @@ const _md53 = mood41; mood41 = function () {
   const on = FG.on && FG.ph === 'fight'; HV53.value.w = on ? 1 : 0; BV53.value.w = on && FB.vis && FB.D ? 1 : 0; if (!on) return; camera.updateMatrixWorld(); const V = camera.matrixWorldInverse;
   _v53.set(FH.x, (FH.y || 0) + 0.95, FH.z).applyMatrix4(V); HV53.value.set(_v53.x, _v53.y, _v53.z, 1); if (BV53.value.w) { head53(_v53).applyMatrix4(V); BV53.value.set(_v53.x, _v53.y, _v53.z, FB.D.h * 0.16); }
 };
-function head53(v) { const B = FB; return v.set(B.x, Math.max(0, B.oy || 0) + B.D.h * 0.8, B.z); }
+function head53(v) { const B = FB, R = B.R, o = R && (R.head || (R.heads && (R.heads.find((q) => q.ty === "B") || R.heads[R.heads.length >> 1] || {}).h));   // where the head really is, bent or standing
+  if (o && o.isObject3D) { v.setFromMatrixPosition(o.matrixWorld); v.y += B.D.h * 0.05; if (isFinite(v.y) && v.y > 0.2 && v.y < 40) return v; }
+  return v.set(B.x, Math.max(0, B.oy || 0) + B.D.h * 0.8, B.z); }
 // a volume of light thins out where the hero stands behind it, and a little before the giant's face
 const CLR53 = `uniform vec4 uH, uB; float clr53(float all){ float k = 1.0; if (uH.w > 0.0) { vec2 d = (vP.xy / -vP.z - uH.xy / -uH.z) * -uH.z; k = 1.0 - 0.90 * smoothstep(1.25, 0.50, length(d * vec2(1.25, 0.78))) * max(all, smoothstep(-0.25, 0.35, vP.z - uH.z)); }
   if (uB.w > 0.0) { vec2 d = (vP.xy / -vP.z - uB.xy / -uB.z) * -uB.z; k *= 1.0 - 0.55 * smoothstep(uB.w * 1.5, uB.w * 0.7, length(d)) * step(uB.z, vP.z); } return k; }
@@ -62,10 +64,10 @@ function lava53(p) {
 }
 // a number rises beside the head, never over the face
 function fgNums() {
-  if (STATE === 'pause' || STATE === 'revive' || STATE === 'over') return; const k = fxc.width / W; LN38 = 2; let hx = 0, hy = 0, hr = 0; if (FG.on && FB.vis && FB.D) { const a = head53(_v53), q = toScreen(a.x, a.y, a.z), e = toScreen(FB.x, a.y + FB.D.h * 0.2, FB.z); hx = q[0]; hy = q[1]; hr = q[2] < 1 ? clamp(Math.abs(e[1] - q[1]) * 1.15, 26, 74) : 0; }
+  if (STATE === 'pause' || STATE === 'revive' || STATE === 'over') return; const k = fxc.width / W; LN38 = 2; let hx = 0, hy = 0, hr = 0; if (FG.on && FB.vis && FB.D) { const a = head53(_v53), q = toScreen(a.x, a.y, a.z), e = toScreen(FB.x, a.y + FB.D.h * 0.2, FB.z); hx = q[0]; hy = q[1]; hr = q[2] < 1 ? clamp(Math.abs(e[1] - q[1]) * 1.15, 38, 78) : 0; }
   for (const n of FG.num) {
     const s = toScreen(n.x + n.vx * n.t, n.y + 1.7 * (1 - Math.pow(1 - Math.min(1, n.t / 0.6), 2)), n.z); if (!s || s[2] < 0.5) continue; const u = n.t / n.T, px = clamp((/^[-0-9]/.test(n.s) ? 27 : 18) * n.k, 17, 50) * (n.t < 0.05 ? 0.7 : n.t < 0.12 ? 1.3 : 1), w = uiW(n.s, px) / 2 + 4;
-    if (hr && n.sd === undefined && Math.abs(s[1] - hy) < hr + px && Math.abs(s[0] - hx) < hr + w) n.sd = hx > W / 2 + 8 ? -1 : hx < W / 2 - 8 ? 1 : n.vx < 0 ? -1 : 1; let x = s[0]; if (n.sd) x = hx + n.sd * (hr + w + 4); fxg.globalAlpha = clamp((1 - u) / 0.25, 0, 1);
+    if (hr && n.sd === undefined && Math.abs(Math.max(s[1], 74 + px) - hy) < hr + px * 1.3 && Math.abs(s[0] - hx) < hr + w) n.sd = hx > W / 2 + 8 ? -1 : hx < W / 2 - 8 ? 1 : n.vx < 0 ? -1 : 1; let x = s[0]; if (n.sd) x = hx + n.sd * (hr + w + 4); fxg.globalAlpha = clamp((1 - u) / 0.25, 0, 1);
     const tx_ = /[A-ZÇĞİÖŞÜ]{4}/.test(n.s); pxBig(fxg, n.s, clamp(x, w, W - w) * k, (tx_ ? clamp(hup42(s, w), 84 + 26 * (LN38 = (LN38 + 1) % 3), H * 0.6) : Math.max(s[1], 74 + px)) * k, px, n.c);
   } fxg.globalAlpha = 1;
 }

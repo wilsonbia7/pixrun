@@ -6,9 +6,9 @@ Bu not, projeyi kendi Claude Code ortamından devralacak kişi için yazıldı. 
 
 Proje sahibi geliştirmeye başka bir bilgisayar ve Claude Code hesabından devam ediyor. Önceki oturumun Claude hafızası oraya taşınmaz; bilinmesi gereken her şey bu notta, `CLAUDE.md`'de ve `docs/V6_NOTES.md`'de.
 
-**Sıradaki sürüm (V42, dal `v42-ornek`, 2026-12-25):** iki kat ince çizim ızgarası (540 x 1170), dokuz diyarın bütün resimleri, 16 kahraman, odalar, harita ve kapı kartları yeniden; three.js r188. Yayındaki oyun V41'de; V42 özel örnek sayfada deneniyor. Telefonda hız ölçülmedi. Ayrıntı `CLAUDE.md` V42.
+**Son durum (V53, yayın 2026-12-30):** V42'den V53'e kadar her şey yayında: net görüntü (piksel ızgarası yok), dokuz diyarın yeni resimleri, karanlık akşam havası, oynayarak öğreten öğretici, kendi efsunuyla düşen eşyalar ve tek ekranlık çanta (SIRALA, çift dokunuşla kuşanma), bağlanan yetenekler, tutunulan ve uçuran engeller, baştan çizilen eşya, sandık ve menü, akıcılık çalışması. three.js r188. Sırada arkadaşların denemesi var; telefonda hız henüz ölçülmedi. Ayrıntı `CLAUDE.md` V42-V53.
 
-**Son durum (V41, 2026-12-25):** proje sahibi denetimdeki bütün önerileri onayladı ("hepsini önerdiğin gibi tek seferde"). Tek piksel boyu, beş duraklı diyarlar, derinlik katmanları, yeni engeller, elle çizilmiş kahraman, yeni ana menü, üç şiddetli his ve dolan müzik geldi. Sırada proje sahibinin telefonda denemesi var: performans ve denge gerçek cihazda ölçülmedi. Ayrıntı `CLAUDE.md` V41.
+**Önceki durum (V41, 2026-12-25):** proje sahibi denetimdeki bütün önerileri onayladı ("hepsini önerdiğin gibi tek seferde"). Tek piksel boyu, beş duraklı diyarlar, derinlik katmanları, yeni engeller, elle çizilmiş kahraman, yeni ana menü, üç şiddetli his ve dolan müzik geldi. Sırada proje sahibinin telefonda denemesi var: performans ve denge gerçek cihazda ölçülmedi. Ayrıntı `CLAUDE.md` V41.
 
 **Önceki (V40, 2026-12-23):** proje sahibi koşudaki tekrarı bildirdi (ufuktaki ağaç resim gibi duruyordu). Ufuk, viraj ve yol kenarı canlandı (`mk_p153`, `v40road.js`). Tasarım denetimi yapıldı; menü, karakter, bariyer, koşu ve çözünürlük için fikirler sunuldu, proje sahibinin altı konudaki kararı bekleniyor. Büyük tasarım işinde sıra: önce resim, onay, sonra kod.
 
@@ -90,7 +90,7 @@ Aşamalar:
 
 Pixrun, telefonda dikey oynanan yüksek çözünürlüklü 3D bir sonsuz koşu oyunu (V31 öncesi piksel-art idi). Subway Surfers'ın akıcılığını ve vagon üstünde koşma hissini, Dead Cells / Journey havasında karanlık ve dramatik bir dünyayla birleştirmek istiyoruz. Kahraman maskeli bir Kıpçak (Kuman) savaşçısı (yaya koşuyor; at sırtı bölümleri planlı). Dünyalar Türk ve Orta Asya mitolojisinden besleniyor: Tepegöz, Zümrüdüanka, balbal taşları, tuğlar, tamgalar. Amaç sıradan bir koşu oyunu değil; her birkaç yüz metrede "vay" dedirten bir olay, her tuzakta gerçekten düşünülmüş bir tasarım.
 
-Teknik olarak oyun tek bir HTML dosyası (Three.js r159), bütün modeller kodla çiziliyor, V31'den beri cihaz çözünürlüğünde çiziliyor (MSAA, bloom, yumuşak toon); aşağıda anlatılan eski piksel hattı (düşük iç çözünürlük, keskin büyütme, dünya paletleri, Bayer dithering, 1 px kontur, piksel bloom). Hedef cihaz üst seviye Android. V6-H'den beri arkadaşlar arasında dağıtılan bir sürüm var: iPhone'da Safari → Ana Ekrana Ekle (PWA), Android'de APK (küçük bir WebView kabuğu, GitHub Actions derliyor) ya da Chrome → Ana ekrana ekle.
+Teknik olarak oyun tek bir HTML dosyası (Three.js r188) ve yanındaki `veri/` klasörü, bütün modeller kodla çiziliyor, V31'den beri cihaz çözünürlüğünde çiziliyor (MSAA, bloom, yumuşak toon); aşağıda anlatılan eski piksel hattı (düşük iç çözünürlük, keskin büyütme, dünya paletleri, Bayer dithering, 1 px kontur, piksel bloom). Hedef cihaz üst seviye Android. V6-H'den beri arkadaşlar arasında dağıtılan bir sürüm var: iPhone'da Safari → Ana Ekrana Ekle (PWA), Android'de APK (küçük bir WebView kabuğu, GitHub Actions derliyor) ya da Chrome → Ana ekrana ekle.
 
 ## Görsel ve oyun yönü (verilmiş kararlar)
 
