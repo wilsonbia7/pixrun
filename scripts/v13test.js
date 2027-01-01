@@ -37,7 +37,7 @@ const { open } = require('./lib');
   await ev("switchChar(CHARS.findIndex((c) => c.id === 'umay'))"); const u1 = await meshes();
   ok(b1 > 3000 && u1 > 3000, 'BÖRÜ ALP (' + b1 + ') and UMAY KAMI (' + u1 + ') build');
   // levels
-  ok(await ev("lvOf(0).L") === 1 && await ev("lvOf(449).L") === 1 && await ev("lvOf(450).L") === 2 && await ev("lvOf(1e9).L") === 60, 'levels: 450 XP to level 2, cap 60');
+  ok(await ev("lvOf(0).L") === 1 && await ev("lvOf(129).L") === 1 && await ev("lvOf(130).L") === 2 && await ev("lvOf(1e9).L") === 60, 'levels: 130 XP to level 2, cap 60');
   await ev("SAVE.eq = {}; SAVE.xp = 0; SAVE.tree = {}; eqCalc(); switchChar(0)");
   ok(await ev("treePts()") === 0 && !(await ev("treeBuy('w1')")), 'level 1: no points, nothing to buy');
   await ev("SAVE.xp = lvOf(0).need + xpNeed(2) + xpNeed(3)"); // level 4: 3 points

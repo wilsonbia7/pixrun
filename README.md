@@ -55,7 +55,8 @@ git push                      # .github/workflows/uygulama.yml: app/www'yi GitHu
 | `app/www/` | Arkadaş sürümü (PWA + APK içeriği), `scripts/mk_app.py` üretir; `app/src/` şablonlar, `app/ikon_kaynak/` ikonların kaynak görüntüleri |
 | `android/` | APK kabuğu (Java WebView, Gradle); `.github/workflows/uygulama.yml` derler |
 | `docs/DEVIR_NOTU.md` | **Projenin bütün hikâyesi, kararlar, kurallar, yol haritası. Önce bunu oku.** |
-| `docs/PLAN_V10.md` | V10'dan V53'e istekler, kararlar ve her aşamanın sonucu |
+| `scripts/mk_v54a.py … mk_v54d.py`, `scripts/v54*.js` | V54 yamaları (taban: V53; henüz `work/index.html` içinde değil) |
+| `docs/PLAN_V10.md` | V10'dan V54'e istekler, kararlar ve her aşamanın sonucu |
 | `docs/SUPABASE.md` | Çevrimiçi arka uç: tablolar, kurallar, proje sahibinin çalıştırdığı SQL blokları |
 | `docs/tasarim/` | Tasarım girdileri (Nebula 50 nesne listesi) |
 | `CLAUDE.md` | Claude Code bu repoda açılınca otomatik okur: çalışma kuralları + mimari |
@@ -128,6 +129,8 @@ node scripts/coinlay.js build/v5a 1 12000          # para düzeni: atlayışta y
 GRID=6 NODROP=1 node scripts/coinprobe.js build/v5a 1 12000 out.json   # bot her parayı rahat oynayışla almayı dener
 ARC=1 node scripts/coinshot.js build/v5a shots/p 3  # atlanan engellerin üstündeki para kavisleri
 ```
+
+Dalda bekleyen (V54, `v42-ornek`, 2027-01-01): güçlü savaşçı hareketi, dalgalı tempo, evrede değişen meydan, birleşen saldırılar, kopan parça, 11 bitiş sahnesi, hızlı başlayıp yavaşlayan gelişim, yeni durak sonu ekranı. Yayın proje sahibinin onayını bekler. Ayrıntı `CLAUDE.md` V54.
 
 Son durum (V53, yayın 2026-12-30): V42'den V53'e kadar her şey yayında: net görüntü (piksel ızgarası yok), dokuz diyarın yeni resimleri, karanlık akşam havası, oynayarak öğreten öğretici, kendi efsunuyla düşen eşyalar ve tek ekranlık çanta (SIRALA, çift dokunuşla kuşanma), bağlanan yetenekler, tutunulan ve uçuran engeller, baştan çizilen eşya, sandık ve menü, akıcılık çalışması. three.js r188. Sırada arkadaşların denemesi var; telefonda hız henüz ölçülmedi. Ayrıntı `CLAUDE.md` V42-V53.
 

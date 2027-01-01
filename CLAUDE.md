@@ -298,6 +298,18 @@ Kullanıcı kararları: ağır şeye çarpan ve çukura düşen biter; silah sı
 - `v46etki.js` + `v46etkiart.js` (`art/v46/etki46.py`): her zeminin kendi tozu/karı/suyu/kıvılcımı (`GR46`), şerit izi, sıçrama, ayak izi, yalnız yüksek hızda rüzgâr.
 - Bot: `node scripts/botstage.js build/X 012` (virgülsüz diyar rakamları).
 
+## V54 (2027-01-01, dal `v42-ornek`, yayında değil): GÜÇLÜ SAVAŞÇI, DALGALI TEMPO, DEĞİŞEN MEYDAN, HIZLI BAŞLAYAN GELİŞİM
+Kullanıcı: "Neler eksik kaldıysa devam edelim önce bana sor". Seçtikleri: güçlü savaşçı hareketi; koşuda YALNIZ dalgalı tempo (akış hissi, riskli yol ve her diyara büyük an seçilmedi, ekleme); bossta evrede değişen meydan, birleşen saldırılar, kopan parça, sinematik bitiş; gelişimde "hızlı başla, sonra yavaşla". Yamalar `scripts/mk_v54a…d.py`, taban V53 sayfası.
+- **Hareket (`v54hareket.js`):** uzun adım, görünen kollar, açılan pelerin; toplanan zıplama, ağır iniş; kaymada bir bacak önde.
+- **Tempo (`v54tempo.js`):** her durak ısınma, yükseliş, zirve ve altınlı nefesten oluşur.
+- **Meydan (`v54meydan.js`):** `GR54` boss başına zemin; 2. evrede 3, 3. evrede 5 tehlikeli bölge açılır. Bütün meydanı kaplayan saldırıda bölgeler susar. `LNK54` arka arkaya bağlanan saldırı çiftleri (33 çift). Koşan boss bölgeye çekilirse sendeler. Kopan her parça 1 PATRON ÖZÜ verir.
+- **Bitiş (`v54bitis.js`):** `FIN54` her bossa kendi ölümü; kamera kesmeleri `yuz/arka/gok/yan/son`. Boss duruş kodu `rx`'i ezer, bu yüzden `B.root.rotation.x` en son yazılır.
+- **Gelişim (`v54gelisim.js`):** koşu yalnız kendi metresinin deneyimini verir (eskiden 8. diyarda bir durak 4.800 deneyim veriyordu, hataydı). `xpNeed` hiçbir seviyede eskisinden fazla istemez: eski kayıtlar seviye kaybetmez. `odul54(c, p, first)` ilk kez kazanılan durağın deneyimi, demiri ve kut taşı; tekrarında üçte biri. İlk diyarın durakları boş bir eşya yuvasını doldurur. Diyar sonu bossları iki seviye yukarıda (`gsBossLv`; meydan modu aynı).
+- **Durak sonu ekranı** kazanılanları, seviye çubuğunu ve "Sırada ne var?" satırını gösterir (`gnTiles`, `gnXp`, `gnGoals`).
+- **Siyah menü hatası (V50'den beri, V53 yayınında da var):** `CLFP`'deki bir noktalık yer tutucular asıl resimlerle yarışıyordu; asıl resim tarayıcının hafızasından önce gelirse üstüne yer tutucu yazılıyordu. V54'te yer tutucu, `MN50.sz`'de olan resme dokunmaz.
+- **Test botu:** arkadan gelen kayada 1,2 m güvenlik payı (`botcore.js`).
+- **Örnek sayfa:** V54 sayfasına `DEMO=1 PAGE=<sayfa> python3 scripts/mk_v42b.py` uygulanır.
+
 ## V53 (2026-12-28; yayın 2026-12-30): AYNI HAVA, DAHA KALİTELİ
 Kullanıcı: "Daha iyi görünsün, temayı koru" (yollar, çevre ve ışık, kahraman ve efektler, boss savaşları; "aynı hava, daha kaliteli"). Yama: `scripts/mk_v42n.py` (`v53guzel.js`).
 - **Sarı, lekeli yüzeyler V52'nin hatasıydı:** `aGr42` yarım sayıya çevrilmişti, sonraki kod dizinin ham halini kopyalıyor ve her yüzeye kum/kar etiketi yazıyordu. `aGr42` tam sayı (Float32) kalır.

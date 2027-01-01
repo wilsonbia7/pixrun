@@ -6,6 +6,8 @@ Bu not, projeyi kendi Claude Code ortamından devralacak kişi için yazıldı. 
 
 Proje sahibi geliştirmeye başka bir bilgisayar ve Claude Code hesabından devam ediyor. Önceki oturumun Claude hafızası oraya taşınmaz; bilinmesi gereken her şey bu notta, `CLAUDE.md`'de ve `docs/V6_NOTES.md`'de.
 
+**Dalda bekleyen (V54, `v42-ornek`, 2027-01-01):** güçlü savaşçı hareketi, dalgalı tempo, evrede değişen meydan, birleşen saldırılar, kopan parça, 11 bitiş sahnesi, hızlı başlayıp yavaşlayan gelişim, yeni durak sonu ekranı. Yayın proje sahibinin onayını bekler. Ayrıntı `CLAUDE.md` V54.
+
 **Son durum (V53, yayın 2026-12-30):** V42'den V53'e kadar her şey yayında: net görüntü (piksel ızgarası yok), dokuz diyarın yeni resimleri, karanlık akşam havası, oynayarak öğreten öğretici, kendi efsunuyla düşen eşyalar ve tek ekranlık çanta (SIRALA, çift dokunuşla kuşanma), bağlanan yetenekler, tutunulan ve uçuran engeller, baştan çizilen eşya, sandık ve menü, akıcılık çalışması. three.js r188. Sırada arkadaşların denemesi var; telefonda hız henüz ölçülmedi. Ayrıntı `CLAUDE.md` V42-V53.
 
 **Önceki durum (V41, 2026-12-25):** proje sahibi denetimdeki bütün önerileri onayladı ("hepsini önerdiğin gibi tek seferde"). Tek piksel boyu, beş duraklı diyarlar, derinlik katmanları, yeni engeller, elle çizilmiş kahraman, yeni ana menü, üç şiddetli his ve dolan müzik geldi. Sırada proje sahibinin telefonda denemesi var: performans ve denge gerçek cihazda ölçülmedi. Ayrıntı `CLAUDE.md` V41.
