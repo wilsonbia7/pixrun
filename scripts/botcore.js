@@ -23,7 +23,7 @@ window.__botInstall = function () {
     for (const o of X.OBS) {
       if (o.gone || o.__hit) continue;
       if (o.z2 < s.dist - (o.kind === 'kaya46' ? 40 : 3) || o.z1 > s.dist + 95) continue;
-      out.push({ type: o.type, kind: o.kind, lane: o.lane, z1: o.z1, z2: o.z2, hw: o.hw, h0: o.h0 || 0, h1: o.h1, h: o.h, base: o.base || 0, v: o.v || 0, used: !!o.used, cd: o.cd || 0, sh: o.sh || null, tz: o.tz, gone: false, ref: o });
+      out.push({ type: o.type, kind: o.kind, lane: o.lane, z1: o.z1, z2: o.z2 + (o.kind === 'kaya46' ? 1.2 : 0), hw: o.hw, h0: o.h0 || 0, h1: o.h1, h: o.h, base: o.base || 0, v: o.v || 0, used: !!o.used, cd: o.cd || 0, sh: o.sh || null, tz: o.tz, gone: false, ref: o });
     }
     return out;
   }
